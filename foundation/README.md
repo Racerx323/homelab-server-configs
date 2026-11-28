@@ -165,3 +165,14 @@ before cleanup so the parent can promptly stop owned browser load. These control
 receipts do not add a sampler or replace the unchanged 224/192/96 MiB gates.
 See [the Webmin parent contract](../Webmin/docs/CADDY_ONBOARDING.md#execute-through-existing-owners)
 for clock brackets, browser acceptance and independent owner recovery outcomes.
+
+## Boot memory-controller prerequisite
+
+[Memory-controller correction](docs/MEMORY-CONTROLLER.md) defines host-owned
+preparation, recovery and native acceptance for application resource limits.
+It grants no deployment authority; the requesting application retains its ledger.
+
+J1-SVMF's [approved memory-controller correction completed November 27, 2026](../../.local-evidence/homelab-server-configs/current/svmf-memory-boot-20261127-v1/outcome.md).
+Native resource admission passed after one reboot; this is a host-specific
+accepted result, not automatic fleet enablement or application capacity acceptance.
+The NTP Phase 3A/3B ledger retains the next trial and recovery-backup ownership.
