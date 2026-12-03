@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Apply reviewed non-secret Webmin settings without discarding other options."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -26,14 +27,31 @@ def render(raw, policy):
     return ('\n'.join(lines + [k + '=' + v for k, v in policy.items()]) + '\n').encode()
 
 
-def configure(path, policy):
+def read_configuration(path):
     for parent in (path, *path.parents):
         if parent.is_symlink():
             raise ValueError('symlink in configuration path')
     info = path.stat()
-    if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_size > 262144:
+    if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
+            or info.st_size > 262144 or info.st_nlink != 1
+            or stat.S_IMODE(info.st_mode) & 0o022):
         raise ValueError('unsafe configuration file')
-    original = path.read_bytes()
+    return info, path.read_bytes()
+
+
+def verify(path, policy):
+    info, raw = read_configuration(path)
+    render(raw, policy)  # Reject duplicate managed assignments.
+    rows = dict(line.partition('=')[::2] for line in raw.decode().splitlines())
+    if any(rows.get(k) != v for k, v in policy.items()):
+        raise ValueError('managed Webmin settings differ')
+    return {'managed_settings_match': True, 'uid': info.st_uid, 'gid': info.st_gid,
+            'mode': format(stat.S_IMODE(info.st_mode), '04o'),
+            'sha256': hashlib.sha256(raw).hexdigest()}
+
+
+def configure(path, policy):
+    info, original = read_configuration(path)
     updated = render(original, policy)
     fd, temporary = tempfile.mkstemp(prefix='.miniserv-', dir=path.parent)
     try:
@@ -61,15 +79,13 @@ def configure(path, policy):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, required=True)
-    parser.add_argument('--policy', type=Path, required=True)
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument('--policy', type=Path)
+    selection.add_argument('--policy-json')
     parser.add_argument('--verify', action='store_true')
     args = parser.parse_args()
-    policy = json.loads(args.policy.read_text())
+    policy = json.loads(args.policy.read_text() if args.policy else args.policy_json)
     if args.verify:
-        raw = args.config.read_bytes()
-        render(raw, policy)  # Reject ambiguous managed assignments before comparison.
-        rows = dict(line.partition('=')[::2] for line in raw.decode().splitlines())
-        if any(rows.get(k) != v for k, v in policy.items()):
-            raise SystemExit('managed Webmin settings differ')
+        print(json.dumps(verify(args.config, policy)))
     else:
         configure(args.config, policy)

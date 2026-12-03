@@ -1,0 +1,2 @@
+# Read-only finish phase: no package, configure, mail or scan replay.
+- ansible.builtin.import_tasks: '{{ fleet_server_root }}/Webmin/ansible/browser-accept.yaml'

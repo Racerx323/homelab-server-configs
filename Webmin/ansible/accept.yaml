@@ -1,4 +1,5 @@
-- name: Independently require only the two loopback Webmin TCP listeners
+- ansible.builtin.import_tasks: resource-policy.yaml
+- name: Independently require exactly the selected Webmin TCP listeners
   ansible.builtin.command:
     argv:
       - ss
@@ -7,8 +8,11 @@
       - sport = :10000
   changed_when: false
   register: fleet_webmin_listeners
-  until: (fleet_webmin_listeners.stdout_lines | map('split') | map(attribute=3) | list | sort) == ['127.0.0.1:10000',
-    '[::1]:10000']
+  until: >-
+    (fleet_webmin_listeners.stdout_lines | map('split') | map(attribute=3) | list | sort) ==
+    ((['10.1.0.50:10000', '[fd36:5aa8:6971:1::50]:10000']
+    if foundation.webmin_access_profile | default('ssh-loopback') == 'j2-svntp-lan-http'
+    else ['127.0.0.1:10000', '[::1]:10000']) | sort)
   retries: 30
   delay: 2
 - name: Refuse Webmin UDP discovery exposure
@@ -23,7 +27,7 @@
 - name: Require no Webmin discovery socket
   ansible.builtin.assert:
     that: fleet_webmin_udp.stdout | trim == ''
-- name: Check both actual Webmin loopback HTTP paths
+- name: Check actual Webmin HTTP paths for the selected profile
   ansible.builtin.uri:
     url: '{{ item }}'
     status_code:
@@ -32,9 +36,10 @@
     follow_redirects: none
     use_proxy: false
     return_content: false
-  loop:
-    - http://127.0.0.1:10000/session_login.cgi
-    - http://[::1]:10000/session_login.cgi
+  loop: >-
+    {{ ['http://10.1.0.50:10000/session_login.cgi', 'http://[fd36:5aa8:6971:1::50]:10000/session_login.cgi']
+    if foundation.webmin_access_profile | default('ssh-loopback') == 'j2-svntp-lan-http'
+    else ['http://127.0.0.1:10000/session_login.cgi', 'http://[::1]:10000/session_login.cgi'] }}
   register: fleet_webmin_http
 - name: Read the real Webmin resource limits and service state
   ansible.builtin.command:
@@ -42,16 +47,17 @@
       - systemctl
       - show
       - webmin.service
-      - --property=ActiveState,SubState,MemoryCurrent,MemoryMax,MemorySwapMax,NRestarts
+      - --property=ActiveState,SubState,MemoryCurrent,MemoryHigh,MemoryMax,MemorySwapMax,NRestarts,MainPID,ActiveEnterTimestampMonotonic
   changed_when: false
   register: fleet_webmin_unit
-- name: Require healthy, bounded Webmin operation
+- name: Require healthy Webmin operation with the selected memory policy
   ansible.builtin.assert:
     that:
       - '''ActiveState=active'' in fleet_webmin_unit.stdout_lines'
       - '''SubState=running'' in fleet_webmin_unit.stdout_lines'
-      - '''MemoryMax=201326592'' in fleet_webmin_unit.stdout_lines'
-      - '''MemorySwapMax=0'' in fleet_webmin_unit.stdout_lines'
+      - ('MemoryHigh=' + ('infinity' if fleet_webmin_memory.high == 'max' else fleet_webmin_memory.high)) in fleet_webmin_unit.stdout_lines
+      - ('MemoryMax=' + ('infinity' if fleet_webmin_memory.max == 'max' else fleet_webmin_memory.max)) in fleet_webmin_unit.stdout_lines
+      - ('MemorySwapMax=' + ('infinity' if fleet_webmin_memory.swap_max == 'max' else fleet_webmin_memory.swap_max)) in fleet_webmin_unit.stdout_lines
       - '''NRestarts=0'' in fleet_webmin_unit.stdout_lines'
 - name: Require disabled automatic dashboard package collection
   ansible.builtin.command:
@@ -81,14 +87,21 @@
 
         row={key:(root/key).read_text().strip() for key in [''memory.max'',''memory.high'',''memory.swap.max'',''memory.current'',''memory.peak'',''memory.events'']}
 
-        assert row[''memory.max'']==''201326592'' and row[''memory.high'']==''134217728'' and row[''memory.swap.max'']==''0''
+        print(json.dumps(row), flush=True)
+
+        assert row[''memory.max'']==''{{ fleet_webmin_memory.max }}'' and row[''memory.high'']==''{{ fleet_webmin_memory.high }}'' and row[''memory.swap.max'']==''{{ fleet_webmin_memory.swap_max }}''
 
         events=dict(line.split() for line in row[''memory.events''].splitlines())
 
         assert events.get(''oom_kill'')==''0'', ''Webmin OOM kill observed''
 
-        print(json.dumps(row))
 
         '
   changed_when: false
   register: fleet_webmin_cgroup
+
+- name: Capture boot continuity for the later authenticated dashboard check
+  ansible.builtin.command:
+    argv: [cat, /proc/sys/kernel/random/boot_id]
+  changed_when: false
+  register: fleet_webmin_boot

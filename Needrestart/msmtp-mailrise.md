@@ -54,6 +54,20 @@ sudo systemctl restart mailrise
 sudo journalctl -u mailrise -f
 ```
 
+## Verify the onboarded reporter
+
+The fleet onboarding task installs a reporter with the direct-alert recipient set
+inside the script. Check the installed assignment without running a scan or
+sending a message:
+
+```bash
+grep -Fx 'RECIPIENT=notify@mailrise.xyz' /usr/local/sbin/needrestart.sh
+```
+
+Cron supplies the recipient to the scan guard when it launches the scheduled job. A manual shell does not load the cron file. See [which recipient a manual run uses](README.md#which-recipient-does-a-manual-run-use) for the template and installed behaviors. Cron sends its
+failure output to `notify.failure@mailrise.xyz`. For manual installation use
+the [Mailrise reporter installation steps](README.md#install).
+
 ## Test Mailrise delivery
 
 Netcat (`nc`, provided by `netcat-openbsd`) is used only to verify TCP

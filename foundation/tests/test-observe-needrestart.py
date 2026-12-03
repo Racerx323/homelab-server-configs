@@ -19,6 +19,37 @@ def sample(host=800000, parent=None, when=1):
             'ancestors': {'slice': {'headroom_bytes': parent}}}
 
 
+class InstallerScanBindingTests(unittest.TestCase):
+    def test_configure_owns_one_guarded_list_only_scan(self):
+        import yaml
+        from jinja2 import Environment, StrictUndefined
+        directory = Path(__file__).parents[1] / 'ansible'
+        configure = yaml.safe_load((directory / 'configure.yaml').read_text())
+        accept = yaml.safe_load((directory / 'accept.yaml').read_text())
+        guarded = yaml.safe_load((directory / 'guarded-scan.yaml').read_text())
+        self.assertEqual(sum(t.get('ansible.builtin.import_tasks') == 'accept.yaml' for t in configure), 1)
+        self.assertEqual(sum(t.get('ansible.builtin.import_tasks') == 'guarded-scan.yaml' for t in accept), 1)
+        def flatten(tasks):
+            for task in tasks:
+                yield task
+                for block in ('block', 'rescue', 'always'):
+                    yield from flatten(task.get(block, []))
+        tasks = list(flatten(guarded))
+        runs = [t for t in tasks if t.get('register') == 'fleet_scan_guard']
+        self.assertEqual(len(runs), 1)
+        self.assertEqual(runs[0]['ansible.builtin.command']['argv'], '{{ fleet_scan_command }}')
+        self.assertFalse(runs[0]['failed_when'])  # receipt handling precedes acceptance
+        expression = next(t['ansible.builtin.set_fact']['fleet_scan_command'] for t in tasks
+                          if 'fleet_scan_command' in t.get('ansible.builtin.set_fact', {})).strip()
+        argv = Environment(undefined=StrictUndefined).compile_expression(expression[2:-2].strip())(
+            fleet_scan_directory={'path': '/record/scan'})
+        self.assertEqual(argv, ['/usr/bin/timeout', '--signal=TERM', '--kill-after=5s', '160s',
+                               '/usr/bin/python3', '-I', '-B',
+                               '/usr/local/libexec/fleet/observe-needrestart.py', '--guard', '/record/scan'])
+        self.assertNotIn('--producer', argv)
+        self.assertNotIn('--trial-profile', argv)
+
+
 class ReserveTests(unittest.TestCase):
     def test_large_host_does_not_hide_finite_parent_shortfall(self):
         self.assertFalse(observer.has_reserve(sample(parent=observer.RESERVE - 1)))

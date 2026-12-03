@@ -1,0 +1,76 @@
+# Read-only finish: retain failures; never replay install/configure/scan.
+- name: Require the current-run baseline path and explicit dashboard confirmations
+  ansible.builtin.assert:
+    that:
+      - webmin_browser_baseline_file is defined
+      - webmin_browser_baseline_file is match('^/')
+      - webmin_browser_confirmation is defined
+      - webmin_browser_confirmation.hostname_dashboard_loaded | default(false) is sameas true
+      - webmin_browser_confirmation.normal_refresh_without_rejection | default(false) is sameas true
+    fail_msg: Confirm a fresh canonical-hostname login, full dashboard and normal refresh without rejection.
+- name: Bind the canonical hostname to the selected direct-LAN owner profile
+  ansible.builtin.set_fact:
+    fleet_webmin_browser_profile: '{{ lookup("file", fleet_server_root + "/Webmin/configs/profiles/j2-svntp-lan-http.json") | from_json }}'
+- name: Require the reviewed direct-LAN profile and exact browser URL
+  ansible.builtin.assert:
+    that:
+      - foundation.webmin_access_profile == "j2-svntp-lan-http"
+      - webmin_browser_confirmation.url == "http://" + fleet_webmin_browser_profile.redirect_host + ":" + fleet_webmin_browser_profile.port + "/"
+- name: Read the retained current-run startup observation
+  ansible.builtin.set_fact:
+    fleet_webmin_browser_baseline: '{{ lookup("file", webmin_browser_baseline_file) | from_json }}'
+- name: Start an unaccepted browser assessment
+  ansible.builtin.set_fact:
+    fleet_webmin_browser_passed: false
+- name: Check and retain the browser assessment even on failure
+  block:
+    - name: Measure independent fixed-family transport from the management controller
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - '{{ fleet_server_root }}/Webmin/scripts/check-direct-transport.py'
+          - --profile
+          - '{{ fleet_server_root }}/Webmin/configs/profiles/j2-svntp-lan-http.json'
+      delegate_to: localhost
+      become: false
+      changed_when: false
+      failed_when: false
+      register: fleet_webmin_transport_command
+    - name: Retain transport measurements before asserting acceptance
+      ansible.builtin.set_fact:
+        fleet_webmin_transport: '{{ fleet_webmin_transport_command.stdout | from_json }}'
+    - name: Require both fixed-family client paths
+      ansible.builtin.assert:
+        that:
+          - fleet_webmin_transport_command.rc == 0
+          - fleet_webmin_transport.accepted is sameas true
+    - name: Recheck native Webmin health without configuring or restarting it
+      ansible.builtin.import_tasks: accept.yaml
+    - name: Require the same boot and Webmin service generation throughout browser use
+      ansible.builtin.assert:
+        that:
+          - fleet_webmin_browser_baseline.host == ansible_hostname
+          - fleet_webmin_browser_baseline.webmin_boot_id == fleet_webmin_boot.stdout
+          - fleet_webmin_browser_baseline.webmin_service | select('match', '^MainPID=') | list | length == 1
+          - fleet_webmin_browser_baseline.webmin_service | select('match', '^MainPID=') | list == fleet_webmin_unit.stdout_lines
+            | select('match', '^MainPID=') | list
+          - fleet_webmin_browser_baseline.webmin_service | select('match', '^ActiveEnterTimestampMonotonic=') | list
+            | length == 1
+          - fleet_webmin_browser_baseline.webmin_service | select('match', '^ActiveEnterTimestampMonotonic=') | list
+            == fleet_webmin_unit.stdout_lines | select('match', '^ActiveEnterTimestampMonotonic=') | list
+          - '''NRestarts=0'' in fleet_webmin_browser_baseline.webmin_service'
+        fail_msg: Webmin or the host restarted during browser acceptance; retain evidence and diagnose, do not replace
+          the baseline.
+    - ansible.builtin.set_fact:
+        fleet_webmin_browser_passed: true
+  always:
+    - name: Retain authenticated browser acceptance and fresh native results
+      ansible.builtin.copy:
+        content: '{{ {"accepted": fleet_webmin_browser_passed | default(false), "host": ansible_hostname, "boot_id":
+          fleet_webmin_boot.stdout | default(""), "operator_confirmation": webmin_browser_confirmation, "transport": fleet_webmin_transport | default({}), "transport_command": fleet_webmin_transport_command | default({}), "canonical_url": "http://" + fleet_webmin_browser_profile.redirect_host + ":" + fleet_webmin_browser_profile.port + "/", "baseline_sha256":
+          lookup("file", webmin_browser_baseline_file, rstrip=false) | hash("sha256"), "webmin_service": fleet_webmin_unit.stdout_lines
+          | default([]), "webmin_cgroup": fleet_webmin_cgroup | default({})} | to_nice_json }}'
+        dest: '{{ operation_evidence_directory }}/webmin-browser-acceptance.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false

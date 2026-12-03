@@ -17,15 +17,31 @@ class ScheduleTests(unittest.TestCase):
             directory = Path(name)
             copy = task['ansible.builtin.copy']
             output = directory / 'cron'
+            producer = next(t['ansible.builtin.copy'] for t in tasks
+                            if t.get('ansible.builtin.copy', {}).get('dest') == '/usr/local/sbin/needrestart.sh')
+            reporter = directory / 'needrestart.sh'
+            render_tasks = [{'ansible.builtin.copy': {
+                'content': producer['content'], 'validate': producer['validate'],
+                'dest': str(reporter), 'mode': '0700'}}]
+            for record in (False, True):
+                destination = directory / 'cron-ntp' if record else output
+                variables = dict(task['vars'])
+                if record:
+                    variables['ntp_record_reporting_success'] = True
+                render_tasks.append({'vars': variables, 'ansible.builtin.copy': {
+                    'content': copy['content'], 'dest': str(destination), 'mode': '0600'}})
             play = [{'hosts': 'localhost', 'connection': 'local', 'gather_facts': False,
-                     'vars': {'fleet_server_root': str(ROOT)}, 'tasks': [
-                         {'ansible.builtin.copy': {'content': copy['content'], 'dest': str(output), 'mode': '0600'}}]}]
+                     'vars': {'fleet_server_root': str(ROOT)}, 'tasks': render_tasks}]
             path = directory / 'render.yaml'
             path.write_text(yaml.safe_dump(play))
             run = subprocess.run(['/bin/bash', str(ROOT / 'tests/repository/run-with-ansible-local-temp.sh'),
                                   'ansible-playbook', '-i', 'localhost,', str(path)],
                                  cwd=ROOT, capture_output=True, text=True, timeout=60)
             self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            template = (ROOT / 'Needrestart/scripts/needrestart.sh').read_bytes()
+            marker = b'RECIPIENT="${RECIPIENT:-}"\n'
+            self.assertEqual(template.count(marker), 1)
+            self.assertEqual(reporter.read_bytes(), template.replace(marker, b'RECIPIENT=notify@mailrise.xyz\n'))
             text = output.read_text()
             self.assertIn('30 5 * * * root ', text)
             self.assertIn('/usr/bin/flock -n /run/lock/needrestart-check.lock', text)
@@ -33,6 +49,11 @@ class ScheduleTests(unittest.TestCase):
             self.assertIn('RECIPIENT=notify@mailrise.xyz', text)
             self.assertIn('MAILTO=notify.failure@mailrise.xyz', text)
             self.assertNotIn('systemd-run --scope', text)
+            self.assertNotIn('ntp-maintenance-success', text)
+            ntp = (directory / 'cron-ntp').read_text()
+            guard = task['vars']['guarded_scan']
+            self.assertEqual(ntp, text.replace(guard, "/bin/sh -c '" + guard +
+                " && /usr/bin/python3 -I -B /usr/local/libexec/ntp-maintenance-success.py reporting'"))
             self.assertIn('470s', text)
             self.assertIn('exit "$needrestart_cron_status"', text)
 

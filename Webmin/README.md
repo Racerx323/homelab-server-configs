@@ -41,8 +41,10 @@ Manual package actions remain separately reviewed maintenance.
 
 `ansible/configure.yaml` uses the same atomic owner helper for miniserv and
 module configuration. `ansible/accept.yaml` checks the effective collection
-setting, both loopback login paths and the unchanged 128/192 MiB/no-swap limits.
-Confirm capacity on each selected host under its intended workload.
+setting, the selected IPv4/IPv6 login paths and the RAM-selected resource policy.
+Webmin limits apply only to hosts with at most 1 GiB RAM; larger hosts use no
+Webmin memory or swap cap. See the [governing policy](docs/WEBMIN_ARCHITECTURE.md#ram-based-memory-policy).
+Confirm authenticated dashboard behavior on each selected host under its intended workload.
 
 ## Read-only proxy readiness
 
@@ -64,3 +66,16 @@ The shared Caddy backend renderer and fictional input are documented in
 [onboarding](docs/CADDY_ONBOARDING.md#render-the-backend-profile). Its local
 qualification does not deploy a host or replace native browser acceptance.
 The readiness collector requires an explicit `--interface` alongside hostname.
+
+Full browser acceptance uses the foundation `browser-accept` phase after operator
+confirmation of authenticated canonical-hostname status content, combined with
+independent fixed-family client measurements for the direct-LAN profile. Login-page
+checks alone leave acceptance pending. The finish check retains its result and
+rejects a changed boot/service generation or failed native health; it does not
+repeat installation or the needrestart scan.
+
+For the direct-LAN profile, authenticate at its canonical hostname, not an IP
+literal: the configured post-login redirect changes the session origin.
+The foundation browser-finish phase combines that full-dashboard confirmation
+with independent controller-side fixed-family DNS/HTTP measurements and native
+service continuity. See the [owner acceptance contract](../foundation/docs/NTP-COMMISSIONING.md#canonical-hostname-and-independent-transport-acceptance).

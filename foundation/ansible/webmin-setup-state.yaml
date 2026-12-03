@@ -1,0 +1,35 @@
+# Inspect only paths commissioning uses. Application cache entries are untouched.
+- name: Observe Webmin temporary setup path without following links
+  ansible.builtin.stat:
+    path: /tmp/.webmin
+    follow: false
+    get_checksum: false
+    get_mime: false
+  register: fleet_webmin_setup
+- name: Require a safe root-owned setup directory when present
+  ansible.builtin.assert:
+    that:
+      - fleet_webmin_setup.stat.isdir | default(false)
+      - not (fleet_webmin_setup.stat.islnk | default(false))
+      - fleet_webmin_setup.stat.uid == 0
+      - fleet_webmin_setup.stat.mode in ['0700', '0755']
+  when: fleet_webmin_setup.stat.exists
+- name: Observe the retained setup log without reading it
+  ansible.builtin.stat:
+    path: /tmp/.webmin/webmin-setup.out
+    follow: false
+    get_checksum: false
+    get_mime: false
+  register: fleet_webmin_setup_log
+  when: fleet_webmin_setup.stat.exists
+- name: Validate the setup log only when present
+  ansible.builtin.assert:
+    that:
+      - fleet_webmin_setup_log.stat.isreg | default(false)
+      - not (fleet_webmin_setup_log.stat.islnk | default(false))
+      - fleet_webmin_setup_log.stat.uid == 0
+      - fleet_webmin_setup_log.stat.mode in ['0600', '0644']
+      - fleet_webmin_setup_log.stat.nlink == 1
+  when:
+    - fleet_webmin_setup.stat.exists
+    - fleet_webmin_setup_log.stat.exists

@@ -4,6 +4,60 @@ This document governs Webmin-owned configuration and the drive-polling trial.
 It does not govern the storage stack, smartmontools packages or daemon,
 Munin, Nautobot, or Restic.
 
+## Dual-stack foundation requirement
+
+Foundation deployments of Webmin must support IPv4 and IPv6 at the management
+endpoints selected by the approved access profile. IPv4-only startup does not
+satisfy foundation acceptance.
+
+- The direct-browser LAN profile requires the fixed IPv4 and IPv6 LAN listeners
+  on TCP/10000, with the approved trusted-source restrictions. It does not require
+  localhost listeners.
+- The separate SSH-loopback profile retains IPv4/IPv6 localhost listeners. This
+  requirement does not change Caddy, DNS or ingress ownership or authorize
+  exposure beyond the selected profile.
+- Resolve IPv6 runtime dependencies explicitly from signed package sources. For
+  Webmin 2.680, this includes `libsocket6-perl`; its recommended-package status
+  must not allow `--no-install-recommends` to omit it. The foundation package-root
+  helper includes it when Webmin is selected.
+- Before changing configuration or permitting startup, verify the native Perl
+  `Socket6` import. Then verify actual listeners, HTTP responses and authenticated
+  operator access. For the direct-LAN canonical-hostname profile, verify the full
+  authenticated hostname dashboard separately from independent management-client
+  DNS and forced-family HTTP checks to both configured addresses. Do not infer
+  two authenticated family sessions from a hostname redirect. Configuration presence and
+  local tests alone do not establish native acceptance.
+
+On prerequisite or acceptance failure, retain the startup guard and evidence;
+do not silently drop IPv6 or broaden listeners. Apply the approved recovery
+scope. Package-version changes must reassess the native runtime dependency
+rather than assuming this version's requirements remain sufficient.
+
+## RAM-based memory policy
+
+Apply Webmin service memory limits only to hosts with 1 GiB RAM or less. Above
+1 GiB, do not impose a Webmin memory throttle, hard memory cap or swap cap.
+This is fleet policy, not a hostname exception. It does not remove limits from
+other services or change global swap policy.
+
+Use current Ansible total-memory facts (`ansible_memtotal_mb`, in MiB): positive
+values at or below 1024 select `small-host`; larger values select `uncapped`.
+Missing or invalid facts stop policy selection rather than silently assigning a
+cap. Record the measured value and selected policy in commissioning evidence.
+`configs/resource-profiles.json` owns the settings. Foundation preparation and
+Webmin configuration publish the same selected guard used by startup and
+acceptance checks. Existing deployments require their own authorized change;
+this requirement does not claim they have been updated.
+
+Keep memory accounting, service health, start guards and source restrictions.
+Browser acceptance must include authenticated dashboard/status content and a
+check for OOM/restart events spanning that use. The canonical direct-LAN profile
+uses hostname login plus independent fixed-family client measurements; other
+profiles retain their approved per-family browser requirements. A login page
+or pre-workload check alone does not establish acceptance or capacity. Native
+measurement on the intended host remains necessary; fixture tests establish
+configuration correctness only.
+
 ## Authorized mitigation design
 
 The trial sets `collect_notemp=1` in Webmin's system-status configuration.
@@ -159,3 +213,22 @@ Host ingress uses a Webmin-owned nftables table alongside existing application
 and runtime tables; no full-ruleset replacement or shared firewall takeover.
 Backend listener exposure requires verified ingress before startup, with the
 same bound source list in miniserv. Host recovery restores exact prior settings.
+
+## Approved replacement NTP host exception
+
+For replacement `j2-svntp`, Aaron selected direct HTTP administration at
+`http://ntp.local.theama.co:10000`. This supersedes its proposed Caddy onboarding;
+it does not change the default architecture for other hosts. Use the explicit
+`j2-svntp-lan-http` owner profile, bound to `.50` and its reviewed IPv6 address,
+with Default LAN source access only. Localhost listeners are not required for
+this direct-browser profile; the separate SSH-loopback profile retains them. No wildcard listener, UDP
+discovery, proxy route or new webmin-ntp DNS alias is included. Passwords and
+sessions have no transport encryption on this approved exception.
+
+The configure and acceptance tasks select this profile only through
+`foundation.webmin_access_profile`; the default remains `ssh-loopback`.
+Admission requires the exact hostname and addresses before applying it. Native
+miniserv parsing of the IPv4/IPv6 allow-list, denied-source behavior and real
+browser login/session/logout remain live qualification requirements. Stop and
+restore the saved configuration if those checks fail; fixture rendering does
+not establish ingress enforcement.

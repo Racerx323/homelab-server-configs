@@ -1,0 +1,216 @@
+- name: Correct Webmin only from the verified hold
+  hosts: ntp_replacement
+  become: true
+  gather_facts: true
+  serial: 1
+  any_errors_fatal: true
+  pre_tasks:
+    - name: Require explicit current-operation inputs
+      ansible.builtin.assert:
+        that:
+          - baseline is mapping
+          - recovery_root is match("^/var/lib/[a-zA-Z0-9_-]+$")
+          - operation_evidence_directory is match("^/")
+          - operation_admitted_boot_id is defined
+    - name: Require the intended replacement and native RAM policy inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_hostname == 'j2-svntp'
+          - ansible_architecture == 'aarch64'
+          - ansible_distribution_major_version == '13'
+          - ansible_kernel == baseline.kernel
+    - ansible.builtin.command:
+        argv:
+          - cat
+          - /proc/sys/kernel/random/boot_id
+      changed_when: false
+      register: admitted_boot
+    - name: Require continuity with this operation admission
+      ansible.builtin.assert:
+        that:
+          - operation_admitted_boot_id is defined
+          - admitted_boot.stdout == operation_admitted_boot_id
+    - ansible.builtin.command:
+        argv:
+          - dpkg
+          - --audit
+      changed_when: false
+      register: audit
+    - ansible.builtin.assert:
+        that: audit.stdout | trim == ''
+    - ansible.builtin.command:
+        argv:
+          - dpkg-query
+          - -W
+          - "-f=${Package}\t${Version}\t${Architecture}\n"
+      changed_when: false
+      register: packages
+    - ansible.builtin.assert:
+        that: (item.key + '\t' + item.value.version + '\t' + item.value.architecture) in packages.stdout_lines
+      loop: '{{ baseline.packages | dict2items }}'
+    - ansible.builtin.stat:
+        path: '{{ item.key }}'
+        follow: false
+        checksum_algorithm: sha256
+      loop: '{{ baseline.sha256 | dict2items }}'
+      register: files
+    - ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.uid == 0
+          - item.stat.gid == 0
+          - item.stat.checksum == item.item.value
+      loop: '{{ files.results }}'
+    - ansible.builtin.command:
+        argv:
+          - systemctl
+          - show
+          - webmin.service
+          - --property=ActiveState,MainPID,UnitFileState
+      changed_when: false
+      register: state
+    - ansible.builtin.assert:
+        that:
+          - '''MainPID=0'' in state.stdout_lines'
+          - '''UnitFileState=disabled'' in state.stdout_lines'
+          - '''ActiveState=inactive'' in state.stdout_lines or ''ActiveState=failed'' in state.stdout_lines'
+    - ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop:
+        - /etc/webmin/.installation-accepted
+        - /usr/sbin/policy-rc.d
+        - '{{ recovery_root }}'
+      register: absent
+    - ansible.builtin.assert:
+        that: not item.stat.exists
+      loop: '{{ absent.results }}'
+    - ansible.builtin.import_tasks: '{{ fleet_server_root }}/foundation/ansible/webmin-setup-state.yaml'
+    - ansible.builtin.command:
+        argv:
+          - ss
+          - -H
+          - -lnt
+          - sport = :10000
+      changed_when: false
+      register: sockets
+    - ansible.builtin.assert:
+        that: sockets.stdout | trim == ''
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/perl
+          - -MSocket6
+          - -e
+          - print "$Socket6::VERSION\n";
+      changed_when: false
+    - ansible.builtin.import_tasks: '{{ fleet_server_root }}/Webmin/ansible/inspect-installed.yaml'
+    - name: Capture exact recovery metadata
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - /etc/systemd/system/webmin.service.d/10-fleet-foundation.conf
+        - /usr/local/libexec/fleet/check-webmin-resources.py
+        - /etc/webmin/miniserv.conf
+        - /etc/webmin/system-status/config
+      register: recovery_before
+    - name: Require safe recovery inputs
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.uid == 0
+          - item.stat.nlink == 1
+      loop: '{{ recovery_before.results }}'
+  tasks:
+    - ansible.builtin.file:
+        path: '{{ recovery_root }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+    - ansible.builtin.copy:
+        src: '{{ item }}'
+        dest: '{{ recovery_root }}/{{ item | replace(''/'', ''_'') }}'
+        remote_src: true
+        owner: root
+        group: root
+        mode: '0600'
+      loop:
+        - /etc/systemd/system/webmin.service.d/10-fleet-foundation.conf
+        - /usr/local/libexec/fleet/check-webmin-resources.py
+        - /etc/webmin/miniserv.conf
+        - /etc/webmin/system-status/config
+    - name: Retain exact recovery metadata
+      ansible.builtin.copy:
+        content: '{{ recovery_before | to_nice_json }}'
+        dest: '{{ recovery_root }}/metadata.json'
+        owner: root
+        group: root
+        mode: '0600'
+    - name: Read back every recovery copy
+      ansible.builtin.stat:
+        path: '{{ recovery_root }}/{{ item.item | replace(''/'', ''_'') }}'
+        follow: false
+        checksum_algorithm: sha256
+      loop: '{{ recovery_before.results }}'
+      register: recovery_copies
+    - name: Require exact protected copies before publication
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - item.stat.uid == 0
+          - item.stat.mode == "0600"
+          - item.stat.checksum == item.item.stat.checksum
+      loop: '{{ recovery_copies.results }}'
+    - name: Recheck originals after backup
+      ansible.builtin.stat:
+        path: '{{ item.item }}'
+        follow: false
+        checksum_algorithm: sha256
+      loop: '{{ recovery_before.results }}'
+      register: recovery_recheck
+    - name: Reject changes between admission and publication
+      ansible.builtin.assert:
+        that:
+          - item.stat.checksum == item.item.stat.checksum
+          - item.stat.uid == item.item.stat.uid
+          - item.stat.gid == item.item.stat.gid
+          - item.stat.mode == item.item.stat.mode
+          - item.stat.inode == item.item.stat.inode
+      loop: '{{ recovery_recheck.results }}'
+    - ansible.builtin.command:
+        argv:
+          - journalctl
+          - -u
+          - webmin.service
+          - -b
+          - --no-pager
+          - -n
+          - '200'
+      changed_when: false
+      register: old_journal
+    - ansible.builtin.copy:
+        content: '{{ old_journal.stdout }}'
+        dest: '{{ operation_evidence_directory }}/before-start-journal.txt'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+    - name: Publish corrected owner inputs and start once
+      block:
+        - ansible.builtin.import_tasks: '{{ fleet_server_root }}/Webmin/ansible/configure.yaml'
+        - ansible.builtin.import_tasks: '{{ fleet_server_root }}/Webmin/ansible/accept.yaml'
+        - ansible.builtin.assert:
+            that: admitted_boot.stdout == fleet_webmin_boot.stdout
+        - ansible.builtin.copy:
+            content: '{{ {"host": ansible_hostname, "webmin_browser_accepted": false, "webmin_boot_id": fleet_webmin_boot.stdout, "webmin_service": fleet_webmin_unit.stdout_lines, "webmin_cgroup": fleet_webmin_cgroup.stdout | from_json, "memory_total_mib": ansible_memtotal_mb} | to_nice_json }}'
+            dest: '{{ operation_evidence_directory }}/webmin-startup.json'
+            mode: '0600'
+          delegate_to: localhost
+          become: false
+      rescue:
+        - ansible.builtin.import_tasks: '{{ fleet_server_root }}/foundation/ansible/contain.yaml'
+        - ansible.builtin.fail:
+            msg: Startup failed; contained. Retain outputs; no automatic retry.

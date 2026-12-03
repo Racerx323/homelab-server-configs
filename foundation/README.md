@@ -1,5 +1,11 @@
 # Host foundation tasks
 
+Webmin foundation acceptance requires [dual-stack management support](../Webmin/docs/WEBMIN_ARCHITECTURE.md#dual-stack-foundation-requirement),
+including explicit IPv6 package prerequisites and native IPv4/IPv6 access checks.
+Use the approved profile: direct LAN access does not require localhost listeners.
+See [the NTP commissioning procedure](docs/NTP-COMMISSIONING.md#webmin-ipv6-package-prerequisite)
+for package resolution and the pre-start import check.
+
 These native Ansible tasks provide the host-owned phase of a reviewed application
 operation. They are not a standalone fleet installer. Inventory selects the host;
 the caller provides exact package payloads, observed baseline identities and its
@@ -18,8 +24,10 @@ Select optional host services through `foundation.host_components`. Package payl
   selects only v8 images and prevents automatic service restarts. Batch mode
   explicitly checks kernels even when the vendor kernelhints setting is zero.
 - [Webmin](../Webmin/README.md) owns its pinned installation asset, configuration
-  helper and `ssh-loopback` profile. Keep port 10000 on loopback, permit only
-  `ama` through existing sudo/PAM, and require operator login acceptance.
+  helper and selected access profile. `ssh-loopback` binds localhost; the
+  approved `j2-svntp-lan-http` profile binds only its fixed IPv4/IPv6 LAN
+  addresses. Require canonical-hostname full-dashboard acceptance and independent
+  fixed-family DNS/HTTP transport checks.
 - [Fleet msmtp](../../homelab-dns/msmtp/docs/FLEET_AUDIT_STANDARDIZATION_PROMPT.md)
   owns mail accounts/aliases. Its desired default is Mailrise (`apprise` account);
   Mailgun is explicitly selected and secret references remain external.
@@ -60,6 +68,23 @@ Local AMD64 parsing/runtime results are not ARM64 acceptance or proof of hardwar
 watchdog expiry. Keep raw package, service and qualification evidence private.
 
 ## Continue from installed package residue
+
+For the NTP replacement's Webmin-only correction, use
+`ansible/correct-webmin.yaml` with explicit `baseline`, `recovery_root`,
+`operation_admitted_boot_id` and `operation_evidence_directory` inputs. It owns
+admission, protected backup/readback, publication, startup acceptance and failure
+containment. Reviews bind this file and its imports; they must not supply a
+second reset/start sequence. Existing consumed bundles remain historical evidence.
+
+`Webmin/ansible/start.yaml` is shared by fresh configuration and continuations.
+It reloads the installed unit, records actual state, and resets failure counters
+only when needed. An inactive unit with zero restarts needs no reset. A failed
+reset stops before the permit; it is not ignored. Full browser acceptance remains
+a separate operator/native gate before the Munin owner installer can run.
+
+For callers of `installed-preflight.yaml`, `continuation.webmin_baseline_limits`
+records observed systemd `high`, `max` and `swap_max` strings (including `infinity`).
+These are the admitted old values, not the desired RAM-selected correction.
 
 `installed-preflight.yaml` verifies the reviewed package pins, stopped and disabled
 Webmin, absent permit/package-start policy/schedule, and unchanged mail,
@@ -176,3 +201,51 @@ J1-SVMF's [approved memory-controller correction completed November 27, 2026](..
 Native resource admission passed after one reboot; this is a host-specific
 accepted result, not automatic fleet enablement or application capacity acceptance.
 The NTP Phase 3A/3B ledger retains the next trial and recovery-backup ownership.
+
+### Webmin RAM policy
+
+Webmin memory limits apply only to hosts with at most 1 GiB RAM. Hosts above
+1 GiB use no Webmin memory or swap cap, selected from current host facts rather
+than hostname. Follow the [Webmin owner policy](../Webmin/docs/WEBMIN_ARCHITECTURE.md#ram-based-memory-policy).
+Independent needrestart scan limits and host-reserve requirements are unchanged.
+
+New execution bundles must pass the [assembly provenance check](scripts/verify-assembly.py)
+under the [assembly/review contract](docs/NTP-COMMISSIONING.md#assembly-provenance-and-review-contract).
+Bind repository code and inputs; do not add operation-only executable logic.
+
+## Base OS maintenance and retained controls
+
+Foundation owns OS/package maintenance; applications supply their service,
+continuity and acceptance requirements. Reuse current native package operations
+and owner tasks, not a consumed application's maintenance wrapper. A review binds
+one outcome with preparation, permitted mutation, conditional reboot, observation
+and recovery; it does not add another execution framework.
+
+Before changes, verify current signed source/package selection, native command
+capabilities and package-manager state. Use the same declared selection and archive
+cache in resolution, preflight and installation. Preserve canonical APT cache
+filenames and explicit noninteractive stdin where needed. Capture both streams and
+terminal/uncertain status from launch; reconcile uncertain package work before any
+retry or policy restoration. Simulation alone does not prove native installation.
+
+Bind effective package-start, needrestart, notification, APT timer/mask and firmware
+controls, including ownership and original state. Protect the current boot files
+and restore inputs before mutation. For Raspberry Pi EEPROM inhibition, distinguish
+package installation, firmware staging and flashing. Neither an OS update nor
+cleanup authorizes EEPROM flashing or removal of a retained inhibition marker.
+Inherited controls and backups need an explicit owner and retirement condition.
+
+One approved maintenance outcome may include a conditional reboot and acceptance;
+there is no automatic second approval solely because initramfs generation finished.
+Afterward verify native package audit, effective boot/kernel, co-resident service
+health and application-specific continuity. Restore only owned temporary controls
+whose original state is known. Use the approved failure/hold/recovery branch;
+never blindly replay an uncertain invocation or turn deadline expiry into an
+unapproved whole-host rollback.
+
+The NTP application's [maintenance boundary](../../homelab-ntp/ntpsec/docs/BASE-OS-MAINTENANCE.md)
+adds serving-peer/antenna continuity and time-service acceptance. Its historical
+package counts, inherited records and consumed reviews are not fleet prerequisites.
+The [NTP commissioning procedure](docs/NTP-COMMISSIONING.md) remains the executable
+owner handoff for fresh foundation installation; this section does not create a
+new package installer or claim a newly tested native maintenance transaction.

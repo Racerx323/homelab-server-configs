@@ -37,12 +37,11 @@ Configure the relay before installing the cron job. See
 
 ## Configure the cron job
 
-Edit `scripts/needrestart_check` and set both addresses to a recipient supported
-by the configured MTA:
+The fleet Mailrise schedule in `scripts/needrestart_check` uses these addresses:
 
 ```cron
-MAILTO=recipient@example.com
-RECIPIENT=recipient@example.com
+MAILTO=notify.failure@mailrise.xyz
+RECIPIENT=notify@mailrise.xyz
 ```
 
 `RECIPIENT` receives direct alerts from `needrestart.sh`. `MAILTO` receives
@@ -55,14 +54,39 @@ The supplied schedule runs daily at 05:30. Change its five time fields if a
 different schedule is required. Keep the `root` user field when installing the
 file under `/etc/cron.d`.
 
-## Install
+### Which recipient does a manual run use?
 
-From the repository root:
+Cron loads the assignments in `/etc/cron.d/needrestart_check` when it launches
+the job. The scan guard passes `RECIPIENT` through to the reporter. An
+interactive shell, including one started with `sudo`, does not read that cron
+file.
+
+| How you invoke the reporter | Where its direct-alert address comes from |
+| --- | --- |
+| Scheduled fleet job | Cron supplies `RECIPIENT` to the guard. The installed Mailrise reporter also assigns the same address internally. Keep the two settings aligned. |
+| Manual run of the installed Mailrise reporter | The script sets `RECIPIENT=notify@mailrise.xyz` itself. A caller-supplied value is overwritten. |
+| Manual run of an older, unrendered template | `RECIPIENT="${RECIPIENT:-}"` uses the caller's environment and defaults to empty. For fleet installation, render the reporter as described below. |
+
+Check both installed files without running a scan or sending mail:
 
 ```bash
-sudo install -o root -g root -m 755 \
-  Needrestart/scripts/needrestart.sh \
-  /usr/local/sbin/needrestart.sh
+grep -E '^(MAILTO|RECIPIENT)=' /etc/cron.d/needrestart_check
+grep '^RECIPIENT=' /usr/local/sbin/needrestart.sh
+```
+
+## Install
+
+For a fleet Mailrise host, the onboarding task renders the reporter from the repository template. The installed reporter sets its own direct-alert recipient, including for manual invocations. For a manual Mailrise installation, run this from the repository root:
+
+```bash
+(
+  set -e
+  reporter=$(mktemp)
+  trap 'rm -f -- "$reporter"' EXIT
+  python3 Needrestart/scripts/render-mailrise-reporter.py > "$reporter"
+  bash -n "$reporter"
+  sudo install -o root -g root -m 755 "$reporter" /usr/local/sbin/needrestart.sh
+)
 
 sudo install -o root -g root -m 644 \
   Needrestart/scripts/needrestart_check \
@@ -88,12 +112,10 @@ Use `--test-notification` (or `-t`) to send a representative notification when
 the host has no real restart condition:
 
 ```bash
-sudo env RECIPIENT=recipient@example.com \
-  /usr/local/sbin/needrestart.sh --test-notification
+sudo /usr/local/sbin/needrestart.sh --test-notification
 ```
 
-Replace `recipient@example.com` with a real address accepted by the configured
-MTA. This command sends a real message through `/usr/sbin/sendmail`, but the
+This command sends a real message through `/usr/sbin/sendmail`, but the
 subject begins with `[TEST]` and the body states that no action is required. It
 includes synthetic kernel, service, and session entries to exercise multiline
 formatting. The displayed delivery path ends with `Mailrise -> Apprise` when the
@@ -110,11 +132,10 @@ dependencies:
 /usr/local/sbin/needrestart.sh --help
 ```
 
-Run the script manually with the cron recipient:
+Run the commissioned reporter manually using its installed recipient:
 
 ```bash
-sudo env RECIPIENT=recipient@example.com \
-  /usr/local/sbin/needrestart.sh
+sudo /usr/local/sbin/needrestart.sh
 ```
 
 ## Runtime behavior
@@ -176,3 +197,21 @@ while it runs. It preserves the real producer and existing Mailrise/cron behavio
 Insufficient headroom or overlap is a nonzero skipped run, never successful scan
 acceptance. The owner foundation README describes deadlines and evidence limits.
 No schedule is activated by this repository update.
+
+## Job-success record
+
+On NTP nodes commissioned with the guarded schedule, install the NTP owner’s completion helper and private reporting directory first, then set `ntp_record_reporting_success: true` in the schedule task inputs. Keep the stock fleet reporter. The cron lock covers the guard and the subsequent success write. A guard rejection after the reporter exits must leave the prior record intact. Other fleet hosts keep the ordinary guarded schedule.
+
+The production reporting job publishes `/var/lib/needrestart-reporting/last-success.json`
+only after the actual reporter run succeeds. Use a root-owned mode-0600 regular
+file under protected, non-symlink directories and atomic publication. The Munin
+[producer/reader contract](../../homelab-monitoring-observability/Munin/node/profiles/ntp/README.md#producer-success-record-contract)
+owns the shared schema: version 1, `job: reporting`, `status: success`, finite
+`completed_epoch`, at most 4096 bytes.
+
+Preserve locking, quiet success, the selected daily schedule, failure status and
+existing mail behavior. A lock skip, test invocation, dry run or partial failure
+must not advance the record. A genuine quiet successful reporter run does.
+Do not synthesize/backdate production evidence or treat sendmail acceptance as
+proof of downstream receipt. NTP retention has its own independent producer;
+reporter success cannot stand in for its scheduled cleanup completion.

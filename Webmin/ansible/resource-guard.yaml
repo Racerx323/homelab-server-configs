@@ -1,0 +1,51 @@
+- ansible.builtin.import_tasks: resource-policy.yaml
+- name: Install the actual service-cgroup admission before the first-start guard
+  ansible.builtin.copy:
+    src: '{{ fleet_server_root }}/Webmin/scripts/check-service-resources.py'
+    dest: /usr/local/libexec/fleet/check-webmin-resources.py
+    owner: root
+    group: root
+    mode: '0755'
+  when: "'webmin' in foundation.host_components"
+- name: Contain Webmin before its package postinst can request a direct start
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/webmin.service.d/10-fleet-foundation.conf
+    content: '[Unit]
+
+      ConditionPathExists=/etc/webmin/.installation-accepted
+
+      StartLimitIntervalSec=300
+
+      StartLimitBurst=3
+
+      [Service]
+
+      ExecStartPre=/usr/bin/python3 -I -B /usr/local/libexec/fleet/check-webmin-resources.py --memory-high={{ fleet_webmin_memory.high }} --memory-max={{ fleet_webmin_memory.max }} --memory-swap-max={{ fleet_webmin_memory.swap_max }}
+
+      MemoryAccounting=yes
+
+      MemoryHigh={{ "infinity" if fleet_webmin_memory.high == "max" else fleet_webmin_memory.high }}
+
+      MemoryMax={{ "infinity" if fleet_webmin_memory.max == "max" else fleet_webmin_memory.max }}
+
+      MemorySwapMax={{ "infinity" if fleet_webmin_memory.swap_max == "max" else fleet_webmin_memory.swap_max }}
+
+      TasksMax=128
+
+      CPUQuota=100%
+
+      KillMode=control-group
+
+      OOMPolicy=stop
+
+      TimeoutStartSec=60
+
+      TimeoutStopSec=20
+
+      SendSIGKILL=yes
+
+      '
+    owner: root
+    group: root
+    mode: '0644'
+  when: "'webmin' in foundation.host_components"

@@ -6,6 +6,48 @@ exclude: (?:^|/)(?:\.vexp|\.agents)/
 repos:
   - repo: local
     hooks:
+      - id: webmin-browser-receipt
+        name: Webmin current-run browser receipt handoff
+        entry: python3 -I -B Webmin/tests/test_browser_receipt.py
+        language: system
+        pass_filenames: false
+        files: ^Webmin/(?:scripts/check-browser-receipt|tests/test_browser_receipt)\.py$
+
+      - id: webmin-direct-transport
+        name: Webmin native local dual-stack transport contract
+        entry: python3 -I -B Webmin/tests/test_direct_transport.py
+        language: system
+        pass_filenames: false
+        files: ^Webmin/(?:scripts/check-direct-transport|tests/test_direct_transport)\.py$
+
+      - id: webmin-browser-finish
+        name: Webmin finish decisions and failure retention
+        entry: /bin/bash tests/repository/run-with-ansible-local-temp.sh python3 -I -B Webmin/tests/test_browser_acceptance.py
+        language: system
+        pass_filenames: false
+        files: ^Webmin/(?:ansible/browser-accept\.yaml|tests/test_browser_acceptance\.py)$
+
+      - id: foundation-assembly-provenance
+        name: Foundation executable provenance and review records
+        entry: python3 -I -B foundation/tests/test-assembly-provenance.py
+        language: system
+        pass_filenames: false
+        files: ^foundation/(?:scripts/verify-assembly|tests/test-assembly-provenance)\.py$
+
+      - id: webmin-start-contract
+        name: Webmin shared startup wiring and recorded-state predicates
+        entry: /bin/bash tests/repository/run-with-ansible-local-temp.sh python3 -I -B Webmin/tests/test_start_contract.py
+        language: system
+        pass_filenames: false
+        files: ^(?:Webmin/(ansible/(?:start|configure)\.yaml|tests/test_start_contract\.py)|foundation/ansible/correct-webmin\.yaml)$
+
+      - id: webmin-service-resources
+        name: Webmin pre-start memory admission
+        entry: python3 -I -B Webmin/tests/test_service_resources.py
+        language: system
+        pass_filenames: false
+        files: ^(?:Webmin/(scripts/check-service-resources\.py|tests/test_service_resources\.py)|foundation/ansible/prepare\.yaml)$
+
       - id: webmin-proxy-workload
         name: Webmin combined workload receipts and owned cleanup
         entry: python3 -I -B Webmin/tests/test_proxy_workload.py

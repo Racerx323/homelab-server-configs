@@ -1,0 +1,7 @@
+Package: webmin
+Pin: version 2.680
+Pin-Priority: 1001
+
+Package: *
+Pin: origin "download.webmin.com"
+Pin-Priority: -1

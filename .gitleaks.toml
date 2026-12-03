@@ -5,6 +5,8 @@ useDefault = true
 description = "Ignore exact public integrity pins"
 regexTarget = "match"
 regexes = [
+  # SHA-256 of the checked-in Webmin public package-signing keyring.
+  '''5f9124881530f977e9b7c474df44a87fe9ea26bdba32a097886f84009d4ecd1c''',
   # Verified SHA-256 of the nonsecret workload execution authorization receipt.
   '''118bf7dc5cb57e09549dd76c9c92c0487efdc124b145ab4354acdf097a68c9bf''',
   # Verified SHA-256 of the revised nonsecret workload authorization receipt.

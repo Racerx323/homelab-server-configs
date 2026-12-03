@@ -1,6 +1,6 @@
 - name: Preserve adopted watchdog coverage
   ansible.builtin.import_tasks: accept-watchdog.yaml
-- name: Verify the owner Webmin loopback and resource profile
+- name: Verify the selected owner Webmin access and resource profile
   ansible.builtin.import_tasks: '{{ fleet_server_root }}/Webmin/ansible/accept.yaml'
   tags: [webmin-accept]
   when: "'webmin' in foundation.host_components"
@@ -13,7 +13,7 @@
         greeting/QUIT only; no message submitted')
   changed_when: false
   register: fleet_mail_connectivity
-- name: Observe one list-only scan under staged admission
+- name: Run the installer-owned guarded list-only scan exactly once per acceptance
   ansible.builtin.import_tasks: guarded-scan.yaml
 - name: Require meaningful reporting for the actual running kernel
   ansible.builtin.assert:
@@ -23,7 +23,7 @@
       - '''NEEDRESTART-KSTA: '' in fleet_needrestart_report.stdout'
 - name: Retain one grouped non-secret foundation observation on the controller
   ansible.builtin.copy:
-    content: '{{ {''label'': foundation_observation_label | default(''foundation-configured''), ''watchdog_vendor_sha256'':
+    content: '{{ {''host'': ansible_hostname, ''webmin_browser_accepted'': false, ''webmin_boot_id'': fleet_webmin_boot.stdout | default(''''), ''label'': foundation_observation_label | default(''foundation-configured''), ''watchdog_vendor_sha256'':
       fleet_watchdog_vendor.stat.checksum, ''watchdog_manager'': fleet_watchdog_manager.stdout_lines, ''webmin_listeners'':
       fleet_webmin_listeners.stdout_lines | default([]), ''webmin_service'': fleet_webmin_unit.stdout_lines | default([]), ''webmin_cgroup'':
       fleet_webmin_cgroup.stdout | default(''{}'') | from_json, ''memory_available_kib'': (fleet_scan_guard.stdout | from_json).before_observer.host_available_kib, ''needrestart_report'':

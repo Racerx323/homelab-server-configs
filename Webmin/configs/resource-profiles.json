@@ -1,0 +1,12 @@
+{
+  "small-host": {
+    "high": "134217728",
+    "max": "201326592",
+    "swap_max": "0"
+  },
+  "uncapped": {
+    "high": "max",
+    "max": "max",
+    "swap_max": "max"
+  }
+}

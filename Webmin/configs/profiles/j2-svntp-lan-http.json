@@ -1,0 +1,19 @@
+{
+  "port": "10000",
+  "bind": "10.1.0.50",
+  "sockets": "fd36:5aa8:6971:1::50:10000",
+  "ipv6": "1",
+  "ssl": "0",
+  "ssl_redirect": "0",
+  "allow": "10.1.0.0/255.255.252.0 fd36:5aa8:6971:1::/64",
+  "deny": "",
+  "allowusers": "ama",
+  "sudo": "1",
+  "listen": "",
+  "session": "1",
+  "atboot": "1",
+  "localauth": "",
+  "redirect_ssl": "0",
+  "redirect_host": "ntp.local.theama.co",
+  "redirect_port": "10000"
+}

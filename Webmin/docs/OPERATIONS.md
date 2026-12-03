@@ -79,3 +79,36 @@ and host boots. Use the [guard recovery procedure](CADDY_ONBOARDING.md#guard-lif
 for the required ordering: restore and verify the saved loopback service before
 removing its ingress table. A stopped guard service deliberately retains rules.
 Do not flush the ruleset or remove Kuma/Netavark tables to regain Webmin access.
+
+## Selecting memory policy during commissioning
+
+Gather and retain current total-memory facts before publishing Webmin settings.
+The shared owner selector applies limits only at or below 1024 MiB (1 GiB);
+above that threshold it selects the uncapped profile. Never copy a small-host
+limit to another host without this selection. Verify effective settings and
+accounting, then authenticated dashboard/status loading over both address
+families and absence of new OOM/restart events. Keep the [architecture policy](WEBMIN_ARCHITECTURE.md#ram-based-memory-policy)
+and the operation's authorized publication/recovery boundary.
+
+The foundation installer has a separate `browser-accept` finish phase. Startup
+HTTP success leaves browser acceptance pending. Supply the current-run startup
+receipt and explicit confirmations that authenticated dashboard content loaded
+over both families; the finish phase rechecks native health and boot/service
+continuity before writing an accepted receipt. Follow the [commissioning finish
+procedure](../../foundation/docs/NTP-COMMISSIONING.md#finish-authenticated-webmin-acceptance-without-replaying-commissioning).
+Never rerun installation or a successful needrestart scan to obtain that receipt.
+
+## Continuing after browser use
+
+Use `ansible/inspect-installed.yaml` for read-only installed-state admission.
+Compare owner-managed settings, preserve Webmin-generated error handlers and
+unmanaged settings, and record the actual file hash for backup and subsequent
+publication checks. Safe root-owned configuration can retain group `bin`;
+blanket root:root ownership or pristine-file hash requirements are inappropriate.
+The shared configuration helper rejects links, duplicate managed keys and
+unsafe write permissions, and preserves metadata during atomic replacement.
+
+The foundation setup check validates only its directory and optional setup log.
+Unrelated application caches remain untouched. This admission does not establish
+service readiness; native startup and authenticated dashboard acceptance remain
+required before dependent commissioning.

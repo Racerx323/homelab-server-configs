@@ -1,0 +1,15 @@
+- name: Require current total-memory facts before selecting Webmin limits
+  ansible.builtin.assert:
+    that:
+      - ansible_memtotal_mb is defined
+      - ansible_memtotal_mb is number
+      - ansible_memtotal_mb | int > 0
+    fail_msg: Gather current host memory facts; do not infer memory policy from hostname.
+- name: Select Webmin memory limits only for hosts with at most 1 GiB RAM
+  ansible.builtin.set_fact:
+    fleet_webmin_memory: '{{ (lookup("file", fleet_server_root + "/Webmin/configs/resource-profiles.json") | from_json)["small-host" if ansible_memtotal_mb | int <= 1024 else "uncapped"] }}'
+- name: Record observed RAM and selected Webmin memory policy
+  ansible.builtin.debug:
+    msg:
+      total_memory_mib: '{{ ansible_memtotal_mb }}'
+      policy: '{{ fleet_webmin_memory }}'

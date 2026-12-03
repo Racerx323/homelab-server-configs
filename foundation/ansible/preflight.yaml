@@ -1,3 +1,5 @@
+- name: Validate retained Webmin setup state without modifying it
+  ansible.builtin.import_tasks: webmin-setup-state.yaml
 - name: Refuse existing mail or Webmin state in this initial host operation
   ansible.builtin.stat:
     path: '{{ item }}'
@@ -8,13 +10,13 @@
     - /etc/webmin
     - /var/webmin
     - /usr/share/webmin
-    - /tmp/.webmin
     - /etc/pam.d/webmin
     - /etc/cron.d/needrestart_check
     - /usr/local/sbin/needrestart.sh
     - /usr/sbin/policy-rc.d
     - /etc/systemd/system/webmin.service.d
     - /etc/needrestart/conf.d/zzz-fleet-rpi-v8.conf
+    - /usr/local/libexec/fleet/check-webmin-resources.py
   register: fleet_initial_paths
 - name: Require reviewed absent owned paths
   ansible.builtin.assert:
@@ -40,8 +42,14 @@
     checksum_algorithm: sha256
     get_mime: false
   register: fleet_needrestart_vendor
-- name: Preserve the reviewed vendor kernel policy
+- name: Preserve the reviewed existing vendor kernel policy
   ansible.builtin.assert:
     that:
-      - fleet_needrestart_vendor.stat.checksum == foundation.needrestart_vendor_sha256
+      - fleet_needrestart_vendor.stat.isreg
       - not fleet_needrestart_vendor.stat.islnk
+      - fleet_needrestart_vendor.stat.checksum == (foundation.needrestart_vendor_before_sha256 | default(foundation.needrestart_vendor_sha256))
+  when: (foundation.needrestart_vendor_before_sha256 | default(foundation.needrestart_vendor_sha256)) != none
+- name: Require the explicitly admitted fresh-image absence
+  ansible.builtin.assert:
+    that: not fleet_needrestart_vendor.stat.exists
+  when: (foundation.needrestart_vendor_before_sha256 | default(foundation.needrestart_vendor_sha256)) == none

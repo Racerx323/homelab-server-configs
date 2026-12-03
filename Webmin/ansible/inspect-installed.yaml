@@ -1,0 +1,25 @@
+# Read-only continuation admission: compare owner-managed settings, not a
+# reconstructed whole file. Record actual hashes for this operation's backups.
+- name: Require the selected owner access profile
+  ansible.builtin.assert:
+    that:
+      - foundation.webmin_access_profile | default('ssh-loopback') in ['ssh-loopback', 'j2-svntp-lan-http']
+      - foundation.webmin_access_profile | default('ssh-loopback') != 'j2-svntp-lan-http' or ansible_hostname == 'j2-svntp'
+- name: Verify installed Webmin settings and safe metadata without changing them
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/python3
+      - -c
+      - '{{ lookup("file", fleet_server_root + "/Webmin/scripts/configure-miniserv.py", rstrip=false) }}'
+      - --config
+      - '{{ item.path }}'
+      - --policy-json
+      - '{{ lookup("file", fleet_server_root + "/Webmin/configs/profiles/" + item.policy) }}'
+      - --verify
+  loop:
+    - path: /etc/webmin/miniserv.conf
+      policy: '{{ foundation.webmin_access_profile | default("ssh-loopback") }}.json'
+    - path: /etc/webmin/system-status/config
+      policy: system-status-small-host.json
+  changed_when: false
+  register: fleet_webmin_installed_settings

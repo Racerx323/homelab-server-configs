@@ -1,3 +1,23 @@
+- name: Validate retained Webmin setup state before configuration
+  ansible.builtin.import_tasks: webmin-setup-state.yaml
+- name: Read the admitted post-install vendor needrestart policy
+  ansible.builtin.stat:
+    path: /etc/needrestart/conf.d/rpi-kernel.conf
+    follow: false
+    checksum_algorithm: sha256
+    get_mime: false
+  register: fleet_installed_needrestart_vendor
+- name: Verify the package-resolved vendor file when one is expected
+  ansible.builtin.assert:
+    that:
+      - fleet_installed_needrestart_vendor.stat.isreg
+      - not fleet_installed_needrestart_vendor.stat.islnk
+      - fleet_installed_needrestart_vendor.stat.checksum == foundation.needrestart_vendor_sha256
+  when: foundation.needrestart_vendor_sha256 != none
+- name: Verify explicitly selected vendor-file absence
+  ansible.builtin.assert:
+    that: not fleet_installed_needrestart_vendor.stat.exists
+  when: foundation.needrestart_vendor_sha256 == none
 - name: Validate the selected v8 list-mode Perl configuration
   ansible.builtin.command:
     argv:
@@ -19,12 +39,18 @@
     owner: root
     group: root
     mode: '0644'
-- name: Disable the unnecessary incoming SMTP daemon
+- name: Discover whether the optional incoming SMTP daemon is installed
+  ansible.builtin.command:
+    argv: [systemctl, show, msmtpd.service, '--property=LoadState', '--value']
+  changed_when: false
+  register: fleet_msmtpd_load
+- name: Disable the unnecessary incoming SMTP daemon when installed
   ansible.builtin.systemd_service:
     name: msmtpd.service
     state: stopped
     enabled: false
     daemon_reload: true
+  when: fleet_msmtpd_load.stdout | trim != 'not-found'
 - name: Check the real sendmail-compatible frontend
   ansible.builtin.command:
     argv:
@@ -39,17 +65,40 @@
 - name: Resolve the default mail route without sending or authenticating
   ansible.builtin.command:
     argv:
+      - /usr/bin/timeout
+      - --signal=TERM
+      - --kill-after=2s
+      - 10s
       - /usr/bin/msmtp
       - --file=/etc/msmtprc
       - --account=default
       - --pretend
       - notify@mailrise.xyz
+    # Nonempty input makes Ansible create and close a pipe instead of inheriting
+    # the SSH terminal. An empty string does not establish EOF in run_command.
+    stdin: "\n"
+    stdin_add_newline: false
   changed_when: false
+  failed_when: false
   no_log: true
   register: fleet_mail_route
+- name: Retain bounded mail-route observations before acceptance
+  ansible.builtin.copy:
+    content: >-
+      {{ {'exit_code': fleet_mail_route.rc | default(none),
+          'host_matches': 'host = mailrise.local.theama.co' in (fleet_mail_route.stdout | default('')),
+          'port_matches': 'port = 8025' in (fleet_mail_route.stdout | default('')),
+          'auth_disabled': 'auth = none' in (fleet_mail_route.stdout | default('')),
+          'tls_disabled': 'tls = off' in (fleet_mail_route.stdout | default('')),
+          'messages_sent': false} | to_nice_json }}
+    dest: '{{ operation_evidence_directory }}/mail-route-{{ foundation_observation_label | default("foundation-configured") }}.json'
+    mode: '0600'
+  delegate_to: localhost
+  become: false
 - name: Require the desired Mailrise endpoint and non-authenticated LAN policy
   ansible.builtin.assert:
     that:
+      - fleet_mail_route.rc == 0
       - '''host = mailrise.local.theama.co'' in fleet_mail_route.stdout'
       - '''port = 8025'' in fleet_mail_route.stdout'
       - '''auth = none'' in fleet_mail_route.stdout'
@@ -74,9 +123,11 @@
       - fleet_owned_policy.stat.mode == '0755'
       - fleet_owned_policy.stat.checksum == (lookup('ansible.builtin.file', fleet_server_root + '/foundation/templates/deny-package-starts',
         rstrip=false) | hash('sha256'))
+  when: fleet_owned_policy.stat.exists
 - name: Restore ordinary package-start policy after package/configuration success
   ansible.builtin.file:
     path: /usr/sbin/policy-rc.d
     state: absent
+  when: fleet_owned_policy.stat.exists
 - name: Verify the running foundation and unchanged watchdog
   ansible.builtin.import_tasks: accept.yaml

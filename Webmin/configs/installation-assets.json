@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "status": "qualified package candidate; not installed",
+  "package": "webmin",
+  "version": "2.680",
+  "architecture": "all",
+  "size": 25644814,
+  "sha256": "2078823747e8951e69cdf4979d30557218d7fc98d975e941101c952d6678bd62",
+  "url": "https://download.webmin.com/download/newkey/repository/pool/contrib/w/webmin/webmin_2.680_all.deb",
+  "repository": "https://download.webmin.com/download/newkey/repository",
+  "distribution": "stable",
+  "component": "contrib",
+  "signing_fingerprint": "7D1AE915F3DCFADA344A4FCB2D223B918916F2A2",
+  "key_url": "https://download.webmin.com/developers-key.asc",
+  "keyring_sha256": "5f9124881530f977e9b7c474df44a87fe9ea26bdba32a097886f84009d4ecd1c",
+  "signed_index_sha256": "699182519ba2fca1a4b26ae788e469f3d0dffbf4a1a820b8891cd7197c528b02",
+  "packages_sha256": "6ee92c65cfab8553b5b41864ce27cdc9a336adcf1ff3c46c06a4af72e3048647",
+  "dependencies": "Resolve against admitted Trixie signed metadata and exact installed state; retain simulation, version/hash closure and scripts before installation."
+}

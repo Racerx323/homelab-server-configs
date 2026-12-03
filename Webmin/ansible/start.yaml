@@ -1,0 +1,41 @@
+- name: Load the published unit before inspecting its start state
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+- name: Observe native start state without assuming a retained failed unit
+  ansible.builtin.command:
+    argv: [systemctl, show, webmin.service, '--property=LoadState,ActiveState,NRestarts']
+  changed_when: false
+  register: fleet_webmin_before_start
+  failed_when: false
+- name: Retain the observed native start state before assertions or reset
+  ansible.builtin.copy:
+    content: '{{ fleet_webmin_before_start | to_nice_json }}'
+    dest: '{{ operation_evidence_directory }}/webmin-before-start.json'
+    mode: '0600'
+  delegate_to: localhost
+  become: false
+- name: Require an installed stopped unit and readable restart accounting
+  ansible.builtin.assert:
+    that:
+      - fleet_webmin_before_start.rc == 0
+      - "'LoadState=loaded' in fleet_webmin_before_start.stdout_lines"
+      - "'ActiveState=inactive' in fleet_webmin_before_start.stdout_lines or 'ActiveState=failed' in fleet_webmin_before_start.stdout_lines"
+      - fleet_webmin_before_start.stdout is search('(?m)^NRestarts=[0-9]+$')
+- name: Clear recorded failure counters only when they exist
+  ansible.builtin.command:
+    argv: [systemctl, reset-failed, webmin.service]
+  when: "'ActiveState=failed' in fleet_webmin_before_start.stdout_lines or 'NRestarts=0' not in fleet_webmin_before_start.stdout_lines"
+  changed_when: true
+- name: Permit the already configured Webmin service
+  ansible.builtin.copy:
+    dest: /etc/webmin/.installation-accepted
+    content: 'Owner access profile configured; retain the persistent first-start guard. '
+    owner: root
+    group: root
+    mode: '0600'
+- name: Start the source-restricted Webmin administration service
+  ansible.builtin.systemd_service:
+    name: webmin.service
+    state: started
+    enabled: true
+    daemon_reload: true

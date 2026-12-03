@@ -1,3 +1,28 @@
+- name: Require an owner-defined Webmin access profile
+  ansible.builtin.assert:
+    that:
+      - foundation.webmin_access_profile | default('ssh-loopback') in ['ssh-loopback', 'j2-svntp-lan-http']
+      - foundation.webmin_access_profile | default('ssh-loopback') != 'j2-svntp-lan-http' or ansible_hostname == 'j2-svntp'
+- name: Observe the native miniserv IPv6 module prerequisite before configuration
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/perl
+      - -MSocket6
+      - -e
+      - 'print "Socket6=$Socket6::VERSION\n";'
+  changed_when: false
+  failed_when: false
+  register: fleet_webmin_socket6
+- name: Report the native IPv6 prerequisite result before acceptance
+  ansible.builtin.debug:
+    msg:
+      exit_code: '{{ fleet_webmin_socket6.rc }}'
+      stdout: '{{ fleet_webmin_socket6.stdout }}'
+      stderr: '{{ fleet_webmin_socket6.stderr }}'
+- name: Require loadable Socket6 before changing configuration or permitting startup
+  ansible.builtin.assert:
+    that: fleet_webmin_socket6.rc == 0
+    fail_msg: Resolve the signed libsocket6-perl prerequisite; do not retry startup or drop IPv6.
 - name: Install the owner Webmin configuration helper
   ansible.builtin.copy:
     src: '{{ fleet_server_root }}/Webmin/scripts/configure-miniserv.py'
@@ -5,9 +30,9 @@
     owner: root
     group: root
     mode: '0600'
-- name: Stage the selected Webmin SSH-only profile
+- name: Stage the selected owner Webmin access profile
   ansible.builtin.copy:
-    src: '{{ fleet_server_root }}/Webmin/configs/profiles/ssh-loopback.json'
+    src: "{{ fleet_server_root }}/Webmin/configs/profiles/{{ foundation.webmin_access_profile | default('ssh-loopback') }}.json"
     dest: '{{ foundation.work_directory }}/webmin-policy.json'
     owner: root
     group: root
@@ -45,6 +70,8 @@
     owner: root
     group: root
     mode: '0600'
+- name: Publish the selected resource policy before allowing startup
+  ansible.builtin.import_tasks: resource-guard.yaml
 - name: Verify the native Webmin unit definition
   ansible.builtin.command:
     argv:
@@ -52,16 +79,5 @@
       - verify
       - webmin.service
   changed_when: false
-- name: Permit the already configured Webmin service
-  ansible.builtin.copy:
-    dest: /etc/webmin/.installation-accepted
-    content: 'Loopback profile configured; retain the persistent first-start guard. '
-    owner: root
-    group: root
-    mode: '0600'
-- name: Start the source-restricted Webmin administration service
-  ansible.builtin.systemd_service:
-    name: webmin.service
-    state: started
-    enabled: true
-    daemon_reload: true
+- name: Use the shared native start transition
+  ansible.builtin.import_tasks: start.yaml

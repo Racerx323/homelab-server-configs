@@ -50,9 +50,9 @@
       - "'MainPID=0' in fleet_installed_webmin.stdout_lines"
       - "'ActiveState=inactive' in fleet_installed_webmin.stdout_lines or 'ActiveState=failed' in fleet_installed_webmin.stdout_lines"
       - "'UnitFileState=disabled' in fleet_installed_webmin.stdout_lines"
-      - "'MemoryHigh=134217728' in fleet_installed_webmin.stdout_lines"
-      - "'MemoryMax=201326592' in fleet_installed_webmin.stdout_lines"
-      - "'MemorySwapMax=0' in fleet_installed_webmin.stdout_lines"
+      - ('MemoryHigh=' + continuation.webmin_baseline_limits.high) in fleet_installed_webmin.stdout_lines
+      - ('MemoryMax=' + continuation.webmin_baseline_limits.max) in fleet_installed_webmin.stdout_lines
+      - ('MemorySwapMax=' + continuation.webmin_baseline_limits.swap_max) in fleet_installed_webmin.stdout_lines
       - "'KillMode=control-group' in fleet_installed_webmin.stdout_lines"
       - "'OOMPolicy=stop' in fleet_installed_webmin.stdout_lines"
   when: "'webmin' in foundation.host_components"
@@ -131,3 +131,7 @@
     mode: '0600'
   delegate_to: localhost
   become: false
+
+- name: Verify Webmin-managed continuation settings without whole-file hash pinning
+  ansible.builtin.import_tasks: '{{ fleet_server_root }}/Webmin/ansible/inspect-installed.yaml'
+  when: "'webmin' in foundation.host_components"

@@ -2,19 +2,27 @@
   ansible.builtin.import_tasks: '{{ fleet_server_root }}/foundation/ansible/install-scan-guard.yaml'
 - name: Install the owner notification producer after foundation acceptance
   ansible.builtin.copy:
-    src: '{{ fleet_server_root }}/Needrestart/scripts/needrestart.sh'
+    content: |
+      {{ lookup('ansible.builtin.pipe', '/usr/bin/python3 ' + ((fleet_server_root + '/Needrestart/scripts/render-mailrise-reporter.py') | quote)) }}
+    validate: /bin/bash -n %s
     dest: /usr/local/sbin/needrestart.sh
     owner: root
     group: root
     mode: '0755'
 - name: Enable the owner daily schedule with a bounded scan scope
   ansible.builtin.copy:
-    content: '{{ lookup(''ansible.builtin.file'', fleet_server_root + ''/Needrestart/scripts/needrestart_check'',
-      rstrip=false) | replace(''/usr/local/sbin/needrestart.sh 2>&1'', ''/usr/bin/timeout --signal=TERM --kill-after=5s 470s /usr/bin/python3 -I -B /usr/local/libexec/fleet/observe-needrestart.py --guard --producer 2>&1'') }}'
+    content: >-
+      {{ lookup('ansible.builtin.file', fleet_server_root + '/Needrestart/scripts/needrestart_check', rstrip=false)
+         | replace('/usr/local/sbin/needrestart.sh 2>&1', scheduled_command + ' 2>&1') }}
     dest: /etc/cron.d/needrestart_check
     owner: root
     group: root
     mode: '0644'
+  vars:
+    guarded_scan: /usr/bin/timeout --signal=TERM --kill-after=5s 470s /usr/bin/python3 -I -B /usr/local/libexec/fleet/observe-needrestart.py --guard --producer
+    scheduled_command: >-
+      {{ "/bin/sh -c '" + guarded_scan + " && /usr/bin/python3 -I -B /usr/local/libexec/ntp-maintenance-success.py reporting'"
+         if (ntp_record_reporting_success | default(false) | bool) else guarded_scan }}
 - name: Require the existing cron daemon to remain active
   ansible.builtin.command:
     argv:

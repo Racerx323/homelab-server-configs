@@ -1,0 +1,24 @@
+---
+- name: Run one explicit fresh NTP host foundation phase
+  hosts: ntp_replacement
+  become: true
+  gather_facts: true
+  serial: 1
+  any_errors_fatal: true
+  pre_tasks:
+    - name: Require the declared host and supported phase
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ansible_hostname == 'j2-svntp'
+          - ansible_architecture == 'aarch64'
+          - ansible_distribution_major_version == '13'
+          - foundation_phase in ['preflight', 'prepare', 'configure', 'accept', 'browser-accept', 'contain']
+          - foundation.webmin_access_profile == 'j2-svntp-lan-http'
+          - foundation.host_components == ['webmin', 'mail', 'needrestart']
+          - foundation.timezone == 'America/Chicago'
+          - memory_controller.expected_kernel == ansible_kernel
+          - ansible_kernel is search('-v8$')
+  tasks:
+    - name: Use the owning foundation phase without installing another application
+      ansible.builtin.include_tasks: '{{ foundation_phase }}.yaml'
