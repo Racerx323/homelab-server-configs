@@ -1,0 +1,17 @@
+---
+functions:
+  - ntp
+
+components:
+  - ntpsec
+  - gpsd
+  - webmin
+  - msmtp
+  - munin-node
+  - needrestart
+  - watchdog
+
+time_service:
+  role: independent_ntp_node
+  unit: timeservice.service
+  owns_virtual_ip: false

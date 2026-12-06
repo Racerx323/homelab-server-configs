@@ -21,10 +21,12 @@ inventory/
     │   ├── dns.yaml
     │   ├── inventory_automation.yaml
     │   ├── monitoring_hosts.yaml
+    │   ├── ntp_servers.yaml
     │   ├── notification_hosts.yaml
     │   └── reverse_proxy.yaml
     ├── hosts/
     │   ├── j2-svpi4mf.yaml
+    │   ├── j2-svntp.yaml
     │   ├── j2-svntp1.yaml
     │   ├── pihole0.yaml
     │   ├── pihole00.yaml
@@ -152,9 +154,39 @@ by storage type and does not trigger deployment. Unknown hosts remain unselected
 until their hardware is verified. Runtime hashes, backups and boot IDs belong
 in private operation records, not inventory.
 
+## NTP fleet records
+
+The existing `ntp_servers` group owns the common component list. Use
+[j2-svntp](prod/hosts/j2-svntp.yaml) for ntp.local.theama.co and
+[j2-svntp1](prod/hosts/j2-svntp1.yaml) for ntp1.local.theama.co. The manual
+redirect and DC PASS antenna power are currently on the peer. These records
+describe fleet membership; production acceptance is tracked in the
+[NTP ledger](../../homelab-ntp/ntpsec/docs/PRODUCTION-READINESS.md#phase-4-work-ledger).
+
+Model, kernel, mounts and management addresses were compared with the
+[replacement entry](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-ntp-observation-20261206-v1/run/master-entry.out)
+and the [peer entry](/home/aaron/code/.local-evidence/homelab-ntp/current/obs09-observation-20261109-v1-run/entry.json).
+Media, HAT revisions and antenna roles use operator and commissioning
+records. The [December 6 inspection](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-inventory-dns-client-20261206-v1/outcome.md) binds both hosts' online core counts and running firmware to their
+Ethernet identities and switch ports. Port draw is a dated measurement.
+Aaron confirmed both hosts use the original [Raspberry Pi PoE HAT](https://www.raspberrypi.com/products/poe-hat/) and reports that it is no longer available. The [manufacturer’s product brief](../../homelab-ntp/ntpsec/docs/Raspberry-Pi-PoE_HAT-Product-Brief.pdf)
+specifies IEEE 802.3af-2003, a Class 2 device, 37–57 V DC input and 5 V DC
+at 2.5 A output. UniFi reported Class 3 on both ports on December 6.
+Aaron identifies ports 1 and 3 as PoE+ and the installed HATs as PoE. Neither HAT has a revision identifier. Model and port capability suffice for inventory. On December 6, Aaron
+reported that the UniFi Network console showed allocated power varying from
+1.8 to 5.9 W. The API capture recorded instantaneous draw for each port and
+did not expose an allocation field. The GUI shows the recorded class. A separate allocation measurement is unnecessary for inventory.
+Aaron matched each GNSS board to its host-specific datasheet. Both list a
+u-blox M8 receiver and a Micro Crystal RV-3028-C7 real-time clock.
+
+| Service and host | Installed PCB revision | Manufacturer's datasheet |
+| --- | --- | --- |
+| ntp (j2-svntp, .50) | 6.4 | [Revision 6.3, January 2025](../../homelab-ntp/ntpsec/docs/Uputronics_Raspberry_Pi_GPS_RTC_Board_Datasheet_ntp.pdf) |
+| ntp1 (j2-svntp1, .51) | 5.9 | [Revision 2.2, December 2020](../../homelab-ntp/ntpsec/docs/Uputronics%20Raspberry%20Pi%20GPS%20RTC%20Board%20Datasheet-ntp1.pdf) |
+
 ## Munin profile selection
 
-`prod/hosts/j2-svntp1.yaml` explicitly selects the monitoring owner's `ntp`
+Both NTP host records explicitly select the monitoring owner's `ntp`
 profile and both address families. This is desired configuration, not an accepted
 installation by itself. `deployment_status: selected_not_deployed` requires a separate
 approved node operation. `installed_contained_not_accepted` records retained

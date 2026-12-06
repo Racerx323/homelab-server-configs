@@ -1,0 +1,64 @@
+---
+display_name: Replacement NTP server
+
+functions:
+  - ntp
+
+monitoring:
+  enabled: true
+  role: node
+  profile: ntp
+  configuration_authority: homelab-monitoring-observability/Munin
+  deployment_status: node_runtime_accepted
+  master_fqdn: svmf.local.theama.co
+  intended_address_families:
+    - ipv4
+    - ipv6
+
+management:
+  permanent_ula: "fd36:5aa8:6971:1::50"
+  address_authority: homelab-network
+
+hardware:
+  platform: raspberry_pi_4b
+  board_revision: "1.4"
+  architecture: arm64
+  online_cpu_cores: 4
+  memory_mib: 8192
+  power:
+    poe_hat: Raspberry Pi PoE HAT
+    observed_switch_port: P-D1-SW8LPOE port 1
+    switch_port_capability: PoE+
+    observed_poe_class: 3
+    port_observed_on: "2026-12-06"
+  gnss:
+    model: Uputronics Raspberry Pi GPS+RTC
+    pcb_revision: "6.4"
+    receiver_family: u-blox M8
+    rtc: rv3028
+    splitter_port: dc_block
+    antenna_power: false
+    serial: /dev/serial0
+    pps: /dev/pps0
+
+storage:
+  root:
+    medium: microsd
+    raw_capacity_gb: 128
+    card_model: SanDisk High Endurance
+    filesystem: ext4
+  boot:
+    mount: /boot/firmware
+    filesystem: vfat
+
+os:
+  distribution: Raspberry Pi OS Lite
+  release: trixie
+  running_eeprom_revision: "c2f8c388c4ee37ad709ace403467d163e8dd91ce"
+  running_videocore_revision: "a86983925695a7e63166327d7c002d64040ed31d"
+  firmware_observed_on: "2026-12-06"
+  observed_kernel: 6.18.65+rpt-rpi-v8
+  kernel_observed_on: "2026-12-06"
+
+ntp_network:
+  manual_ipv4_redirect_role: available
