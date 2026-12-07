@@ -33,13 +33,14 @@
     },
     {
       "id": "W-004",
-      "state": "In progress",
+      "state": "Deferred",
       "issue": "Agreed-profile target resource and duration acceptance",
-      "closure": "Resolve transition, review existing launcher/control compatibility, qualify changed behavior only, then freeze and separately approve one actual-target trial",
+      "closure": "Identify a concrete production task and the decision its measurement would support, then define applicable acceptance criteria.",
       "evidence": "No substitute-fixture capacity gate; preserve two workers and existing phase/stop limits.",
       "procedure_reassessment": "The first controller failed to resolve Ansible under systemd. The revised controller reached the first replacement Job, which rolled back at the 840-second soft limit in deletion-closure verification. Both failures exposed differences between local qualification and the actual service or database path. Use the bound absolute executable, existing batched closure checks and elapsed phase markers in worker output. Retain worker output for this Job on failure. Keep existing transaction, limits, independent stop and cleanup. Subsequent import verification, exports, ten audits on two workers and actual backup overlap still require target evidence.",
       "baseline_2026_12_07": "Read-only inspection: 17 artifact hashes matched, five services active, 872 GiB free storage, 6436 MiB available memory and zero swap use. Protection timer active; next scheduled start December 8 at 03:20 CST. Original retained dataset and ownership file hashes matched the terminal tag. All 3518 UUIDs, controlled fields and seven content-type bindings matched; three original Job registrations disabled. No additional inbound foreign keys or hits in the checked generic UUID object_id columns outside change history. Replacement must still revalidate full ownership and deletion closure in its transaction.",
-      "next_action": "Publish qualified phase diagnostics and review CI, then seal the trial for exact approval. Aaron confirmed a quiet attended December 7 14:00–18:00 CST window; admission by 14:40. If missed, obtain a fresh window. No capacity fixture or timeout increase."
+      "trial_2026_12_07": "Bundle 3a93cd605f8bd52d2cbc3f859204adf24c0ebad98b5b281ff170242feba5409c started once at 14:00 CST. Admission and idle baseline completed. Worker elapsed seconds: lock_owned 0.005, verify_owned 0.826, delete_owned 63.150, create_new 499.964. SoftTimeLimitExceeded during creation before commit. All 3518 retained UUIDs and checked fields matched the pretrial readback. One owned Job terminal and absent on workers, all three registrations disabled, five services and protection timer active. Verified transient credential and Job-file cleanup, controller runtime removal and temporary unit unlink. No repeat import, exports, audits or backup reached.",
+      "next_action": "Archive the failed operation. Aaron deferred further workload testing because no concrete production task has been identified. Workload acceptance remains open."
     },
     {
       "id": "W-005",
