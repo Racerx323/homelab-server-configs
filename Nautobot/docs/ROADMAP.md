@@ -2,34 +2,15 @@
 
 ## Current next action
 
-Review and publish the locally validated test-necessity follow-up (W-031)
-before preparing another workload trial. The preceding
-simplification is published. Hard-coded evidence input paths are removed, retained-fixture
-closure checks are model-batched, and broad local validation triggers are narrowed.
-The existing small native correctness suite passed; this does not establish target
-runtime or capacity. The operation remains clean and disabled.
+Prepare the stage-5 mixed workload trial. W-031 was published at `502b086`.
+The December 7 read-only baseline matched the original ownership receipt for
+all 3,518 retained objects. Aaron confirmed a quiet attended window on
+December 7, 14:00–18:00 CST, with admission due by 14:40. Publish and verify
+the replacement-phase diagnostics before sealing the exact trial request.
+The operation slot is inactive. Target import duration and concurrent backup
+coverage remain open. See [W-004](../manifests/workload-review.json).
 
-Schema cleanup removes duplicated operation branches and retired pre-data trials.
-Current stage contracts retain authorization and recovery checks; boot continuity
-is bound at admission. See W-030 in the work ledger for qualification and limits.
-
-No new permanent controller input store is required. The mistakenly created
-`.local-state/nautobot` copy has been removed after verifying unchanged originals.
-Bootstrap identity and image-retry records belong to completed stages. Fixture
-ownership is needed only to safely replace/dispose retained test data; restore
-references validate recovery and are already embedded in recurring snapshots with
-accepted hashes. They are not additional runtime installation prerequisites.
-
-For any future replacement, verify the exact original ownership receipt against
-the archived hash during preparation. Do not adopt objects by name or invent a
-replacement receipt. Future restore preparation selects its accepted snapshot and
-reference provenance through the established recovery procedure. No host contact,
-new trial, capacity fixture, timeout increase or publication occurred in this work.
-
-The [work ledger](../manifests/workload-review.json) records the changes, existing
-tests and remaining limits. Historical evidence is preserved; a private evidence
-path is not a mandatory future input location. Current target health and private
-input availability were not refreshed by this repository-only work.
+December’s monthly restore requires separate snapshot selection and approval.
 
 ## Accepted scope and remaining gates
 

@@ -6,6 +6,8 @@ import hashlib
 import ipaddress
 import json
 import re
+import sys
+import time
 
 
 def canonical(value):
@@ -181,11 +183,26 @@ def replace(dataset, store, replacement):
     require(set(replacement) == {'dataset', 'ownership'}, 'replacement_shape')
     old, receipt = replacement['dataset'], replacement['ownership']
     require(old != dataset, 'replacement_unchanged')
+    started = time.monotonic()
+
+    def mark(phase):
+        # Worker output survives transaction rollback and a hard Job timeout.
+        print(f'workload_replacement phase={phase} elapsed_s={time.monotonic() - started:.3f}',
+              file=sys.stderr, flush=True)
+
     with store.transaction(True):
-        store.lock_owned(plan(old), receipt)
+        mark('lock_owned')
+        nodes = plan(old)
+        store.lock_owned(nodes, receipt)
+        mark('verify_owned')
         apply(old, store, receipt=receipt)
-        store.delete_owned(plan(old), receipt)
-        return apply(dataset, store, write=True)
+        mark('delete_owned')
+        store.delete_owned(nodes, receipt)
+        mark('create_new')
+        result = apply(dataset, store, write=True)
+        mark('commit')
+    mark('committed')
+    return result
 
 
 class DjangoStore:
