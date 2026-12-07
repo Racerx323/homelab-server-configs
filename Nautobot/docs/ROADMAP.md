@@ -2,13 +2,11 @@
 
 ## Current next action
 
-Prepare the stage-5 mixed workload trial. W-031 was published at `502b086`.
-The December 7 read-only baseline matched the original ownership receipt for
-all 3,518 retained objects. Aaron confirmed a quiet attended window on
-December 7, 14:00–18:00 CST, with admission due by 14:40. Publish and verify
-the replacement-phase diagnostics before sealing the exact trial request.
-The operation slot is inactive. Target import duration and concurrent backup
-coverage remain open. See [W-004](../manifests/workload-review.json).
+The December 7 mixed workload trial failed in the first replacement import.
+All 3,518 retained objects matched the pretrial readback after rollback.
+The [terminal archive](../HISTORY.md#december-7-mixed-workload-trial) records the failed trial. Workload acceptance is open. Aaron has
+identified no concrete production task yet. Defer further workload trials
+until a real task defines what needs measuring. See [W-004](../manifests/workload-review.json).
 
 December’s monthly restore requires separate snapshot selection and approval.
 
@@ -34,7 +32,7 @@ later accepted sections supersede them only within their stated scope.
 | Nightly schedule | Installed November 4; first-cycle acceptance recorded November 9. Calendar 03:20 and freshness check 04:05 America/Chicago; latest start 03:22. Nightly full integrity selected. | Preserve schedule, start cutoff, finite notification retries and recovery controls. No first-cycle wait remains. |
 | Logical-reference promotion | November 10 scheduled snapshot/reference pair accepted and archived; acceptance recorded November 10 CST (November 11 UTC). | Preserve independently captured reference and provenance for each selected restore pair. |
 | Monthly restore | November 24 isolated restore of the accepted November 10 pair passed and is archived. | Next monthly restore is due in December; select a new accepted pair and authorize separately. No monthly timer is installed. |
-| Agreed mixed workload | November 25 trial failed in retained-fixture replacement before new-profile creation. Rollback/readback passed. | Full intended workload and backup overlap remain unaccepted. Repair the data path before another trial. |
+| Production workload | Open. The December 7 synthetic trial stopped during setup. | Defer testing until a concrete production task is identified. |
 | Caddy and seven-day pilot | Stage-6 onboarding and a defined seven-day stable-pilot acceptance interval are not recorded as accepted. | Use Caddy's owner-controlled procedure after stage-5 readiness review. Backup uptime alone does not establish the pilot. |
 | Authority migration and Semaphore | Not accepted. | Exact data-domain reconciliation, explicit ownership cutover and required soak remain gates. |
 

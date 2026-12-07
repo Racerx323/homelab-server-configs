@@ -4,6 +4,14 @@ This file is the concise terminal-operation index for the Nautobot deployment.
 Raw evidence remains outside Git. Annotated tags preserve each terminal
 operation definition and its sanitized evidence manifest.
 
+## December 7 mixed-workload trial
+
+The first replacement import timed out during creation and rolled back. All
+3,518 retained objects matched the pretrial readback. Workload acceptance is
+open pending a concrete production task. Annotated tag
+`nautobot-mixed-workload-v2-failed` preserves the executed definition,
+bundle manifest and terminal evidence hashes under `Nautobot/terminal/workload`.
+
 ## Published mixed-workload failure
 
 `nautobot-mixed-workload-v1`: November 25 live admission passed; the first
