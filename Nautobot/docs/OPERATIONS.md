@@ -133,7 +133,7 @@ operation authority; repository preparation alone grants no such access.
 Routine operation and the next workload stage:
 
 - [Workload and persistence](#workload-and-persistence-qualification)
-- [Monthly restore](#monthly-restore-contract)
+- [On-demand isolated restore](#on-demand-isolated-restore)
 - [Recurring supervision](#node-local-recurring-supervision)
 - [Schedule and readback](#schedule-enablement-preparation-and-acceptance)
 - [Credentials and rotation](#recurring-credential-provisioning)
@@ -381,6 +381,16 @@ owns the sequence and acceptance criteria. The default historical workload contr
 `manifests/workload-test.yaml`; the agreed profile is generated with `--pilot`.
 Progress and qualification results are recorded in
 [ROADMAP.md](ROADMAP.md). This procedure is not a live authorization.
+
+### Repository inventory import
+
+Use a pinned inventory revision. Enumerate each environment’s host membership,
+combine group memberships by host key and compare the management FQDN and
+declared group and host facts. Review conflicting or missing facts before
+mapping them. Read back matching Devices and VMs and applicable role, status,
+location and type choices. Record approved mappings and unresolved fields.
+Use the scoped import, repeat and export criteria in the deployment plan.
+The synthetic procedure below applies only to its named dataset.
 
 ### Pilot workload profile and seven-day observation
 
@@ -1158,8 +1168,7 @@ reviewer acceptance remains separate from an exit-zero process result.
 
 This is the implementation and qualification contract for recurring protection,
 not an installed schedule or executable operation. The master plan owns nightly
-backup, 7 daily/5 weekly/12 monthly retention, weekly integrity and monthly isolated
-restore requirements. Nautobot owns scheduling and database/media consistency;
+backup, 7 daily/5 weekly/12 monthly retention, integrity checks and isolated restore acceptance. Nautobot owns scheduling and database/media consistency;
 Restic owns shared repository primitives. Keep deployment, credential provisioning,
 backup/check/restore execution and retention deletion explicitly scoped.
 
@@ -1255,7 +1264,7 @@ snapshot records; prune removes unreferenced data and is a separate authorizatio
 Neither belongs implicitly in a backup or integrity job. Re-evaluate selection under
 exclusive maintenance immediately before an authorized retention action.
 
-Monthly restore selects a full snapshot ID from a verified recurring-backup receipt,
+An on-demand restore selects a full snapshot ID from a verified recurring-backup receipt,
 checks repository and capture provenance, and runs the existing isolated restore
 boundary with fresh staging and independent cleanup. Do not use `latest`, auto-enable
 workers/schedulers, migrate the restored database or overwrite production. Define
@@ -1479,10 +1488,9 @@ contracts; the canary's file comparison alone cannot establish application recov
 Preparation does not authorize target contact, downloads, secret resolution,
 containers, writer pauses or a restore.
 
-#### Monthly restore contract
+#### On-demand isolated restore
 
-Plan one isolated full restore per calendar month using this procedure. Once the
-current operation is archived, select the newest accepted recurring snapshot
+Use this procedure when an isolated restore is requested. Select the newest accepted recurring snapshot
 available at planning time and freeze its full ID, repository identity, capture
 hashes, full-integrity receipt and independent logical reference. Never resolve
 `latest` during execution. If the recurring snapshot lacks a contemporaneous logical
@@ -1502,8 +1510,7 @@ production identities. The initial pilot remains directory-only media.
 Retain fetched payloads, extracted files and failure evidence until separately
 approved disposal. Acceptance must account for isolated containers/volumes, guard
 and credential cleanup; failure or interrupted supervision cannot imply cleanup.
-Record the month's exact snapshot and outcome, including a missed month. This
-contract installs no monthly timer and creates no second pending operation.
+Record the exact snapshot and outcome of each approved drill.
 
 Recurring capture supports an independent logical reference when
 `binding.logical_reference: true`; absence or `false` preserves the earlier format.
@@ -1557,7 +1564,7 @@ the entire prepare/pause/resume interval within 450 seconds. Failed setup retain
 its evidence; failed capture leaves independent recovery available. Never disable
 the accepted schedule or automatically delete trial payloads. After trial acceptance
 and archival, separately prepare durable promotion and qualify a newly captured
-snapshot/reference pair before monthly restore approval.
+snapshot/reference pair before isolated restore approval.
 
 Use the schedule bundle's `promotion` mode for the durable logical-reference update.
 Freeze it with `--previous-runtime` pointing to the original accepted installation
@@ -1580,7 +1587,7 @@ cycle. After the first native cycle, apply the recurring readback checks plus th
 standalone reference/specification/dump binding and recovered versions-section
 binding. Verify upload/full integrity and that successful-only disposal retained
 the reference and receipts. Keep the operation pending until these checks pass;
-archive it before preparing monthly restore. Never manufacture a reference for an
+archive it before preparing a requested isolated restore. Never manufacture a reference for an
 older snapshot or run another capture merely to obtain a clean receipt.
 
 Retain protected `logical-before.json`, `logical-reference.json` and
@@ -1592,7 +1599,7 @@ successful payload disposal, the implementation verifies that the separately
 retained reference matches those captured bytes. Missing or changed references
 leave all payload files intact. Disposal never removes the reference or receipts.
 
-For monthly restore approval, bind the standalone reference hash, logical-capture
+For isolated restore approval, bind the standalone reference hash, logical-capture
 receipt, capture specification and both capture/upload receipts to the selected
 snapshot. Verify the full chain and the recovered versions section before using
 the reference with `restore_node.py`. A local database comparison or successful
@@ -3811,9 +3818,8 @@ or treat their combination as acceptance of a scheduled cycle.
 The initial scope retains the shared producer's full integrity check after every
 nightly upload. It includes directory-only media, successful-payload-only disposal,
 freshness observation and the existing Apprise destination. Remote snapshot deletion,
-prune, older-payload disposal, populated media and monthly restore remain separate
-operations. This limited scope does not complete stage 5 or waive the plan's monthly
-restore requirement. A failed nightly run is not a successful weekly integrity check.
+prune, older-payload disposal, populated media and on-demand restore remain separate
+operations. Full stage 5 acceptance remains open. A failed nightly run is not a successful weekly integrity check.
 
 Refresh the bounded baseline without secret values or SMART requests: accepted
 artifacts/packages, credential metadata, service health/identity, namespace media,

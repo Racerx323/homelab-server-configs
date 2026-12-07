@@ -2,13 +2,14 @@
 
 ## Current next action
 
-The December 7 mixed workload trial failed in the first replacement import.
-All 3,518 retained objects matched the pretrial readback after rollback.
-The [terminal archive](../HISTORY.md#december-7-mixed-workload-trial) records the failed trial. Workload acceptance is open. Aaron has
-identified no concrete production task yet. Defer further workload trials
-until a real task defines what needs measuring. See [W-004](../manifests/workload-review.json).
+Prepare a stage-5 import of the [repository inventory](../../inventory/README.md).
+Seven production host keys span six groups. Development has no members.
+The December 7 read-only comparison found zero matching Device or VM names.
+Existing locations, device types and device roles belong to the synthetic pilot.
+Resolve production placement, classification and status before preparing the
+first write. [W-004](../manifests/workload-review.json) tracks the import.
 
-December’s monthly restore requires separate snapshot selection and approval.
+The November 24 isolated restore satisfied the recovery drill requirement. Further drills are on demand.
 
 ## Accepted scope and remaining gates
 
@@ -31,8 +32,8 @@ later accepted sections supersede them only within their stated scope.
 | Independent recovery | Two attended failure cases and marker-timer qualification accepted November 3, archived separately. | Does not waive normal cycle or workload acceptance. |
 | Nightly schedule | Installed November 4; first-cycle acceptance recorded November 9. Calendar 03:20 and freshness check 04:05 America/Chicago; latest start 03:22. Nightly full integrity selected. | Preserve schedule, start cutoff, finite notification retries and recovery controls. No first-cycle wait remains. |
 | Logical-reference promotion | November 10 scheduled snapshot/reference pair accepted and archived; acceptance recorded November 10 CST (November 11 UTC). | Preserve independently captured reference and provenance for each selected restore pair. |
-| Monthly restore | November 24 isolated restore of the accepted November 10 pair passed and is archived. | Next monthly restore is due in December; select a new accepted pair and authorize separately. No monthly timer is installed. |
-| Production workload | Open. The December 7 synthetic trial stopped during setup. | Defer testing until a concrete production task is identified. |
+| Isolated restore | November 24 isolated restore of the accepted November 10 pair passed and is archived. | Complete. Select a new snapshot/reference pair if another drill is requested. |
+| Production workload | Seven-host inventory import selected. Target comparison complete. | Map source fields, qualify import and repeat/export comparison, then obtain exact trial approval. |
 | Caddy and seven-day pilot | Stage-6 onboarding and a defined seven-day stable-pilot acceptance interval are not recorded as accepted. | Use Caddy's owner-controlled procedure after stage-5 readiness review. Backup uptime alone does not establish the pilot. |
 | Authority migration and Semaphore | Not accepted. | Exact data-domain reconciliation, explicit ownership cutover and required soak remain gates. |
 
@@ -42,29 +43,12 @@ not a prerequisite without a demonstrated capacity need.
 
 ## Latest workload outcome
 
-The November 24 read-only comparison found all 3,518 receipt-owned objects and
-controlled fields unchanged, without unexpected scoped inbound relationships.
-All 200 colliding Device names belonged to that retained fixture. Names alone do
-not establish ownership; the exact receipt remains required for replacement.
+The December 7 synthetic trial timed out during replacement and rolled back.
+All 3,518 retained objects matched on readback. The inventory import uses its
+own host keys and leaves that dataset in place. Both workload failures are
+indexed in [HISTORY](../HISTORY.md).
 
-The November 25 trial passed admission, then its first replacement-import Job
-hit the 840-second soft limit in `delete_owned` ownership checks. New-profile
-creation was not reached. The worker traceback establishes the interrupted stage,
-not the time spent in each substage. It does not prove the host lacks capacity.
-
-Independent readback verified the prior 3,518 objects unchanged, owned work stopped,
-registrations disabled, transient credentials/modules removed and service/artifact/
-timer continuity. No exports, audit batch or backup ran. The 364 samples covered an
-incomplete interval and do not accept the workload. These are retained observations,
-not fresh checks from this audit.
-
-`nautobot-mixed-workload-v1-failed` preserves the live failure and earlier
-controller-only failure, both consumed claims and exact nonsecret sources.
-Independent remote archive verification passed; inactive controller links were
-removed while unit files and receipts were retained. See HISTORY for identities.
-No replay, timeout increase, disposal or workload-scope change is authorized.
-
-## Intended workload comparison
+## Historical synthetic workload comparison
 
 Aaron agreed this synthetic profile on November 4. It is a test envelope, not a
 discovered production inventory. [The operator procedure](OPERATIONS.md#pilot-workload-profile-and-seven-day-observation)
@@ -83,8 +67,7 @@ The `--pilot` profile passed native local model validation, rollback, ownership/
 refusal, repeat import without writes, deterministic exports and Celery audits at
 concurrency two. Existing default/expanded datasets remain historical comparison
 inputs. Local workstation timings and synthetic backup/restore results do not
-establish ARM64 timing or target capacity. The actual-target replacement failure
-is the current blocker; further substitute capacity testing will not resolve it.
+establish ARM64 timing or target capacity. The inventory import defines the next target measurement.
 
 ## Operational follow-ups
 

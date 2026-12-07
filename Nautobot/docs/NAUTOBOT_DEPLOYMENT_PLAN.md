@@ -422,8 +422,8 @@ never change backup or writer-recovery outcomes; retain pending alert state for
 bounded retries.
 Define the weekly check as either a full `restic check --read-data` or an
 explicit reviewed subset policy. A subset check is routine monitoring only and
-cannot satisfy the full integrity acceptance gate. Perform a monthly isolated
-restore test.
+cannot satisfy the full integrity acceptance gate. Validate recovery with a clean isolated restore before authority migration.
+Additional restore drills are on demand.
 
 Nautobot must not become authoritative until the exact B2 bucket, endpoint,
 scoped application key, repository-password recovery location, successful
@@ -458,6 +458,21 @@ The combined baseline and workload requirements are:
 
 ### Stage-5 workload and persistence qualification
 
+The first production task is to import the server inventory from
+[`inventory/`](../../inventory/README.md). Combine repeated group memberships
+under the repository host key and retain the management FQDN separately.
+Map declared functions, components and applicable OS and hardware facts to
+reviewed Nautobot fields. Resolve physical Device versus VM, location, role,
+status and type from evidence before writing. Git retains inventory authority
+through the pilot. DNS records, address allocations and service configuration
+remain with their current owners.
+
+Measure import duration, host headroom and service health. Compare the export
+to the reviewed source projection for every host, repeat the import to verify
+zero changes, and refuse unmanaged collisions. Record any unmapped fields.
+Review backup overlap and the other stage-5 criteria separately before Caddy
+onboarding. The synthetic profile below records the earlier capacity trial.
+
 The workload implementation uses the pinned Nautobot model/Job APIs. Qualify its
 adapters first against disposable Nautobot/PostgreSQL with the deployed App set.
 Prove native transaction rollback, refusal of unowned objects, repeat imports
@@ -472,7 +487,7 @@ Namespace using benchmarking addresses. Those addresses never become network
 configuration or external probe targets. Compare fixture scale and operation mix
 with intended production inventory before claiming representativeness.
 
-The intended pilot envelope is one site, 200 devices and 2,000 IPs, with
+The historical synthetic pilot envelope was one site, 200 devices and 2,000 IPs, with
 2,000 DNS records and ten Jobs submitted together, queuing behind the existing
 two worker slots. DNS record types, interface density, media use and Job behavior
 must be defined before claiming coverage. Qualify burst submission, bounded queue
