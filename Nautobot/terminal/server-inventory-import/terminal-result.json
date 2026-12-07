@@ -1,0 +1,20 @@
+{
+  "operation": "nautobot-server-inventory-import-v1",
+  "result": "accepted",
+  "scope": "seven-device inventory import",
+  "bundle_sha256": "c8598cef138847d7cfb00b0a86202f76d26650e8e679fbc4952dc6ac52f49f4d",
+  "devices": 7,
+  "reference_objects": 8,
+  "export_fields_per_device": 15,
+  "read_only_repeat": true,
+  "stage_5_headroom": "open",
+  "pilot_acceptance": "open",
+  "private_evidence_sha256": {
+    "execution/import-result.json": "861c0dbaeb8e2ba8678c8e7250da74639502b869f081634e5f0c8ff33c69c141",
+    "execution/admission.json": "f3cc9123c5a6efcf69f5fd0e98f0825992a62282f01664ead991184342651ee8",
+    "launch.log": "3fc48653196cff6987986d3d3c251f9dc2a011c575b3cd814bd91877a25a070d",
+    "qualification/result.json": "8149c8d6b7c144dc1b8fb311b5429390351b9f995b51296e5bcdaaaaa6da7543",
+    "qualification/cleanup.json": "5df6ab3f31e671aa6c3715e0e9674e74aaef5c36b5789f6d654f05207dcd7957",
+    "APPROVAL.md": "02145d8b89e26a0ef0cacf90210ba209093828c8f6b34c8f53a004112a59975d"
+  }
+}

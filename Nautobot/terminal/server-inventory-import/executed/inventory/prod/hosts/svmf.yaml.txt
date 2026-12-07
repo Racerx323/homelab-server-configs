@@ -1,0 +1,36 @@
+---
+display_name: Munin master and notification host
+
+hostname: J1-SVMF
+
+hardware:
+  platform: raspberry_pi_5b
+  board_revision: "1.1"
+  memory_mib: 16384
+
+functions:
+  - monitoring
+  - notification
+
+components:
+  - munin
+  - apprise_api
+  - mailrise
+
+monitoring:
+  enabled: true
+  role: master
+  configuration_authority: homelab-monitoring-observability/Munin
+
+component_runtime:
+  munin: native
+  apprise_api: podman
+  mailrise: podman
+
+recovery_access:
+  method: local_console
+  operator_confirmed_available: true
+
+os:
+  distribution: Debian GNU/Linux
+  release: bookworm

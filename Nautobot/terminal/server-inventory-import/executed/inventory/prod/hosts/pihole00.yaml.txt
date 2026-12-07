@@ -1,0 +1,19 @@
+---
+hostname: j1-svpihole00
+display_name: Standby DNS and reverse-proxy node
+
+dns:
+  ha_role: backup
+
+reverse_proxy:
+  ha_preference: standby
+  publication_role: emergency_only
+
+hardware:
+  platform: raspberry_pi_5b
+  board_revision: "1.0"
+  memory_mib: 8192
+
+os:
+  distribution: Debian GNU/Linux
+  release: bookworm

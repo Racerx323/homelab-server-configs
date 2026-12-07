@@ -1,0 +1,12 @@
+---
+schema_version: 1
+operation:
+  id: nautobot-server-inventory-import-v1
+  state: definition
+  authorization_ready: true
+  stage: server_inventory_import
+  target: j2-svpi4mf
+  source_base: b3a5e70963d44551966161e7f33585ef682b744d
+  image_id: 808655787a970700a5d45aa3487f2b9072b3bba555f424eb9c91003da37160aa
+  csv_sha256: 04d43876235436d7eedcd993fadc0ed8d785bba2f1f1c2c175059939a9ed9161
+  device_count: 7

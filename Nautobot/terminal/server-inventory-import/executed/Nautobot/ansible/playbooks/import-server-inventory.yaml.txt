@@ -1,0 +1,105 @@
+---
+- name: Verify approved server inventory inputs on the controller
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Require exact approval digest and sealed inputs
+      ansible.builtin.assert:
+        that:
+          - inventory_import_approval is defined
+          - inventory_import_approval is match('^[0-9a-f]{64}$')
+          - (lookup('ansible.builtin.file', import_bundle + '/SHA256SUMS', rstrip=false) | hash('sha256')) == inventory_import_approval
+    - name: Verify all frozen inputs and their working tree counterparts
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, --check, --strict, --quiet, SHA256SUMS]
+        chdir: '{{ import_bundle }}'
+      changed_when: false
+    - name: Claim the operation once
+      ansible.builtin.command:
+        argv: [/usr/bin/mkdir, -m, '0700', '{{ import_bundle }}/execution']
+    - name: Mark the local claim admitted
+      ansible.builtin.set_fact:
+        inventory_import_claimed: true
+
+- name: Import the approved inventory into the existing private Nautobot runtime
+  hosts: j2-svpi4mf
+  gather_facts: false
+  vars:
+    ansible_host: 10.1.2.170
+    ansible_ssh_common_args: '-o StrictHostKeyChecking=yes -o BatchMode=yes'
+    podman_user: [/usr/bin/sudo, -n, -u, nautobot, /usr/bin/env, XDG_RUNTIME_DIR=/run/user/999, DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/999/bus]
+    inspect_fields: !unsafe '{{.Id}} {{.Image}} {{.State.Running}}'
+    definition: "{{ (lookup('ansible.builtin.file', import_bundle + '/operation.yaml') | from_yaml).operation }}"
+  tasks:
+    - name: Require a successful controller claim and exact target
+      ansible.builtin.assert:
+        that:
+          - hostvars['localhost'].inventory_import_claimed | default(false)
+          - definition.stage == 'server_inventory_import'
+          - definition.target == inventory_hostname
+          - definition.authorization_ready
+    - name: Read target hostname
+      ansible.builtin.command: /usr/bin/hostname -s
+      changed_when: false
+      register: hostname_check
+    - name: Capture admission boot
+      ansible.builtin.command: /usr/bin/cat /proc/sys/kernel/random/boot_id
+      changed_when: false
+      register: admitted_boot
+    - name: Inspect current web container and image
+      ansible.builtin.command:
+        argv: "{{ podman_user + ['/usr/bin/podman', 'inspect', '--type', 'container', '--format', inspect_fields, 'nautobot-web'] }}"
+        chdir: /
+      changed_when: false
+      no_log: true
+      register: web
+    - name: Require the reviewed runtime before writes
+      ansible.builtin.assert:
+        that:
+          - hostname_check.stdout == definition.target
+          - web.stdout.split()[2] == 'true'
+          - (web.stdout.split()[1] | regex_replace('^sha256:', '')) == definition.image_id
+    - name: Require daytime admission outside the nightly backup window
+      ansible.builtin.command: /usr/bin/date +%H
+      environment:
+        TZ: America/Chicago
+      register: local_hour
+      changed_when: false
+      failed_when: local_hour.rc != 0 or (local_hour.stdout | int) < 6 or (local_hour.stdout | int) >= 21
+    - name: Confirm protection and recovery services are idle
+      ansible.builtin.command:
+        argv: "{{ podman_user + ['systemctl', '--user', 'show', item, '-p', 'ActiveState', '--value'] }}"
+        chdir: /
+      changed_when: false
+      register: protection
+      failed_when: protection.rc != 0 or protection.stdout != 'inactive'
+      loop: [nautobot-protection.service, nautobot-protection-recovery.service]
+    - name: Retain target and runtime admission
+      ansible.builtin.copy:
+        content: "{{ {'host': hostname_check.stdout, 'boot_id': admitted_boot.stdout, 'container': web.stdout.split()[0], 'image': definition.image_id} | to_json }}"
+        dest: '{{ import_bundle }}/execution/admission.json'
+        mode: '0600'
+      delegate_to: localhost
+    - name: Run the bounded atomic import on the admitted container
+      ansible.builtin.command:
+        chdir: /
+        argv: "{{ podman_user + ['/usr/bin/podman', 'exec', '-i', web.stdout.split()[0], 'timeout', '90', 'nautobot-server', 'shell', '--interface', 'python', '--command', 'import sys;exec(sys.stdin.read())'] }}"
+        stdin: |
+          {{ lookup('ansible.builtin.file', import_bundle + '/server_inventory.py') }}
+          import base64, csv, io, json
+          csv_bytes = base64.b64decode('{{ lookup("ansible.builtin.file", import_bundle + "/inventory.csv", rstrip=false) | b64encode }}')
+          rows = list(csv.DictReader(io.StringIO(csv_bytes.decode())))
+          print('IMPORT_RECEIPT=' + json.dumps(run_inventory(rows), sort_keys=True))
+      register: imported
+    - name: Retain returned ownership and export before final assertions
+      ansible.builtin.copy:
+        content: "{{ imported.stdout_lines | select('match', '^IMPORT_RECEIPT=') | map('regex_replace', '^IMPORT_RECEIPT=', '') | list | first }}"
+        dest: '{{ import_bundle }}/execution/import-result.json'
+        mode: '0600'
+      delegate_to: localhost
+    - name: Verify admitted boot continuity
+      ansible.builtin.command: /usr/bin/cat /proc/sys/kernel/random/boot_id
+      changed_when: false
+      register: final_boot
+      failed_when: final_boot.rc != 0 or final_boot.stdout != admitted_boot.stdout

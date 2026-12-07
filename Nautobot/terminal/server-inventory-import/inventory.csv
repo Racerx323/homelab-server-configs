@@ -1,0 +1,8 @@
+inventory_key,name,location,role,status,manufacturer,device_type,board_revision,management_fqdn,groups,functions,components,os_distribution,os_release,memory_mib
+j2-svntp,j2-svntp,Homelab,Server,Active,Raspberry Pi,Raspberry Pi 4 Model B,1.4,ntp.local.theama.co,ntp_servers,ntp,gpsd;msmtp;munin-node;needrestart;ntpsec;watchdog;webmin,Raspberry Pi OS Lite,trixie,8192
+j2-svntp1,j2-svntp1,Homelab,Server,Active,Raspberry Pi,Raspberry Pi 4 Model B,1.4,ntp1.local.theama.co,ntp_servers,ntp,gpsd;msmtp;munin-node;needrestart;ntpsec;watchdog;webmin,Raspberry Pi OS Lite,trixie,4096
+j2-svpi3bmf,j2-svpi3bmf,Homelab,Server,Active,Raspberry Pi,Raspberry Pi 3 Model B+,1.3,j2-svpi3bmf.local.theama.co,monitoring_hosts,monitoring,msmtp;needrestart;uptime_kuma;watchdog,Debian GNU/Linux,trixie,1024
+j2-svpi4mf,j2-svpi4mf,Homelab,Server,Active,Raspberry Pi,Raspberry Pi 4 Model B,1.4,j2-svpi4mf.local.theama.co,inventory_automation,automation;inventory,msmtp;msmtp-mta;munin-node;nautobot;needrestart;podman;postgresql;redis;restic;watchdog;webmin,Debian GNU/Linux,trixie,8192
+pihole0,j1-svpihole0,Homelab,Server,Active,Raspberry Pi,Raspberry Pi 5 Model B,1.0,pihole0.local.theama.co,dns;reverse_proxy,dns;reverse_proxy,caddy;keepalived;lsyncd;pihole;rsync;unbound,Debian GNU/Linux,bookworm,8192
+pihole00,j1-svpihole00,Homelab,Server,Active,Raspberry Pi,Raspberry Pi 5 Model B,1.0,pihole00.local.theama.co,dns;reverse_proxy,dns;reverse_proxy,caddy;keepalived;lsyncd;pihole;rsync;unbound,Debian GNU/Linux,bookworm,8192
+svmf,J1-SVMF,Homelab,Server,Active,Raspberry Pi,Raspberry Pi 5 Model B,1.1,svmf.local.theama.co,monitoring_hosts;notification_hosts,monitoring;notification,apprise_api;mailrise;munin,Debian GNU/Linux,bookworm,16384
