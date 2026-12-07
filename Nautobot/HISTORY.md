@@ -4,6 +4,14 @@ This file is the concise terminal-operation index for the Nautobot deployment.
 Raw evidence remains outside Git. Annotated tags preserve each terminal
 operation definition and its sanitized evidence manifest.
 
+## December 7 production inventory import
+
+Seven production Devices and eight supporting objects were created on
+j2-svpi4mf. The read-only repeat passed and all 105 exported values matched
+the approved CSV. Annotated tag `nautobot-server-inventory-import-v1-accepted`
+preserves the executed inputs and sanitized receipt manifest at commit
+`5d25fce96da2ace77983b38272abe47c5e1db57b`. Its scope is the inventory import.
+
 ## December 7 mixed-workload trial
 
 The first replacement import timed out during creation and rolled back. All

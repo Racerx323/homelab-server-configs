@@ -2,12 +2,11 @@
 
 ## Current next action
 
-Prepare a stage-5 import of the [repository inventory](../../inventory/README.md).
-Seven production host keys span six groups. Development has no members.
-The December 7 read-only comparison found zero matching Device or VM names.
-Existing locations, device types and device roles belong to the synthetic pilot.
-Resolve production placement, classification and status before preparing the
-first write. [W-004](../manifests/workload-review.json) tracks the import.
+The December 7 production inventory import passed. All seven devices and
+eight supporting reference objects were created. The read-only repeat and
+independent comparison confirmed all 15 fields for all seven devices.
+The [terminal archive](../HISTORY.md#december-7-production-inventory-import) records the result. Stage-5 workload headroom and pilot acceptance
+remain open. See [W-004](../manifests/workload-review.json).
 
 The November 24 isolated restore satisfied the recovery drill requirement. Further drills are on demand.
 
@@ -33,7 +32,7 @@ later accepted sections supersede them only within their stated scope.
 | Nightly schedule | Installed November 4; first-cycle acceptance recorded November 9. Calendar 03:20 and freshness check 04:05 America/Chicago; latest start 03:22. Nightly full integrity selected. | Preserve schedule, start cutoff, finite notification retries and recovery controls. No first-cycle wait remains. |
 | Logical-reference promotion | November 10 scheduled snapshot/reference pair accepted and archived; acceptance recorded November 10 CST (November 11 UTC). | Preserve independently captured reference and provenance for each selected restore pair. |
 | Isolated restore | November 24 isolated restore of the accepted November 10 pair passed and is archived. | Complete. Select a new snapshot/reference pair if another drill is requested. |
-| Production workload | Seven-host inventory import selected. Target comparison complete. | Map source fields, qualify import and repeat/export comparison, then obtain exact trial approval. |
+| Production workload | Seven-device production import and export comparison passed December 7. | Review the remaining stage-5 headroom and pilot criteria. |
 | Caddy and seven-day pilot | Stage-6 onboarding and a defined seven-day stable-pilot acceptance interval are not recorded as accepted. | Use Caddy's owner-controlled procedure after stage-5 readiness review. Backup uptime alone does not establish the pilot. |
 | Authority migration and Semaphore | Not accepted. | Exact data-domain reconciliation, explicit ownership cutover and required soak remain gates. |
 
@@ -67,7 +66,7 @@ The `--pilot` profile passed native local model validation, rollback, ownership/
 refusal, repeat import without writes, deterministic exports and Celery audits at
 concurrency two. Existing default/expanded datasets remain historical comparison
 inputs. Local workstation timings and synthetic backup/restore results do not
-establish ARM64 timing or target capacity. The inventory import defines the next target measurement.
+establish ARM64 timing or target capacity. Target headroom and pilot stability remain open.
 
 ## Operational follow-ups
 

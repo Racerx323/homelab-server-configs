@@ -5,6 +5,18 @@
   "additionalProperties": false,
   "required": ["schema_version", "host_baseline", "provenance", "boundaries"],
   "properties": {
+    "server_inventory_import": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "terminal_tag", "receipt_sha256", "devices", "reference_objects"],
+      "properties": {
+        "state": {"const": "accepted"},
+        "terminal_tag": {"type": "string", "minLength": 1},
+        "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "devices": {"type": "integer", "minimum": 1},
+        "reference_objects": {"type": "integer", "minimum": 0}
+      }
+    },
     "schema_version": {"const": 1},
     "host_baseline": {
       "type": "object",

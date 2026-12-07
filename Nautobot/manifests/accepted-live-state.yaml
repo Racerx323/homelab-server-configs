@@ -794,3 +794,9 @@ monthly_restore:
   terminal_tag: nautobot-application-restore-v3-accepted
   archive_commit: d0722eabcea32fb7a6f38da664ff84414e65a477
   tag_object: 89fe6d9be399b9faf21f6251e8c5fa82c4f45823
+server_inventory_import:
+  state: accepted
+  terminal_tag: nautobot-server-inventory-import-v1-accepted
+  receipt_sha256: 861c0dbaeb8e2ba8678c8e7250da74639502b869f081634e5f0c8ff33c69c141
+  devices: 7
+  reference_objects: 8
