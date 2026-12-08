@@ -124,7 +124,9 @@ class RuntimeTests(unittest.TestCase):
         import json,re
         from jsonschema import Draft202012Validator
         schema=json.loads((ROOT/'Nautobot/schemas/operation.schema.json').read_text())
-        legacy=schema['oneOf'][2]['properties']
+        legacy, = (branch['properties'] for branch in schema['oneOf']
+                   if 'focused_storage_event_pattern' in branch.get('properties', {}).get(
+                       'workflow', {}).get('properties', {}))
         # This historical contract must not validate a pending executable operation.
         for field,value in [('state','pending'),('authorization_ready',True)]:
             with self.assertRaises(ValidationError):

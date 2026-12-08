@@ -146,8 +146,8 @@ def definition_check():
     assert recipe['baseline_revision'] == recipe['tls_source_revision']
     assert recipe['baseline_manifest_sha256'] == recipe['tls_source_manifest_sha256']
     assert re.fullmatch(r'[a-z0-9-]+\.local\.theama\.co', recipe['application_fqdn'])
-    assert re.fullmatch(r'[A-Za-z0-9_./-]*', recipe['application_probe_path'])
-    assert '..' not in recipe['application_probe_path'].split('/')
+    assert re.fullmatch(r'(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+/?', recipe['application_probe_path'])
+    assert not {'.', '..'}.intersection(recipe['application_probe_path'].split('/'))
     assert re.fullmatch(r'[234][0-9]{2}', recipe['application_http_status'])
     actual = [line.split('\t') for line in (REPO/'Caddy/manifests/deployable-successor-coverage.tsv').read_text().splitlines()[1:]]
     assert actual == list(coverage_rows()), 'primary-first coverage contract'
@@ -1213,9 +1213,12 @@ def suite(primary_tools_only=False):
     evidence.mkdir(exist_ok=True)
     for address in ['10.1.0.53/32', '10.1.0.54/32', '10.1.0.56/32', '192.0.2.75/32', 'fd36:5aa8:6971:1::53/128', 'fd36:5aa8:6971:1::54/128', 'fd36:5aa8:6971:1::56/128', '2001:db8::75/128']:
         subprocess.run(['ip', 'address', 'add', address, 'dev', 'lo'], check=True)
-    if qualification_cases() == list(WITHDRAW):
-        # Reach the unchanged Kuma upstreams entirely inside the offline network namespace.
-        for address in ['10.1.3.75/32', 'fd36:5aa8:6971:1::75/128']:
+    # The accepted Kuma route is exercised in additions as well as withdrawals.
+    for address in ['10.1.3.75/32', 'fd36:5aa8:6971:1::75/128']:
+        subprocess.run(['ip', 'address', 'add', address, 'dev', 'lo'], check=True)
+    owner = dict(line.split('\t') for line in (REPO/'Caddy/manifests/certificate-release-inputs.tsv').read_text().splitlines()[1:])
+    if owner.get('application_fragment_name') == '20-nautobot.caddy':
+        for address in ['10.1.2.170/32', 'fd36:5aa8:6971:1::170/128']:
             subprocess.run(['ip', 'address', 'add', address, 'dev', 'lo'], check=True)
     for scenario in (NARROW if primary_tools_only else qualification_cases()):
         root = evidence/scenario
@@ -1262,6 +1265,8 @@ def suite(primary_tools_only=False):
             recipe.write_text('key\tvalue\n'+''.join(k+'\t'+v+'\n' for k,v in rows.items()))
         else:
             host, probe = ('webmin-example.local.theama.co', 'session_login.cgi') if scenario == 'webmin-source' or scenario in TRIALS or scenario in NARROW else ('uptime.local.theama.co', 'dashboard')
+            if scenario == 'webmin-source' and owner.get('application_installed_validator_sha256'):
+                host, probe = owner['application_fqdn'], owner['application_probe_path']
             recipe.write_text(recipe.read_text()+f'application_fqdn\t{host}\napplication_probe_path\t{probe}\napplication_http_status\t200\n')
         if scenario in TRIALS or scenario in NARROW:
             recipe.write_text(recipe.read_text()+'application_trial_seconds\t660\n')

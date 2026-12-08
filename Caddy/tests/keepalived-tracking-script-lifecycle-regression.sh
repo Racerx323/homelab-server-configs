@@ -49,12 +49,15 @@ cat >"$root/bin/curl" <<EOF
 #!/usr/bin/env bash
 printf 'caddy uid=%s gid=%s pgid=%s\n' "\$(id -u)" "\$(id -g)" \
     "\$(ps -o pgid= -p \$\$ | tr -d ' ')" >>"$root/identity.log"
-printf 'entered\n' >"$root/caddy-entered"
 case "\$(<"$root/mode")" in
     healthy) printf '204' ;;
-    block) sleep 30 ;;
+    block)
+        printf 'entered\n' >"$root/caddy-entered"
+        sleep 30
+        ;;
     ignore-term)
         trap '' HUP TERM
+        printf 'entered\n' >"$root/caddy-entered"
         exec /usr/bin/sleep 30
         ;;
     *) exit 2 ;;

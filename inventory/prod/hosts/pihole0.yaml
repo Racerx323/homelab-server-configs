@@ -1,4 +1,5 @@
 ---
+hostname: j1-svpihole0
 display_name: Preferred DNS and reverse-proxy node
 
 dns:
@@ -9,4 +10,10 @@ reverse_proxy:
   publication_role: normal
 
 hardware:
-  platform: raspberry_pi
+  platform: raspberry_pi_5b
+  board_revision: "1.0"
+  memory_mib: 8192
+
+os:
+  distribution: Debian GNU/Linux
+  release: bookworm

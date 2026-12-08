@@ -3,6 +3,7 @@ display_name: Nautobot inventory and automation host
 
 hardware:
   platform: raspberry_pi_4b
+  board_revision: "1.4"
   architecture: arm64
   cpu_cores: 4
   memory_mib: 8192
@@ -35,3 +36,7 @@ management:
 high_availability:
   role: none
   owns_virtual_ips: false
+
+os:
+  distribution: Debian GNU/Linux
+  release: trixie

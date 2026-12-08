@@ -1,0 +1,83 @@
+---
+- name: Commission one weekly Nautobot release checker
+  hosts: all
+  gather_facts: false
+  become: true
+  vars:
+    inputs: "{{ playbook_dir }}/.."
+    unit_dir: /var/lib/nautobot/.config/systemd/user
+    runtime_env:
+      XDG_RUNTIME_DIR: /run/user/999
+      DBUS_SESSION_BUS_ADDRESS: unix:path=/run/user/999/bus
+    checker_files:
+      - {src: scripts/check-releases.py, dest: /usr/local/libexec/nautobot-release/check-releases.py}
+      - {src: manifests/desired-state.yaml, dest: /usr/local/share/nautobot-release/desired-state.yaml}
+      - {src: manifests/qualified-image.json, dest: /usr/local/share/nautobot-release/qualified-image.json}
+      - {src: templates/release-check/nautobot-release-check.service, dest: "{{ unit_dir }}/nautobot-release-check.service"}
+      - {src: templates/release-check/nautobot-release-check.timer, dest: "{{ unit_dir }}/nautobot-release-check.timer"}
+  tasks:
+    - name: Identify host and service account
+      ansible.builtin.command: "{{ item }}"
+      loop: [hostname -s, id -u nautobot]
+      changed_when: false
+      register: identities
+    - name: Require exact commissioning target
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == '10.1.2.170'
+          - identities.results[0].stdout == 'j2-svpi4mf'
+          - identities.results[1].stdout == '999'
+    - name: Inspect exclusive installation and state paths
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /usr/local/libexec/nautobot-release
+        - /usr/local/share/nautobot-release
+        - "{{ unit_dir }}/nautobot-release-check.service"
+        - "{{ unit_dir }}/nautobot-release-check.timer"
+        - /var/lib/nautobot/.local/state/nautobot-release-check
+      register: prior
+    - name: Refuse existing installation or retained delivery state
+      ansible.builtin.assert:
+        that: prior.results | selectattr('stat.exists') | list | length == 0
+    - name: Create dedicated checker directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      loop: [/usr/local/libexec/nautobot-release, /usr/local/share/nautobot-release]
+    - name: Install reviewed inputs
+      ansible.builtin.copy:
+        src: "{{ inputs }}/{{ item.src }}"
+        dest: "{{ item.dest }}"
+        owner: root
+        group: root
+        mode: '0644'
+      loop: "{{ checker_files }}"
+    - name: Reload the Nautobot manager and run the checker once
+      ansible.builtin.command: "runuser -u nautobot -- systemctl --user {{ item }}"
+      environment: "{{ runtime_env }}"
+      loop: [daemon-reload, start nautobot-release-check.service]
+    - name: Enable the weekly timer
+      ansible.builtin.command: runuser -u nautobot -- systemctl --user enable --now nautobot-release-check.timer
+      environment: "{{ runtime_env }}"
+    - name: Verify timer and checker result
+      ansible.builtin.command: "runuser -u nautobot -- systemctl --user {{ item }}"
+      environment: "{{ runtime_env }}"
+      loop:
+        - is-enabled nautobot-release-check.timer
+        - is-active nautobot-release-check.timer
+        - show nautobot-release-check.service --property=Result --value
+        - show nautobot-release-check.timer --property=NextElapseUSecRealtime --value
+      changed_when: false
+      register: status
+    - name: Confirm acceptance predicates
+      ansible.builtin.assert:
+        that:
+          - status.results[0].stdout == 'enabled'
+          - status.results[1].stdout == 'active'
+          - status.results[2].stdout == 'success'
+          - status.results[3].stdout not in ['', 'n/a']

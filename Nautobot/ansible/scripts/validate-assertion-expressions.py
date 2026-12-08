@@ -14,12 +14,20 @@ FORBIDDEN_EXPRESSION = re.compile(r"\.split\s*\(\s*\)\s*\.count\s*\(")
 FORBIDDEN_METHOD_CALL = re.compile(r"\.[A-Za-z_][A-Za-z0-9_]*\s*\(")
 
 
+class PlaybookLoader(yaml.SafeLoader):
+    """Treat Ansible literal scalars as text during inspection."""
+
+
+PlaybookLoader.add_constructor("!unsafe", yaml.SafeLoader.construct_scalar)
+
+
 def assertion_conditions(node):
     """Yield task names and assertion conditions recursively."""
     if isinstance(node, dict):
         assertion = node.get("ansible.builtin.assert")
         if isinstance(assertion, dict):
-            for condition in assertion.get("that", []):
+            conditions = assertion.get("that", [])
+            for condition in ([conditions] if isinstance(conditions, str) else conditions):
                 yield node.get("name", "<unnamed assertion>"), str(condition)
         for value in node.values():
             yield from assertion_conditions(value)
@@ -34,7 +42,7 @@ def main():
     yaml_paths += sorted((ANSIBLE_ROOT / "tasks").glob("*.yaml"))
     for yaml_path in yaml_paths:
         with yaml_path.open(encoding="utf-8") as stream:
-            document = yaml.safe_load(stream)
+            document = yaml.load(stream, Loader=PlaybookLoader)
         for task_name, condition in assertion_conditions(document):
             if FORBIDDEN_EXPRESSION.search(condition) or FORBIDDEN_METHOD_CALL.search(condition):
                 relative_path = yaml_path.relative_to(REPOSITORY_ROOT)

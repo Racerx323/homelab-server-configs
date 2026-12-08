@@ -13,6 +13,30 @@
         "operation": {
           "type": "object",
           "additionalProperties": false,
+          "required": ["id", "state", "authorization_ready", "stage", "target", "source_base", "image_id", "csv_sha256", "device_count"],
+          "properties": {
+            "id": {"type": "string", "pattern": "^nautobot-server-inventory-import-v[1-9][0-9]*$"},
+            "state": {"const": "definition"},
+            "authorization_ready": {"const": true},
+            "stage": {"const": "server_inventory_import"},
+            "target": {"const": "j2-svpi4mf"},
+            "source_base": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+            "image_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "csv_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "device_count": {"const": 7}
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "operation"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "operation": {
+          "type": "object",
+          "additionalProperties": false,
           "required": ["state", "authorization_ready"],
           "properties": {"state": {"const": "clean"}, "authorization_ready": {"const": false}}
         }

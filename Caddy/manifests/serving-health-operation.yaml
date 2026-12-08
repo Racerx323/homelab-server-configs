@@ -1,14 +1,33 @@
 schema_version: 2
-action: none
-status: inactive
+action: 20261207-nautobot-route
+status: defined-unexecuted
+scope: application-onboarding
+qualification_profile: paired-application
 transaction: Caddy/scripts/apply-serving-health-deployment.sh
-transaction_sha256: 2cd84157107f9e660d471a531edaac3421f112ae0d0c020ca262e1f18f0208a7
+transaction_sha256: c803cddfca0dc88247d51ee72159eaa77e94829ad2e268586744a3c84e7b2e3f
 outer_runner: Caddy/scripts/run-serving-health-deployment-outer.sh
 state_contract: Caddy/manifests/current-live-state.tsv
 state_contract_sha256: a896baaf274fba69c3716a68b0ad46d0346415ec987aceb7f79cbedb39541289
 production_contract: Caddy/manifests/serving-health-production.tsv
 production_contract_sha256: 547265b780b8c8a09a7e39b913bd871bc4d842cfea6acd14e5621ab970aa9131
-implementation:
-  lifecycle: neutral-reusable
-  copy_per_action: prohibited
-live_execution: no-operation-defined
+certificate_inputs: Caddy/manifests/certificate-release-inputs.tsv
+certificate_inputs_sha256: b538e0d31db9dfca0b533917d55f8b9e6b06f01278fb954d24b8ad57e55fc893
+coverage_sha256: f36061fe41dab2b715d769d5e9511a707adace0e68386b506bca0f288e52d2e0
+regression_sha256: c7ce9405cdeaf2c23cf4cd4c9cf6d0e7dc3d0619dd9f0e617ff1c12920f277dd
+fixture_sha256: 33e5c3a78833c61c10a90f29264a6d4b55b7364239acd7c31d3458f9c86c0a6f
+qualification_launcher_sha256: e59f4f1e3d67477a51a77f79e0f16c41129e6905fcc853048d154e34b8630bbf
+authorization_policy_sha256: 6c1f687ef421a88d463f26b4fe446535452caa954e069cc73076c6257e7128e6
+targets:
+- pi@10.1.0.53
+- pi@10.1.0.54
+mutation:
+- Stage the bound publisher and fragment on Node A and control inputs on Node B. Activate one child with the parent TLS material and existing routes.
+- Expose that same child to managed replication only after primary checks pass.
+acceptance:
+- Require trusted HTTPS 200 at /health/ for the Nautobot hostname on both proxies and the shared VIP over IPv4 and IPv6. Verify existing serving checks and equal selected child and payload manifests.
+recovery:
+- Before exposure, preserve the parent and verify the primary selection after failure. Stop on uncertain identity or lost readback.
+- After exposure, a secondary rejection leaves verified primary service in place. Retain both selections and receipts for scoped recovery. Never blindly retry.
+excluded:
+- DNS publication, browser acceptance, certificate changes, installed caller replacement and Nautobot service or data changes.
+live_execution: separate-review-required

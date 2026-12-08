@@ -33,6 +33,7 @@ def main():
     parser.add_argument('--app-image', required=True, help='Locally built image ID, not production image')
     parser.add_argument('--postgres-image', required=True)
     parser.add_argument('--redis-image', required=True)
+    profile.add_argument('--inventory-preview', type=Path, help='Qualify a reviewed seven-device inventory CSV')
     args = parser.parse_args()
     args.output.mkdir(mode=0o700, parents=False, exist_ok=False)
     for value in (args.app_image, args.postgres_image, args.redis_image):
@@ -45,22 +46,27 @@ def main():
     with tempfile.TemporaryDirectory(prefix='nautobot-native-') as temporary:
         work = Path(temporary); work.chmod(0o755)
         (work/'jobs').mkdir()
-        for name in ('workload_adapter.py', 'workload_jobs.py'):
-            shutil.copyfile(ROOT/'Nautobot/ansible/scripts'/name, work/'jobs'/name)
-        shutil.copyfile(ROOT/'Nautobot/ansible/scripts/workload_control.py', work/'workload_control.py')
-        shutil.copyfile(Path(__file__).with_name('workload_replacement_native.py' if args.replacement else 'workload_native.py'), work/'native.py')
-        spec = importlib.util.spec_from_file_location('fixture', ROOT/'Nautobot/ansible/scripts/make-workload-fixture.py')
-        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
-        contract = None
-        if args.small or args.expanded or args.replacement:
-            import yaml
-            contract = yaml.safe_load((ROOT/'Nautobot/manifests/workload-test.yaml').read_text())
-            contract['fixture'].update(locations=2, devices=3, interfaces_per_device=2, ip_assignments=3)
-            if args.expanded:
-                contract = module.expanded_contract()
-        if args.pilot:
-            contract = module.pilot_contract()
-        (work/'dataset.json').write_bytes(module.canonical(module.dataset(contract)))
+        if args.inventory_preview:
+            shutil.copyfile(args.inventory_preview, work/'inventory.csv')
+            shutil.copyfile(ROOT/'Nautobot/ansible/scripts/server_inventory.py', work/'server_inventory.py')
+            shutil.copyfile(Path(__file__).with_name('server_inventory_native.py'), work/'native.py')
+        else:
+            for name in ('workload_adapter.py', 'workload_jobs.py'):
+                shutil.copyfile(ROOT/'Nautobot/ansible/scripts'/name, work/'jobs'/name)
+            shutil.copyfile(ROOT/'Nautobot/ansible/scripts/workload_control.py', work/'workload_control.py')
+            shutil.copyfile(Path(__file__).with_name('workload_replacement_native.py' if args.replacement else 'workload_native.py'), work/'native.py')
+            spec = importlib.util.spec_from_file_location('fixture', ROOT/'Nautobot/ansible/scripts/make-workload-fixture.py')
+            module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+            contract = None
+            if args.small or args.expanded or args.replacement:
+                import yaml
+                contract = yaml.safe_load((ROOT/'Nautobot/manifests/workload-test.yaml').read_text())
+                contract['fixture'].update(locations=2, devices=3, interfaces_per_device=2, ip_assignments=3)
+                if args.expanded:
+                    contract = module.expanded_contract()
+            if args.pilot:
+                contract = module.pilot_contract()
+            (work/'dataset.json').write_bytes(module.canonical(module.dataset(contract)))
         (work/'nautobot_config.py').write_text("from nautobot.core.settings import *\nPLUGINS=['nautobot_dns_models']\nINSTALLATION_METRICS_ENABLED=False\nMETRICS_ENABLED=False\nJOBS_ROOT='/work/jobs'\n")
         env = work/'test.env'
         env.write_text('NAUTOBOT_SECRET_KEY='+secrets.token_hex(40)+'\nNAUTOBOT_DB_HOST=postgresql\nNAUTOBOT_DB_USER=nautobot\nNAUTOBOT_DB_NAME=workload_disposable\nNAUTOBOT_REDIS_HOST=redis\nNAUTOBOT_CONFIG=/work/nautobot_config.py\nPYTHONDONTWRITEBYTECODE=1\n')

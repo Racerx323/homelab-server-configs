@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "action": "20261207-nautobot-route",
+  "result": "accepted",
+  "outer_sha256": "6a96d5d95f2e02cac243de85e6266cf8e6d7b1c61e67cfa2152b977306ef6a50",
+  "transaction_sha256": "c803cddfca0dc88247d51ee72159eaa77e94829ad2e268586744a3c84e7b2e3f",
+  "operation_sha256": "76ee6e215a5e3534f049c4d832ff5f95626e645f0f9836177ab1e09685b37bf5",
+  "controller_exit": 0,
+  "revision": "20261207T233049Z-29c3cd1b-1161-406b-8f66-142eaa5ca7f6",
+  "payload_manifest_sha256": "e9d6767b0ee49739fb38f2b51c68254cdfffdaace420f53bfca8121d326e4dcc",
+  "readback_sha256": {
+    "a": "170104820b534b1998df029477ad2b8b71df1dc3d7970c4121d9dc23861886cd",
+    "b": "cd2949e7d34365cb6a4d0bb61b5d43dcb1ea64fc45f5040acbddff2374d9f15a"
+  },
+  "https_health": {
+    "node-a": [
+      200,
+      200
+    ],
+    "node-b": [
+      200,
+      200
+    ],
+    "vip": [
+      200,
+      200
+    ]
+  }
+}

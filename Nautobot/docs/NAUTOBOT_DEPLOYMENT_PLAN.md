@@ -213,6 +213,32 @@ fail-closed schema readiness. Web startup still collects static assets into its
 ephemeral writable directory. Explicit initialization/upgrade deadlines remain
 separate from normal boot readiness deadlines.
 
+### Application release checks
+
+Use the fleet's weekly Uptime Kuma and Apprise API/Mailrise discovery pattern. Check weekly on Monday
+at 09:00 America/Chicago with up to one hour of jitter. Compare the deployed
+Nautobot base, DNS Models wheel, PostgreSQL and Redis with stable upstream
+releases. Verify the Linux ARM64 image for the selected Python or database
+release line, and check the plugin's declared Nautobot compatibility. Identify
+a changed platform digest under the same version separately from a new version.
+Assess the core-only, plugin-only and combined choices before notification.
+Include the declared compatibility result and reason for each applicable choice
+in the alert. Assess PostgreSQL and Redis independently. Report inconclusive
+compatibility as requiring manual review when an update has been identified.
+Flag lookup or compatibility failures in the journal so operators can distinguish
+an inconclusive check from a current installation. Host packages follow fleet
+APT maintenance. Application upgrades and migrations require separate review.
+
+For an available update, send an informational plain-text message through the
+saved fleet Apprise API configuration at `http://10.1.3.83:8000/notify/apprise`.
+Use the fleet release template: a component-specific title, a **Summary** with
+labeled host, installed version and latest stable version, a **Next step** for
+the operator and both **Release notes** and **Upgrade instructions** with each URL alone on its own line. Group pending components in one alert and include their current and available artifact digests.
+Keep unchanged checks quiet. Suppress repeat alerts for the same candidate for
+six days after HTTP 200. Retry failed delivery at 15-minute intervals within
+a limit of four delivery attempts per check. At commissioning verify rendering
+and receipt on email, Discord and Pushover.
+
 ### Internal metrics runtime requirement
 
 Nautobot includes Prometheus client instrumentation used by its health-check
@@ -470,8 +496,14 @@ remain with their current owners.
 Measure import duration, host headroom and service health. Compare the export
 to the reviewed source projection for every host, repeat the import to verify
 zero changes, and refuse unmanaged collisions. Record any unmapped fields.
-Review backup overlap and the other stage-5 criteria separately before Caddy
-onboarding. The synthetic profile below records the earlier capacity trial.
+Schedule production inventory work outside backup execution. Measure headroom for each workload separately during the seven-day pilot.
+Caddy onboarding can proceed during the observation interval.
+
+#### Historical synthetic trial scope
+
+The fixture, Job counts and overlap timings below apply only to the synthetic
+trial. The production pilot measures ordinary inventory work and a scheduled
+backup in separate windows.
 
 The workload implementation uses the pinned Nautobot model/Job APIs. Qualify its
 adapters first against disposable Nautobot/PostgreSQL with the deployed App set.
@@ -511,6 +543,8 @@ unrelated Jobs or production services as generic test cleanup. Record actual
 execution overlap, not just enqueue times. The reviewed backup must contain the
 application data specified above, and its full snapshot identity and integrity
 result must be retained. A canary or sampler-only pass does not satisfy this gate.
+
+#### Persistence qualification
 
 Use separate logout and reboot stages after a fresh baseline and current recovery
 review. Logout closes only operation-owned sessions and proves five minutes of

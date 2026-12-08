@@ -2,13 +2,20 @@
 
 ## Current next action
 
-The December 7 production inventory import passed. All seven devices and
-eight supporting reference objects were created. The read-only repeat and
-independent comparison confirmed all 15 fields for all seven devices.
-The [terminal archive](../HISTORY.md#december-7-production-inventory-import) records the result. Stage-5 workload headroom and pilot acceptance
-remain open. See [W-004](../manifests/workload-review.json).
+The seven-day pilot began December 7 at 17:00:58 CST. Two one-time controller timers are armed for December 8. The first samples the
+03:20 CST backup every five seconds from 03:18 to 04:05 CST. The second reads
+cycle receipts at 17:01 CST. Review collection status, timestamp gaps, recovery
+and daily evidence before counting the period. The December 7 device lookup provided the separate inventory measurement.
+The earliest seven-day review is December 14 at 17:00:58 CST, subject to complete
+daily evidence, both measured phases and a stable interval.
+[Observation procedure](OPERATIONS.md#production-pilot-observation) · [Baseline and work ledger](../manifests/workload-review.json)
 
-The November 24 isolated restore satisfied the recovery drill requirement. Further drills are on demand.
+The seven-device production import passed, including a zero-write repeat and
+comparison of all 105 exported field values. Both Caddy proxies and the VIP
+passed HTTPS checks, both resolvers published the A and AAAA records, and
+controller Chromium verified trusted HTTPS, administrator login and logout.
+Aaron also confirmed login from his own client. The Caddy terminal archive awaits publication.
+[Import archive](../HISTORY.md#december-7-production-inventory-import) · [Caddy result](../../Caddy/HISTORY.md#december-7-nautobot-route-publication) · [Browser access](OPERATIONS.md#browser-access)
 
 ## Accepted scope and remaining gates
 
@@ -21,6 +28,7 @@ later accepted sections supersede them only within their stated scope.
 | --- | --- | --- |
 | Host baseline and dual-stack identity | Accepted, with recorded storage and external-IPv6 evidence limitations. | Revalidate scoped readiness at the next authorized admission; old boot IDs are historical. |
 | Application runtime | Private application startup accepted September 23. Pinned Nautobot 3.2.3 / DNS Models 2.3.0 and service artifacts are recorded. | No version upgrade is implied. Public-route/browser acceptance belongs to Caddy onboarding. |
+| Application release notifications | Weekly checker enabled on j2-svpi4mf. The first discovery completed and Apprise accepted the combined alert. | Aaron confirmed receipt on email, Discord and Pushover and opened the release notes and upgrade guide. Next, implement and locally qualify the compatibility summary for the weekly alert. The current alert reports available updates; release selection and approval remain with the operator. |
 | Historical synthetic workload | September 25 default profile accepted with controller-evidence limitations. | Does not cover the agreed mixed DNS/IP profile or establish general host capacity. |
 | Logout and reboot persistence | Bounded September 25 stages accepted and archived. | Do not repeat them merely because another workload trial failed. Preserve recorded limitations. |
 | Application restore | September 26 historical snapshot restored with logical equality and directory-only media. | Populated media and restored uWSGI/browser serving remain outside that acceptance. |
@@ -33,14 +41,14 @@ later accepted sections supersede them only within their stated scope.
 | Logical-reference promotion | November 10 scheduled snapshot/reference pair accepted and archived; acceptance recorded November 10 CST (November 11 UTC). | Preserve independently captured reference and provenance for each selected restore pair. |
 | Isolated restore | November 24 isolated restore of the accepted November 10 pair passed and is archived. | Complete. Select a new snapshot/reference pair if another drill is requested. |
 | Production workload | Seven-device production import and export comparison passed December 7. | Review the remaining stage-5 headroom and pilot criteria. |
-| Caddy and seven-day pilot | Stage-6 onboarding and a defined seven-day stable-pilot acceptance interval are not recorded as accepted. | Use Caddy's owner-controlled procedure after stage-5 readiness review. Backup uptime alone does not establish the pilot. |
+| Caddy and seven-day pilot | The published route, DNS and controller browser login passed. Seven-day pilot acceptance remains open. | Complete the seven-day observations and the two separate headroom measurements. |
 | Authority migration and Semaphore | Not accepted. | Exact data-domain reconciliation, explicit ownership cutover and required soak remain gates. |
 
 Full stage 5 remains open. None of the completed backup or restore stages needs
 replay to prepare the remaining work. Retained-payload cleanup is separate and is
 not a prerequisite without a demonstrated capacity need.
 
-## Latest workload outcome
+## Retained synthetic workload
 
 The December 7 synthetic trial timed out during replacement and rolled back.
 All 3,518 retained objects matched on readback. The inventory import uses its
@@ -53,7 +61,7 @@ Aaron agreed this synthetic profile on November 4. It is a test envelope, not a
 discovered production inventory. [The operator procedure](OPERATIONS.md#pilot-workload-profile-and-seven-day-observation)
 owns execution and observation details.
 
-| Dimension | Historical accepted test | Agreed pilot |
+| Dimension | Historical accepted test | November synthetic profile |
 | --- | --- | --- |
 | Locations / devices | 10 / 500 | One site / 200 devices; actual model/relationship representativeness remains to be checked. |
 | Interfaces | 2,000 | 800: 20 devices × 24, 140 × 2, 40 × 1. |
@@ -89,8 +97,7 @@ establish ARM64 timing or target capacity. Target headroom and pilot stability r
 The [master plan](NAUTOBOT_DEPLOYMENT_PLAN.md) owns architecture and acceptance;
 [OPERATIONS](OPERATIONS.md) owns repeatable procedures; manifests own desired,
 accepted and active state. HISTORY owns terminal outcomes. CHECKPOINT is navigation
-only. The [ROADMAP](ROADMAP.md) owns unresolved audit and workload findings. Use the existing [work ledger](../manifests/workload-review.json), W-014–W-019,
-for the audit findings and closure conditions.
+only. The [work ledger](../manifests/workload-review.json) records findings and closure evidence. W-004 tracks the production workload and pilot.
 
 The pre-audit roadmap at commit `7617734` retains detailed historical narratives;
 current instructions do not require private preparation notes or approval files.

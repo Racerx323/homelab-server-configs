@@ -8,7 +8,9 @@ import yaml
 from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = json.loads((ROOT / 'Nautobot/schemas/operation.schema.json').read_text())
-BACKUP = SCHEMA['oneOf'][2]['properties']
+BACKUP, = (branch['properties'] for branch in SCHEMA['oneOf']
+           if 'focused_storage_event_pattern' in branch.get('properties', {}).get(
+               'workflow', {}).get('properties', {}))
 
 
 def validate(schema, value):

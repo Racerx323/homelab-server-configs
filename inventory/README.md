@@ -81,6 +81,10 @@ Host-variable files may record stable, non-secret facts needed by automation,
 including hardware model and architecture, memory capacity, storage media and
 filesystem, and an explicit absence of HA or virtual-IP ownership.
 
+Record installed RAM capacity as an integer in `hardware.memory_mib` (1 GiB = 1024 MiB).
+Use the board specification or verified installed capacity. Linux `MemAvailable` and
+`MemTotal` describe runtime memory and can differ from installed capacity.
+
 A permanent management address may be recorded as a connection identity only
 when an accepted component architecture requires it. Pair it with
 `address_authority` to identify the owning repository. Its presence in this

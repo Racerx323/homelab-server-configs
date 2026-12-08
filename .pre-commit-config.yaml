@@ -641,6 +641,12 @@ repos:
         language: system
         pass_filenames: false
         files: (?:^Nautobot/(ansible/.*(?:schedule|recurring|capture-resume-bundle).*|schemas/(recurring-schedule|operation)\.schema\.json|manifests/operation\.yaml|tests/(test_schedule|qualify_schedule)\.py))|^Nautobot/tests/(?:bundle_samples\.py|fixtures/recurring-bundle-inputs\.yaml)$
+      - id: nautobot-release-check
+        name: Validate Nautobot release discovery and notification handling
+        entry: python3 -B Nautobot/tests/test_release_check.py
+        language: system
+        pass_filenames: false
+        files: ^Nautobot/(ansible/scripts/check-releases\.py|tests/test_release_check\.py|manifests/(desired-state\.yaml|qualified-image\.json))$
       - id: nautobot-cycle-readback
         name: Validate read-only recurring cycle receipt inspection
         entry: python3 Nautobot/tests/test_cycle_readback.py
