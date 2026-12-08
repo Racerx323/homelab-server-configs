@@ -7,6 +7,31 @@ status belongs only in the roadmap and manifests; terminal results belong in HIS
 A procedure does not activate an archived operation. New bundles must bind this
 manual and current code; historical bundles and terminal tags remain unchanged.
 
+## Application upgrades
+
+Review the weekly release alert on the operator workstation. Each component
+lists the current and candidate artifact, upstream release notes and this
+procedure. Match the deployed versions and digests against
+[desired state](../manifests/desired-state.yaml) and the accepted image.
+For a same-version digest change, review the upstream image rebuild.
+Read migration and breaking-change notes, verify ARM64 and Python support,
+and check DNS Models compatibility before selecting a Nautobot release.
+
+1. Pin the selected artifacts in the repository. Rebuild the custom image for
+   a Nautobot or plugin change. Qualify the image, schema migrations, startup
+   and recovery against a disposable copy before proposing a production change.
+2. Review a recent restorable backup. Bind its snapshot and logical reference,
+   the previous images and configuration, the maintenance window, writer
+   controls, acceptance checks and rollback to the upgrade request. Account for
+   database migrations when choosing whether rollback requires data restoration.
+3. Before requesting approval, write down the exact commands for that release:
+   which writers to stop, which images to switch, any required migrations,
+   how to restart the services, and when to roll back. The repository has no
+   general application-upgrade playbook. Include the tested commands and rollback
+   instructions in the release request. After approval, execute those commands
+   in the maintenance window. Verify PostgreSQL, Redis, web, worker, scheduler,
+   login, Jobs and backup readiness before accepting the new versions.
+
 ## Record interpretation and validation limits
 
 `operation.yaml` is the only active operation slot. A policy enabling an
