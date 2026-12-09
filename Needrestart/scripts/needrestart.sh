@@ -128,7 +128,11 @@ report_failure() {
         email_report="${email_report:0:MAX_FAILURE_EMAIL_CHARS}"$'\n\n[Output truncated for direct email; cron output contains the complete report.]'
     fi
 
-    if ! send_email "$subject" "$email_report"; then
+    local failure_recipient="$RECIPIENT"
+    if [[ "$failure_recipient" == notify@mailrise.xyz ]]; then
+        failure_recipient=notify.failure@mailrise.xyz
+    fi
+    if ! RECIPIENT="$failure_recipient" send_email "$subject" "$email_report"; then
         echo "Direct notification failed; cron output retains the complete report." >&2
     fi
 
