@@ -6,7 +6,7 @@
       - foundation.package_roots | length > 0
 - name: Resolve owner package prerequisites on the controller
   ansible.builtin.command:
-    argv: "{{ ['/usr/bin/python3', fleet_server_root + '/foundation/scripts/package-roots.py'] + foundation.package_roots }}"
+    argv: "{{ ['/usr/bin/python3', fleet_server_root + '/foundation/scripts/package-roots.py', '--ntp-host'] + foundation.package_roots }}"
   delegate_to: localhost
   become: false
   changed_when: false

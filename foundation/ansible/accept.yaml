@@ -1,3 +1,8 @@
+- name: Verify Git for the reviewed NTP upgrade checkout
+  ansible.builtin.command:
+    argv: [/usr/bin/git, --version]
+  changed_when: false
+  register: fleet_ntp_git
 - name: Preserve adopted watchdog coverage
   ansible.builtin.import_tasks: accept-watchdog.yaml
 - name: Verify the selected owner Webmin access and resource profile
@@ -23,7 +28,7 @@
       - '''NEEDRESTART-KSTA: '' in fleet_needrestart_report.stdout'
 - name: Retain one grouped non-secret foundation observation on the controller
   ansible.builtin.copy:
-    content: '{{ {''host'': ansible_hostname, ''webmin_browser_accepted'': false, ''webmin_boot_id'': fleet_webmin_boot.stdout | default(''''), ''label'': foundation_observation_label | default(''foundation-configured''), ''watchdog_vendor_sha256'':
+    content: '{{ {''host'': ansible_hostname, ''git_version'': fleet_ntp_git.stdout, ''webmin_browser_accepted'': false, ''webmin_boot_id'': fleet_webmin_boot.stdout | default(''''), ''label'': foundation_observation_label | default(''foundation-configured''), ''watchdog_vendor_sha256'':
       fleet_watchdog_vendor.stat.checksum, ''watchdog_manager'': fleet_watchdog_manager.stdout_lines, ''webmin_listeners'':
       fleet_webmin_listeners.stdout_lines | default([]), ''webmin_service'': fleet_webmin_unit.stdout_lines | default([]), ''webmin_cgroup'':
       fleet_webmin_cgroup.stdout | default(''{}'') | from_json, ''memory_available_kib'': (fleet_scan_guard.stdout | from_json).before_observer.host_available_kib, ''needrestart_report'':

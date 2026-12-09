@@ -5,6 +5,7 @@ functions:
 components:
   - ntpsec
   - gpsd
+  - git
   - webmin
   - msmtp
   - munin-node

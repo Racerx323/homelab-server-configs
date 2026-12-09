@@ -31,7 +31,7 @@ class PackageRootsTests(unittest.TestCase):
                 'ansible-playbook', '-i', 'localhost,', str(play)], capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual((Path(directory) / 'package-roots.txt').read_text().splitlines(),
-                             ['webmin=2.680', 'libsocket6-perl'])
+                             ['webmin=2.680', 'libsocket6-perl', 'git'])
 
     def test_webmin_closure_explicitly_includes_ipv6_dependency(self):
         result = subprocess.run([sys.executable, str(SCRIPT), 'webmin=2.680', 'msmtp'],
@@ -42,6 +42,7 @@ class PackageRootsTests(unittest.TestCase):
         roots = ['webmin=2.680', 'libsocket6-perl:arm64=0.29-3', 'webmin=2.680']
         self.assertEqual(module.package_roots(roots), roots[:2])
         self.assertEqual(module.package_roots(['msmtp']), ['msmtp'])
+        self.assertEqual(module.package_roots(['git:arm64=1:2.47.3'], ntp_host=True), ['git:arm64=1:2.47.3'])
 
     def test_invalid_or_conflicting_roots_fail_without_partial_output(self):
         for roots in [['webmin=2.680', 'webmin=2.681'], ['--allow-unauthenticated'], ['webmin\nfoo']]:

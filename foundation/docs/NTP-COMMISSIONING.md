@@ -386,7 +386,9 @@ arguments, including any approved pins). It invokes the owner
 `foundation/scripts/package-roots.py` before target mutation and publishes
 `{{ foundation.work_directory }}/package-roots.txt`. Selecting Webmin adds
 `libsocket6-perl` automatically, preserving an explicitly selected version or
-architecture. Conflicting selections fail without partial output.
+architecture. NTP host preparation also includes Git for source-upgrade checkout
+verification. APT resolves its dependencies in the reviewed transaction. At
+foundation handoff, verify `git --version` on the target. Conflicting selections fail without partial output.
 
 In the root-run native package procedure, load this file with
 `mapfile -t ROOTS < "$WORK/package-roots.txt"` and use the same `"${ROOTS[@]}"`
