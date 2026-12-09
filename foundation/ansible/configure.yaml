@@ -74,6 +74,7 @@
       - --account=default
       - --pretend
       - notify@mailrise.xyz
+      - notify.failure@mailrise.xyz
     # Nonempty input makes Ansible create and close a pipe instead of inheriting
     # the SSH terminal. An empty string does not establish EOF in run_command.
     stdin: "\n"
@@ -86,6 +87,7 @@
   ansible.builtin.copy:
     content: >-
       {{ {'exit_code': fleet_mail_route.rc | default(none),
+          'sender_matches': ('from = ' + ansible_hostname + '@local.theama.co') in (fleet_mail_route.stdout_lines | default([])),
           'host_matches': 'host = mailrise.local.theama.co' in (fleet_mail_route.stdout | default('')),
           'port_matches': 'port = 8025' in (fleet_mail_route.stdout | default('')),
           'auth_disabled': 'auth = none' in (fleet_mail_route.stdout | default('')),
@@ -99,6 +101,7 @@
   ansible.builtin.assert:
     that:
       - fleet_mail_route.rc == 0
+      - ('from = ' + ansible_hostname + '@local.theama.co') in fleet_mail_route.stdout_lines
       - '''host = mailrise.local.theama.co'' in fleet_mail_route.stdout'
       - '''port = 8025'' in fleet_mail_route.stdout'
       - '''auth = none'' in fleet_mail_route.stdout'

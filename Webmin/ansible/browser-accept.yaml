@@ -8,13 +8,17 @@
       - webmin_browser_confirmation.hostname_dashboard_loaded | default(false) is sameas true
       - webmin_browser_confirmation.normal_refresh_without_rejection | default(false) is sameas true
     fail_msg: Confirm a fresh canonical-hostname login, full dashboard and normal refresh without rejection.
+- name: Require the owner profile for this host before reading its file
+  ansible.builtin.assert:
+    that:
+      - ansible_hostname is match('^[a-z0-9][a-z0-9-]*$')
+      - foundation.webmin_access_profile == ansible_hostname + '-lan-http'
 - name: Bind the canonical hostname to the selected direct-LAN owner profile
   ansible.builtin.set_fact:
-    fleet_webmin_browser_profile: '{{ lookup("file", fleet_server_root + "/Webmin/configs/profiles/j2-svntp-lan-http.json") | from_json }}'
+    fleet_webmin_browser_profile: '{{ lookup("file", fleet_server_root + "/Webmin/configs/profiles/" + foundation.webmin_access_profile + ".json") | from_json }}'
 - name: Require the reviewed direct-LAN profile and exact browser URL
   ansible.builtin.assert:
     that:
-      - foundation.webmin_access_profile == "j2-svntp-lan-http"
       - webmin_browser_confirmation.url == "http://" + fleet_webmin_browser_profile.redirect_host + ":" + fleet_webmin_browser_profile.port + "/"
 - name: Read the retained current-run startup observation
   ansible.builtin.set_fact:
@@ -30,7 +34,7 @@
           - /usr/bin/python3
           - '{{ fleet_server_root }}/Webmin/scripts/check-direct-transport.py'
           - --profile
-          - '{{ fleet_server_root }}/Webmin/configs/profiles/j2-svntp-lan-http.json'
+          - '{{ fleet_server_root }}/Webmin/configs/profiles/{{ foundation.webmin_access_profile }}.json'
       delegate_to: localhost
       become: false
       changed_when: false

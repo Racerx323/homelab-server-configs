@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Render the real owner schedule task without installing or invoking a job."""
+import fcntl
 from pathlib import Path
 import subprocess
 import tempfile
@@ -56,6 +57,57 @@ class ScheduleTests(unittest.TestCase):
                 " && /usr/bin/python3 -I -B /usr/local/libexec/ntp-maintenance-success.py reporting'"))
             self.assertIn('470s', text)
             self.assertIn('exit "$needrestart_cron_status"', text)
+
+            lock = directory / 'scan.lock'
+            invoked = directory / 'guard-started'
+            command = next(line.split(None, 6)[6] for line in text.splitlines()
+                           if line.startswith('30 5 ')).replace('\\%', '%')
+            self.assertEqual(command.count(guard), 1)
+            self.assertEqual(command.count('/run/lock/needrestart-check.lock'), 1)
+            command = command.replace(guard, '/usr/bin/touch ' + str(invoked))
+            command = command.replace('/run/lock/needrestart-check.lock', str(lock))
+            with lock.open('w') as handle:
+                fcntl.flock(handle, fcntl.LOCK_EX)
+                blocked = subprocess.run(['/bin/bash', '-c', command], capture_output=True, text=True, timeout=5)
+            self.assertEqual(blocked.returncode, 1)
+            self.assertIn('lock may already be held', blocked.stdout)
+            self.assertFalse(invoked.exists())
+            subprocess.run(['/bin/bash', '-c', command], check=True, timeout=5)
+            self.assertTrue(invoked.exists())
+
+
+class ReporterTests(unittest.TestCase):
+    def test_quiet_actionable_and_failed_scans(self):
+        template = (ROOT / 'Needrestart/scripts/needrestart.sh').read_text()
+        for scan, expected, status in [
+            ('echo "NEEDRESTART-KSTA: 1"', None, 0),
+            ('echo "NEEDRESTART-KSTA: 1"; echo "NEEDRESTART-SVC: example.service"', 'notify@mailrise.xyz', 0),
+            ('echo "scan failed"; exit 7', 'notify.failure@mailrise.xyz', 7),
+        ]:
+            with self.subTest(scan=scan), tempfile.TemporaryDirectory() as name:
+                root = Path(name)
+                scanner = root / 'scanner'
+                sender = root / 'sendmail'
+                message = root / 'message'
+                scanner.write_text('#!/bin/sh\n' + scan + '\n')
+                sender.write_text('#!/bin/sh\nset -C\ncat > "$MESSAGE"\n')
+                scanner.chmod(0o700)
+                sender.chmod(0o700)
+                script = template
+                for original, replacement in [('/usr/sbin/sendmail', str(sender)),
+                                              ('/usr/sbin/needrestart', str(scanner)),
+                                              ('if ((EUID != 0)); then', 'if false; then')]:
+                    self.assertIn(original, script)
+                    script = script.replace(original, replacement)
+                result = subprocess.run(['/bin/bash'], input=script, text=True, capture_output=True,
+                                        env={'MESSAGE': str(message), 'RECIPIENT': 'notify@mailrise.xyz'},
+                                        timeout=10)
+                self.assertEqual(result.returncode, status, result.stderr)
+                if expected is None:
+                    self.assertFalse(message.exists())
+                else:
+                    self.assertIn('To: ' + expected + '\n', message.read_text())
+                    self.assertIn('example.service' if status == 0 else 'scan failed', message.read_text())
 
 
 class TrialCommandTests(unittest.TestCase):

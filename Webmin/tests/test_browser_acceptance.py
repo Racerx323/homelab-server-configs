@@ -22,7 +22,7 @@ class BrowserAcceptance(unittest.TestCase):
             with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 baseline = root / 'baseline.json'
-                baseline.write_text(json.dumps({'host': 'test-host', 'webmin_boot_id': 'boot-a',
+                baseline.write_text(json.dumps({'host': 'j2-svntp', 'webmin_boot_id': 'boot-a',
                                                 'webmin_service': service}))
                 tasks = copy.deepcopy(source)
                 selected = next(t for t in tasks if 'block' in t)
@@ -36,7 +36,7 @@ class BrowserAcceptance(unittest.TestCase):
                 transport_task.update({'ansible.builtin.set_fact': {'fleet_webmin_transport_command': {'rc': 1 if case == 'transport_failed' else 0, 'stdout': json.dumps({'accepted': case != 'transport_failed'})}}})
                 observed = service if case != 'restarted' else [
                     'MainPID=11', 'ActiveEnterTimestampMonotonic=200', 'NRestarts=0']
-                variables = {'ansible_hostname': 'test-host', 'webmin_browser_baseline_file': str(baseline),
+                variables = {'ansible_hostname': 'j2-svntp', 'webmin_browser_baseline_file': str(baseline),
                              'operation_evidence_directory': str(root), 'fleet_server_root': str(OWNER.parent),
                              'foundation': {'webmin_access_profile': 'j2-svntp-lan-http'},
                              'webmin_browser_confirmation': {'hostname_dashboard_loaded': True, 'url': 'http://ntp.local.theama.co:10000/',

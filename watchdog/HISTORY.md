@@ -294,7 +294,7 @@ unchanged; base OS/ALSA open and panic/OBS-09 held pending actual results.
 ## Local maintenance simplification assessed — October 27, 2026
 
 Aaron approved stepping back from repeated inspection/approval cycles. The
-[consolidated plan](../../homelab-ntp/ntpsec/docs/MAINTENANCE-SIMPLIFICATION.md) records the missed base-OS
+[consolidated plan](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/MAINTENANCE-SIMPLIFICATION.md) records the missed base-OS
 commissioning gate, the two runner defects and the limits of prior local tests.
 It proposes native APT with one bounded update/reboot/verification/recovery scope,
 retaining independent backups, exact package policy and EEPROM containment.

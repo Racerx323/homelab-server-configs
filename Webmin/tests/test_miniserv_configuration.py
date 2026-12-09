@@ -61,10 +61,11 @@ class MiniservConfiguration(unittest.TestCase):
                 ('ssh-loopback', ['127.0.0.1:10000', '[::1]:10000'],
                  ['http://127.0.0.1:10000/session_login.cgi', 'http://[::1]:10000/session_login.cgi'])]:
                 plays.append({'hosts': 'localhost', 'connection': 'local', 'gather_facts': False,
-                              'vars': {'foundation': {'webmin_access_profile': profile},
+                              'vars': {'ansible_hostname': 'j2-svntp', 'fleet_server_root': str(owner.parent),
+                                       'foundation': {'webmin_access_profile': profile},
                                        'fleet_webmin_listeners': {'stdout_lines': ['LISTEN 0 128 ' + a + ' *:*' for a in addresses]},
                                        'actual_urls': http, 'expected_urls': urls},
-                              'tasks': [{'ansible.builtin.assert': {'that': [listener, 'actual_urls == expected_urls']}}]})
+                              'tasks': tasks[1:4] + [{'ansible.builtin.assert': {'that': [listener, 'actual_urls == expected_urls']}}]})
             path.write_text(yaml.safe_dump(plays))
             result = subprocess.run(['/bin/bash', str(owner.parent / 'tests/repository/run-with-ansible-local-temp.sh'),
                                      'ansible-playbook', '-i', 'localhost,', str(path)],

@@ -230,9 +230,7 @@ retry or policy restoration. Simulation alone does not prove native installation
 
 Bind effective package-start, needrestart, notification, APT timer/mask and firmware
 controls, including ownership and original state. Protect the current boot files
-and restore inputs before mutation. For Raspberry Pi EEPROM inhibition, distinguish
-package installation, firmware staging and flashing. Neither an OS update nor
-cleanup authorizes EEPROM flashing or removal of a retained inhibition marker.
+and restore inputs before mutation. For the NTP Pis, leave the packaged EEPROM service enabled and account for pending firmware when scheduling a reboot.
 Inherited controls and backups need an explicit owner and retirement condition.
 
 One approved maintenance outcome may include a conditional reboot and acceptance;

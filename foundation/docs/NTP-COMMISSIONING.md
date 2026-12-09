@@ -19,15 +19,7 @@ For the current Pi 4 / Uputronics revision 6.4 trial, the reviewed additions are
 UART enablement, I2C, `disable-bt`, GPIO18 PPS and RV3028. Remove only the serial
 login-console token; preserve `console=tty1`, root PARTUUID and all other boot
 arguments. Do not copy another host's boot file or add legacy fan/overclock tweaks.
-The operation proposes `systemd.mask=rpi-eeprom-update.service` for initial boot.
-Check that no EEPROM update payload (`pieeprom.upd`, `pieeprom.sig`, `recovery.bin`
-or VL805 update) is staged before boot. A mask does not neutralize such a payload.
-
-The EEPROM mask is a proposed commissioning control, not a permanent fleet
-firmware policy. Inspect the installed updater, package hooks and pending state
-before package changes; direct flashing or a hook bypassing the mask is outside
-this procedure. Kernel/boot-partition package updates are distinct from EEPROM
-flashing. Keep the old card usable; do not assume it restores EEPROM contents.
+Use the vendor default Raspberry Pi EEPROM release channel and the packaged boot updater. Preserve ordinary signed APT delivery. Inspect staged firmware before scheduling reboots so the operator can account for when the bootloader changes.
 
 ## Console and access
 
@@ -170,7 +162,7 @@ or transfer NAT back to the rebuilding host. Core activation requires the bound
 fixed IPv4 and IPv6 addresses; a working DHCP SSH session is not that gate.
 
 Any required base-update reboot must be explicitly included in the operation.
-Before it, verify exported backups, EEPROM containment/no staged firmware,
+Before it, verify exported backups, the vendor updater’s pending firmware state,
 boot/initramfs consistency and recovery access. After it, admit the expected new
 boot and repeat package, network and device checks. A later NTP persistence reboot
 is a separate declared transition, not an uncounted extra reboot.
@@ -200,7 +192,7 @@ vendor-config, package-inventory and watchdog assumptions must first be resolved
 | Component | Owner implementation and installation/configuration | Baseline verification | Failure/recovery |
 | --- | --- | --- | --- |
 | Package controls | `foundation/ansible/prepare.yaml`: persistent Webmin permit condition, temporary package-start denial, scoped apt-listchanges configuration. Freeze actual selected signed packages and dependency closure; no distro GPSD/NTP service. | Native package simulation, metadata signatures, scripts/hooks, package health and control readback; inspect effective memory controller before a capped workload. | Restore only the matching authored temporary policy; remove Webmin permit and stop/disable its service. Retain packages/records; old-card fallback restores the complete old OS, not EEPROM. |
-| Mail | `homelab-dns/msmtp/configs/msmtprc` and `msmtp_aliases`; `foundation/ansible/configure.yaml` selects the package-owned sendmail frontend and stops incoming msmtpd. Default is Mailrise; do not install a Mailgun secret for this route. | `readlink -f /usr/sbin/sendmail`; `msmtp --file=/etc/msmtprc --account=default --pretend notify@mailrise.xyz`; require the reviewed sender, Mailrise:8025, no authentication/TLS on the existing LAN relay. Greeting/QUIT only establishes connectivity. | Retain prior bytes/metadata or explicit absence for both files; remove only unchanged owned additions, restore prior files, contain any enabled producer. Never resend an uncertain notification. |
+| Mail | `homelab-dns/msmtp/configs/msmtprc` and `msmtp_aliases`; `foundation/ansible/configure.yaml` selects the package-owned sendmail frontend and stops incoming msmtpd. Default is Mailrise; do not install a Mailgun secret for this route. | `readlink -f /usr/sbin/sendmail`; `msmtp --file=/etc/msmtprc --account=default --pretend notify@mailrise.xyz notify.failure@mailrise.xyz`; require the observed hostname-derived sender, Mailrise:8025, no authentication/TLS on the existing LAN relay. Greeting/QUIT only establishes connectivity. | Retain prior bytes/metadata or explicit absence for both files; remove only unchanged owned additions, restore prior files, contain any enabled producer. Never resend an uncertain notification. |
 | Needrestart | Owner `configs/profiles/rpi-v8-list-only.conf`, producer and staged scan guard. Preserve the vendor kernel file. Apply the v8 profile only to an observed v8 running kernel; do not silently apply it to 2712. | Native Perl parse and one guarded list-only scan must report the actual running kernel, without automatic service restart or notification. Require effective limits/accounting before the scan and meaningful kernel status. | Keep the daily cron entry absent during commissioning. Restore only owned profile/producer changes; preserve vendor input. On failure, retain the guard receipt and do not retry automatically. |
 | Watchdog | Adopt the observed systemd hardware owner if its device, vendor policy and effective values meet the owner policy. `foundation/ansible/accept-watchdog.yaml` expresses the existing 60/120-second adoption checks. | Inspect PID 1 descriptor metadata, device/sysfs and manager values without opening the watchdog. Report absent/conflicting/different ownership as an unresolved input. | Do not install a competing watchdog daemon, disable the existing owner, reexec PID 1 or inject failure during baseline setup. Unchanged adoption has no configuration rollback; later disruptive qualification is separately defined. |
 | Webmin | Owner managed-key helper and RAM-selected resource profile; first-start guard and effective policy precede startup. For this rebuild, bind the approved direct HTTP management profile below. | Exact intended LAN listeners on TCP/10000, no UDP discovery, effective service-cgroup limits/accounting and authenticated ama browser access at the approved name. | Remove the start permit and stop/disable Webmin; restore the saved host access configuration. No Caddy release or proxy DNS transaction is included. |
@@ -291,7 +283,13 @@ Bind `fleet_server_root` and `fleet_mail_root` to the verified frozen owner tree
 single inventory entry to the admitted address, ama, pinned new host key and
 existing operator identity. Bind `foundation` from actual observations:
 
-- `host_components: [webmin, mail, needrestart]`,
+- Bind `foundation.expected_hostname` to the reviewed host's short hostname.
+  Existing replacement inventories default to `j2-svntp`. Select its matching
+  owner file `Webmin/configs/profiles/<hostname>-lan-http.json`. For a new
+  host, review its two fixed LAN addresses, canonical DNS name and access
+  restrictions in that file before preparation. The play checks the observed
+  hostname and the profile together before entering any phase.
+- For the existing replacement, `host_components: [webmin, mail, needrestart]`,
   `webmin_access_profile: j2-svntp-lan-http`, `timezone: America/Chicago`.
 - `work_directory`: new root-owned 0700 operation directory.
 - `package_baseline_sha256`: current `/var/lib/dpkg/status` digest before effects.

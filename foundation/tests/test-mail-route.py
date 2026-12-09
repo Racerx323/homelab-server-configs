@@ -51,14 +51,14 @@ class MailRouteTests(unittest.TestCase):
         selected = copy.deepcopy(tasks[start:start + 3])
         argv = selected[0]['ansible.builtin.command']['argv']
         self.assertEqual(argv[:4], ['/usr/bin/timeout', '--signal=TERM', '--kill-after=2s', '10s'])
-        self.assertEqual(argv[4:], ['/usr/bin/msmtp', '--file=/etc/msmtprc', '--account=default', '--pretend', 'notify@mailrise.xyz'])
+        self.assertEqual(argv[4:], ['/usr/bin/msmtp', '--file=/etc/msmtprc', '--account=default', '--pretend', 'notify@mailrise.xyz', 'notify.failure@mailrise.xyz'])
         program = ('import time; print("partial", flush=True); time.sleep(30)' if hang else
-                   'import sys; assert sys.stdin.read() == "\\n"; print("host = mailrise.local.theama.co\\nport = 8025\\nauth = none\\ntls = off")')
+                   'import sys; assert sys.stdin.read() == "\\n"; print("host = mailrise.local.theama.co\\nport = 8025\\nfrom = node@local.theama.co\\nauth = none\\ntls = off")')
         selected[0]['ansible.builtin.command']['argv'] = argv[:4] + [sys.executable, '-c', program]
         with tempfile.TemporaryDirectory(prefix='mail-route-test-') as name:
             directory = Path(name)
             play = [{'hosts': 'localhost', 'connection': 'local', 'gather_facts': False,
-                     'vars': {'operation_evidence_directory': str(directory)}, 'tasks': selected}]
+                     'vars': {'ansible_hostname': 'node', 'operation_evidence_directory': str(directory)}, 'tasks': selected}]
             path = directory / 'play.yaml'
             path.write_text(yaml.safe_dump(play))
             master, slave = pty.openpty()
@@ -76,7 +76,7 @@ class MailRouteTests(unittest.TestCase):
         result, receipt = self.run_route()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(receipt['exit_code'], 0)
-        self.assertTrue(all(receipt[key] for key in ['host_matches', 'port_matches', 'auth_disabled', 'tls_disabled']))
+        self.assertTrue(all(receipt[key] for key in ['sender_matches', 'host_matches', 'port_matches', 'auth_disabled', 'tls_disabled']))
         self.assertFalse(receipt['messages_sent'])
 
     def test_stalled_command_retains_failure_before_assertion(self):

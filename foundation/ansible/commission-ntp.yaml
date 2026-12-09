@@ -10,11 +10,13 @@
       ansible.builtin.assert:
         that:
           - ansible_play_hosts_all | length == 1
-          - ansible_hostname == 'j2-svntp'
+          - ansible_hostname == (foundation.expected_hostname | default('j2-svntp'))
           - ansible_architecture == 'aarch64'
           - ansible_distribution_major_version == '13'
           - foundation_phase in ['preflight', 'prepare', 'configure', 'accept', 'browser-accept', 'contain']
-          - foundation.webmin_access_profile == 'j2-svntp-lan-http'
+          - ansible_hostname is match('^[a-z0-9][a-z0-9-]*$')
+          - foundation.webmin_access_profile == ansible_hostname + '-lan-http'
+          - lookup('ansible.builtin.file', fleet_server_root + '/Webmin/configs/profiles/' + foundation.webmin_access_profile + '.json') | from_json is mapping
           - foundation.host_components == ['webmin', 'mail', 'needrestart']
           - foundation.timezone == 'America/Chicago'
           - memory_controller.expected_kernel == ansible_kernel

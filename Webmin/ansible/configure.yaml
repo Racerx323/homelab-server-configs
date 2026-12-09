@@ -1,8 +1,8 @@
 - name: Require an owner-defined Webmin access profile
   ansible.builtin.assert:
     that:
-      - foundation.webmin_access_profile | default('ssh-loopback') in ['ssh-loopback', 'j2-svntp-lan-http']
-      - foundation.webmin_access_profile | default('ssh-loopback') != 'j2-svntp-lan-http' or ansible_hostname == 'j2-svntp'
+      - foundation.webmin_access_profile | default('ssh-loopback') == 'ssh-loopback' or
+        (ansible_hostname is match('^[a-z0-9][a-z0-9-]*$') and foundation.webmin_access_profile == ansible_hostname + '-lan-http')
 - name: Observe the native miniserv IPv6 module prerequisite before configuration
   ansible.builtin.command:
     argv:

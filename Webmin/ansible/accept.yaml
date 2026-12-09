@@ -1,4 +1,17 @@
 - ansible.builtin.import_tasks: resource-policy.yaml
+- name: Require a safe owner profile name for listener verification
+  ansible.builtin.assert:
+    that:
+      - foundation.webmin_access_profile | default('ssh-loopback') == 'ssh-loopback' or
+        (ansible_hostname is match('^[a-z0-9][a-z0-9-]*$') and foundation.webmin_access_profile == ansible_hostname + '-lan-http')
+- name: Read the selected owner listener settings
+  ansible.builtin.set_fact:
+    fleet_webmin_expected: '{{ lookup("file", fleet_server_root + "/Webmin/configs/profiles/" + (foundation.webmin_access_profile | default("ssh-loopback")) + ".json") | from_json }}'
+- name: Bind the IPv4 and IPv6 endpoints
+  ansible.builtin.set_fact:
+    fleet_webmin_endpoints:
+      - '{{ fleet_webmin_expected.bind }}:{{ fleet_webmin_expected.port }}'
+      - '[{{ fleet_webmin_expected.sockets.rsplit(":", 1)[0] }}]:{{ fleet_webmin_expected.port }}'
 - name: Independently require exactly the selected Webmin TCP listeners
   ansible.builtin.command:
     argv:
@@ -10,9 +23,7 @@
   register: fleet_webmin_listeners
   until: >-
     (fleet_webmin_listeners.stdout_lines | map('split') | map(attribute=3) | list | sort) ==
-    ((['10.1.0.50:10000', '[fd36:5aa8:6971:1::50]:10000']
-    if foundation.webmin_access_profile | default('ssh-loopback') == 'j2-svntp-lan-http'
-    else ['127.0.0.1:10000', '[::1]:10000']) | sort)
+    (fleet_webmin_endpoints | sort)
   retries: 30
   delay: 2
 - name: Refuse Webmin UDP discovery exposure
@@ -37,9 +48,8 @@
     use_proxy: false
     return_content: false
   loop: >-
-    {{ ['http://10.1.0.50:10000/session_login.cgi', 'http://[fd36:5aa8:6971:1::50]:10000/session_login.cgi']
-    if foundation.webmin_access_profile | default('ssh-loopback') == 'j2-svntp-lan-http'
-    else ['http://127.0.0.1:10000/session_login.cgi', 'http://[::1]:10000/session_login.cgi'] }}
+    {{ ['http://' + fleet_webmin_endpoints[0] + '/session_login.cgi',
+        'http://' + fleet_webmin_endpoints[1] + '/session_login.cgi'] }}
   register: fleet_webmin_http
 - name: Read the real Webmin resource limits and service state
   ansible.builtin.command:

@@ -155,7 +155,9 @@ The cron command buffers stdout and stderr and emits that buffer only for a
 nonzero exit status, so successful scans do not generate cron mail. If `flock`
 cannot acquire the lock and produces no output, the cron command emits a short
 failure message instead.
-When direct delivery is possible, the script also sends a failure notification.
+With the fleet Mailrise report recipient, the script sends direct failures to
+`notify.failure@mailrise.xyz`. Cron also sends captured error output to its
+`MAILTO` address. A job failure can therefore produce two failure notifications.
 Direct failure emails are capped at 12,000 characters; cron captures the
 complete report. Direct and cron-generated messages share the configured MTA.
 
