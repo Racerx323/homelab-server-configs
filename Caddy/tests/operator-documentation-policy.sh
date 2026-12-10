@@ -405,6 +405,9 @@ run_self_test() {
     mkdir -p "$self_test_root/Webmin/docs"
     cp "$default_repository_root/Webmin/docs/CADDY_ONBOARDING.md" \
         "$self_test_root/Webmin/docs/"
+    mkdir -p "$self_test_root/changes/2026-12-10-caddy-cleanup"
+    cp "$default_repository_root/changes/2026-12-10-caddy-cleanup/WORK.md" \
+        "$self_test_root/changes/2026-12-10-caddy-cleanup/"
     mkdir -p "$self_test_root/Caddy/tests"
     cp "$default_repository_root/Caddy/tests/README.md" \
         "$self_test_root/Caddy/tests/README.md"
