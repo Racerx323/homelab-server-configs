@@ -26,14 +26,16 @@ spec = importlib.util.spec_from_file_location('release_fixture', SOURCE.with_nam
 release = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(release)
 BASE_SWITCH = release.switch
-CASES = ['publisher-boundaries', 'success', 'primary-reload', 'primary-http', 'secondary-drift', 'secondary-http', 'timeout', 'recovery-failure', 'exposure-tamper', 'webmin-source']
-EXPECTED_STATUS = dict(zip(CASES, [0, 0, 1, 22, 2, 2, 2, 125, 2, 0]))
+EXPECTED_STATUS = {
+    'publisher-boundaries': 0, 'success': 0, 'primary-reload': 1, 'primary-http': 22,
+    'secondary-drift': 2, 'secondary-http': 2, 'timeout': 2, 'recovery-failure': 125,
+    'exposure-tamper': 2, 'webmin-source': 0,
+}
 TRIALS = {'trial-success': 0, 'trial-timeout': 1, 'trial-lost-reply': 1, 'trial-secondary-timeout': 1, 'trial-recovery-failure': 125, 'trial-incomplete': 125}
-CASES += list(TRIALS)
 EXPECTED_STATUS.update(TRIALS)
 NARROW = {"trial-primary-only-success": 0, "trial-primary-only-http": 1, "trial-primary-only-install-failure": 1}
-CASES += list(NARROW)
 EXPECTED_STATUS.update(NARROW)
+CASES = list(EXPECTED_STATUS)
 WITHDRAW = {'withdraw-success': 0, 'withdraw-secondary-failure': 1}
 EXPECTED_STATUS.update(WITHDRAW)
 GRAPH_FILES = [

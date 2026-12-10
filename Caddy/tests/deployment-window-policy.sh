@@ -133,8 +133,19 @@ deployment_window_stream_valid() {
             [[ "$deployment_window_action" != - && "$deployment_window_result" != - && "$deployment_window_tag" != - ]] || return 1
             [[ "$deployment_window_successor_status" = none && "$deployment_window_successor_action" = - ]] || return 1
             [[ "$(wc -l <"$deployment_window_coverage")" -eq 1 ]] || return 1
-            grep -Fq -- "Tag: \`$deployment_window_tag\`" "$deployment_window_history" || return 1
-            grep -Fq -- 'Status: terminal-pending' "$deployment_window_history" || return 1
+            awk -v action="$deployment_window_action" -v result="$deployment_window_result" -v tag="$deployment_window_tag" '
+                /^##+ / { entry++; next }
+                $0 == "Action: `" action "`" { owner[entry]++ }
+                $0 == "Status: terminal-pending; result: " result "." { status[entry]++ }
+                $0 == "Tag: `" tag "` (planned)." { archive[entry]++ }
+                END {
+                    for (i in owner) {
+                        entries += owner[i]
+                        if (i && status[i] == 1 && archive[i] == 1) matches++
+                    }
+                    exit !(entries == 1 && matches == 1)
+                }
+            ' "$deployment_window_history" || return 1
             ;;
         *) return 1 ;;
     esac

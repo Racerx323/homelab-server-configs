@@ -25,7 +25,7 @@ transport.FILES = {
     'desired.yaml': 'Nautobot/manifests/desired-state.yaml',
     'recurring.yaml': 'Nautobot/manifests/recurring-protection.yaml',
     'PLAN.md': 'Nautobot/docs/NAUTOBOT_DEPLOYMENT_PLAN.md',
-    'APPRISE_DELIVERY.md': 'Caddy/docs/APPRISE_DELIVERY.md',
+    'APPRISE_DELIVERY.md': 'Caddy/docs/ALERT_CONTENT.md',
     'ansible-temp.sh': 'tests/repository/run-with-ansible-local-temp.sh',
 }
 transport.FILES.update({'runtime/scripts/'+name: 'Nautobot/ansible/scripts/'+name for name in

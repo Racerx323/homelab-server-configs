@@ -66,8 +66,11 @@ install -d -m 0700 \
     "$deployment_window_regression_root/Caddy/scripts" \
     "$deployment_window_regression_root/Caddy/tests"
 printf '# Plan\n' >"$deployment_window_regression_root/Caddy/docs/plan.md"
-printf '%s\n' '# History' "- Tag: \`caddy-action35-terminal\`" \
-    '- Status: terminal-pending' >"$deployment_window_regression_root/Caddy/HISTORY.md"
+# History fixtures contain literal Markdown backticks.
+# shellcheck disable=SC2016
+printf '%s\n' '# History' '## Current' 'Action: `35`' \
+    'Status: terminal-pending; result: failed-consumed.' 'Tag: `caddy-action35-terminal` (planned).' \
+    >"$deployment_window_regression_root/Caddy/HISTORY.md"
 printf '{}\n' >"$deployment_window_regression_root/Caddy/tests/focused-validation.yaml"
 printf '%s\n' $'scenario\tphase\tentrypoint\texpectation\tdecision-evidence\traw-evidence' \
     >"$deployment_window_regression_root/Caddy/manifests/deployable-successor-coverage.tsv"
@@ -83,6 +86,10 @@ deployment_window_regression_record terminal_with_action_file_rejected \
     deployment_window_regression_policy_rejects || exit 1
 rm -f -- "$deployment_window_regression_root/Caddy/scripts/apply-action35.sh"
 
+sed -i 's/^Status: terminal-pending/Status: closed/' "$deployment_window_regression_root/Caddy/HISTORY.md"
+printf '%s\n' '## Previous' 'Status: terminal-pending; result: failed-consumed.' >>"$deployment_window_regression_root/Caddy/HISTORY.md"
+deployment_window_regression_record mismatched_history_entry_rejected \
+    deployment_window_regression_policy_rejects || exit 1
 deployment_window_regression_write_successor defined 35
 printf '%s\n' $'defined\taccepted-path\ttransaction\treach\tdecisions/defined.tsv\traw/defined.txt' \
     >>"$deployment_window_regression_root/Caddy/manifests/deployable-successor-coverage.tsv"

@@ -14,7 +14,7 @@ The seven-device production import passed, including a zero-write repeat and
 comparison of all 105 exported field values. Both Caddy proxies and the VIP
 passed HTTPS checks, both resolvers published the A and AAAA records, and
 controller Chromium verified trusted HTTPS, administrator login and logout.
-Aaron also confirmed login from his own client. The Caddy terminal archive awaits publication.
+Aaron also confirmed login from his own client.
 [Import archive](../HISTORY.md#december-7-production-inventory-import) · [Caddy result](../../Caddy/HISTORY.md#december-7-nautobot-route-publication) · [Browser access](OPERATIONS.md#browser-access)
 
 ## Accepted scope and remaining gates

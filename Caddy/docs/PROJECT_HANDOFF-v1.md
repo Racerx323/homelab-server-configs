@@ -183,8 +183,9 @@ Caddy release contract:
 - Managed lsyncd transfers releases to Node B.
 - The receiver, finalizer, and reconciler validate and activate releases.
 - Direct edits under /etc/caddy/current are prohibited.
-- Read the accepted payload-manifest SHA-256 from the Versioned snapshot and
-  confirm it against caddy-release-source.tsv and accepted-live manifests.
+- Select the current accepted revision from current-live-state.tsv. Compare its
+  payload identity with the readbacks for that revision. Use the versioned
+  snapshot only when reconstructing the release named in that snapshot.
 
 Accepted Caddy release sources:
 

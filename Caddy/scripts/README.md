@@ -46,7 +46,7 @@ resilience plan for secret input, health/ownership correlation, and limits.
 
 The completed authentication migration scripts, transaction modes, and deployment
 qualification fixtures are archived in the pushed tags in [HISTORY.md](../HISTORY.md).
-The current deployment stream is clean after archival of the accepted certificate repair.
+The [stream registry](../manifests/deployment-streams.tsv) records the current deployment window.
 The login validator remains available for
 accepted-production validation under the authentication and ownership procedure;
 no archived deployment is registered or executable through the outer runner.

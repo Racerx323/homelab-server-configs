@@ -55,9 +55,9 @@ credentials:
     NAUTOBOT_RESTIC_B2_APPLICATION_KEY: homelab-dev/prd_b2/NAUTOBOT_RESTIC_B2_APPLICATION_KEY
 notifications:
   method: direct_apprise_interim_user_selected
-  format_owner: Caddy/docs/APPRISE_DELIVERY.md
+  format_owner: Caddy/docs/ALERT_CONTENT.md
   future_delivery_owner: homelab-notification
-  reference_contract: Caddy/docs/APPRISE_DELIVERY.md
+  reference_contract: Caddy/docs/ALERT_CONTENT.md
   endpoint: http://10.1.3.83:8000/notify/apprise
   producer: nautobot-backup
   application: Nautobot

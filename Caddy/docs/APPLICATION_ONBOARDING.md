@@ -13,8 +13,7 @@ proxy-target onboarding procedure.
 The repository implementation follows the primary-first sequence below and has
 local offline qualification. Installed identities come from the accepted-live
 manifests; repository source identity alone does not establish installed behavior.
-Operation status and authority are recorded in the stream registry and change ledger. Consumed attempts remain in their terminal tags.
-Use the current stream and change ledger for deployment authority. See the
+Use the stream registry and change ledger for current operation status and authority. See the
 [implementation boundary](#implementation-boundary).
 
 ## Approval inventory

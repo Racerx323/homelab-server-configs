@@ -1,9 +1,9 @@
 # Caddy production manifests
 
-This directory contains current production contracts and inactive operation data.
-The deployment stream is clean. The accepted primary-first route operation is
-preserved in the annotated archive linked from `HISTORY.md`. Private application
-acceptance and DNS remain pending; installed tool identities remain unchanged.
+Read the current window state and archive tag from `deployment-streams.tsv`.
+For a terminal-pending operation, retain its exact definition and terminal
+receipt until the annotated archive is verified. Current production inventories
+can advance independently of the inputs pinned by that operation.
 
 | File | Purpose |
 | --- | --- |

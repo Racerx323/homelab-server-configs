@@ -7,8 +7,8 @@ Node A is the preferred owner. Node B is standby. Keepalived moves both DNS VIPs
 and both Caddy VIPs as one dual-stack service group.
 
 Current design and recovery rules live in
-[`docs/caddy_plan-v1.1.md`](docs/caddy_plan-v1.1.md). The complete executed
-action archive lives at the Git tag recorded in [`HISTORY.md`](HISTORY.md).
+[`docs/caddy_plan-v1.1.md`](docs/caddy_plan-v1.1.md). Check the [deployment stream](manifests/deployment-streams.tsv) for archive status.
+[History](HISTORY.md) distinguishes published archives from planned tags.
 
 ## Add a proxy target
 

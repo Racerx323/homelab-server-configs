@@ -6,13 +6,14 @@ terminal provenance. Inspect a tag when you need the full record.
 
 ## December 7 Nautobot route publication
 
-Status: terminal-pending; result: accepted.
-Tag: `caddy-nautobot-route-terminal-2026-12-07` (planned).
+Action: `20261207-nautobot-route`
+Status: archived; result: accepted.
+Tag: `caddy-nautobot-route-terminal-2026-12-07`.
 
 Both proxies accepted `20261207T233049Z-29c3cd1b-1161-406b-8f66-142eaa5ca7f6` from parent `20261123T210601Z-6adc3846-6e12-4cf1-b24d-6087fb78ff6b`.
 The runner exited zero. Both node endpoints and the shared VIP returned HTTPS 200
 for the Nautobot health route over IPv4 and IPv6. Both readbacks recorded payload
-manifest SHA-256 `e9d6767b0ee49739fb38f2b51c68254cdfffdaace420f53bfca8121d326e4dcc`. DNS and browser acceptance are pending.
+manifest SHA-256 `e9d6767b0ee49739fb38f2b51c68254cdfffdaace420f53bfca8121d326e4dcc`. DNS and browser acceptance followed in the [Nautobot owner record](../Nautobot/docs/ROADMAP.md#current-next-action).
 
 ## November 23 route withdrawal
 

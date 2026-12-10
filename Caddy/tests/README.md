@@ -1,8 +1,8 @@
 # Caddy current-production validation
 
 This directory contains neutral tests and policies for the current production
-tree. The archive tag in `Caddy/HISTORY.md` preserves action-specific and
-historical tests.
+tree. Published archive tags retain historical tests. A terminal-pending runner
+retains the code pinned by its receipt until archival.
 
 `focused-validation.yaml` maps current paths to host tests, Debian-sensitive
 tests, and named policies.
