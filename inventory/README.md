@@ -120,7 +120,6 @@ and which configuration differences apply to them.
 | Information | Source of truth |
 | --- | --- |
 | Host membership, functions, components, and OS differences | This inventory |
-| VM and infrastructure resource creation | `homelab-terraform` |
 | VLANs, subnets, firewall policy, and address allocation | `homelab-network` |
 | A, AAAA, PTR, CNAME, and SRV records | `homelab-dns` |
 | Portable application configuration | The application or service repository |
@@ -149,7 +148,7 @@ complete service configurations into it.
 2. Add it to every group representing a function it performs.
 3. Create `hosts/<hostname>.yaml` only when the host has unique facts or
    overrides.
-4. Update the authoritative network, DNS, or Terraform repository when those
+4. Update the authoritative network or DNS repository when those
    systems also need a change.
 5. Validate the YAML before applying configuration.
 
