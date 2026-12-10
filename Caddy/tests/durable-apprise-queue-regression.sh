@@ -13,7 +13,7 @@ readonly caddy_root=${test_directory%/tests}
 readonly repository_root=${caddy_root%/Caddy}
 readonly enqueue=$caddy_root/scripts/caddy-apprise-enqueue.sh
 readonly worker=$caddy_root/scripts/caddy-apprise-delivery-worker.sh
-readonly keepalived_producer=$repository_root/../homelab-dns/Keepalived/scripts/keepalived-notify.sh
+readonly keepalived_producer=$repository_root/Keepalived/scripts/keepalived-notify.sh
 readonly replication_producer=$caddy_root/scripts/lsyncd-sync-failure-notify.sh
 
 fixture_root=$(mktemp -d /tmp/caddy-apprise-regression.XXXXXX)
@@ -310,20 +310,17 @@ grep -Fq 'ProtectSystem=strict' "$caddy_root/systemd/caddy-apprise-worker.servic
 grep -Fq 'chown "$pi_uid:$pi_gid" "$temporary"' "$enqueue" || fail production_record_owner
 # shellcheck disable=SC2016
 grep -Fq 'stat -c '\''%u:%g:%a'\'' "$temporary"' "$enqueue" || fail production_record_metadata
-if [[ -f "$keepalived_producer" ]]; then
-    if grep -Eq '\bcurl\b|APPRISE_(URL|KEY|ENDPOINT)' "$keepalived_producer"; then
-        fail keepalived_direct_transport
-    fi
-    grep -Fq '/usr/local/libexec/caddy-apprise-enqueue' "$keepalived_producer" || fail keepalived_enqueue
-    # shellcheck disable=SC2016
-    grep -Fq -- '--application "$application"' "$keepalived_producer" || fail keepalived_application
-    # shellcheck disable=SC2016
-    grep -Fq -- '--component "$component"' "$keepalived_producer" || fail keepalived_component
-    # shellcheck disable=SC2016
-    grep -Fq -- '--failure-class "$failure_class"' "$keepalived_producer" || fail keepalived_failure_class
-else
-    [[ "${CADDY_VALIDATION_CONTAINER:-}" = 1 ]] || fail keepalived_producer_missing
+[[ -f "$keepalived_producer" ]] || fail keepalived_producer_missing
+if grep -Eq '\bcurl\b|APPRISE_(URL|KEY|ENDPOINT)' "$keepalived_producer"; then
+    fail keepalived_direct_transport
 fi
+grep -Fq '/usr/local/libexec/caddy-apprise-enqueue' "$keepalived_producer" || fail keepalived_enqueue
+# shellcheck disable=SC2016
+grep -Fq -- '--application "$application"' "$keepalived_producer" || fail keepalived_application
+# shellcheck disable=SC2016
+grep -Fq -- '--component "$component"' "$keepalived_producer" || fail keepalived_component
+# shellcheck disable=SC2016
+grep -Fq -- '--failure-class "$failure_class"' "$keepalived_producer" || fail keepalived_failure_class
 if grep -Eq '\bcurl\b' "$replication_producer"; then
     fail caddy_direct_transport
 fi
@@ -575,9 +572,6 @@ while IFS=$'\t' read -r production_source production_target production_mode \
     production_baseline_hash production_candidate_hash; do
     [[ -n "$production_source" && "$production_source" != \#* ]] || continue
     production_path=$repository_root/$production_source
-    if [[ "$production_source" = homelab-dns/* ]]; then
-        production_path=$repository_root/../$production_source
-    fi
     [[ -f "$production_path" && ! -L "$production_path" ]] || fail production_source
     [[ "$production_target" = /* && "$production_mode" =~ ^0[0-7]{3}$ ]] ||
         fail production_contract

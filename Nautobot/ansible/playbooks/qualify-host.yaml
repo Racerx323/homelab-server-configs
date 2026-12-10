@@ -764,6 +764,6 @@
           - "'keepalived.service' not in qualification_failed_units.stdout"
         fail_msg: >-
           Keepalived remains installed, configured, running, loaded, or
-          registered as a failed unit. homelab-dns must complete and validate
+          registered as a failed unit. The Keepalived owner in homelab-server-configs must complete and validate
           its cleanup before the Nautobot host-baseline operation can mutate
           this host.

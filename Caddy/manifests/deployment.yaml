@@ -3,7 +3,7 @@ service: caddy-ha
 environment: production
 status: accepted_with_coupled_dns_ownership
 production_ownership_source:
-  repository: homelab-dns
+  repository: homelab-server-configs
   path: Keepalived/configs
 
 virtual_endpoints:

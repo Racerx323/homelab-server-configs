@@ -35,14 +35,16 @@
         "Caddy/systemd/caddy-apprise-worker.*",
         "Caddy/systemd/caddy-sync-failure@.service",
         "Caddy/tests/durable-apprise-queue-regression.sh",
-        "Caddy/tests/deployable-successor-policy*.sh"
+        "Caddy/tests/deployable-successor-policy*.sh",
+        "Keepalived/scripts/keepalived-notify.sh"
       ],
       "debian_path_patterns": [
         "Caddy/configs/tmpfiles.d/caddy-ha.conf",
         "Caddy/scripts/caddy-apprise-*.sh",
         "Caddy/systemd/caddy-apprise-worker.*",
         "Caddy/tests/durable-apprise-queue-regression.sh",
-        "Caddy/tests/deployable-successor-policy-regression.sh"
+        "Caddy/tests/deployable-successor-policy-regression.sh",
+        "Keepalived/scripts/keepalived-notify.sh"
       ],
       "shell_files": [
         "Caddy/scripts/caddy-apprise-delivery-worker.sh",
@@ -139,7 +141,9 @@
         "Caddy/scripts/run-serving-health-deployment-outer.sh",
         "Caddy/scripts/lsyncd-sync-failure-notify.sh",
         "Caddy/systemd/caddy-pihole-web-health.*",
-        "Caddy/tests/serving-health*.sh"
+        "Caddy/tests/serving-health*.sh",
+        "Keepalived/configs/*.conf",
+        "Keepalived/scripts/*.sh"
       ],
       "debian_path_patterns": [
         "Caddy/configs/caddy/conf.d/10-pihole-admin.caddy",
@@ -152,7 +156,9 @@
         "Caddy/scripts/run-serving-health-deployment-outer.sh",
         "Caddy/scripts/lsyncd-sync-failure-notify.sh",
         "Caddy/systemd/caddy-pihole-web-health.*",
-        "Caddy/tests/serving-health*.sh"
+        "Caddy/tests/serving-health*.sh",
+        "Keepalived/configs/*.conf",
+        "Keepalived/scripts/*.sh"
       ],
       "shell_files": [
         "Caddy/scripts/caddy-apprise-delivery-worker.sh",

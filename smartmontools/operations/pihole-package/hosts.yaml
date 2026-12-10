@@ -1,0 +1,11 @@
+all:
+  vars:
+    ansible_user: pi
+    ansible_ssh_private_key_file: /home/aaron/.ssh/ed25519
+    ansible_ssh_common_args: -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UpdateHostKeys=no -o ConnectTimeout=5
+    ansible_python_interpreter: /usr/bin/python3
+  hosts:
+    pihole00:
+      ansible_host: pihole00.local.theama.co
+    pihole0:
+      ansible_host: pihole0.local.theama.co

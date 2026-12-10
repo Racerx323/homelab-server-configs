@@ -6,9 +6,14 @@ functions:
 
 components:
   - uptime_kuma
+  - munin-node
   - needrestart
   - msmtp
   - watchdog
+
+management:
+  permanent_ipv6_ula: fd36:5aa8:6971:1::75/64
+  address_authority: homelab-network
 
 hardware:
   platform: raspberry_pi_3b_plus
@@ -19,15 +24,19 @@ hardware:
     source: poe
 
 storage:
+  has_nvme: false
   root:
     medium: microsd
     raw_capacity_gb: 32
     filesystem: ext4
+  boot:
+    mount: /boot/firmware
+    filesystem: vfat
 
 foundation:
   deployment_status: accepted_20261111
   configuration_authority: homelab-server-configs
-  mail_configuration_authority: homelab-dns/msmtp
+  mail_configuration_authority: homelab-server-configs/msmtp
   watchdog_backend_status: accepted_vendor_systemd_60s_120s
   needrestart_profile: rpi-v8-list-only
 
@@ -46,8 +55,18 @@ notification:
 
 component_runtime:
   uptime_kuma: podman
+  munin-node: native
   needrestart: native
   msmtp: native
+
+monitoring:
+  enabled: true
+  role: node
+  profile: debian_package_defaults
+  configuration_authority: homelab-monitoring-observability/Munin
+  master_fqdn: svmf.local.theama.co
+  intended_address_families:
+    - ipv4
 
 high_availability:
   role: none

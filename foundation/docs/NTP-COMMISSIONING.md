@@ -192,7 +192,7 @@ vendor-config, package-inventory and watchdog assumptions must first be resolved
 | Component | Owner implementation and installation/configuration | Baseline verification | Failure/recovery |
 | --- | --- | --- | --- |
 | Package controls | `foundation/ansible/prepare.yaml`: persistent Webmin permit condition, temporary package-start denial, scoped apt-listchanges configuration. Freeze actual selected signed packages and dependency closure; no distro GPSD/NTP service. | Native package simulation, metadata signatures, scripts/hooks, package health and control readback; inspect effective memory controller before a capped workload. | Restore only the matching authored temporary policy; remove Webmin permit and stop/disable its service. Retain packages/records; old-card fallback restores the complete old OS, not EEPROM. |
-| Mail | `homelab-dns/msmtp/configs/msmtprc` and `msmtp_aliases`; `foundation/ansible/configure.yaml` selects the package-owned sendmail frontend and stops incoming msmtpd. Default is Mailrise; do not install a Mailgun secret for this route. | `readlink -f /usr/sbin/sendmail`; `msmtp --file=/etc/msmtprc --account=default --pretend notify@mailrise.xyz notify.failure@mailrise.xyz`; require the observed hostname-derived sender, Mailrise:8025, no authentication/TLS on the existing LAN relay. Greeting/QUIT only establishes connectivity. | Retain prior bytes/metadata or explicit absence for both files; remove only unchanged owned additions, restore prior files, contain any enabled producer. Never resend an uncertain notification. |
+| Mail | `homelab-server-configs/msmtp/configs/msmtprc` and `msmtp_aliases`; `foundation/ansible/configure.yaml` selects the package-owned sendmail frontend and stops incoming msmtpd. Default is Mailrise; do not install a Mailgun secret for this route. | `readlink -f /usr/sbin/sendmail`; `msmtp --file=/etc/msmtprc --account=default --pretend notify@mailrise.xyz notify.failure@mailrise.xyz`; require the observed hostname-derived sender, Mailrise:8025, no authentication/TLS on the existing LAN relay. Greeting/QUIT only establishes connectivity. | Retain prior bytes/metadata or explicit absence for both files; remove only unchanged owned additions, restore prior files, contain any enabled producer. Never resend an uncertain notification. |
 | Needrestart | Owner `configs/profiles/rpi-v8-list-only.conf`, producer and staged scan guard. Preserve the vendor kernel file. Apply the v8 profile only to an observed v8 running kernel; do not silently apply it to 2712. | Native Perl parse and one guarded list-only scan must report the actual running kernel, without automatic service restart or notification. Require effective limits/accounting before the scan and meaningful kernel status. | Keep the daily cron entry absent during commissioning. Restore only owned profile/producer changes; preserve vendor input. On failure, retain the guard receipt and do not retry automatically. |
 | Watchdog | Adopt the observed systemd hardware owner if its device, vendor policy and effective values meet the owner policy. `foundation/ansible/accept-watchdog.yaml` expresses the existing 60/120-second adoption checks. | Inspect PID 1 descriptor metadata, device/sysfs and manager values without opening the watchdog. Report absent/conflicting/different ownership as an unresolved input. | Do not install a competing watchdog daemon, disable the existing owner, reexec PID 1 or inject failure during baseline setup. Unchanged adoption has no configuration rollback; later disruptive qualification is separately defined. |
 | Webmin | Owner managed-key helper and RAM-selected resource profile; first-start guard and effective policy precede startup. For this rebuild, bind the approved direct HTTP management profile below. | Exact intended LAN listeners on TCP/10000, no UDP discovery, effective service-cgroup limits/accounting and authenticated ama browser access at the approved name. | Remove the start permit and stop/disable Webmin; restore the saved host access configuration. No Caddy release or proxy DNS transaction is included. |
@@ -278,7 +278,7 @@ PID 1's already active 60-second watchdog, and effective memory accounting.
 An unsupported observation stops commissioning for assessment or old-card
 recovery; it is not evidence that the new image is faulty.
 
-Bind `fleet_server_root` and `fleet_mail_root` to the verified frozen owner trees,
+Bind `fleet_server_root` and `fleet_mail_root` to the same verified frozen server configuration tree,
 `operation_evidence_directory` to a new private controller directory, and the
 single inventory entry to the admitted address, ama, pinned new host key and
 existing operator identity. Bind `foundation` from actual observations:
@@ -380,6 +380,10 @@ exit/output before changing configuration or granting startup. A module-load
 failure stops there. A passing import is not listener acceptance: native service
 startup, exact selected listeners, HTTP paths, resource controls and authenticated
 hostname dashboard access plus independent dual-stack client measurements remain required.
+
+Bind the selected fleet host YAML to the operation. Its `storage.has_nvme`
+value controls the [foundation NVMe package requirement](../README.md#nvme-storage-package).
+Both current NTP hosts have microSD-only storage.
 
 The prepare phase requires `foundation.package_roots` (the selected package
 arguments, including any approved pins). It invokes the owner

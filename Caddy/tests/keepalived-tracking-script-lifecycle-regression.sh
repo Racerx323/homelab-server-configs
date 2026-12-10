@@ -11,9 +11,8 @@ test_directory=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 readonly test_directory
 readonly caddy_root=${test_directory%/tests}
 readonly server_root=${caddy_root%/Caddy}
-readonly dns_root=${server_root%/homelab-server-configs}/homelab-dns
 readonly caddy_helper_source=$caddy_root/scripts/check-caddy-serving-health.sh
-readonly dns_helper_source=$dns_root/Keepalived/scripts/dns-check.sh
+readonly dns_helper_source=$server_root/Keepalived/scripts/dns-check.sh
 root=$(mktemp -d /tmp/keepalived-tracking-lifecycle.XXXXXX)
 readonly root
 trap 'rm -rf -- "$root"' EXIT

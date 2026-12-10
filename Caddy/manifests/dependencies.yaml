@@ -117,13 +117,16 @@ configuration_sources:
   caddy_release:
     repository: homelab-server-configs
     path: Caddy/manifests/caddy-release-source.tsv
-  dns_and_ownership:
-    repository: homelab-dns
+  keepalived:
+    repository: homelab-server-configs
     paths:
       - Keepalived/configs/keepalived-pihole0.conf
       - Keepalived/configs/keepalived-pihole00.conf
       - Keepalived/scripts/dns-check.sh
       - Keepalived/scripts/keepalived-notify.sh
+  dns:
+    repository: homelab-dns
+    paths:
       - Pi-Hole/configs/local.theama.co.conf
       - Pi-Hole/configs/pihole-FTL.conf
       - Unbound/configs/pihole-local-zone.conf

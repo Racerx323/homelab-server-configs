@@ -6,7 +6,7 @@ or establish production acceptance.
 
 | Helper | Purpose and limits |
 | --- | --- |
-| `shfmt-canonical.sh` | Explicit-file formatting/checking with repository flags; rejects symlinks and paths outside this repository and the approved Munin source. Never run bare `shfmt -w`. |
+| `shfmt-canonical.sh` | Explicit-file formatting/checking with four-space indentation. The four imported Keepalived and msmtp scripts retain their two-space source format. The wrapper rejects symlinks and paths outside this repository and the approved Munin source. Never run bare `shfmt -w`. |
 | `yamllint-canonical.sh` | Strict YAML checks. Two exact current operation files allow consistent indentless sequences to preserve approved bytes. Archived workload path exceptions have been retired from main. |
 | `run-with-ansible-local-temp.sh` | Creates one mode-0700 controller temporary directory, preserves command status and removes it on exit. It adds no inventory, privilege or transport behavior. |
 | `run-with-ansible-local-temp-regression.sh` | Checks unique directories, permissions, cleanup and failure-status preservation using local commands. It does not qualify Ansible itself. |

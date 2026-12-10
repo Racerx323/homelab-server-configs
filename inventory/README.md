@@ -25,9 +25,10 @@ inventory/
     │   ├── notification_hosts.yaml
     │   └── reverse_proxy.yaml
     ├── hosts/
-    │   ├── j2-svpi4mf.yaml
     │   ├── j2-svntp.yaml
     │   ├── j2-svntp1.yaml
+    │   ├── j2-svpi3bmf.yaml
+    │   ├── j2-svpi4mf.yaml
     │   ├── pihole0.yaml
     │   ├── pihole00.yaml
     │   └── svmf.yaml
@@ -85,11 +86,31 @@ Record installed RAM capacity as an integer in `hardware.memory_mib` (1 GiB = 10
 Use the board specification or verified installed capacity. Linux `MemAvailable` and
 `MemTotal` describe runtime memory and can differ from installed capacity.
 
-A permanent management address may be recorded as a connection identity only
-when an accepted component architecture requires it. Pair it with
-`address_authority` to identify the owning repository. Its presence in this
-inventory does not transfer address-allocation, DHCP, firewall, or DNS
-authority.
+Production host files record board model and revision, OS architecture, installed
+memory, OS distribution and release. Under `storage.root`, use `medium`,
+`raw_capacity_gb` (nominal whole-device capacity in decimal GB) and `filesystem`.
+Use `interface` to distinguish native NVMe from USB-attached SSDs. Record the
+boot mount and filesystem under `storage.boot`. Hardware-specific facts such
+as an SD card model or USB adapter belong only on the relevant hosts.
+
+Set `storage.has_nvme` to `true` when any installed drive uses NVMe, including
+secondary drives and USB-attached NVMe drives. Set it to `false` for a host
+with verified non-NVMe storage only. This selects the
+[foundation smartmontools package requirement](../foundation/README.md#nvme-storage-package).
+The Pi-hole pair records `storage.smartd_service: enabled`. Each daemon monitors
+its native NVMe drive and routes warnings through Mailrise to Apprise API.
+[Delivery verification](../smartmontools/HISTORY.md#december-10-2026--pi-hole-monitoring-and-alerts)
+
+Keep kernel and firmware observations in dated operation evidence, package lists
+and update schedules in host configuration, and SSH host keys in the SSH trust
+store. Fleet inventory requires none of these.
+
+For every dual-stack host with an assigned permanent IPv6 management ULA,
+record the host address and prefix length in `management.permanent_ipv6_ula`
+and its owner in `management.address_authority`. Omit the field when the host
+has no assigned management ULA. Keep floating service addresses and temporary
+interface addresses out of this field. Address allocation belongs to
+`homelab-network` and DNS records belong to `homelab-dns`.
 
 ## Ownership boundaries
 
@@ -152,6 +173,7 @@ pre-commit run --all-files
 `storage.root.transport_profile` in an explicit host file selects a shared
 [host-storage profile](../host-storage/README.md). Profiles own the kernel token
 and boot strategy; inventory owns host selection and stable hardware facts.
+The only production host with a Geekworm X872 board is [j2-svpi4mf](prod/hosts/j2-svpi4mf.yaml).
 The host-storage runner explicitly loads this inventory layout; it does not rely
 on automatic Ansible `host_vars` discovery. Selection enables classification
 by storage type and does not trigger deployment. Unknown hosts remain unselected
@@ -167,11 +189,11 @@ redirect and DC PASS antenna power are currently on the peer. These records
 describe fleet membership; production acceptance is tracked in the
 [NTP ledger](../../homelab-ntp/ntpsec/docs/PRODUCTION-READINESS.md#phase-4-work-ledger).
 
-Model, kernel, mounts and management addresses were compared with the
+Model, mounts and management addresses were compared with the
 [replacement entry](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-ntp-observation-20261206-v1/run/master-entry.out)
 and the [peer entry](/home/aaron/code/.local-evidence/homelab-ntp/current/obs09-observation-20261109-v1-run/entry.json).
 Media, HAT revisions and antenna roles use operator and commissioning
-records. The [December 6 inspection](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-inventory-dns-client-20261206-v1/outcome.md) binds both hosts' online core counts and running firmware to their
+records. The [December 6 inspection](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-inventory-dns-client-20261206-v1/outcome.md) binds both hosts' online core counts to their
 Ethernet identities and switch ports. Port draw is a dated measurement.
 Aaron confirmed both hosts use the original [Raspberry Pi PoE HAT](https://www.raspberrypi.com/products/poe-hat/) and reports that it is no longer available. The [manufacturer’s product brief](../../homelab-ntp/ntpsec/docs/Raspberry-Pi-PoE_HAT-Product-Brief.pdf)
 specifies IEEE 802.3af-2003, a Class 2 device, 37–57 V DC input and 5 V DC

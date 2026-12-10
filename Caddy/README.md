@@ -39,7 +39,7 @@ and certificate-repair orchestration are not the routine onboarding procedure.
 | `tests/` | Neutral current-production validation |
 | `docs/` | Governing plan, operator runbooks, architecture, reproducibility, and durable notification contract |
 
-The `homelab-dns` repository owns Keepalived, Pi-hole, and Unbound sources.
+Keepalived sources live in `homelab-server-configs/Keepalived`. The `homelab-dns` repository owns Pi-hole and Unbound sources.
 The `homelab-network` repository owns network-controller configuration.
 
 ## Operator documentation

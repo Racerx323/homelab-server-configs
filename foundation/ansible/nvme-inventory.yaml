@@ -1,0 +1,16 @@
+- name: Load the reviewed host record for storage package selection
+  ansible.builtin.include_vars:
+    file: "{{ fleet_server_root }}/inventory/{{ fleet_inventory_environment | default('prod') }}/hosts/{{ foundation.inventory_key | default(inventory_hostname) }}.yaml"
+    name: fleet_foundation_host_record
+
+- name: Read the hostname for callers that skip fact gathering
+  ansible.builtin.setup:
+    gather_subset: ['!all', '!min', platform]
+    filter: ansible_hostname
+  when: ansible_hostname is undefined
+
+- name: Bind the NVMe requirement to the admitted host
+  ansible.builtin.assert:
+    that:
+      - fleet_foundation_host_record.hostname | default(foundation.inventory_key | default(inventory_hostname)) | lower == ansible_hostname | lower
+      - fleet_foundation_host_record.storage.has_nvme is boolean

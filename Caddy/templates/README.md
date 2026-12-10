@@ -16,4 +16,4 @@ its tokens, review boundary, validation, publication, and rollback. No
 production inventory, installer, or renderer may consume it.
 
 Keepalived templates and generic lsyncd templates are absent. Their current
-sources live in `homelab-dns` and `Caddy/configs/lsyncd`.
+sources live in `Keepalived/` and `Caddy/configs/lsyncd`.

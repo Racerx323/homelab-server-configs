@@ -1,3 +1,21 @@
+- name: Select storage package requirements from fleet inventory
+  ansible.builtin.import_tasks: nvme-inventory.yaml
+- name: Verify the smartmontools package on hosts with NVMe storage
+  ansible.builtin.command:
+    argv: [dpkg-query, -W, '-f=${db:Status-Eflag} ${db:Status-Status}', smartmontools]
+    expand_argument_vars: false
+  register: fleet_smartmontools_package
+  changed_when: false
+  failed_when: fleet_smartmontools_package.rc != 0 or fleet_smartmontools_package.stdout != 'ok installed'
+  when: fleet_foundation_host_record.storage.has_nvme
+
+- name: Require automatic SMART monitoring on NVMe hosts
+  ansible.builtin.command: systemctl show smartmontools.service -p ActiveState -p UnitFileState
+  changed_when: false
+  register: fleet_smartd
+  failed_when: fleet_smartd.rc != 0 or 'ActiveState=active' not in fleet_smartd.stdout_lines or 'UnitFileState=enabled' not in fleet_smartd.stdout_lines
+  when: fleet_foundation_host_record.storage.has_nvme
+
 - name: Verify Git for the reviewed NTP upgrade checkout
   ansible.builtin.command:
     argv: [/usr/bin/git, --version]

@@ -17,6 +17,26 @@ phase; no second transaction runner or parallel project ledger is introduced.
 
 Select optional host services through `foundation.host_components`. Package payloads and installed controls must match the selected host inventory.
 
+## NVMe storage package
+
+Every host with an NVMe drive requires the Debian `smartmontools` package.
+This applies to root and data drives, including NVMe drives behind USB bridges.
+Record the hardware selection in the fleet host record as `storage.has_nvme`.
+Foundation reads that record during package preparation and acceptance. Bind
+the record to the operation inputs. If the operation uses a host alias, set
+`foundation.inventory_key` to the fleet host key. The default environment is
+`prod`; select another with `fleet_inventory_environment`.
+
+Preparation includes `smartmontools` in the reviewed APT roots and preserves an
+explicit architecture or version pin. Acceptance checks installed package status
+with `dpkg-query` and requires the smartmontools service to be enabled and
+active. Commission an explicit selector for every NVMe drive and verify smartd
+registered those drives. Route health warnings through fleet Mailrise to
+Apprise API. Verify the effective sender account, relay and recipient, and
+confirm delivery for each host using the [alert procedure](../smartmontools/docs/ALERT_DELIVERY.md).
+The consumer owns device-specific monitoring settings and any self-test schedule.
+The X872 host has a [bridge-specific package and monitoring profile](../smartmontools/docs/JMICRON_NVME_PROFILE.md).
+
 ## Ownership and selected profiles
 
 - [Needrestart](../Needrestart/README.md) owns the producer and daily 05:30 cron
@@ -28,7 +48,7 @@ Select optional host services through `foundation.host_components`. Package payl
   approved `j2-svntp-lan-http` profile binds only its fixed IPv4/IPv6 LAN
   addresses. Require canonical-hostname full-dashboard acceptance and independent
   fixed-family DNS/HTTP transport checks.
-- [Fleet msmtp](../../homelab-dns/msmtp/docs/FLEET_AUDIT_STANDARDIZATION_PROMPT.md)
+- [Fleet msmtp](../msmtp/docs/FLEET_AUDIT_STANDARDIZATION_PROMPT.md)
   owns mail accounts/aliases. Its desired default is Mailrise (`apprise` account);
   Mailgun is explicitly selected and secret references remain external.
 - [Watchdog](../watchdog/readme.md) owns adoption and recovery qualification.

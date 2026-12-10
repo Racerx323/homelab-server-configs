@@ -119,7 +119,7 @@ Preserve and validate these required host-baseline services:
 - Webmin; and
 - watchdog.
 
-`homelab-dns` owns Keepalived removal. Its separately authorized process must
+`homelab-server-configs/Keepalived` owns Keepalived removal. Its separately authorized process must
 purge the package and `/etc/keepalived` after an APT dry run proves the removal
 set. The Nautobot host-baseline operation must fail before mutation unless the
 package, unit, process, and configuration directory are absent. This host has

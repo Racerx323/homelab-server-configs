@@ -3,9 +3,14 @@ display_name: Munin master and notification host
 
 hostname: J1-SVMF
 
+management:
+  permanent_ipv6_ula: fd36:5aa8:6971:1::83/64
+  address_authority: homelab-network
+
 hardware:
   platform: raspberry_pi_5b
   board_revision: "1.1"
+  architecture: arm64
   memory_mib: 16384
 
 functions:
@@ -30,6 +35,18 @@ component_runtime:
 recovery_access:
   method: local_console
   operator_confirmed_available: true
+
+storage:
+  has_nvme: true
+  root:
+    medium: ssd
+    model: Samsung SSD 990 PRO 2TB
+    raw_capacity_gb: 2000
+    interface: nvme
+    filesystem: ext4
+  boot:
+    mount: /boot/firmware
+    filesystem: vfat
 
 os:
   distribution: Debian GNU/Linux

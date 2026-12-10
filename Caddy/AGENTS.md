@@ -89,7 +89,7 @@ deliberately stricter than the repository defaults.
 - `manifests/` contains current contracts, accepted identities, the production
   manifest, and at most one operation specification.
 - `tests/` contains neutral current-production validation only.
-- Keepalived, Pi-hole, and Unbound sources belong to `homelab-dns`. Network
+- Keepalived sources live in `homelab-server-configs/Keepalived`. Pi-hole and Unbound sources belong to `homelab-dns`. Network
   controller artifacts belong to `homelab-network`.
 - Never make a generic installer modify an existing production deployment.
   Platform migrations use a bounded, standby-first transaction; routine route

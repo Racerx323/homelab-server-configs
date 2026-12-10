@@ -1,0 +1,152 @@
+---
+- name: Enable NVMe monitoring on the Pi-hole pair
+  hosts: all
+  serial: 1
+  order: inventory
+  any_errors_fatal: true
+  gather_facts: false
+  become: true
+  environment:
+    LC_ALL: C
+  vars:
+    old_config: 40d74b0d5416d6938f4817a72ef5e386c6f5a4106aae00ce61748afc6dc89cc7
+    mailer: /usr/local/sbin/mailrise-smartd
+    disk: /dev/disk/by-path/platform-1000110000.pcie-pci-0001:01:00.0-nvme-1
+  tasks:
+    - name: Bind the approved standby-first host set
+      ansible.builtin.assert:
+        that: ansible_play_hosts_all == ['pihole00', 'pihole0'] and not ansible_check_mode
+    - name: Verify host and HA health
+      ansible.builtin.import_tasks: health.yaml
+    - name: Admit current boot
+      ansible.builtin.command: cat /proc/sys/kernel/random/boot_id
+      register: boot
+      changed_when: false
+    - name: Verify native whole disk and root partition
+      ansible.builtin.command: readlink -e {{ disk }}
+      register: device
+      changed_when: false
+      failed_when: device.rc != 0 or device.stdout != '/dev/nvme0n1'
+    - name: Verify root source
+      ansible.builtin.command: findmnt -no SOURCE /
+      register: root_disk
+      changed_when: false
+      failed_when: root_disk.rc != 0 or root_disk.stdout != '/dev/nvme0n1p2'
+    - name: Verify masked inactive service
+      ansible.builtin.command: systemctl show smartmontools.service -p LoadState -p ActiveState
+      register: original
+      changed_when: false
+      failed_when: original.rc != 0 or 'LoadState=masked' not in original.stdout_lines or 'ActiveState=inactive' not in original.stdout_lines
+    - name: Verify original configuration
+      ansible.builtin.stat:
+        path: /etc/smartd.conf
+        checksum_algorithm: sha256
+      register: conf
+      failed_when: conf.stat.checksum != old_config or not conf.stat.isreg or conf.stat.uid != 0 or conf.stat.gid != 0 or conf.stat.mode != '0644'
+    - name: Hold original configuration for recovery
+      ansible.builtin.slurp:
+        src: /etc/smartd.conf
+      register: saved
+    - name: Require unused hook path
+      ansible.builtin.stat:
+        path: '{{ mailer }}'
+        follow: false
+      register: hook
+      failed_when: hook.stat.exists
+    - name: Verify effective apprise account without submitting mail
+      ansible.builtin.shell: |
+        set -o pipefail
+        timeout 10 /usr/bin/msmtp --file=/etc/msmtprc --account=apprise --pretend -- notify@mailrise.xyz </dev/null |
+          awk '/^(host|port) = /'
+      args:
+        executable: /bin/bash
+      register: route
+      changed_when: false
+      failed_when: route.rc != 0 or 'host = mailrise.local.theama.co' not in route.stdout_lines or 'port = 8025' not in route.stdout_lines
+    - name: Configure and admit ordinary monitoring
+      block:
+        - name: Install the dedicated msmtp mailer
+          ansible.builtin.copy:
+            src: mailrise-smartd
+            dest: '{{ mailer }}'
+            owner: root
+            group: root
+            mode: '0755'
+        - name: Install the explicit NVMe selector and warning route
+          ansible.builtin.copy:
+            src: smartd.conf
+            dest: /etc/smartd.conf
+            owner: root
+            group: root
+            mode: '0644'
+        - name: Validate device registration and show configured test schedules
+          ansible.builtin.command: /usr/sbin/smartd -q showtests -c /etc/smartd.conf
+          changed_when: false
+        - name: Remove the admitted mask
+          ansible.builtin.systemd_service:
+            name: smartmontools.service
+            masked: false
+            daemon_reload: true
+          register: unmasked_result
+        - name: Enable and start the monitor
+          ansible.builtin.systemd_service:
+            name: smartmontools.service
+            enabled: true
+            state: started
+        - name: Verify active enabled service and one monitored NVMe device
+          ansible.builtin.command: systemctl show smartmontools.service -p ActiveState -p UnitFileState
+          changed_when: false
+          register: state
+          failed_when: >-
+            state.rc != 0 or 'ActiveState=active' not in state.stdout_lines or
+            'UnitFileState=enabled' not in state.stdout_lines
+        - name: Identify this daemon invocation
+          ansible.builtin.command: systemctl show smartmontools.service -p InvocationID --value
+          changed_when: false
+          register: invocation
+          failed_when: invocation.rc != 0 or invocation.stdout is not match('^[0-9a-f]{32}$')
+        - name: Verify one registered NVMe disk in this invocation
+          ansible.builtin.command: journalctl --no-pager -o cat -n 80 _SYSTEMD_INVOCATION_ID={{ invocation.stdout }}
+          changed_when: false
+          register: registration
+          no_log: true
+          failed_when: registration.rc != 0 or 'Monitoring 0 ATA/SATA, 0 SCSI/SAS and 1 NVMe devices' not in registration.stdout
+        - name: Recheck DNS and HA after daemon startup
+          ansible.builtin.import_tasks: health.yaml
+        - name: Confirm continuity with the admitted boot
+          ansible.builtin.command: cat /proc/sys/kernel/random/boot_id
+          register: after
+          changed_when: false
+          failed_when: after.rc != 0 or after.stdout != boot.stdout
+      rescue:
+        - name: Require the admitted boot before recovery
+          ansible.builtin.command: cat /proc/sys/kernel/random/boot_id
+          register: recovery_boot
+          changed_when: false
+          failed_when: recovery_boot.rc != 0 or recovery_boot.stdout != boot.stdout
+        - name: Stop and disable the daemon before restoring the mask
+          ansible.builtin.command: systemctl disable --now smartmontools.service
+          when: state is defined or (original.stdout_lines is defined and unmasked_result is defined and unmasked_result is succeeded)
+        - name: Restore the original mask
+          ansible.builtin.systemd_service:
+            name: smartmontools.service
+            masked: true
+        - name: Restore original configuration
+          ansible.builtin.copy:
+            content: '{{ saved.content | b64decode }}'
+            dest: /etc/smartd.conf
+            owner: root
+            group: root
+            mode: '0644'
+        - name: Retire this operation's mailer
+          ansible.builtin.file:
+            path: '{{ mailer }}'
+            state: absent
+        - name: Stop progression after recovery
+          ansible.builtin.fail:
+            msg: Monitoring change failed. Inspect the failed task and verify the recovered host before further action.
+    - name: Submit the approved delivery test once
+      ansible.builtin.command:
+        argv: ['{{ mailer }}', -s, 'SMART monitoring delivery check - {{ inventory_hostname }}', notify@mailrise.xyz]
+        stdin: 'Delivery check for NVMe health alerts on {{ inventory_hostname }}. No disk failure is asserted.'
+      changed_when: true

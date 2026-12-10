@@ -16,7 +16,7 @@ monitoring:
     - ipv6
 
 management:
-  permanent_ula: "fd36:5aa8:6971:1::51"
+  permanent_ipv6_ula: fd36:5aa8:6971:1::51/64
   address_authority: homelab-network
 
 hardware:
@@ -43,6 +43,7 @@ hardware:
     rtc: rv3028
 
 storage:
+  has_nvme: false
   root:
     medium: microsd
     raw_capacity_gb: 128
@@ -55,11 +56,6 @@ storage:
 os:
   distribution: Raspberry Pi OS Lite
   release: trixie
-  running_eeprom_revision: "456428dcbedc313131e5dc8be59a80f1f55cd9ba"
-  running_videocore_revision: "a86983925695a7e63166327d7c002d64040ed31d"
-  firmware_observed_on: "2026-12-06"
-  observed_kernel: 6.18.50+rpt-rpi-v8
-  kernel_observed_on: "2026-11-09"
 
 ntp_network:
   manual_ipv4_redirect_role: serving

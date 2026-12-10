@@ -1,0 +1,18 @@
+#!/usr/bin/python3
+"""Submit a smartd warning through the fleet's named msmtp account."""
+import subprocess
+import sys
+from email.message import EmailMessage
+from email.policy import SMTP
+
+recipient = "notify@mailrise.xyz"
+if len(sys.argv) != 4 or sys.argv[1] != "-s" or sys.argv[3] != recipient:
+    sys.exit("expected smartd mail arguments: -s SUBJECT notify@mailrise.xyz")
+message = EmailMessage(policy=SMTP)
+message["To"] = recipient
+message["Subject"] = sys.argv[2]
+message.set_content(sys.stdin.read())
+subprocess.run(
+    ["/usr/bin/msmtp", "--file=/etc/msmtprc", "--account=apprise", "--", recipient],
+    input=message.as_bytes(), check=True, timeout=60,
+)

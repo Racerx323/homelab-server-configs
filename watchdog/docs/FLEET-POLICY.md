@@ -116,8 +116,8 @@ NTP inspection archives into runtime tooling; use repository-owned source.
 
 ## Notifications and dependencies
 
-Fleet mail configuration belongs to `homelab-dns/msmtp`, including its
-[fleet standardization procedure](../../../homelab-dns/msmtp/docs/FLEET_AUDIT_STANDARDIZATION_PROMPT.md).
+Fleet mail configuration belongs to `homelab-server-configs/msmtp`, including its
+[fleet standardization procedure](../../msmtp/docs/FLEET_AUDIT_STANDARDIZATION_PROMPT.md).
 Inspect and preserve the selected sendmail-compatible frontend; do not overwrite
 a package-owned path or invent an account. Mailrise destinations are restricted
 to `notify@mailrise.xyz` or a separately qualified `notify.<type>@mailrise.xyz`.

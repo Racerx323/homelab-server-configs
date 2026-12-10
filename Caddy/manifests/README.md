@@ -31,8 +31,8 @@ Lifecycle registries classify the complete configurations, manifests, scripts,
 systemd units, and templates. The main branch contains no action-numbered implementations; exact
 consumed definitions are retained by the annotated tags in `Caddy/HISTORY.md`.
 
-Keepalived, Pi-hole, and Unbound paths use the `homelab-dns` repository
-identity. Caddy paths use `homelab-server-configs`.
+Pi-hole and Unbound paths use the `homelab-dns` repository
+identity. Keepalived and Caddy paths use `homelab-server-configs`.
 
 An absent accepted-live row is not evidence that a dependency is unnecessary.
 The main Unbound configuration and the non-secret rebuild identities are now

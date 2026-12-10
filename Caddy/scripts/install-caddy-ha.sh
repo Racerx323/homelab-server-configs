@@ -17,7 +17,7 @@ Components:
   all, identities, directories, caddy, lighttpd, lsyncd, scripts, systemd,
   sysctl, tmpfiles
 
-Keepalived is externally owned by homelab-dns/Keepalived/configs and cannot be
+Keepalived is managed separately under homelab-server-configs/Keepalived/configs and cannot be
 installed by this script.
 EOF
 }
@@ -75,7 +75,7 @@ fi
 case "$component" in
     keepalived)
         printf '%s\n' \
-            'Keepalived is externally owned by homelab-dns/Keepalived/configs; installation from Caddy is prohibited.' >&2
+            'Keepalived is managed separately under homelab-server-configs/Keepalived/configs; installation from Caddy is prohibited.' >&2
         exit 2
         ;;
     all | identities | directories | caddy | lighttpd | lsyncd | \

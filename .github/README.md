@@ -14,6 +14,8 @@ reviewable without storing credentials or machine-specific secrets.
 
 | Area | Status | Purpose |
 | --- | --- | --- |
+| [Keepalived](../Keepalived/docs/keepalived-dual-stack-runbook.md) | Implemented | Dual-stack VIP configuration, health checks, and transition notifications. |
+| [msmtp](../msmtp/docs/msmtp-secrets-configuration.md) | Implemented | Fleet mail accounts, aliases, and secret handling. |
 | [`Webmin`](../Webmin/) | Scaffold | Reserved `configs`, `scripts`, and `templates` directories for future Webmin configuration. |
 | [`watchdog`](../watchdog/readme.md) | Defined; automation pending | Fleet policy, host exceptions and pilot recovery contract; deployment automation remains pending. |
 | [`Needrestart`](../Needrestart/) | Implemented | Runs a scheduled Debian `needrestart` scan and sends actionable notifications through a sendmail-compatible MTA. |

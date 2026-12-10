@@ -146,7 +146,7 @@ rejected_status=0
 [[ "$rejected_status" -eq 2 ]]
 [[ ! -s "$work_directory/$rejected_component.stdout" ]]
 grep -Fxq \
-    'Keepalived is externally owned by homelab-dns/Keepalived/configs; installation from Caddy is prohibited.' \
+    'Keepalived is managed separately under homelab-server-configs/Keepalived/configs; installation from Caddy is prohibited.' \
     "$work_directory/keepalived.stderr"
 
 negative_root=$work_directory/negative-repository

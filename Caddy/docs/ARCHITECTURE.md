@@ -15,7 +15,8 @@ coordinator the procedure for a new proxy target.
 | Owner | Responsibility |
 | --- | --- |
 | `homelab-server-configs` | Caddy configuration, protocol-v2 tools, managed lsyncd, Caddy systemd additions, health integration, and durable notification client |
-| `homelab-dns` | Keepalived, Pi-hole and Unbound configuration, DNS health, and Keepalived notification producer |
+| `homelab-dns` | Pi-hole and Unbound configuration |
+| `homelab-server-configs/Keepalived` | Keepalived configuration, DNS health probe, and notification producer |
 | Pi-hole application | Pi-hole Core, Web, and FTL application state |
 | Debian packages | Base Caddy, lighttpd, Keepalived, Unbound, and systemd units |
 | `homelab-network` | Routing and firewall policy |

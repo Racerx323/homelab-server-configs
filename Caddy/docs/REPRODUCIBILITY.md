@@ -20,8 +20,8 @@ The current Caddy HA layer is defined by these contracts:
   Pi-hole application, lighttpd-tree, Unbound, and public SSH identities
   originally observed on both nodes on 2026-08-24, with explicitly attributed
   later updates.
-- `homelab-dns` owns Keepalived, Pi-hole, DNS health, notifier, and Unbound
-  source files. Paths used by this deployment are listed in
+- `homelab-server-configs/Keepalived` owns Keepalived, its DNS health probe, and its notifier.
+  `homelab-dns` owns Pi-hole and Unbound source files. Paths used by this deployment are listed in
   `dependencies.yaml`.
 
 The generated `/etc/default/caddy-ha` differs by node and is rendered from

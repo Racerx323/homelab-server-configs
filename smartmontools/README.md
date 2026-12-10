@@ -48,7 +48,7 @@ No self-test schedule is configured by this profile.
 The [alert delivery procedure](docs/ALERT_DELIVERY.md) records the tested package
 additions and versions, Debian's mail frontend requirement, recipient/account
 qualification, rollback and end-to-end verification. Fleet msmtp configuration
-is owned by `homelab-dns/msmtp`; the pilot's older mail configuration is not the
+is owned by `homelab-server-configs/msmtp`; the pilot's older mail configuration is not the
 fleet standard.
 
 For an isolated upstream-build investigation, see the

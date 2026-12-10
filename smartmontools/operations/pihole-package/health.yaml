@@ -1,0 +1,28 @@
+---
+- name: Verify physical host identity
+  ansible.builtin.command: hostname -s
+  changed_when: false
+  register: hostname_result
+  failed_when: hostname_result.rc != 0 or hostname_result.stdout != 'j1-sv' + inventory_hostname
+- name: Require both DNS services, reverse proxy and HA manager active
+  ansible.builtin.command: systemctl is-active pihole-FTL unbound caddy keepalived
+  changed_when: false
+  register: services
+  failed_when: services.rc != 0 or services.stdout_lines != ['active', 'active', 'active', 'active']
+- name: Capture attached IPv4 and IPv6 addresses
+  ansible.builtin.command: ip -j address show dev eth0
+  changed_when: false
+  register: links
+- name: Require the established owner of all four virtual addresses
+  vars:
+    vips: ['10.1.0.55', '10.1.0.56', 'fd36:5aa8:6971:1::55', 'fd36:5aa8:6971:1::56']
+    addresses: "{{ (links.stdout | from_json | first).addr_info | map(attribute='local') | list }}"
+  ansible.builtin.assert:
+    that:
+      - (addresses | intersect(vips) | length) == (4 if inventory_hostname == 'pihole0' else 0)
+- name: Require a local DNS answer for this management name
+  ansible.builtin.command:
+    argv: [dig, '@127.0.0.1', +time=2, +tries=1, +short, A, '{{ ansible_host }}']
+  changed_when: false
+  register: dns_result
+  failed_when: dns_result.rc != 0 or ('10.1.0.53' if inventory_hostname == 'pihole0' else '10.1.0.54') not in dns_result.stdout_lines

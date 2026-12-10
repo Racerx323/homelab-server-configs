@@ -234,9 +234,9 @@ error, or verified production drift.
 Ownership and external inputs:
 
 - homelab-server-configs owns Caddy configuration, release tools, systemd
-  units, and the accepted durable-notification client.
-- homelab-dns owns Keepalived, DNS probes, the notifier, and both required
-  Unbound files: Unbound/configs/pihole.conf and
+  units, the accepted durable-notification client, and the Keepalived configuration,
+  DNS health probe, and notifier.
+- homelab-dns owns both required Unbound files: Unbound/configs/pihole.conf and
   Unbound/configs/pihole-local-zone.conf.
 - Pi-hole manages its application-owned FTL installation.
 - homelab-network owns network-controller and firewall implementation.

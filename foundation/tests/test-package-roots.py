@@ -20,18 +20,28 @@ class PackageRootsTests(unittest.TestCase):
         root = SCRIPT.parents[2]
         tasks = yaml.safe_load((root / 'foundation/ansible/prepare.yaml').read_text())
         with tempfile.TemporaryDirectory(prefix='foundation-roots-') as directory:
-            selected = copy.deepcopy(tasks[:2] + [tasks[-1]])
+            selected = copy.deepcopy(tasks[:3] + [tasks[-1]])
+            selected[1]['ansible.builtin.import_tasks'] = str(root / 'foundation/ansible/nvme-inventory.yaml')
             selected[-1]['ansible.builtin.copy']['owner'] = str(os.getuid())
             selected[-1]['ansible.builtin.copy']['group'] = str(os.getgid())
             play = Path(directory) / 'play.yaml'
-            play.write_text(yaml.safe_dump([{'hosts': 'localhost', 'connection': 'local', 'gather_facts': False,
-                'vars': {'fleet_server_root': str(root), 'foundation': {'package_roots': ['webmin=2.680'], 'work_directory': directory}},
-                'tasks': selected}]))
-            result = subprocess.run(['/bin/bash', str(root / 'tests/repository/run-with-ansible-local-temp.sh'),
-                'ansible-playbook', '-i', 'localhost,', str(play)], capture_output=True, text=True, timeout=60)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertEqual((Path(directory) / 'package-roots.txt').read_text().splitlines(),
-                             ['webmin=2.680', 'libsocket6-perl', 'git'])
+            for host, hostname, extra in [('j2-svntp', 'j2-svntp', []), ('pihole0', 'j1-svpihole0', ['smartmontools'])]:
+                with self.subTest(host=host):
+                    play.write_text(yaml.safe_dump([{
+                        'hosts': 'localhost', 'connection': 'local', 'gather_facts': False,
+                        'vars': {'fleet_server_root': str(root), 'ansible_hostname': hostname,
+                                 'foundation': {'inventory_key': host, 'package_roots': ['webmin=2.680'],
+                                                'work_directory': directory}},
+                        'tasks': selected}]))
+                    result = subprocess.run(['/bin/bash', str(root / 'tests/repository/run-with-ansible-local-temp.sh'),
+                        'ansible-playbook', '-i', 'localhost,', str(play)], capture_output=True, text=True, timeout=60)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertEqual((Path(directory) / 'package-roots.txt').read_text().splitlines(),
+                                     ['webmin=2.680', 'libsocket6-perl', 'git'] + extra)
+
+    def test_nvme_preserves_an_explicit_pin(self):
+        roots = ['smartmontools:arm64=7.5-2~bpo13+1']
+        self.assertEqual(module.package_roots(roots, nvme=True), roots)
 
     def test_webmin_closure_explicitly_includes_ipv6_dependency(self):
         result = subprocess.run([sys.executable, str(SCRIPT), 'webmin=2.680', 'msmtp'],

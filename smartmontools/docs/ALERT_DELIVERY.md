@@ -1,8 +1,8 @@
 # smartd alert delivery through the existing mail route
 
 The current fleet msmtp configuration is owned by
-[`homelab-dns/msmtp`](../../../homelab-dns/msmtp/docs/msmtp-secrets-configuration.md).
-Use its [fleet audit follow-up](../../../homelab-dns/msmtp/docs/FLEET_AUDIT_STANDARDIZATION_PROMPT.md)
+[`homelab-server-configs/msmtp`](../../msmtp/docs/msmtp-secrets-configuration.md).
+Use its [fleet audit follow-up](../../msmtp/docs/FLEET_AUDIT_STANDARDIZATION_PROMPT.md)
 for migration and standardization. Repairing a consumer hook on an existing
 route does not establish that the host uses the current fleet configuration.
 
@@ -10,6 +10,16 @@ The Debian `smartd-runner` invokes hooks in `/etc/smartmontools/run.d/`.
 Its `10mail` hook requires an executable `/usr/bin/mail`. Installing `msmtp-mta`
 provides a sendmail-compatible interface but does not alone provide this mail
 frontend. Verify the actual installed hook before selecting a repair.
+
+## Pi-hole native NVMe alerts
+
+Both Pi-hole hosts have a native NVMe drive, an msmtp `apprise` account and
+a Mailgun default account. Their Debian mail hook expects a mail frontend
+that these hosts lack. The [smartd mailer](../scripts/mailrise-smartd) accepts
+the warning script's subject and message on stdin and submits the message to
+`notify@mailrise.xyz` using the named `apprise` account. Mailrise forwards it
+to Apprise API. The explicit account keeps other applications' mail routes
+independent. [Monitoring configuration](../operations/pihole-monitoring/smartd.conf)
 
 ## Fleet package and configuration requirements
 

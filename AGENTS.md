@@ -30,7 +30,7 @@ ownership, evidence, and safety boundaries below.
 
 - A component may propose changes owned by another repository or component,
   but it must not silently assume authority over them.
-- Keepalived, Pi-hole, Unbound, and authoritative DNS sources belong to
+- Keepalived and msmtp sources live in this repository. Pi-hole, Unbound, and authoritative DNS sources belong to
   `homelab-dns`. Network-controller sources belong to `homelab-network`.
   Caddy configuration and its release lifecycle belong to `Caddy/`.
   Backblaze B2 bucket, application-key policy, and cloud lifecycle sources

@@ -103,3 +103,43 @@ Independent API readback matched the complete approved body, SHA-256
 `0c52a0c7c4619c55c0fc44e841d836c2de295dd8a4eef1e7fdfa375a86ded3c9`.
 The issue remains closed. Private publication receipts are retained alongside
 the observation review. No production change or remote evidence cleanup occurred.
+
+## December 10, 2026 — Pi-hole package installation
+
+The December 10 audit identified two NVMe hosts missing the foundation
+package. The approved deployment installed Debian Bookworm ARM64
+`smartmontools 7.3-1+b1` on standby `pihole00` first, then primary
+`pihole0`. Both APT simulations selected one new package with zero upgrades
+or removals. The Debian package SHA-256 matched the hosts' package indexes.
+Deployment bundle SHA-256:
+`e6e59ad124d99555b0532eeed2d6e8945664ae5eae080aaa4fe02a7611264dde`.
+
+Both hosts passed the installed-package check, `smartctl --version`, and
+`dpkg --audit`. The installer masked `smartmontools.service` before package
+configuration. Independent SSH readback confirmed the version, inactive masked
+daemon and removal of the staged archive on each host. Both returned the
+expected DNS answers and retained their boot identities. Pi-hole FTL, Unbound,
+Caddy and Keepalived remained active at the checks. The primary held all four
+virtual addresses before and after installation.
+
+All four production NVMe hosts met the package requirement at closeout. The
+earlier same-day audit covered `svmf` and `j2-svpi4mf`. Drive health and
+scheduled monitoring were outside this installation. The two host inventory
+records own the mask setting. The consumed operation and private receipts are
+retained pending archival.
+
+## December 10, 2026 — Pi-hole monitoring and alerts
+
+Standby `pihole00` and primary `pihole0` now run enabled smartd services.
+Each daemon registered its one native NVMe drive. The Pi-hole-specific mailer
+selects the existing `apprise` msmtp account and sends warnings to
+`notify@mailrise.xyz` through fleet Mailrise. DNS, HA ownership and boot
+continuity passed on both hosts. The deployment added no drive self-test schedule.
+
+The first bundle stopped during a non-sending route check before any change.
+The corrected preflight passed independently on both hosts before execution.
+Approved deployment SHA-256:
+`ca98c4d387bf4100465763ec34b8a5f6a0efef4b52713ad48625524821bae18a`.
+Each host submitted one labeled test through its configured mailer.
+Aaron confirmed both host-specific messages in AppriseAPP at 12:05 p.m. Central
+and receipt through all notification channels.

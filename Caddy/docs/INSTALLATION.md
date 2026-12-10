@@ -13,7 +13,8 @@ entrypoint installs and configures the complete Caddy/DNS HA environment.
 | Runtime source/deployed boundary | `Caddy/manifests/runtime-production.tsv` |
 | Rebuild inputs and external recovery | [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) |
 | Architecture and authorization | [`caddy_plan-v1.1.md`](caddy_plan-v1.1.md) |
-| DNS, Unbound, Pi-hole, and Keepalived source | `homelab-dns` |
+| DNS, Unbound, and Pi-hole source | `homelab-dns` |
+| Keepalived source | `homelab-server-configs/Keepalived` |
 | Network and firewall source | `homelab-network` |
 
 The accepted-live hash is production truth. A different repository-source hash

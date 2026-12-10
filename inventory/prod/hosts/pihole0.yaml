@@ -9,10 +9,28 @@ reverse_proxy:
   ha_preference: preferred
   publication_role: normal
 
+management:
+  permanent_ipv6_ula: fd36:5aa8:6971:1::53/64
+  address_authority: homelab-network
+
 hardware:
   platform: raspberry_pi_5b
   board_revision: "1.0"
+  architecture: arm64
   memory_mib: 8192
+
+storage:
+  has_nvme: true
+  smartd_service: enabled
+  root:
+    medium: ssd
+    model: Samsung SSD 980 PRO 1TB
+    raw_capacity_gb: 1000
+    interface: nvme
+    filesystem: ext4
+  boot:
+    mount: /boot/firmware
+    filesystem: vfat
 
 os:
   distribution: Debian GNU/Linux

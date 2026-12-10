@@ -11,7 +11,7 @@ This directory contains node-deployable desired state.
 | `sysctl/70-caddy-ha.conf` | Nonlocal VIP binding settings |
 | `tmpfiles.d/caddy-ha.conf` | Runtime and durable notification directories |
 
-Keepalived, Pi-hole, and Unbound configuration belongs to
+Keepalived configuration lives in `homelab-server-configs/Keepalived`. Pi-hole and Unbound configuration belongs to
 `homelab-dns`. Network-controller configuration belongs to
 `homelab-network`. The production installer must not consume configuration
 from any other Caddy subdirectory.

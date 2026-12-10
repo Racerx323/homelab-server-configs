@@ -21,7 +21,8 @@ and operator authorization.
 | Area | Repository |
 | --- | --- |
 | Caddy configuration, release tools, systemd units, notification client | `homelab-server-configs` |
-| Keepalived, Pi-hole, Unbound, DNS health probe, transition producer | `homelab-dns` |
+| Pi-hole and Unbound | `homelab-dns` |
+| Keepalived, DNS health probe, transition producer | `homelab-server-configs/Keepalived` |
 | Network-controller configuration | `homelab-network` |
 | Generic future durable Apprise framework | `homelab-notification` |
 

@@ -111,7 +111,7 @@ or recovery.
 | Delivery worker | Caddy | `/usr/local/libexec/caddy-apprise-delivery-worker` |
 | Persistent queue | Caddy systemd subsystem, runtime user `pi` | `/var/lib/caddy-apprise-queue` |
 | Runtime lock and bounded response capture | Caddy systemd subsystem | `/run/caddy-apprise` |
-| Keepalived transition producer | `homelab-dns` | `/usr/local/bin/keepalived-notify.sh` |
+| Keepalived transition producer | `homelab-server-configs/Keepalived` | `/usr/local/bin/keepalived-notify.sh` |
 | Endpoint | Operator infrastructure | `http://10.1.3.83:8000/notify/apprise` |
 
 The endpoint remains an IP literal so delivery does not depend on DNS. Queue

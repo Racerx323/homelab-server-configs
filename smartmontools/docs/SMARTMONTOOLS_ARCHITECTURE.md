@@ -87,6 +87,12 @@ consumer approves it. Use explicit device selectors for production hosts.
 Review monitoring flags, temperature thresholds, self-test schedules, and
 notification commands as separate concerns.
 
+The fleet NVMe foundation requires automatic health monitoring across boots
+and delivery of warnings through fleet Mailrise and Apprise API. Include every
+NVMe drive, including USB-attached drives with a reviewed bridge profile.
+Confirm daemon registration and downstream receipt per host. Device self-tests
+remain a separately authorized operation.
+
 Route alerts through the approved host mail transport without embedding relay
 credentials. Validate configuration before service reload. Service enable,
 restart, or reload requires authorization from the consumer operation that

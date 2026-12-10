@@ -24,7 +24,7 @@ and systemd lifecycle manifests. It must not remove:
 Keepalived currently depends on Caddy serving health and owns the Proxy VIPs in
 the coupled `PIHOLE_DUALSTACK` group. Removing Caddy files while that contract
 remains active can force a node into FAULT. Before Caddy removal, a separately
-authorized change in `homelab-dns` must remove or replace the Caddy eligibility
+authorized change in `homelab-server-configs/Keepalived` must remove or replace the Caddy eligibility
 and Proxy-VIP contract and prove stable DNS ownership.
 
 Do not improvise that cross-repository change from this runbook.
