@@ -1422,7 +1422,9 @@ def suite(primary_tools_only=False):
 
 
 if __name__ == '__main__':
-    if sys.argv[1:2] == ['--adapter']:
+    if sys.argv[1:] == ['--source-graph']:
+        print(json.dumps(source_graph()))
+    elif sys.argv[1:2] == ['--adapter']:
         raise SystemExit(adapter(sys.argv[2], sys.argv[3:]))
     elif sys.argv[1:] == ['--finish-trial']:
         # A separate parent produces only the finish signal after actual readiness.

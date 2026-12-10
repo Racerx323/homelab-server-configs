@@ -190,6 +190,24 @@ for certificate_file in \
     leaf.pem intermediates.pem fullchain.pem privkey.pem certificate-manifest.json; do
     printf 'fixture-%s\n' "$certificate_file" >"$certificate_directory/$certificate_file"
 done
+printf 'unsupported topology\n' >"$work_directory/alternate.yaml"
+if "$caddy_root/scripts/install-caddy-ha.sh" --node node-a --component scripts \
+    --root "$work_directory/rejected" --manifest "$work_directory/alternate.yaml"; then
+    exit 1
+fi
+[[ ! -e "$work_directory/rejected" ]]
+for recovery_role in node-a node-b; do
+    recovery_root="$work_directory/$recovery_role"
+    "$caddy_root/scripts/install-caddy-ha.sh" --node "$recovery_role" \
+        --root "$recovery_root" --certificate-dir "$certificate_directory" \
+        --manifest "$caddy_root/manifests/deployment.yaml" --accepted-scripts >/dev/null
+    "$caddy_root/scripts/validate-caddy-ha.sh" --node "$recovery_role" \
+        --root "$recovery_root" --accepted-scripts >/dev/null
+    while IFS=$'\t' read -r source_member release_member release_digest _; do
+        [[ "$source_member" != \#* ]] || continue
+        printf '%s  %s\n' "$release_digest" "$recovery_root/etc/caddy/releases/bootstrap/$release_member"
+    done <"$caddy_root/manifests/caddy-release-source.tsv" | sha256sum --check --status
+done
 printf 'externally-owned\n' >"$root/etc/keepalived/conf.d/caddy-ha.conf"
 
 /bin/bash "$caddy_root/scripts/install-caddy-ha.sh" \

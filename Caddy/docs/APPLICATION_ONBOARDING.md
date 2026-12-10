@@ -10,11 +10,49 @@ certificate repair and HA maintenance have separate procedures in
 [`OPERATIONS.md`](OPERATIONS.md); their deployment checklists are not the routine
 proxy-target onboarding procedure.
 
-The repository implementation follows the primary-first sequence below and has
-local offline qualification. Installed identities come from the accepted-live
-manifests; repository source identity alone does not establish installed behavior.
-Use the stream registry and change ledger for current operation status and authority. See the
-[implementation boundary](#implementation-boundary).
+Check the [implementation boundary](#implementation-boundary) for accepted routes and installed tool identities, and the [stream registry](../manifests/deployment-streams.tsv) and change ledger for current authority.
+
+## Routine release sequence
+
+1. **Prepare one candidate.** Start from the accepted release and add the reviewed
+   application fragment. Preserve unrelated routes and TLS material. Validate
+   the complete configuration, certificate coverage, changed inputs and exact
+   parent/revision/manifest. Keep the candidate outside transport-visible outbound
+   state. Record the previous release for recovery.
+   Validation provisions modules and can send immediate active-health probes;
+   the configured interval does not bound startup probes across validation
+   processes. Include publisher/finalizer/reconciler validation and reload in
+   the backend workload review. Do not remove validation or change health policy
+   without an owner-reviewed correction. The Webmin procedure records the
+   [request-evidence boundary](../../Webmin/docs/CADDY_ONBOARDING.md#execute-through-existing-owners).
+   Upload the application fragment and publisher only to Node A. Node B receives
+   only the control recipe for expected identities, admission and recovery; its
+   application files arrive through managed replication after Node A passes.
+2. **Activate and check Node A.** Use the existing immutable-release activation
+   mechanism. Verify the selected revision, successful reload, trusted HTTPS to
+   the new route and representative existing routes over IPv4 and IPv6. Use
+   `curl --resolve` to test the hostname before DNS changes. An unverified or
+   failed primary activation must never release this candidate for replication.
+3. **Release the same candidate to replication.** After Node A passes, expose
+   that exact revision and payload to managed lsyncd. Do not rebuild a child
+   using Node A's newly selected release as its parent. Preserve the original
+   parent so Node B can accept the same child of its prior release.
+4. **Accept and check Node B.** Let the receiver/finalizer/reconciler validate
+   integrity, local Caddy compatibility, parent identity and safe activation.
+   Confirm the selected revision and manifest match Node A, reload succeeded,
+   and new/existing routes work on Node B over both families. Reject local drift
+   with precise evidence rather than overwriting it or assuming primary success
+   proves secondary compatibility.
+5. **Complete onboarding.** Record both nodes' release acceptance and shared
+   endpoint checks. Complete private login/WebSocket checks where applicable.
+   Apply DNS only through its separate owner procedure after Caddy acceptance,
+   then verify ordinary name resolution and HTTPS. Update accepted inventories
+   only for the state actually proved.
+
+Primary service does not wait for secondary confirmation. Completion of the HA
+change does: secondary lag or rejection leaves a visible partial outcome, and
+new DNS activation remains pending. Keep a finite replication/convergence deadline
+in the reviewed implementation; do not add a deadline for human attendance.
 
 ## Approval inventory
 
@@ -463,8 +501,7 @@ baseline before resuming services and natural monitor observation. Preserve back
 when recovery is incomplete. A diagnostic does not accept permanent tool rollout.
 The transaction implements this temporary boundary for a hash-bound
 `validation_tools_trial=primary` recipe with `application_trial_seconds=660`.
-A primary/IPv4 diagnostic additionally requires its scope and 240-second forward
-budget; its aggregate recovery cutoff remains 840 seconds. A paired browser trial
+The [Webmin diagnostic profile](../../Webmin/docs/CADDY_ONBOARDING.md#primary-only-diagnostic-qualification) binds its primary/IPv4 scope and deadlines. A paired browser trial
 omits both diagnostic fields and retains its existing browser/recovery deadlines.
 Only Node A receives and installs the tools. Node B receives control metadata,
 gets the application through replication and retains its accepted installed
@@ -518,52 +555,7 @@ backend health acceptance; the normal activated service still requires its check
 
 ## Production change and acceptance
 
-Follow the [routine release sequence](#routine-release-sequence). Use the existing
-publisher, managed transport, receiver, finalizer and reconciler; do not create a
-parallel release framework. [`PROTOCOL_V2_RELEASE_LIFECYCLE.md`](PROTOCOL_V2_RELEASE_LIFECYCLE.md)
-distinguishes installed behavior from the locally qualified preparation/exposure path.
-
-### Routine release sequence
-
-1. **Prepare one candidate.** Start from the accepted release and add the reviewed
-   application fragment. Preserve unrelated routes and TLS material. Validate
-   the complete configuration, certificate coverage, changed inputs and exact
-   parent/revision/manifest. Keep the candidate outside transport-visible outbound
-   state. Record the previous release for recovery.
-   Validation provisions modules and can send immediate active-health probes;
-   the configured interval does not bound startup probes across validation
-   processes. Include publisher/finalizer/reconciler validation and reload in
-   the backend workload review. Do not remove validation or change health policy
-   without an owner-reviewed correction. The Webmin procedure records the
-   [request-evidence boundary](../../Webmin/docs/CADDY_ONBOARDING.md#execute-through-existing-owners).
-   Upload the application fragment and publisher only to Node A. Node B receives
-   only the control recipe for expected identities, admission and recovery; its
-   application files arrive through managed replication after Node A passes.
-2. **Activate and check Node A.** Use the existing immutable-release activation
-   mechanism. Verify the selected revision, successful reload, trusted HTTPS to
-   the new route and representative existing routes over IPv4 and IPv6. Use
-   `curl --resolve` to test the hostname before DNS changes. An unverified or
-   failed primary activation must never release this candidate for replication.
-3. **Release the same candidate to replication.** After Node A passes, expose
-   that exact revision and payload to managed lsyncd. Do not rebuild a child
-   using Node A's newly selected release as its parent. Preserve the original
-   parent so Node B can accept the same child of its prior release.
-4. **Accept and check Node B.** Let the receiver/finalizer/reconciler validate
-   integrity, local Caddy compatibility, parent identity and safe activation.
-   Confirm the selected revision and manifest match Node A, reload succeeded,
-   and new/existing routes work on Node B over both families. Reject local drift
-   with precise evidence rather than overwriting it or assuming primary success
-   proves secondary compatibility.
-5. **Complete onboarding.** Record both nodes' release acceptance and shared
-   endpoint checks. Complete private login/WebSocket checks where applicable.
-   Apply DNS only through its separate owner procedure after Caddy acceptance,
-   then verify ordinary name resolution and HTTPS. Update accepted inventories
-   only for the state actually proved.
-
-Primary service does not wait for secondary confirmation. Completion of the HA
-change does: secondary lag or rejection leaves a visible partial outcome, and
-new DNS activation remains pending. Keep a finite replication/convergence deadline
-in the reviewed implementation; do not add a deadline for human attendance.
+Use the [routine release sequence](#routine-release-sequence) and retain the following per-node evidence.
 
 ## Checks and evidence
 
@@ -605,23 +597,11 @@ tradeoff; it must be visible in the result rather than hidden by a success label
 
 ## Implementation boundary
 
-The existing publisher now supports `--prepare-only` and `--expose` for routine
-onboarding. Preparation keeps the candidate outside watched outbound state. After
-local activation and primary route checks, exposure verifies the same revision,
-original parent and manifest. The normal publisher interface retains its existing
-platform behavior.
+Routine application operations stage a hash-bound publisher on Node A. It prepares an immutable child outside watched outbound state. After primary activation and route checks, it exposes that same revision, parent, and manifest to managed replication. Node B independently finalizes and reconciles the child.
 
-The existing application coordinator uses that boundary, then lets managed
-replication, finalization and reconciliation accept Node B. Its offline fixture
-covers successful convergence, primary failure without propagation, secondary
-rejection, timeout, recovery failure and tampering before exposure. Qualification
-executes real release machinery and Caddy with simulated node/service transport;
-it is not production acceptance or a substitute for private Kuma login/WebSockets.
+The [December 7 Nautobot operation](../HISTORY.md#december-7-nautobot-route-publication) accepted the route on both nodes and the shared VIP. Staging the publisher for that operation did not replace the default platform publisher or the installed reconciler. Check [tool identities](../manifests/production-artifacts.tsv) for installed behavior and [current live state](../manifests/current-live-state.tsv) for each route’s acceptance, including outstanding Kuma private-login and WebSocket checks.
 
-The consumed certificate-derived attempt is archived. Its recipe and operation
-are inactive, and the reusable coordinator is corrected in place. Platform repair
-keeps its own behavior. A separately reviewed operation must bind the candidate
-publisher deployment and route change before any live execution.
+Each new route requires its own reviewed operation and authorization. Offline qualification covers primary failure before exposure, secondary rejection, timeout, incomplete recovery and exposure tampering. The [protocol lifecycle](PROTOCOL_V2_RELEASE_LIFECYCLE.md) describes the default publication interface and the receiver’s checks.
 
 ## Installed baseline identities in qualification
 
@@ -655,35 +635,7 @@ preflight stderr/status with the execution evidence. Source-byte drift,
 tampering, missing files and symlinks must reject before publication, with
 staging disposition verified.
 
-For the primary-only validation-tool trial, add `--primary-validation-tools` to
-that launcher. It selects the real tool-delivery recipe and runs only successful
-request, HTTP failure and partial installation before a release ID. The actual
-outer/payload/transaction and restoration execute; SSH, scheduling and the
-namespace primitive are explicit substitutes. Native Caddy validation and HTTPS
-still run. This covers owner orchestration, not target isolation, writable service
-restrictions, timeout attribution or capacity. Reuse separately accepted target
-capability evidence for those environment boundaries.
-
-Recheck this focused result with
-`application-onboarding-regression.py --verify-primary-validation-tools DIRECTORY`.
-Its separate summary binds current sources and raw effects; it cannot replace the
-complete authorization evidence below or make an inactive operation executable.
-Preserve prior receipts; never rename the focused summary as full qualification.
-
-A defined operation may explicitly select
-`qualification_profile: primary-validation-diagnostic` for the bound primary/IPv4
-Webmin validation-tool trial. The definition must match the one primary target,
-selected fragment/login path, tool hashes and 240/660-second recipe bounds.
-Unknown profiles or broadened targets/recipes reject. The normal launcher then
-runs the three relevant whole-path cases and produces fresh authorization evidence
-bound to that exact operation/source graph. It also tests the actual authorization
-gate against altered evidence. This profile excludes replication and secondary
-exposure; paired onboarding retains its complete case set.
-
-A previous `primary-tools-summary.json` never becomes authorization evidence.
-Changing the operation, recipe or tested implementation requires fresh qualification;
-keep earlier receipts unchanged. Namespace/transport/service substitutes remain
-explicit and do not qualify target capacity or writable service restrictions.
+For a primary-only Webmin trial, use the [owner’s diagnostic qualification](../../Webmin/docs/CADDY_ONBOARDING.md#primary-only-diagnostic-qualification). Paired releases use the authorization evidence below.
 
 ### Primary-first authorization evidence
 
@@ -781,34 +733,6 @@ produced or that a new release transferred. Consult the versioned upstream
 `lsyncd.lua`, `StatusFile` and `runner.cycle` implementations when changing that
 contract. Repository package intent does not prove the installed binary version.
 
-For Webmin diagnostic-only trials, the hash-bound owner input
-`application_diagnostic_seconds=240` selects the existing runner's forward and
-aggregate recovery deadlines. Forward work ends at 240 seconds; recovery,
-natural monitor observation and readback share the remaining time up to 840
-seconds from the same start. Remote commands and the SSH client are separately
-bounded, with termination/transport margin; uploads are bounded too. Expiry does
-not renew the reserve or authorize replay. Missing remote termination/recovery
-receipts remain incomplete/manual intervention, even if the local SSH client
-has exited. Ordinary application onboarding is unchanged when this input is
-absent. Follow the Webmin owner's diagnostic clock/resource procedure for
-correlation; no clock or memory observation grants live authority.
-
 ### Primary-only application diagnosis
 
-The existing trial coordinator supports the explicit recipe setting
-`application_diagnostic_scope` = `primary-ipv4`, with its unchanged trial and
-aggregate diagnostic deadlines. This is a temporary diagnostic scope, not a
-production route acceptance mode. It uploads/admit/probes only Node A, skips
-secondary readiness and exposure even after success, and restores Node A through
-the existing recovery/readback path. The selected application fragment must bind
-one IPv4 backend. Ordinary application onboarding remains paired.
-
-The outer runner emits its protected evidence-directory location before payload
-construction or execution. Consumers must retain that location on nonzero exit;
-the marker is an evidence location, never a success receipt. Original command
-status and independent recovery results remain authoritative.
-
-Use the application's owner procedure for its equivalent direct request, backend
-observation, resource evidence and cleanup. Do not treat this mode's local
-control-flow tests as target diagnosis or capacity acceptance. A concrete
-successor still needs exact bindings and the normal live authority.
+For the single-node Webmin diagnostic, use the [owner procedure](../../Webmin/docs/CADDY_ONBOARDING.md#primary-only-diagnostic-qualification). Paired route acceptance requires independent secondary readback.

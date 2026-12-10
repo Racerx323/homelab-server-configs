@@ -19,9 +19,7 @@ by independent Node B acceptance. The repository publisher implements this with
 activate and check Node A, then expose that same revision, original parent and
 manifest. Rebuilding after activation would change its parent and is not equivalent.
 
-This path is locally qualified but not installed or accepted in production. The
-mechanics below describe installed/default publication, which exposes outbound
-before local activation. Existing platform operations retain that default behavior.
+See the [implementation boundary](APPLICATION_ONBOARDING.md#implementation-boundary) for accepted route operations and installed tool identities. The default platform interface below exposes outbound state before local activation.
 
 ## 1. Prepare the complete release input
 

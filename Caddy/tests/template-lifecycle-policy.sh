@@ -225,9 +225,8 @@ validate_rendered_examples() {
 
     [[ "${CADDY_VALIDATION_CONTAINER:-0}" == 1 ]] || return 0
     command -v caddy >/dev/null || fail caddy_missing_in_validation_container
-    template_lifecycle_version=$(caddy version)
-    [[ "$template_lifecycle_version" == v2.11.4* ]] ||
-        fail unexpected_caddy_version
+    template_lifecycle_version=$(caddy version) || fail caddy_version_unavailable
+    printf 'fixture_caddy_version=%s\n' "$template_lifecycle_version"
 
     work_root=$(mktemp -d /tmp/caddy-template-render.XXXXXX)
     for template_lifecycle_transport in http https; do

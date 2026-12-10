@@ -23,25 +23,9 @@ newer source requires a reviewed operation and a new accepted-live record.
 
 ## Required facts
 
-Before anyone designs or authorizes installation work, establish:
+Use the [rebuild inventory](REPRODUCIBILITY.md) to identify the source, owner, and recovery method for each input. Before approving an installation, reconcile each node’s role, generated environment, service identities and group memberships, file modes, and the required Unbound pair. Confirm access to the external TLS, SSH, network, and notification dependencies.
 
-- Debian 12 arm64 package identities and package-owned service files;
-- Pi-hole Core, Web, and FTL versions and Pi-hole-owned state;
-- both required Unbound fragments and their installed identities;
-- node-specific Keepalived configuration and DNS health scripts;
-- Node A and Node B hostnames, addresses, roles, and generated Caddy
-  environments;
-- Caddy, lighttpd, lsyncd, sysctl, tmpfiles, and systemd inputs;
-- `caddy`, `caddy-sync`, `caddy-tls`, and `keepalived_script` identity and group
-  requirements;
-- Doppler-managed TLS inputs;
-- reciprocal SSH keys, host trust, and forced-command authorization;
-- firewall and routing policy; and
-- the external Apprise API plus persistent local queue state.
-
-`Caddy/manifests/dependencies.yaml` and
-`Caddy/manifests/reproducibility-production.yaml` record the current known
-inputs. They are inventories, not an installer.
+The input inventories are [dependencies.yaml](../manifests/dependencies.yaml) and [reproducibility-production.yaml](../manifests/reproducibility-production.yaml).
 
 ## Partial repository tools
 
@@ -50,6 +34,11 @@ filesystem and identity state. It does not install or reconcile the complete
 package, Pi-hole, DNS, network, secret, SSH-trust, activation, or HA ownership
 contract. Its Caddy component refuses an existing `/etc/caddy/current` and is
 not a production installation, migration, or recovery interface.
+
+The optional `--manifest` argument checks byte equality with the supported
+deployment manifest. The renderer uses the repository’s fixed node roles.
+For historical script recovery use the
+[accepted-script procedure](REPRODUCIBILITY.md#restore-accepted-script-versions).
 
 `Caddy/scripts/render-node-config.sh` renders node-specific repository inputs.
 Never copy a rendered Node A environment to Node B or the reverse.

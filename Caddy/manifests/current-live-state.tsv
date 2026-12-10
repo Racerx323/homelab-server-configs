@@ -1,7 +1,7 @@
 schema_version	scope	key	value	evidence
-1	cluster	accepted-live-artifacts-sha256	b0bded708cb2861e54d21978b6e75b4ed7de5bad0240e7b1f52e68bb8a3aebad	accepted-live-artifacts.tsv
+1	cluster	accepted-live-artifacts-sha256	fa47495ba22fbd82447ad446653f380ffdc4c14674b56b3c8e48f61baaa747e5	accepted-live-artifacts.tsv
 1	cluster	runtime-production-sha256	fd91302891c653c604f8eeccbbc45c1f88b8272ee6961f986e183eedc9126af0	runtime-production.tsv
-1	cluster	reproducibility-production-sha256	e887d5a3ceee482ba55549349f2eb4f1994993009d393291231fbb4c87d2da21	reproducibility-production.yaml
+1	cluster	reproducibility-production-sha256	c0eb235106723cf74618a2013bd986f33d11d6bd40b5bb0ef49b7a22e36152cc	reproducibility-production.yaml
 1	cluster	durable-apprise-evidence	tag:caddy-action35al-terminal-2026-08-23	accepted-action35al
 1	cluster	notification-standardization	multiline-rendering,durable-transition-state,planned-maintenance,conservative-fault-attribution	accepted-action35al
 1	node-a	ownership	ipv4-master,ipv6-master,shared-vips=4,stable-samples=3	tag:caddy-certificate-repair-terminal-2026-09-15
@@ -20,4 +20,4 @@ schema_version	scope	key	value	evidence
 1	node-a	certificate-validation	complete-tls-inventory,service-result=success,exit-status=0,ipv4-http=204,ipv6-http=204	tag:caddy-certificate-repair-terminal-2026-09-15
 1	node-b	certificate-validation	complete-tls-inventory,service-result=success,exit-status=0,ipv4-http=204,ipv6-http=204	tag:caddy-certificate-repair-terminal-2026-09-15
 1	cluster	uptime-kuma-route	nodes-and-shared-ipv4-ipv6=200,existing-health=204,private-login-websocket=pending,dns=pending	tag:caddy-uptime-kuma-primary-first-terminal-2026-11-11
-1	cluster	caddy-version	2.11.9,fleet=operator-confirmed,node-a-cli=observed,running-process=not-captured	Caddy/HISTORY.md#november-17-production-caddy-version-reconciliation
+1	cluster	caddy-version	2.11.9,package=observed-both,cli=observed-both,running-executable=matched-both	Caddy/HISTORY.md#december-10-production-caddy-version-observation

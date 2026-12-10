@@ -4,6 +4,14 @@ The current branch contains accepted production state and neutral reusable
 tools. Annotated Git tags preserve consumed operation definitions, hashes, and
 terminal provenance. Inspect a tag when you need the full record.
 
+## December 10 production Caddy version observation
+
+At 21:11:48 UTC both HA nodes reported arm64 package revision 2.11.9 and
+the same CLI build. On each node the active service kept the same MainPID
+through the check and its executable matched the installed binary by SHA-256.
+The [fleet inventory](manifests/reproducibility-production.yaml) records the
+identities. This read-only observation covered the Caddy package and service.
+
 ## December 7 Nautobot route publication
 
 Action: `20261207-nautobot-route`
@@ -491,3 +499,37 @@ hash bindings. The consumed terminal manifest remains in the archive; accepted
 release state links that tag. Accepted production configuration and installed
 identities are unchanged. Cleanup is uncommitted and grants no live authority.
 Private login/WebSocket acceptance and DNS remain pending.
+
+## Repository documentation, architecture model, and onboarding checkpoints
+
+Checkpoint 1 is complete. The operator documents, README index, and neutral
+`operator-documentation-policy.sh` now enforce the current authority,
+entrypoint, accepted-live, and operational boundaries. No node contact or live
+change occurred.
+
+Checkpoint 2 is complete at `homelab-docs` commit
+`a0562883357796c392690fd54177a87f3dbf1f25`. The canonical model retains the
+production Pi-hole v5 versions and now records coupled four-VIP ownership,
+both node deployments, protocol-v2 publication, durable notification delivery,
+external inputs, and repository ownership. Validation passed with the
+CI-pinned LikeC4 1.59.1 focused command, `likec4 format --check`, full
+`likec4 validate`, and `pre-commit run --all-files`. LikeC4 1.59.1 calculates
+`filteredFiles` from files containing reported errors, so the valid focused
+run returned `filteredFiles=0` and `filteredErrors=0`; its repeated `--file`
+arguments identify the five edited `.c4` sources. No generated export was
+committed, no node was contacted, and no deployment successor was created.
+
+Onboarding documentation and the supported, non-deployable example were introduced in `04152ad`. The existing template-lifecycle policy renders HTTP and verified-HTTPS forms
+from the exact token allowlist. The network-disabled Debian 12 batch adapted
+and validated both forms with Caddy 2.11.4. The operator-documentation policy
+now enforces the guide, its authority links, current entrypoints, future-prompt
+isolation, and the absence of historical Action commands. Markdown lint, the
+current repository-policy host profile, the Debian profile, and the complete
+pre-commit suite form this checkpoint's repository acceptance.
+
+No application, endpoint, or DNS record was inferred or registered. No HA node
+was contacted, no accepted-live production file or inventory changed, and no
+operation specification or deployment successor was created. A later backend
+requires an approved inventory, repository and DNS reconciliation, an
+immutable protocol-v2 release, production-path validation, and separate live
+authorization.

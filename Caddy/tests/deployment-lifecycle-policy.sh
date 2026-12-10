@@ -159,6 +159,7 @@ awk -F '\t' -v root="$repository_root/" \
     /^[[:space:]]*(#|$)/ { next }
     NF != 5 || $1 !~ /^Caddy\/configs\/caddy\// ||
         $2 !~ /^(Caddyfile|conf\.d\/[A-Za-z0-9._-]+\.caddy)$/ ||
+        $1 != "Caddy/configs/caddy/" $2 ||
         length($3) != 64 || $3 !~ /^[0-9a-f]+$/ ||
         length($4) != 64 || $4 !~ /^[0-9a-f]+$/ ||
         $4 != accepted_payload || $5 != "production-current" { exit 1 }

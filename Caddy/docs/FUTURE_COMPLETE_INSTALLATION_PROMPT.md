@@ -14,25 +14,7 @@ the dependency map and ownership model.
 
 ## Required discovery
 
-Map every required artifact, service, identity, permission, input, and
-configuration owner across:
-
-- `homelab-server-configs`;
-- `homelab-dns`;
-- `homelab-network`;
-- Pi-hole-managed application state;
-- Debian packages and package-owned units;
-- local users, groups, supplementary groups, directories, and modes;
-- TLS certificates, private keys, and secret retrieval;
-- SSH keys, host trust, authorized commands, and synchronization access;
-- firewall and routing policy; and
-- the Apprise API and durable notification client.
-
-Identify every shared value and node-specific customization. Include hostnames,
-addresses, roles, paths, ports, package versions, service enablement, timers,
-VRRP ownership, DNS data, TLS names, external credentials, and recovery inputs.
-Label each item as repository-owned, package-owned, Pi-hole-owned,
-network-owned, secret/external, generated, or runtime state.
+Start with the [rebuild inventory](REPRODUCIBILITY.md) and [partial installation tools](INSTALLATION.md#partial-repository-tools). Map each remaining input to its repository, package, Pi-hole, network, secret, generated, or runtime owner. Cover access, modes, service identities, TLS, reciprocal SSH trust, firewall rules, and the notification queue. Record which hostnames, addresses, roles, timers, VIPs, DNS records, and recovery inputs vary by node.
 
 ## Design requirements
 
@@ -58,8 +40,8 @@ is the future interface.
 
 ## Validation design
 
-Specify validation against a clean Debian 13 arm64 or Raspberry Pi-compatible
-environment before any HA-node use. The future implementation must prove:
+Qualify recovery against the recorded Debian 12 arm64 and Raspberry Pi
+platform before any HA-node use. Qualify a Debian 13 migration separately. The future implementation must prove:
 
 - exact repository and accepted-live hashes;
 - package and Pi-hole application prerequisites;

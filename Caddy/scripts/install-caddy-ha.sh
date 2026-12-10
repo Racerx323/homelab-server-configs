@@ -8,7 +8,8 @@ Usage: install-caddy-ha.sh --node node-a|node-b [OPTIONS]
 Options:
   --component NAME       Install one component (default: all)
   --certificate-dir DIR  Prepared certificate directory
-  --manifest FILE        Deployment manifest (default: repository manifest)
+  --manifest FILE        Assert FILE matches the repository deployment manifest
+  --accepted-scripts     Restore inventoried scripts from accepted Git versions
   --root DIRECTORY       Alternate filesystem root for testing
   --dry-run              Report changes without writing
   -h, --help             Show this help
@@ -28,6 +29,7 @@ certificate_dir=
 manifest_file=
 root_prefix=/
 dry_run=false
+accepted_scripts=false
 
 while (($#)); do
     case "$1" in
@@ -42,6 +44,10 @@ while (($#)); do
         --certificate-dir)
             certificate_dir=${2:-}
             shift 2
+            ;;
+        --accepted-scripts)
+            accepted_scripts=true
+            shift
             ;;
         --manifest)
             manifest_file=${2:-}
@@ -114,6 +120,11 @@ for required_manifest in \
     fi
 done
 
+if ! cmp -s -- "$manifest_file" "$caddy_root/manifests/deployment.yaml"; then
+    printf 'Manifest differs from the supported repository deployment manifest: %s\n' "$manifest_file" >&2
+    exit 2
+fi
+
 validate_install_registry() {
     local install_registry=$1
     local install_source
@@ -157,6 +168,40 @@ trap 'rm -rf -- "$render_dir"' EXIT
     --node "$node_role" \
     --output "$render_dir" \
     >/dev/null
+
+# Resolve accepted bytes before the first destination write, including in dry runs.
+if [[ "$accepted_scripts" == true ]]; then
+    [[ "$component" == all || "$component" == scripts ]] || {
+        printf '%s\n' '--accepted-scripts requires the scripts or all component.' >&2
+        exit 2
+    }
+    awk -F '\t' -v role="$node_role" '
+        /^[[:space:]]*(#|$)/ { next }
+        FNR == NR { pin[$1] = $2; next }
+        $3 ~ /^Caddy\/scripts\// && ($5 == role || $5 == "both") {
+            if (($6 != $7) != ($3 in pin) || seen[$3]++) exit 1
+            print $3 FS $7 FS (($3 in pin) ? pin[$3] : "-")
+        }
+        END { for (path in pin) if (!(path in seen)) exit 1 }
+    ' "$caddy_root/manifests/accepted-script-sources.tsv" \
+        "$caddy_root/manifests/production-artifacts.tsv" >"$render_dir/recovery-inputs.tsv" || {
+        printf 'Accepted script pins and production inventory disagree for %s.\n' "$node_role" >&2
+        exit 1
+    }
+    while IFS=$'\t' read -r recovery_source recovery_digest recovery_commit; do
+        recovery_file="$render_dir/${recovery_source##*/}"
+        if [[ "$recovery_commit" == - ]]; then
+            cp -- "$caddy_root/../$recovery_source" "$recovery_file"
+        else
+            [[ "$recovery_commit" =~ ^[0-9a-f]{40}$ ]]
+            git -C "$caddy_root/.." show "$recovery_commit:$recovery_source" >"$recovery_file"
+        fi
+        if [[ "$(sha256sum "$recovery_file" | cut -d ' ' -f 1)" != "$recovery_digest" ]]; then
+            printf 'Accepted script digest mismatch: %s\n' "$recovery_source" >&2
+            exit 1
+        fi
+    done <"$render_dir/recovery-inputs.tsv"
+fi
 
 root_path() {
     local path=$1
@@ -270,7 +315,12 @@ install_registered() {
         [[ -n "$install_source" && "$install_source" != \#* ]] || continue
         : "$install_authority"
         [[ "$install_lifecycle" == production-current && "$install_deployable" == yes ]] || continue
-        install_one "$caddy_root/${install_source#Caddy/}" \
+        local registered_file="$caddy_root/${install_source#Caddy/}"
+        if [[ "$accepted_scripts" == true && "$install_source" == Caddy/scripts/* &&
+            -f "$render_dir/${install_source##*/}" ]]; then
+            registered_file="$render_dir/${install_source##*/}"
+        fi
+        install_one "$registered_file" \
             "$(root_path "$install_target")" "$install_mode"
     done <"$install_registry"
 }

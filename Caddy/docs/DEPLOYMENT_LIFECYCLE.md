@@ -16,7 +16,7 @@ The stream and archive rules below track authority and consumed operations; they
 do not require every proxy target to repeat platform-deployment qualification.
 Use [application onboarding](APPLICATION_ONBOARDING.md#routine-release-sequence)
 for routine route additions and [operations](OPERATIONS.md) for platform changes.
-Routine onboarding has a locally qualified primary-first implementation.
+The [implementation boundary](APPLICATION_ONBOARDING.md#implementation-boundary) identifies accepted staged publications and the installed platform tools.
 Preserve terminal artifacts before replacing consumed inputs;
 do not reinterpret an old operation's approval as approval for the new order.
 

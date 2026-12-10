@@ -10,7 +10,7 @@ The current Caddy HA layer is defined by these contracts:
 
 - `Caddy/manifests/production-artifacts.tsv` records accepted deployed
   identities for both nodes.
-- `Caddy/manifests/caddy-release-source.tsv` pins the five source files in the
+- `Caddy/manifests/caddy-release-source.tsv` pins every repository-owned file in the
   accepted immutable Caddy release.
 - The lifecycle manifests enumerate every current Caddy configuration,
   manifest, script, systemd unit, and template.
@@ -29,6 +29,25 @@ The generated `/etc/default/caddy-ha` differs by node and is rendered from
 release-source manifest and must be published through protocol v2. Neither
 generated file should be copied from another node.
 
+### Restore accepted script versions
+
+From a checkout containing the commits in
+[accepted-script-sources.tsv](../manifests/accepted-script-sources.tsv), stage
+the scripts into a disposable root. Run from the server-configs repository:
+
+```bash
+restore_root=$(mktemp -d)
+Caddy/scripts/install-caddy-ha.sh --node node-a --root "$restore_root" \
+    --component scripts --accepted-scripts
+```
+
+Repeat with a separate root for Node B. The installer resolves each historical
+Git object and checks its bytes against the role’s accepted installed digest
+before writing. The lifecycle registry supplies its installed name and mode.
+Default bootstrap uses working-tree scripts. For a populated bootstrap root,
+pass the same `--accepted-scripts` flag to `validate-caddy-ha.sh` for readback.
+An exported tree or shallow clone may lack the required Git objects.
+
 ## Package-owned state
 
 Debian packages own the base Caddy, lighttpd, Keepalived, and Unbound units and
@@ -39,15 +58,39 @@ Pi-hole application; do not copy either class into this repository.
 
 The retained platform inventory is Debian 12 on arm64. Package versions in
 `reproducibility-production.yaml` originate from the identical August 24 captures.
-On November 17 Aaron confirmed Caddy was updated on the production hosts; the
-current Caddy inventory is 2.11.9. W-195 independently observed that CLI version
-on Node A. Node B and the package version rely on operator confirmation, not a
-fresh paired package capture. Other package rows remain historical observations.
-The original complete-package hash and equality result are retained as historical
-fields; current complete-set hash/equality are unknown. Neither the update nor
-the CLI observation proves running-process identity or validation compatibility. Pi-hole
-FTL is managed by the Pi-hole application rather than dpkg; its application
-versions and binary identity are recorded separately from Debian packages.
+The December 10 paired observation verified the installed Caddy package, CLI
+build and running executable on each node. See the dated reconciliation in
+the manifest for their identities. Other package rows retain their capture dates. The
+current complete-package digest and equality across nodes remain unknown.
+Pi-hole manages FTL separately from Debian packages.
+
+### Determine the installed Caddy version
+
+During an approved observation, run these read-only commands locally on each
+node. Record the hostname and UTC time with the results.
+
+```bash
+hostname
+date -u
+dpkg-query -W -f='${Version}\n' caddy
+/usr/bin/caddy version
+systemctl show --property=MainPID --value caddy.service
+```
+
+The package revision, installed CLI build and running service answer different
+questions. To verify which executable the service is using, read its positive
+`MainPID`, compare the SHA-256 of `/proc/<MainPID>/exe` with
+`/usr/bin/caddy`, and confirm the PID is still current after the comparison.
+Record a missing PID, denied read, or mismatch explicitly. A package update
+can leave an older process running.
+
+Use each environment’s installed binary for configuration and behavior tests.
+Record the fixture version with its results. When reproducing a production
+issue, select the observed node build and confirm its identity inside the fixture.
+After a fleet update, reconcile the dated package and per-node observations in
+`reproducibility-production.yaml` and `current-live-state.tsv` through the
+existing deployment lifecycle, including dependent manifest digests. Keep
+earlier receipts tied to the versions that produced them.
 
 The active lighttpd trees were identical. Their exact identity, package and
 Pi-hole versions, desired state, and transformation tool are recorded. The
@@ -86,8 +129,9 @@ private keys to a production manifest.
 ## Inventory reconciliation
 
 The bounded dual-node inventory on 2026-08-24 proved the installed
-`pihole.conf` on both nodes matches the repository SHA-256. The previously
-accepted `pihole-local-zone.conf` identity remains identical across both nodes.
+`pihole.conf` on both nodes matches the repository SHA-256. On December 7 the DNS owner recorded the new local-zone digest after the
+paired Nautobot DNS gate. Use the DNS commit in the reproducibility manifest
+for the zone fragment when reconstructing that acceptance.
 Both required fragments are recorded in the accepted-live, production, and
 canonical reproducibility inventories.
 
@@ -113,5 +157,13 @@ of the repository-owned filesystem and identity state only. A recovery claim
 requires exact installed hashes, active services and timers, matching immutable
 releases, protocol-v2 synchronization, durable notifications, dual-stack DNS
 and trusted HTTPS, and settled Node A MASTER and Node B BACKUP ownership.
+
+The December 10 offline rehearsal restored both roles in separate disposable
+Debian 12 containers and validated the Caddy configuration with synthetic TLS.
+The fixture supplied amd64 packages and Caddy 2.11.4. Recovery of the recorded
+arm64 package and Pi-hole versions, the transformed lighttpd tree, private
+trust material, and a working pair with the accepted release remains open.
+The [work ledger](../../changes/2026-12-10-caddy-cleanup/WORK.md) records the
+scope of the rehearsal.
 
 Never restart or reload both HA nodes together.

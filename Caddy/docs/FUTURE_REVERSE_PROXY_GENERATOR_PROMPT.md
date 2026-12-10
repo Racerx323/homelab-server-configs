@@ -21,20 +21,7 @@ the generator during this planning project.
 
 ## Required discovery
 
-Inspect and map:
-
-- the exact token allowlist and HTTP and HTTPS contracts in
-  `Caddy/templates/reverse-proxy.caddy.example`;
-- the application approval fields and fragment-ordering rules in
-  `Caddy/docs/APPLICATION_ONBOARDING.md`;
-- the accepted release sources in
-  `Caddy/manifests/caddy-release-source.tsv`;
-- configuration, template, manifest, and script lifecycle policies;
-- the current Caddy adaptation and validation entrypoints;
-- protocol-v2 publication, finalization, reconciliation, activation, and
-  rollback; and
-- the boundary between proposed repository source, defined deployment input,
-  accepted release source, and accepted-live state.
+Start with the [supported template](../templates/reverse-proxy.caddy.example), [approval inventory](APPLICATION_ONBOARDING.md#approval-inventory), [accepted release sources](../manifests/caddy-release-source.tsv), and [protocol lifecycle](PROTOCOL_V2_RELEASE_LIFECYCLE.md). Trace the token allowlist, HTTP and HTTPS variants, validation commands, and lifecycle classifications through preparation, activation and rollback. Identify the transition from proposed source to defined input, accepted release, and accepted-live state.
 
 Record any decision that the current template or manifests cannot determine.
 Do not infer a backend endpoint, health response, authentication owner, TLS

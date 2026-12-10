@@ -77,6 +77,8 @@
     "current-synchronization": {
       "description": "Current protocol-v2 publishing, finalization, lsyncd transport, and transactional reconciliation.",
       "path_patterns": [
+        "Caddy/tests/receiver-finalization-protocol-v2-regression.sh",
+        "Caddy/tests/validation-network-isolation.py",
         "Caddy/scripts/publish-release-v2.sh",
         "Caddy/scripts/reconcile-release-v2.sh",
         "Caddy/scripts/finalize-incoming-release-v2.sh",
@@ -87,6 +89,8 @@
         "Caddy/tests/reconcile-release-v2-candidate-drain-regression.sh"
       ],
       "debian_path_patterns": [
+        "Caddy/tests/receiver-finalization-protocol-v2-regression.sh",
+        "Caddy/tests/validation-network-isolation.py",
         "Caddy/scripts/publish-release-v2.sh",
         "Caddy/scripts/reconcile-release-v2.sh",
         "Caddy/scripts/finalize-incoming-release-v2.sh",
@@ -124,6 +128,7 @@
     "current-serving-health": {
       "description": "Accepted DNS and Caddy serving checks, notification-only Pi-hole web monitoring, and clean deployment state.",
       "path_patterns": [
+        "Caddy/tests/keepalived-tracking-script-lifecycle-regression.sh",
         "Caddy/configs/caddy/conf.d/10-pihole-admin.caddy",
         "Caddy/docs/caddy_plan-v1.1.md",
         "Caddy/manifests/deployment.yaml",
@@ -147,6 +152,7 @@
         "Keepalived/scripts/*.sh"
       ],
       "debian_path_patterns": [
+        "Caddy/tests/keepalived-tracking-script-lifecycle-regression.sh",
         "Caddy/configs/caddy/conf.d/10-pihole-admin.caddy",
         "Caddy/manifests/serving-health-production.tsv",
         "Caddy/manifests/serving-health-operation.yaml",
@@ -243,12 +249,16 @@
     "current-focused-runner": {
       "description": "Focused-runner manifest parsing, selection, one-batch Debian dispatch, and negative controls.",
       "path_patterns": [
+        "Caddy/tests/Containerfile",
+        "Caddy/tests/check-shell-readonly-local-collisions-v2.sh",
         "Caddy/tests/focused-validation.yaml",
         "Caddy/tests/run-focused.sh",
         "Caddy/tests/run-focused-container.sh",
         "Caddy/tests/focused-validation-*.sh"
       ],
       "debian_path_patterns": [
+        "Caddy/tests/Containerfile",
+        "Caddy/tests/check-shell-readonly-local-collisions-v2.sh",
         "Caddy/tests/focused-validation.yaml",
         "Caddy/tests/run-focused.sh",
         "Caddy/tests/run-focused-container.sh",
@@ -304,6 +314,8 @@
     "current-repository-policies": {
       "description": "Repository documentation, pre-commit, accepted-live, executable, and conditional-validator governance.",
       "path_patterns": [
+        "Caddy/tests/executable-wrapper-policy-regression.sh",
+        "Caddy/tests/ssh-stream-local-evidence-policy.sh",
         "Caddy/HISTORY.md",
         "Caddy/manifests/serving-health-terminal-result.yaml",
         ".pre-commit-config.yaml",
@@ -315,6 +327,7 @@
         "Caddy/manifests/README.md",
         "Caddy/configs/lsyncd/.gitkeep",
         "Caddy/docs/*.md",
+        "Caddy/manifests/accepted-script-sources.tsv",
         "Caddy/manifests/accepted-live-artifacts.tsv",
         "Caddy/manifests/deployable-live-hash-consumers.tsv",
         "Caddy/manifests/dependencies.yaml",
@@ -345,6 +358,8 @@
         "Caddy/tests/test-lifecycle-*.sh"
       ],
       "debian_path_patterns": [
+        "Caddy/tests/executable-wrapper-policy-regression.sh",
+        "Caddy/tests/ssh-stream-local-evidence-policy.sh",
         "Caddy/scripts/install-caddy-ha.sh",
         "Caddy/scripts/render-node-config.sh",
         "Caddy/scripts/uninstall-caddy-ha.sh",
@@ -467,6 +482,7 @@
     "application-onboarding": {
       "description": "Primary-first definition checks; native causal qualification runs separately through run-application-qualification.py.",
       "path_patterns": [
+        "Caddy/tests/Containerfile.application",
         "Caddy/tests/application-onboarding-regression.*",
         "Caddy/tests/run-application-qualification.py",
         "Caddy/scripts/apply-serving-health-deployment.sh",

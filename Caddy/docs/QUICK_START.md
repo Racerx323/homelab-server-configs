@@ -21,6 +21,8 @@ The four addresses move together under `PIHOLE_DUALSTACK`:
 
 ## Node status
 
+After a Caddy package update, [check the installed and running versions](REPRODUCIBILITY.md#determine-the-installed-caddy-version) on each node.
+
 Run on each node:
 
 ```bash

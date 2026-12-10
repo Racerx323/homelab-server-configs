@@ -4,11 +4,7 @@ This document describes the accepted production system. The governing
 decisions and deviations remain in
 [`caddy_plan-v1.1.md`](caddy_plan-v1.1.md).
 
-The approved primary-first design for routine proxy targets is in
-[application onboarding](APPLICATION_ONBOARDING.md#routine-release-sequence).
-Its repository implementation is locally qualified; live acceptance is pending. The as-built flows below
-continue to describe installed behavior; they do not make the legacy deployment
-coordinator the procedure for a new proxy target.
+For routine routes, the [implementation boundary](APPLICATION_ONBOARDING.md#implementation-boundary) identifies the staged publisher and the installed platform tools. The diagrams below describe the installed components.
 
 ## Ownership boundaries
 
@@ -62,7 +58,10 @@ distinguishes HTTP, TLS, connection, timeout, redirect, and other terminal failu
 
 ## Proxy DNS identity
 
-Pi-hole administration is the current application proxy. Its shared hostname is
+The accepted release includes routes for Pi-hole administration, Uptime Kuma and
+Nautobot. Use the [release-source manifest](../manifests/caddy-release-source.tsv)
+for the route inventory. Each application owner verifies its backend and login
+behavior separately. The shared Pi-hole administration hostname is
 `pihole-admin.local.theama.co`; node-specific administration uses each node’s
 management hostname and addresses.
 

@@ -2,10 +2,11 @@
 set -euo pipefail
 
 usage() {
-    printf 'Usage: %s --node node-a|node-b [--root DIRECTORY]\n' "${0##*/}"
+    printf 'Usage: %s --node node-a|node-b [--root DIRECTORY] [--accepted-scripts]\n' "${0##*/}"
 }
 
 node_role=
+accepted_scripts=false
 root_prefix=/
 
 while (($#)); do
@@ -13,6 +14,10 @@ while (($#)); do
         --node)
             node_role=${2:-}
             shift 2
+            ;;
+        --accepted-scripts)
+            accepted_scripts=true
+            shift
             ;;
         --root)
             root_prefix=${2:-}
@@ -76,8 +81,17 @@ validate_registered() {
             "$validation_deployable" == yes ]] || continue
         validation_installed=$(root_path "$validation_target")
         [[ -f "$validation_installed" && ! -L "$validation_installed" ]] || return 1
-        cmp --silent "$caddy_root/${validation_source#Caddy/}" \
-            "$validation_installed" || return 1
+        local expected_digest=
+        if [[ "$accepted_scripts" == true && "$validation_source" == Caddy/scripts/* ]]; then
+            expected_digest=$(awk -F '\t' -v path="$validation_target" -v role="$node_role" '
+                $4 == path && ($5 == role || $5 == "both") { print $7 }
+            ' "$caddy_root/manifests/production-artifacts.tsv") || return 1
+        fi
+        if [[ -n "$expected_digest" ]]; then
+            [[ "$(sha256sum "$validation_installed" | cut -d ' ' -f 1)" == "$expected_digest" ]] || return 1
+        else
+            cmp --silent "$caddy_root/${validation_source#Caddy/}" "$validation_installed" || return 1
+        fi
         validation_normalized_mode=${validation_mode#0}
         [[ "$(stat -c '%a' "$validation_installed")" == "$validation_normalized_mode" ]] || return 1
         if [[ "$root_prefix" == / ]]; then
@@ -171,7 +185,9 @@ if [[ "$root_prefix" == / ]]; then
     # shellcheck disable=SC1091
     source /etc/default/caddy-ha
     set +a
-    caddy validate \
+    installed_version=$(/usr/bin/caddy version)
+    printf 'installed_caddy_version=%s\n' "$installed_version"
+    /usr/bin/caddy validate \
         --config "$current_release/Caddyfile" \
         --adapter caddyfile >/dev/null
 fi

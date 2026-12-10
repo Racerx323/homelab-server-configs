@@ -20,11 +20,10 @@ def main():
     finalizer = Path(os.environ['CADDY_ACCEPTED_FINALIZER_FIXTURE'])
     assert finalizer.is_absolute() and finalizer.is_file() and not finalizer.is_symlink()
     assert ':' not in str(finalizer) and '\n' not in str(finalizer)
-    sources = [REPO/'Caddy/scripts'/name for name in ['publish-release-v2.sh', 'apply-serving-health-deployment.sh', 'run-serving-health-deployment-outer.sh']]
-    sources += [Path(__file__), REPO/'Caddy/tests/application-onboarding-regression.py', REPO/'Caddy/tests/certificate-release-regression.py', REPO.parent/'homelab-monitoring-observability/uptime-kuma/proposals/20-uptime-kuma.caddy']
-    sources += [REPO/'Caddy/scripts'/name for name in ['validate-caddy-isolated.sh', 'finalize-incoming-release-v2.sh', 'reconcile-release-v2.sh']]
-    sources.append(REPO/'Webmin/proposals/30-webmin-example.caddy')
-    inputs = {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in sources}
+    graph = subprocess.check_output([
+        sys.executable, '-IB', str(REPO/'Caddy/tests/application-onboarding-regression.py'), '--source-graph',
+    ], text=True)
+    inputs = {str((REPO/name).resolve()): digest for name, digest in json.loads(graph).items()}
     finalizer_digest = hashlib.sha256(finalizer.read_bytes()).hexdigest()
     reconciler_digest = hashlib.sha256(fixture.read_bytes()).hexdigest()
     evidence = Path(tempfile.mkdtemp(prefix='caddy-application-qualification-', dir='/tmp'))
@@ -47,14 +46,21 @@ def main():
         with (evidence/'qualification.log').open('wb') as log:
             completed = subprocess.run(command, stdout=log, stderr=log, timeout=1800)
         result.update(exit=completed.returncode, status='passed' if completed.returncode == 0 else 'failed')
+    except (OSError, subprocess.SubprocessError) as error:
+        result['launch_error'] = str(error)
+        raise
     finally:
         # Exact named test container only, including interrupted fixture runs.
-        exists = subprocess.run(['podman', 'container', 'exists', name], capture_output=True).returncode
-        if exists == 0:
-            result['cleanup_status'] = subprocess.run(['podman', 'rm', '--force', name], capture_output=True).returncode
-        else:
-            result['cleanup_status'] = 0 if exists == 1 else exists
-        if result['cleanup_status']:
+        try:
+            exists = subprocess.run(['podman', 'container', 'exists', name], capture_output=True).returncode
+            if exists == 0:
+                result['cleanup_status'] = subprocess.run(['podman', 'rm', '--force', name], capture_output=True).returncode
+            else:
+                result['cleanup_status'] = 0 if exists == 1 else exists
+        except OSError as error:
+            result['cleanup_status'] = None
+            result['cleanup_error'] = str(error)
+        if result['cleanup_status'] != 0:
             result['status'] = 'failed'
         (evidence/'result.json').write_text(json.dumps(result, indent=2)+'\n')
     raise SystemExit(0 if result['status'] == 'passed' else 1)

@@ -6,10 +6,7 @@ a reviewed operation, exact authorization boundary, and retained evidence.
 
 For a new proxy target, start with
 [application onboarding](APPLICATION_ONBOARDING.md#routine-release-sequence).
-Its approved primary-first order is separate from the platform maintenance gate
-below. The installed publisher still exposes before local activation. The repository
-implementation adds separate preparation/exposure for routine onboarding; it needs
-its own deployment and acceptance before production use.
+For the staged publisher and installed tool identities, see the [implementation boundary](APPLICATION_ONBOARDING.md#implementation-boundary).
 
 ## Authorities
 
@@ -68,31 +65,14 @@ sudo /usr/local/libexec/publish-release-v2.sh \
   --source PREPARED_RELEASE_DIRECTORY --node-role node-a
 ```
 
-The command shape documents the interface; it does not authorize execution.
-The prepared release must contain the exact reviewed Caddy configuration and
-TLS inputs. The publisher validates Caddy, certificate, key, path, link, and
-manifest safety before exposing an immutable outbound revision.
-
-Managed lsyncd transfers the candidate. Node B's forced-command receiver and
-finalizer validate it and create the local completion marker. The reconciler
-selects one valid child, activates it atomically, reloads Caddy, and removes the
-accepted incoming candidate.
+Use this interface only within an authorized platform operation with reviewed configuration and TLS inputs. Follow the protocol guide above for receiver, finalizer, and reconciler checks.
 
 Do not copy files into `/etc/caddy/current`, create completion markers, invoke a
 remote finalizer through an ad hoc SSH command, or edit an immutable release.
 
 ## Application backends
 
-Use [`APPLICATION_ONBOARDING.md`](APPLICATION_ONBOARDING.md) as the complete
-routine entry point: review the fragment, prepare one immutable candidate,
-activate and verify Node A, release the same candidate to managed replication,
-then verify Node B and complete application acceptance. It names the current
-implementation gap and partial-failure behavior. Do not route this work through
-the certificate-repair or general platform-maintenance procedure above.
-
-The supported template remains non-deployable until its rendered fragment is
-reviewed. DNS uses its own owner procedure. Authorization, preserved release
-identities and truthful per-node acceptance remain required.
+Use [`APPLICATION_ONBOARDING.md`](APPLICATION_ONBOARDING.md) for fragment review, primary activation, independent secondary acceptance, and partial recovery. The DNS owner publishes the approved records after route acceptance.
 
 ## Emergency Node B publication
 

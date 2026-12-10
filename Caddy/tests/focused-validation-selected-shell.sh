@@ -44,7 +44,14 @@ for focused_shell_relative in "$@"; do
 done
 readonly -a focused_shell_files
 
-record_check syntax /bin/bash -n "${focused_shell_files[@]}" || exit 1
+check_syntax() {
+    local source_file
+    for source_file in "$@"; do
+        /bin/bash -n "$source_file" || return 1
+    done
+}
+
+record_check syntax check_syntax "${focused_shell_files[@]}" || exit 1
 record_check shellcheck shellcheck "${focused_shell_files[@]}" || exit 1
 record_check format /bin/bash "$repository_root/tests/repository/shfmt-canonical.sh" --check \
     "${focused_shell_files[@]}" || exit 1

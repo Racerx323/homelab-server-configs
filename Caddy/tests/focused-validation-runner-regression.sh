@@ -38,6 +38,19 @@ readonly work_root
 cleanup() { rm -rf -- "$work_root"; }
 trap cleanup EXIT INT TERM
 
+# Check the syntax gate itself before ShellCheck or formatting can reject the fixture.
+syntax_root=$work_root/syntax/Caddy/tests
+mkdir -p "$syntax_root"
+cp "$test_directory/focused-validation-selected-shell.sh" "$syntax_root/"
+printf '#!/bin/bash\ntrue\n' >"$syntax_root/first.sh"
+printf '#!/bin/bash\nif\n' >"$syntax_root/second.sh"
+chmod 0755 "$syntax_root"/{first,second}.sh
+if /bin/bash "$syntax_root/focused-validation-selected-shell.sh" --check \
+    Caddy/tests/first.sh Caddy/tests/second.sh >"$work_root/syntax.log" 2>&1; then
+    exit 1
+fi
+record_check second_syntax_error grep -Fxq 'focused_validation_selected_shell_check_syntax=false' "$work_root/syntax.log" || exit 1
+
 record_check manifest_policy /bin/bash "$policy" --check || exit 1
 record_check manifest_current_only jq -e '
     .schema_version == 4 and

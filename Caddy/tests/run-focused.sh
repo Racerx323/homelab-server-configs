@@ -201,7 +201,14 @@ case "$selection_mode" in
             git -C "$repository_root" diff --name-only HEAD
             git -C "$repository_root" diff --cached --name-only
             git -C "$repository_root" ls-files --others --exclude-standard
-        } | stable_unique >"$changed_raw"
+        } | while IFS= read -r focused_runner_changed_path; do
+            # Retired tests are verified through the lifecycle inventory.
+            if [[ "$focused_runner_changed_path" = Caddy/tests/* && ! -e "$repository_root/$focused_runner_changed_path" ]]; then
+                printf '%s\n' Caddy/tests/test-lifecycle.tsv
+            else
+                printf '%s\n' "$focused_runner_changed_path"
+            fi
+        done | stable_unique >"$changed_raw"
         [[ -s "$changed_raw" ]] || {
             printf '%s_changed_file_count=0\n' "$prefix"
             printf '%s_evidence_path=%s\n' "$prefix" "$evidence_root"

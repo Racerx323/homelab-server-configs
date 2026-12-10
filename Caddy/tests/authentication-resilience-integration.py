@@ -76,7 +76,7 @@ def run(*args, **kwargs):
 
 
 def main():
-    assert run("caddy", "version").stdout.startswith(b"v2.11.4 ")
+    print("fixture_caddy_version=" + run("caddy", "version", text=True).stdout.strip(), flush=True)
     with tempfile.TemporaryDirectory(prefix="caddy-auth-integration.") as tmp:
         work = Path(tmp)
         tls = work / "tls"

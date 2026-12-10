@@ -2889,7 +2889,7 @@ accept_installed_node() {
     require web_timer_hash test "$serving_health_timer_hash" = \
         f214b69fecaeb322dbaba61f683f9cf35970596784adcd707e25278f0ace1505
     require unbound_local_zone_hash test "$serving_health_local_zone_hash" = \
-        f1f422d64a55a77af4d77a829ed3360341cf89f5f78c8e87419f01c3e593054d
+        451d8494f03cb00d06652771ce4047f155f7448b8008a050178327daeb2c2ddc
     require enqueue_candidate_hash test "$serving_health_enqueue_hash" = \
         5101792e178ede8f6ae4cae23f9d22d57bd4c453c3578dc164175a57fe4dc56f
     require sync_notifier_candidate_hash test "$serving_health_sync_notifier_hash" = \

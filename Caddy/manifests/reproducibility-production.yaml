@@ -4,16 +4,19 @@ captured_at: "2026-08-24"
 capture_mode: bounded_read_only_dual_node
 # captured_at/capture_mode describe the original inventory, not this update.
 caddy_version_reconciliation:
-  recorded_at: "2026-11-17"
+  recorded_at: "2026-12-10T21:11:48Z"
   version: "2.11.9"
-  previous_version: "2.11.4"
-  fleet_basis: Aaron confirmed production hosts were updated
-  node_a_cli_observation: "v2.11.9"
-  node_a_cli_command_status: 0
-  node_b_basis: operator_confirmation_not_fresh_capture
-  package_versions_basis: operator_confirmation_not_fresh_dpkg_capture
-  running_process_identity: not_captured
-  record: homelab-monitoring-observability W-195/W-196
+  package_revision: "2.11.9"
+  architecture: arm64
+  cli_build: "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE="
+  executable_sha256: 762d7763ed8e303d50bf11fb0274627266907ea8c170720d7d9a6fd0b9bf5c65
+  fleet_basis: paired direct package, CLI and running executable observation
+  running_process_identity: /proc/MainPID/exe matched /usr/bin/caddy on both nodes
+  service_state: active on both nodes with stable MainPID during observation
+  observations:
+    node_a: {hostname: j1-svpihole0, main_pid: 848}
+    node_b: {hostname: j1-svpihole00, main_pid: 853}
+  record: Caddy/HISTORY.md#december-10-production-caddy-version-observation
 
 platform:
   os: Debian
@@ -92,10 +95,11 @@ unbound_local_zone:
   owner: root
   group: root
   mode: "0644"
-  source_sha256: f1f422d64a55a77af4d77a829ed3360341cf89f5f78c8e87419f01c3e593054d
-  deployed_sha256: f1f422d64a55a77af4d77a829ed3360341cf89f5f78c8e87419f01c3e593054d
+  source_sha256: 451d8494f03cb00d06652771ce4047f155f7448b8008a050178327daeb2c2ddc
+  deployed_sha256: 451d8494f03cb00d06652771ce4047f155f7448b8008a050178327daeb2c2ddc
   nodes_identical: true
-  accepted_evidence: manual-unbound-comments-2026-08-17
+  source_commit: 609bb48c5c3d4d9e6796200f8b671e5226dc7014
+  accepted_evidence: homelab-dns/Unbound/HISTORY.md (2026-12-07 paired gate)
 
 lighttpd_tree:
   root: /etc/lighttpd

@@ -99,6 +99,7 @@ commands:
     - useradd
     - uuidgen
   operator_workstation_required:
+    - git  # Accepted-script recovery resolves historical objects locally.
     - doppler
 
 applications:

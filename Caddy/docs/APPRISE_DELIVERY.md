@@ -24,15 +24,7 @@ because that would recurse through the failed channel.
 
 ## Accepted notification standardization
 
-Notification standardization is accepted through Actions 35al and 35am. Git
-history identifies the exact legacy `[Failover Alert] Pi-hole DNS Cluster`
-title and message bodies in notifier revisions `e9fe1bc` and `6063aa3`.
-Revision `192b1e1` retired that formatter. Action 35al installed and accepted
-the current notifier on both nodes and found no legacy producer or queued
-record. Action 35am found no producer, request, replay, or template on the
-Apprise API host. The observed legacy notifications are consequently
-historical deliveries from the retired notifier, not evidence of a current
-second production path.
+Older deliveries titled `[Failover Alert] Pi-hole DNS Cluster` used the formatter retired in revision `192b1e1`. The accepted checks on both nodes and the Apprise host found no current producer or replay path for that format. See the [terminal history](../HISTORY.md#action-35-terminal-index) for the 35al and 35am archives.
 
 The accepted producer retains bounded, crash-safe acknowledged and pending
 state, reports the actual `previous -> current` transition, and reserves
@@ -142,22 +134,4 @@ Caddy/DNS deployment can pin and consume it.
 
 ## Web monitor family results
 
-The revised repository monitor reports `ipv4`, `ipv6`, or `dual-stack` failure
-scope and includes both results in notification status and the journal, for
-example `IPv4=http-503 IPv6=http-503`. Results distinguish `healthy`,
-`http-NNN`, `connection-error`, `tls-error`, `timeout`, `redirect-error`,
-`unexpected-terminal`, `invalid-result`, and other bounded `curl-error-N`
-values. Service failure uses `not-probed`; Caddy inactivity still defers to
-serving-health monitoring. No raw curl error or redirect URL is sent.
-
-One failure and one recovery remain correlated per episode; changing family
-results during an episode are visible in the journal without duplicate
-failure alerts. Results in a retried enqueue describe that attempt, not a
-persisted original probe snapshot. Historical logs from the older monitor can say
-`ipv4-path` when both families fail. Both nodes now use independent family
-classification; compare installed hashes with the accepted-live registry when
-checking drift. This remains notification-only.
-
-See [the governing authentication contract](caddy_plan-v1.1.md#authentication-availability-contract)
-for the accepted policy and [Pi-hole login validation](APPLICATION_ONBOARDING.md#pi-hole-login-validation)
-for the test procedure.
+See [Web monitor family results](TROUBLESHOOTING.md#web-monitor-family-results) to interpret IPv4 and IPv6 outcomes, correlate retries, and distinguish older journal entries.

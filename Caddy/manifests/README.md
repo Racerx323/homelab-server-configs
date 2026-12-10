@@ -8,6 +8,7 @@ can advance independently of the inputs pinned by that operation.
 | File | Purpose |
 | --- | --- |
 | `accepted-live-artifacts.tsv` | Canonical deployed identities |
+| `accepted-script-sources.tsv` | Git commits for recovering installed scripts whose working-tree and deployed digests differ |
 | `production-artifacts.tsv` | Source, target, node, and deployed identity mapping |
 | `reproducibility-production.yaml` | Exact package, application, lighttpd-tree, Unbound, and public SSH identities |
 | `caddy-release-source.tsv` | Non-secret repository sources pinned to the accepted immutable Caddy payload |

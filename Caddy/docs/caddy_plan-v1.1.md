@@ -101,16 +101,9 @@ insufficient.
 The accepted payload manifest hashes and selected revisions belong in
 [`accepted-live-artifacts.tsv`](../manifests/accepted-live-artifacts.tsv) and
 [`current-live-state.tsv`](../manifests/current-live-state.tsv).
-`caddy-release-source.tsv` pins the five non-secret repository sources that
-belong to the accepted release. TLS files remain outside Git.
-
-The repository Caddy source set contains:
-
-- `Caddyfile`
-- `conf.d/00-health.caddy`
-- `conf.d/10-pihole-admin.caddy`
-- `conf.d/90-default-deny.caddy`
-- `conf.d/91-exact-listener-default-deny.caddy`
+The [release-source manifest](../manifests/caddy-release-source.tsv) lists every
+repository-owned release member, its path and digest, and the accepted payload
+to which it belongs. TLS files remain outside Git.
 
 ## Publication and synchronization
 
@@ -124,13 +117,7 @@ prove the new route and unchanged existing routes on both nodes. Primary activat
 does not wait for secondary acceptance. HA completion and subsequent DNS activation
 do require secondary convergence.
 
-This approved onboarding design is implemented and locally qualified in the
-repository; deployment and production acceptance remain pending.
-The installed publisher currently exposes outbound state before local activation;
-calling it and checking Node A afterward cannot satisfy the new order. Preserve
-its current behavior for existing platform operations until the separately qualified path
-is deployed and accepted. The as-built sequence remains documented
-in [the protocol lifecycle](PROTOCOL_V2_RELEASE_LIFECYCLE.md).
+See the [implementation boundary](APPLICATION_ONBOARDING.md#implementation-boundary) for accepted staged publications and installed tool identities. The [protocol lifecycle](PROTOCOL_V2_RELEASE_LIFECYCLE.md) describes the default publisher interface.
 
 The temporary primary/secondary revision difference is a bounded deployment state,
 not completed HA acceptance. Node B must reject incompatible or drifted local state
@@ -367,133 +354,7 @@ belong in [HISTORY.md](../HISTORY.md).
 
 ## Repository checkpoints and future work
 
-No deployment action is pending. The three repository checkpoints below are
-complete; their completion records describe documentation, architecture modeling,
-and onboarding work, not pending deployment steps. The deployment stream remains
-`clean`, the operation specification is inactive, and the successor registry is
-`none`. Future projects listed afterward remain definition-only until their
-scope and authorization requirements are met.
-
-### Checkpoint 1: Caddy operator documentation
-
-Build the documentation set from current manifests, neutral scripts, systemd
-inventories, and accepted production state:
-
-| Document | Required scope |
-| --- | --- |
-| `Caddy/docs/QUICK_START.md` | Routine status, expected ownership, endpoint checks, focused validation, and first-response commands |
-| `Caddy/docs/INSTALLATION.md` | Current prerequisites, ownership boundaries, partial-tool limitations, manual boundaries, and known installation-automation gaps |
-| `Caddy/docs/OPERATIONS.md` | Normal and emergency publication, maintenance, failover interpretation, release retention, certificate renewal, and synchronization |
-| `Caddy/docs/UNINSTALLATION.md` | Standby-first removal, release and queue preservation, service disablement, and externally owned boundaries |
-| `Caddy/docs/TROUBLESHOOTING.md` | Caddy, DNS, lighttpd, Keepalived, lsyncd, reconciler, TLS, queue, timer, and ownership failures |
-| `Caddy/docs/ARCHITECTURE.md` | As-built component boundaries and Mermaid steady-state, publication, and failover diagrams |
-| `Caddy/docs/DEPLOYMENT_LIFECYCLE.md` | Caddy operation-window states, terminal archival, production-state equivalence, and causal evidence rules |
-| `Caddy/docs/PROTOCOL_V2_RELEASE_LIFECYCLE.md` | Prepared-release construction, protocol-v2 transfer, activation, acceptance, and record reconciliation |
-
-Keep documentation authority separated:
-
-- `APPRISE_DELIVERY.md` owns the accepted notification contract and queue
-  operations.
-- `REPRODUCIBILITY.md` owns rebuild inputs and external recovery boundaries.
-- This governing plan owns architecture decisions, deviations, lifecycle, and
-  future authorization rules.
-- `Caddy/README.md` becomes the documentation index.
-
-The set must document routine IPv4 and IPv6 DNS and trusted-HTTPS validation;
-Node A MASTER with four VIPs and Node B BACKUP with zero VIPs;
-notification-only Pi-hole/lighttpd failures; standby-first platform maintenance
-and primary-first routine onboarding; the ban on
-simultaneous node reloads; normal Node A and guarded emergency Node B
-publication; rollback and status 125; queue inspection, retry, dead-letter
-limitations, capacity monitoring, and evidence-preserving uninstall; and the
-package-owned, repository-owned, Pi-hole-owned, and secret/external
-boundaries. Operator commands must come from current neutral entrypoints, not
-historical action procedures.
-
-`INSTALLATION.md` must describe the current installation boundary without
-presenting a clean-node procedure. No current entrypoint performs a complete
-installation or disaster recovery. `install-caddy-ha.sh` installs part of the
-repository-owned filesystem and identity state; operators must not use it as a
-production installation, migration, or recovery workflow. Routine production
-changes continue through the neutral operation and protocol-v2 release path.
-
-Checkpoint 1 is complete. The operator documents, README index, and neutral
-`operator-documentation-policy.sh` now enforce the current authority,
-entrypoint, accepted-live, and operational boundaries. No node contact or live
-change occurred.
-
-### Checkpoint 2: Canonical LikeC4 architecture
-
-Update `homelab-docs/architecture/likec4` to describe accepted production.
-Model the coupled DNS and Proxy platform; both HA nodes; Pi-hole FTL, Unbound,
-lighttpd, Caddy, Keepalived, managed lsyncd, finalizer, and reconciler; the DNS
-and Proxy IPv4 and IPv6 VIPs; one `PIHOLE_DUALSTACK` group controlling all four
-VIPs; immutable protocol-v2 releases; external TLS material; the persistent
-notification queue; Apprise API and notification providers; and repository
-ownership boundaries.
-
-Add or update these views:
-
-- `reverse-proxy-ha` for steady-state components and relationships;
-- `reverse-proxy-failover` for Caddy or DNS failure, coupled VIP movement,
-  continuity, and preferred-owner recovery;
-- protocol-v2 publication from the Node A publisher through lsyncd, Node B
-  finalization, reconciliation, and activation;
-- notification delivery from producer through the durable queue and worker to
-  Apprise API and providers; and
-- deployment instances for Caddy and lsyncd on both nodes plus the shared
-  Proxy VIP.
-
-Remove stale implications of DNS-only VIP ownership, separate Caddy VRRP
-instances, Caddy health outside eligibility, planned Munin integration, or a
-Proxy VIP independent of `PIHOLE_DUALSTACK`. Validate every edited LikeC4
-source with the repository's current validation procedure and record
-generated-view provenance according to `homelab-docs` policy.
-
-Checkpoint 2 is complete at `homelab-docs` commit
-`a0562883357796c392690fd54177a87f3dbf1f25`. The canonical model retains the
-production Pi-hole v5 versions and now records coupled four-VIP ownership,
-both node deployments, protocol-v2 publication, durable notification delivery,
-external inputs, and repository ownership. Validation passed with the
-CI-pinned LikeC4 1.59.1 focused command, `likec4 format --check`, full
-`likec4 validate`, and `pre-commit run --all-files`. LikeC4 1.59.1 calculates
-`filteredFiles` from files containing reported errors, so the valid focused
-run returned `filteredFiles=0` and `filteredErrors=0`; its repeated `--file`
-arguments identify the five edited `.c4` sources. No generated export was
-committed, no node was contacted, and no deployment successor was created.
-
-### Checkpoint 3: Reverse-proxy backend onboarding
-
-Checkpoint 3 is complete in the repository commit that contains this record.
-[`APPLICATION_ONBOARDING.md`](APPLICATION_ONBOARDING.md) now owns the approval
-inventory, transport and TLS policy, health contract, request-header boundary,
-client restrictions, validation, publication, acceptance, and rollback for a
-new backend. `Caddy/templates/reverse-proxy.caddy.example` is a supported
-example with lifecycle `supported-example` and `deployable=no`; no production
-manifest, installer, or renderer consumes it.
-
-The existing template-lifecycle policy renders HTTP and verified-HTTPS forms
-from the exact token allowlist. The network-disabled Debian 12 batch adapted
-and validated both forms with Caddy 2.11.4. The operator-documentation policy
-now enforces the guide, its authority links, current entrypoints, future-prompt
-isolation, and the absence of historical Action commands. Markdown lint, the
-current repository-policy host profile, the Debian profile, and the complete
-pre-commit suite form this checkpoint's repository acceptance.
-
-No application, endpoint, or DNS record was inferred or registered. No HA node
-was contacted, no accepted-live production file or inventory changed, and no
-operation specification or deployment successor was created. A later backend
-requires an approved inventory, repository and DNS reconciliation, an
-immutable protocol-v2 release, production-path validation, and separate live
-authorization.
-
-The approved onboarding contract gives every application an A and AAAA record
-for the shared Proxy VIPs. Each shared address retains the single canonical
-PTR target `proxy.local.theama.co.`, and that canonical name resolves forward
-to both Proxy VIPs. Application hostnames do not receive individual PTR
-records; Caddy selects them through TLS SNI and the HTTP `Host` header. DNS
-acceptance validates the application forward records and the canonical
-forward-confirmed reverse mapping without rewriting accepted-live records.
+The [checkpoint history](../HISTORY.md#repository-documentation-architecture-model-and-onboarding-checkpoints) records completion of the operator guides, LikeC4 model, and onboarding example. The [DNS record gate](APPLICATION_ONBOARDING.md#dns-record-gate) owns application forward records and the canonical proxy PTR. See the [stream registry](../manifests/deployment-streams.tsv) for current operation status.
 
 ### Future reverse-proxy fragment generator project
 
@@ -504,7 +365,7 @@ schema, source-of-truth adapter, orchestration boundary, temporary-release
 validation, lifecycle transitions, and authorization boundaries before
 implementation begins.
 
-The prompt is the only current reference to this project. Current operator
+The prompt owns the project definition. Current operator
 documents and `Caddy/README.md` must not present the proposed generator as an
 accepted capability. The planning project must not select a backend, change
 DNS, contact a node, register a deployment successor, create an operation
@@ -515,7 +376,7 @@ specification, or publish a release.
 The separately planned complete-installation project does not design or
 authorize a clean-node installation. It must begin from
 [`FUTURE_COMPLETE_INSTALLATION_PROMPT.md`](FUTURE_COMPLETE_INSTALLATION_PROMPT.md).
-That prompt is the only current reference to the future project. The current
+That prompt owns the future project definition. The current
 operator documents, `Caddy/README.md`, `APPRISE_DELIVERY.md`, and
 `REPRODUCIBILITY.md` must not link to it or present its proposed work as an
 accepted production capability.

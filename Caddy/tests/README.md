@@ -63,10 +63,14 @@ and evidence-policy tests are available only through the pushed archive tags.
 Current tests do not replay those operations. The neutral deployment policy checks
 that the registered stream and operation specification agree.
 
-`certificate-release` requires a defined certificate-repair operation with pinned
-inputs. It is unavailable while the stream is clean. When defined, it runs in
-the Python-enabled Debian validation image and
-executes the real outer runner, payload upload/readback helpers, transaction,
+The host entry for `certificate-release` reports a Debian deferral. For the
+native suite, supply the accepted reconciler fixture and select the profile in
+the Python-enabled Debian validation image. A clean stream permits neutral
+qualification with an inactive definition. A defined operation adds checks of
+its pinned inputs. Qualification of the inactive stream grants no execution
+authority.
+
+The Debian suite executes the real outer runner, payload upload/readback helpers, transaction,
 publisher, finalizer, reconciler and expiry checker against synthetic node
 filesystems. Transport switches node filesystems; service-manager responses and
 journals follow the commands that change their state. The suite checks normal

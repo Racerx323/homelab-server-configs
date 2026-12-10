@@ -1,0 +1,5 @@
+# source-path	git-commit
+Caddy/scripts/finalize-incoming-release-v2.sh	d048013f9db88afa29e633e4bde0e477eefd574e
+Caddy/scripts/lsyncd-sync-failure-notify.sh	43ff0cb8998a309dc2f28a99e11a2e2965c33538
+Caddy/scripts/publish-release-v2.sh	0613b898de88961c270185534c2e087206bd9173
+Caddy/scripts/reconcile-release-v2.sh	d131b9da63ad92abaa7c9901d2f76998ca6f2508
