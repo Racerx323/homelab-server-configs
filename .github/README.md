@@ -14,6 +14,7 @@ reviewable without storing credentials or machine-specific secrets.
 
 | Area | Status | Purpose |
 | --- | --- | --- |
+| [Apache2](../Apache2/README.md) | Munin deployed; ntpviz candidate | Apache virtual hosts and access-control procedures. |
 | [Keepalived](../Keepalived/docs/keepalived-dual-stack-runbook.md) | Implemented | Dual-stack VIP configuration, health checks, and transition notifications. |
 | [msmtp](../msmtp/docs/msmtp-secrets-configuration.md) | Implemented | Fleet mail accounts, aliases, and secret handling. |
 | [`Webmin`](../Webmin/) | Scaffold | Reserved `configs`, `scripts`, and `templates` directories for future Webmin configuration. |

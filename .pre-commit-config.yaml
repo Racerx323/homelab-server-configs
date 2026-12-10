@@ -6,6 +6,13 @@ exclude: (?:^|/)(?:\.vexp|\.agents)/
 repos:
   - repo: local
     hooks:
+      - id: apache-acl-offline
+        name: Apache sealed ACL transaction offline contracts
+        entry: python3 -I -B Apache2/tests/test_deploy_acl.py
+        language: system
+        files: ^(?:Apache2/|\.pre-commit-config\.yaml$)
+        pass_filenames: false
+
       - id: webmin-browser-receipt
         name: Webmin current-run browser receipt handoff
         entry: python3 -I -B Webmin/tests/test_browser_receipt.py

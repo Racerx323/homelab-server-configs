@@ -11,6 +11,12 @@ permissions:
   contents: read
 
 jobs:
+  apache-acl:
+    name: Apache ACL transaction offline contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -I -B Apache2/tests/test_deploy_acl.py
   baseline:
     name: Baseline validation
     uses: >-
