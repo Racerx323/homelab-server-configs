@@ -251,6 +251,16 @@ repos:
         files: >-
           (?:^|/)(?:compose|docker-compose|podman-compose)\.ya?ml$
 
+      - id: ntp-gnss-inventory
+        name: Validate NTP host GNSS inventory
+        entry: >-
+          check-jsonschema --schemafile inventory/schemas/ntp-gnss.schema.json
+          inventory/prod/hosts/j2-svntp.yaml inventory/prod/hosts/j2-svntp1.yaml
+        language: system
+        pass_filenames: false
+        files: >-
+          ^inventory/(?:prod/hosts/j2-svntp1?\.yaml|schemas/ntp-gnss\.schema\.json)$
+
       - id: nautobot-desired-state-schema
         name: Validate Nautobot desired state schema
         entry: >-

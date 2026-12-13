@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NTP host GNSS hardware facts",
+  "type": "object",
+  "required": ["hardware"],
+  "properties": {
+    "hardware": {
+      "type": "object",
+      "required": ["gnss"],
+      "properties": {
+        "gnss": {
+          "type": "object",
+          "required": [
+            "model", "pcb_revision", "receiver_family", "rtc", "splitter_port",
+            "antenna_power", "serial", "pps", "receiver_chipset", "chipset_confidence",
+            "battery_backed_ram", "flash_storage", "backup_power",
+            "documented_default_baud", "datasheet_revision"
+          ],
+          "properties": {
+            "model": {"type": "string", "minLength": 1},
+            "pcb_revision": {"type": "string", "minLength": 1},
+            "receiver_family": {"type": "string", "minLength": 1},
+            "rtc": {"type": "string", "minLength": 1},
+            "splitter_port": {"enum": ["dc_pass", "dc_block"]},
+            "antenna_power": {"type": "boolean"},
+            "serial": {"type": "string", "minLength": 1},
+            "pps": {"type": "string", "minLength": 1},
+            "receiver_chipset": {"type": "string", "minLength": 1},
+            "chipset_confidence": {"enum": ["probable", "confirmed", "unknown"]},
+            "battery_backed_ram": {"enum": ["supported", "unsupported", "unverified"]},
+            "flash_storage": {"enum": ["documented", "unverified", "absent"]},
+            "backup_power": {"type": "string", "minLength": 1},
+            "documented_default_baud": {"type": "integer", "minimum": 1},
+            "datasheet_revision": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    }
+  }
+}

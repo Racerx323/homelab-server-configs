@@ -35,6 +35,13 @@ hardware:
     model: Uputronics Raspberry Pi GPS+RTC
     pcb_revision: "6.4"
     receiver_family: u-blox M8
+    receiver_chipset: M8030
+    chipset_confidence: probable
+    battery_backed_ram: supported
+    flash_storage: documented
+    backup_power: supercapacitor
+    documented_default_baud: 115200
+    datasheet_revision: "6.3"
     rtc: rv3028
     splitter_port: dc_block
     antenna_power: false

@@ -93,6 +93,22 @@ Use `interface` to distinguish native NVMe from USB-attached SSDs. Record the
 boot mount and filesystem under `storage.boot`. Hardware-specific facts such
 as an SD card model or USB adapter belong only on the relevant hosts.
 
+For [j2-svntp](prod/hosts/j2-svntp.yaml) and [j2-svntp1](prod/hosts/j2-svntp1.yaml),
+record HAT capabilities under [hardware.gnss](schemas/ntp-gnss.schema.json).
+Keep PCB and datasheet revisions as separate strings. Use the vendor's
+documented default baud as an integer. Recheck both on board replacement.
+The [Pinout listing](https://pinout.xyz/pinout/uputronics_gps_expansion_board)
+supports a probable chipset identification. It does not establish the
+part on either individual board.
+
+Use the [revision 6.3 datasheet](../../homelab-ntp/ntpsec/docs/Uputronics_Raspberry_Pi_GPS_RTC_Board_Datasheet_ntp.pdf)
+for j2-svntp and the [revision 2.2 datasheet](../../homelab-ntp/ntpsec/docs/Uputronics%20Raspberry%20Pi%20GPS%20RTC%20Board%20Datasheet-ntp1.pdf)
+for j2-svntp1. Record GNSS flash as `unverified` when evidence is missing.
+Reserve `absent` for confirmed absence. Backup power and battery-backed RAM
+do not guarantee retention after extended power loss. Keep receiver message
+rates, startup, calibration and recovery policy in homelab-ntp.
+Run `pre-commit run ntp-gnss-inventory --all-files` to check both hosts.
+
 Set `storage.has_nvme` to `true` when any installed drive uses NVMe, including
 secondary drives and USB-attached NVMe drives. Set it to `false` for a host
 with verified non-NVMe storage only. This selects the
