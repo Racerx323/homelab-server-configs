@@ -12,3 +12,4 @@ Caddy/configs/sysctl/70-caddy-ha.conf	production-current	yes	Caddy/scripts/insta
 Caddy/configs/tmpfiles.d/caddy-ha.conf	production-current	yes	Caddy/manifests/production-artifacts.tsv
 Caddy/configs/caddy/conf.d/20-uptime-kuma.caddy	production-current	yes	Caddy/manifests/caddy-release-source.tsv
 Caddy/configs/caddy/conf.d/20-nautobot.caddy	production-current	yes	Caddy/manifests/caddy-release-source.tsv
+Caddy/configs/caddy/conf.d/20-netdata.caddy	production-current	yes	Caddy/manifests/caddy-release-source.tsv

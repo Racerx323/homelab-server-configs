@@ -66,3 +66,7 @@ os:
 
 ntp_network:
   manual_ipv4_redirect_role: serving
+
+netdata:
+  profile: constrained-child
+  runtime: native

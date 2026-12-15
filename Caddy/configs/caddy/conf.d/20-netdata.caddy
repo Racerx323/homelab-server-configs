@@ -1,0 +1,35 @@
+https://netdata.local.theama.co {
+    bind 10.1.0.56 fd36:5aa8:6971:1::56 {$NODE_IPV4} {$NODE_IPV6}
+    import local_tls
+
+    @allowed_clients remote_ip 10.1.0.0/22 fd36:5aa8:6971:1::/64
+    handle @allowed_clients {
+        reverse_proxy 10.1.3.83:19998 {
+            # The claimed Parent denies a request without a bearer token.
+            health_method GET
+            health_uri /api/v3/functions
+            health_status 412
+            health_body "You need to be authorized to access this resource"
+            health_interval 30s
+            health_timeout 5s
+            health_passes 1
+            health_fails 3
+            health_headers {
+                Host svmf.local.theama.co:19998
+            }
+
+            fail_duration 0s
+            max_fails 1
+            unhealthy_status 5xx
+            header_up Host netdata.local.theama.co
+            transport http {
+                tls
+                tls_server_name svmf.local.theama.co
+                dial_timeout 3s
+                response_header_timeout 60s
+                keepalive off
+            }
+        }
+    }
+    respond 403
+}

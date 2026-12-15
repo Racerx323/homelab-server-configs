@@ -267,3 +267,16 @@ package counts, inherited records and consumed reviews are not fleet prerequisit
 The [NTP commissioning procedure](docs/NTP-COMMISSIONING.md) remains the executable
 owner handoff for fresh foundation installation; this section does not create a
 new package installer or claim a newly tested native maintenance transaction.
+
+## Netdata
+
+Use [the common phase](ansible/netdata.yaml) for both an existing host addition
+and a new host after base commissioning. Keep the NTP play's exact component
+contract. The selected single-host caller supplies gathered facts, fleet_server_root,
+foundation.inventory_key, netdata in foundation.host_components and a reviewed
+netdata_version. Run netdata_phase prepare, include netdata_roots.stdout_lines
+in signed package resolution, then run accept after controlled installation.
+The phase neither installs nor starts a service. Complete the
+[Netdata procedure](../../homelab-monitoring-observability/netdata/docs/OPERATIONS.md)
+before declaring a selected host commissioned. Recheck the package, updater
+and start controls on changes to upstream packaging.

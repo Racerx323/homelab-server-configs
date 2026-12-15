@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "action": "20261214-netdata-route",
+  "result": "accepted",
+  "outer_sha256": "e42707b821a6b025962e3856248ee363d0bd378781eefb6dbb024493b15f4742",
+  "transaction_sha256": "443a59cdcc3d80564eb469a293061cfbedcba6d9d4cf7bc743b161e4dcaeba90",
+  "operation_sha256": "d4ac8b5842cbe9c63eb1e8dc104d4ea2c0fb44acac0d04b70e05607ebc4f58b4",
+  "parent": "20261207T233049Z-29c3cd1b-1161-406b-8f66-142eaa5ca7f6",
+  "revision": "20261214T234326Z-31a46b04-7c7e-440f-aa10-4d257bd5c612",
+  "payload_manifest_sha256": "9863a830d3698667b5e4856c641cb464b76721d3a9c479a47becd4256fa8a015",
+  "receipt_manifest_sha256": "e270f8090f050391234f4555c5b4eb3382d45143919483b2c39ccbca1c7319a3",
+  "runner_exit": 0,
+  "dns": "pending",
+  "browser": "pending"
+}

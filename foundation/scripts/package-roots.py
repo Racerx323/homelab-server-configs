@@ -9,7 +9,7 @@ import re
 import sys
 
 
-def package_roots(requested, *, ntp_host=False, nvme=False):
+def package_roots(requested, *, ntp_host=False, nvme=False, netdata=False):
     roots = {}
     for value in requested:
         if not re.fullmatch(r'[a-z0-9][a-z0-9+.-]*(?::[a-z0-9-]+)?(?:=[A-Za-z0-9.+:~_-]+)?', value):
@@ -25,6 +25,8 @@ def package_roots(requested, *, ntp_host=False, nvme=False):
         roots.setdefault('git', 'git')
     if nvme:
         roots.setdefault('smartmontools', 'smartmontools')
+    if netdata:
+        roots.setdefault('netdata', 'netdata')
     return list(roots.values())
 
 
@@ -32,9 +34,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--ntp-host', action='store_true')
     parser.add_argument('--nvme', action='store_true')
+    parser.add_argument('--netdata', action='store_true')
     parser.add_argument('packages', nargs='+')
     args = parser.parse_args()
     try:
-        print('\n'.join(package_roots(args.packages, ntp_host=args.ntp_host, nvme=args.nvme)))
+        print('\n'.join(package_roots(args.packages, ntp_host=args.ntp_host, nvme=args.nvme, netdata=args.netdata)))
     except ValueError as error:
         sys.exit(str(error))

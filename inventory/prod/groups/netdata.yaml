@@ -1,0 +1,5 @@
+---
+# Service defaults for hosts with an explicit netdata profile.
+component: netdata
+configuration_authority: homelab-monitoring-observability/netdata
+parent: svmf

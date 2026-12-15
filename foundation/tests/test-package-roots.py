@@ -39,6 +39,12 @@ class PackageRootsTests(unittest.TestCase):
                     self.assertEqual((Path(directory) / 'package-roots.txt').read_text().splitlines(),
                                      ['webmin=2.680', 'libsocket6-perl', 'git'] + extra)
 
+    def test_netdata_is_explicit_and_preserves_reviewed_pins(self):
+        self.assertEqual(module.package_roots(['msmtp']), ['msmtp'])
+        self.assertEqual(module.package_roots(['msmtp'], netdata=True), ['msmtp', 'netdata'])
+        pinned = ['netdata:arm64=1.2.3']
+        self.assertEqual(module.package_roots(pinned, netdata=True), pinned)
+
     def test_nvme_preserves_an_explicit_pin(self):
         roots = ['smartmontools:arm64=7.5-2~bpo13+1']
         self.assertEqual(module.package_roots(roots, nvme=True), roots)

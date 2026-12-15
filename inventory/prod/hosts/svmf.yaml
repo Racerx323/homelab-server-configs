@@ -51,3 +51,7 @@ storage:
 os:
   distribution: Debian GNU/Linux
   release: bookworm
+
+netdata:
+  profile: parent
+  runtime: native

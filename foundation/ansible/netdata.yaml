@@ -1,0 +1,47 @@
+---
+# Shared by fresh commissioning and existing-host additions. Invoke only
+# within the approved Netdata phase, independently of NTP commissioning.
+- name: Load the selected fleet record
+  ansible.builtin.include_vars:
+    file: "{{ fleet_server_root }}/inventory/{{ fleet_inventory_environment | default('prod') }}/hosts/{{ foundation.inventory_key }}.yaml"
+    name: netdata_host
+
+- name: Check host binding and selection
+  ansible.builtin.assert:
+    that:
+      - "'netdata' in foundation.host_components"
+      - netdata_phase in ['prepare', 'accept']
+      - netdata_host.hostname | default(foundation.inventory_key) | lower == ansible_hostname | lower
+      - netdata_host.netdata.runtime == 'native'
+      - netdata_host.netdata.profile in ['parent', 'child', 'constrained-child']
+      - netdata_host.hardware.architecture == 'arm64'
+      - ansible_architecture == 'aarch64'
+      - netdata_host.os.release == ansible_distribution_release
+      - ansible_distribution_release in ['bookworm', 'trixie']
+      - netdata_version is match('^[0-9][a-zA-Z0-9.+:~-]*$')
+
+- name: Resolve a pinned package root for the caller's signed APT review
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/python3
+      - "{{ fleet_server_root }}/foundation/scripts/package-roots.py"
+      - --netdata
+      - --
+      - "netdata:arm64={{ netdata_version }}"
+      - "netdata-plugin-systemd-journal:arm64={{ netdata_version }}"
+      - "netdata-plugin-go:arm64={{ netdata_version }}"
+  delegate_to: localhost
+  become: false
+  changed_when: false
+  register: netdata_roots
+  when: netdata_phase == 'prepare'
+
+- name: Check installed native package against the reviewed version
+  ansible.builtin.command:
+    argv: [dpkg-query, -W, '-f=${db:Status-Eflag} ${db:Status-Status} ${Architecture} ${Version}', '{{ item }}']
+    expand_argument_vars: false
+  changed_when: false
+  loop: [netdata, netdata-plugin-systemd-journal, netdata-plugin-go]
+  register: netdata_installed
+  failed_when: netdata_installed.rc != 0 or netdata_installed.stdout != 'ok installed arm64 ' ~ netdata_version
+  when: netdata_phase == 'accept'

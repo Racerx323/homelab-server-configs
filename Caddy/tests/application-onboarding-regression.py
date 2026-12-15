@@ -640,7 +640,8 @@ def payload_tests():
         stage = root/'payload'
         (stage/'manifests').mkdir(parents=True)
         workspace = root/'workspace'
-        for source in ('homelab-monitoring-observability/uptime-kuma/proposals/20-uptime-kuma.caddy',
+        for source in ('homelab-monitoring-observability/netdata/proposals/20-netdata.caddy',
+                       'homelab-monitoring-observability/uptime-kuma/proposals/20-uptime-kuma.caddy',
                        'homelab-server-configs/Webmin/proposals/30-webmin-example.caddy'):
             target = workspace/source
             target.parent.mkdir(parents=True)
@@ -676,7 +677,7 @@ def payload_tests():
             saved_directory = target.parent.with_name('saved-directory')
             target.parent.rename(saved_directory); target.parent.symlink_to(saved_directory)
             assert run()[0] != 0
-        print('application payload: both owners, exact identity, mode and unsafe-input rejection passed')
+        print('application payload: owner proposals, exact identity, mode and unsafe-input rejection passed')
 
 
 def read_evidence(path, limit=1048576):
@@ -1197,6 +1198,16 @@ def serve_backend(port, root):
     import socket
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
+            if port == 19998:
+                if self.path == '/api/v3/functions' and self.headers.get('Host') == 'svmf.local.theama.co:19998':
+                    self.send_response(412)
+                    self.send_header('Content-Type', 'text/plain')
+                    self.end_headers()
+                    self.wfile.write(b'You need to be authorized to access this resource')
+                    return
+                if self.headers.get('Host') != 'netdata.local.theama.co' or self.path != '/index.html':
+                    self.send_error(404)
+                    return
             self.send_response(503 if (root/'backend-fail').exists() else 200)
             self.end_headers()
             self.wfile.write(b'fixture application\n')
@@ -1204,7 +1215,17 @@ def serve_backend(port, root):
             pass
     class DualStackServer(HTTPServer):
         address_family = socket.AF_INET6
-    DualStackServer(('::', port), Handler).serve_forever()
+    server = DualStackServer(('::', port), Handler)
+    if port == 19998:
+        import ssl
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(root/'cert/fullchain.pem', root/'cert/privkey.pem')
+        def require_parent_name(sock, name, ctx):
+            if name != 'svmf.local.theama.co':
+                return ssl.ALERT_DESCRIPTION_UNRECOGNIZED_NAME
+        context.set_servername_callback(require_parent_name)
+        server.socket = context.wrap_socket(server.socket, server_side=True)
+    server.serve_forever()
 
 
 def suite(primary_tools_only=False):
@@ -1219,6 +1240,9 @@ def suite(primary_tools_only=False):
     for address in ['10.1.3.75/32', 'fd36:5aa8:6971:1::75/128']:
         subprocess.run(['ip', 'address', 'add', address, 'dev', 'lo'], check=True)
     owner = dict(line.split('\t') for line in (REPO/'Caddy/manifests/certificate-release-inputs.tsv').read_text().splitlines()[1:])
+    netdata = owner.get('application_fragment_name') == '20-netdata.caddy' and 'application_action' not in owner
+    if netdata:
+        subprocess.run(['ip', 'address', 'add', '10.1.3.83/32', 'dev', 'lo'], check=True)
     if owner.get('application_fragment_name') == '20-nautobot.caddy':
         for address in ['10.1.2.170/32', 'fd36:5aa8:6971:1::170/128']:
             subprocess.run(['ip', 'address', 'add', address, 'dev', 'lo'], check=True)
@@ -1311,10 +1335,14 @@ def suite(primary_tools_only=False):
         os.environ.update(env)
         switch('node-a')
         native_env = dict(env, CADDY_CONFIG_ROOT='/etc/caddy/current', NODE_FQDN='pihole0.local.theama.co', NODE_IPV4='10.1.0.53', NODE_IPV6='fd36:5aa8:6971:1::53')
+        ports = ['3001', '8080', '10000', '18075']
+        if netdata and scenario == 'webmin-source':
+            native_env['SSL_CERT_FILE'] = str(root/'cert/fullchain.pem')
+            ports.append('19998')
         children = []
         with (root/'native.log').open('wb') as native_log:
             children.append(subprocess.Popen(['/usr/bin/caddy', 'run', '--config', '/etc/caddy/current/Caddyfile'], env=native_env, stdout=native_log, stderr=native_log))
-            for port in ['3001', '8080', '10000', '18075']:
+            for port in ports:
                 children.append(subprocess.Popen([sys.executable, str(SOURCE), '--backend', port, str(root)], stdout=native_log, stderr=native_log))
             try:
                 for _ in range(50):

@@ -244,3 +244,15 @@ producers have independent reviews. Address allocation remains in `homelab-netwo
 The [production host record](prod/hosts/j2-svpi3bmf.yaml) identifies the Pi, its hardware, the native fleet foundation, the Podman service, its dashboard and data location. The [deployment manifest](../../homelab-monitoring-observability/uptime-kuma/manifests/deployment.yaml) owns the application release, service interface and limits. Address allocation belongs to the network owner.
 
 See the [installation and operations guide](../../homelab-monitoring-observability/uptime-kuma/docs/OPERATIONS.md) for rebuilding or maintaining the service and the [accepted result](../../homelab-monitoring-observability/changes/2026-11-09-uptime-kuma/RESULT.md) for workload limits. This host uses the shared notification services.
+
+## Netdata selection
+
+The [service defaults](prod/groups/netdata.yaml) apply to host records with
+an explicit native Netdata profile. The profile selects desired monitoring
+independently of functional groups and existing Munin roles. Keep deployed
+component lists unchanged until acceptance and reconcile Nautobot metadata
+through its owner. A repeat import verifies the original receipt.
+
+For each new supported Linux host select child or constrained-child after
+reviewing memory, storage and workload. Record exceptions in the commissioning
+ledger. Only svmf uses parent. Follow the [foundation procedure](../foundation/README.md#netdata).

@@ -4,6 +4,19 @@ The current branch contains accepted production state and neutral reusable
 tools. Annotated Git tags preserve consumed operation definitions, hashes, and
 terminal provenance. Inspect a tag when you need the full record.
 
+## December 14 Netdata route
+
+Action: `20261214-netdata-route`
+Status: terminal-pending; result: accepted.
+Tag: `caddy-netdata-route-terminal-2026-12-14` (planned).
+
+Both proxies selected `20261214T234326Z-31a46b04-7c7e-440f-aa10-4d257bd5c612` from
+`20261207T233049Z-29c3cd1b-1161-406b-8f66-142eaa5ca7f6`. The runner exited zero.
+The dashboard returned 200 and signed-out protected requests returned
+412 on both nodes and the shared VIP over IPv4 and IPv6. DNS publication
+and authenticated browser acceptance remain with the Netdata owner.
+See the [terminal receipt](manifests/serving-health-terminal-result.yaml).
+
 ## December 10 production Caddy version observation
 
 At 21:11:48 UTC both HA nodes reported arm64 package revision 2.11.9 and

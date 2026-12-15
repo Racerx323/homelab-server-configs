@@ -45,3 +45,7 @@ high_availability:
 os:
   distribution: Debian GNU/Linux
   release: trixie
+
+netdata:
+  profile: child
+  runtime: native
