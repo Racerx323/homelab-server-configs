@@ -61,7 +61,8 @@ including changes requested by application or host onboarding.
   manifest in an annotated, pushed Git tag before removing consumed operation
   data from the main branch. Record that boundary in the component's history.
 - Keep raw or sensitive evidence outside Git. A committed evidence manifest
-  may contain sanitized decisions and hashes of bounded external evidence.
+  may contain sanitized decisions and required integrity references. Keep
+  generated execution hashes private unless required by the history contract.
 
 ## Definition and authorization
 
@@ -74,10 +75,15 @@ including changes requested by application or host onboarding.
 - Require scoped authorization for every live stage that can install, remove,
   transfer, publish, restart, reload, fail over, migrate, or otherwise mutate
   production state.
-- Bind live authorization to one exact SHA-256 deployment bundle containing
-  the operation specification and every non-secret input used by the execution
-  path. State the exact command, targets, mutation boundary, acceptance checks,
-  rollback boundary, and later stages that remain unauthorized.
+- Ask once for the reviewed operation. State the command, targets, permitted
+  stages and effects, correction classes, expiry, acceptance, recovery limits
+  and excluded stages. Keep exact stage gates for migrations, destructive or
+  access-sensitive changes and wherever the owner or runner requires them.
+- Bind each execution to a verified manifest of the specification and all
+  non-secret execution inputs. Where an exact digest is required, associate
+  the operator reply with that single reviewed bundle. Supply its SHA-256
+  from the approved private record without asking the operator to retype it.
+  Reject drift. Never use a fresh hash of current files as authorization.
 - Secrets are external inputs. Identify their references and required
   properties without placing their values in Git, hashes, logs, or evidence.
 
@@ -104,8 +110,11 @@ including changes requested by application or host onboarding.
   may run only through an explicitly approved branch within service limits.
   Honor mandatory rollback triggers and deadlines. Prove acceptance, prove
   required rollback in reverse order, or report manual intervention and stop.
-  Changed inputs require a new authorized bundle. Hold the rest of the fleet
-  until acceptance and service capacity are verified.
+  Changed inputs require a new reviewed and qualified
+  bundle. Only expressly covered routine corrections within remaining
+  attempts and limits can inherit approval. Record the delta and verified
+  identity. Exact gates and material changes require fresh approval.
+  Hold the rest of the fleet until acceptance and capacity are verified.
 
 ## Validation
 

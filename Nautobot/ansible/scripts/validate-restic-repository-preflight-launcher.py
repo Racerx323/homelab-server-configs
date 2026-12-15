@@ -199,6 +199,18 @@ class ContractTests(unittest.TestCase):
         read_secret.assert_not_called()
         self.assertEqual(set(Path("/tmp").glob(f"{LAUNCHER.EVIDENCE_PREFIX}*")), before)
 
+    def test_review_draft_binds_exact_input_without_executing(self) -> None:
+        digest = LAUNCHER.bundle_hash()
+        with mock.patch.object(LAUNCHER, "validate_operation", return_value=ready_definition(digest)), \
+                mock.patch.object(sys, "argv", [str(LAUNCHER_PATH), "show-request"]), \
+                mock.patch.object(LAUNCHER, "execute") as execute, mock.patch("builtins.print") as output:
+            self.assertEqual(LAUNCHER.main(), 0)
+            execute.assert_not_called()
+        draft = json.loads(output.call_args.args[0])
+        self.assertEqual(draft["approval"], "pending")
+        self.assertEqual(draft["execution_argv"],
+                         ["python3", str(LAUNCHER_PATH.relative_to(ROOT)), "execute", digest])
+
     def test_hash_mismatch_rejects_before_evidence_or_secrets(self) -> None:
         calculated = LAUNCHER.bundle_hash()
         document = ready_definition("a" * 64)

@@ -181,13 +181,15 @@ def execute(specification, authorized_hash):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=['show-hash', 'execute'])
+    parser.add_argument('mode', choices=['show-hash', 'show-request', 'execute'])
     parser.add_argument('specification', type=Path)
     parser.add_argument('authorized_hash', nargs='?')
     args = parser.parse_args()
     try:
-        if args.mode == 'show-hash':
-            print(prepare(args.specification)[3])
+        if args.mode in ('show-hash', 'show-request'):
+            if args.authorized_hash is not None:
+                parser.error('review accepts no hash')
+            bounded.show_candidate(args.mode, __file__, prepare(args.specification)[3], str(args.specification))
             return 0
         if not args.authorized_hash:
             raise ValueError('authorization_required')

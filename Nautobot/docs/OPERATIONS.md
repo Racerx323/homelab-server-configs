@@ -4,6 +4,35 @@ Use the [roadmap](ROADMAP.md) for the current task, the [deployment plan](NAUTOB
 for acceptance criteria, and [HISTORY](../HISTORY.md) for completed changes and recovery evidence.
 The [Ansible guide](../ansible/README.md) covers implementation and offline qualification.
 
+## Review a single execution candidate
+
+For a fresh installation or a new stage, use the same reviewed checkout
+for preparation and execution. The following launchers under
+`Nautobot/ansible/scripts/` support `show-request` wherever their
+`show-hash` mode is available.
+
+| Launcher | Scope |
+| --- | --- |
+| `run-restic-repository-preflight.py` | Read-only absence check |
+| `run-restic-initialization.py` | One repository initialization after accepted absence proof |
+| `run-runtime.py` | One selected runtime stage |
+| `run-startup.py` | Application startup with the reviewed specification path after the mode |
+
+Run from the repository root. Keep the pending JSON in private storage.
+Review the target, exact argument list, allowed effects and corrections,
+acceptance, expiry and recovery together. The draft identifies a candidate.
+It neither grants permission nor certifies readiness. A single explicit reply
+bound to that exact proposal suffices for the stage. Record the decision
+separately. Pass the retained `execution_argv` as individual arguments from
+the same root after checking approval. Never evaluate it as shell text,
+pipe preparation into execution or regenerate the digest at execution time.
+
+The launcher independently checks current inputs and stage restrictions.
+Stop on drift. Reconcile any partial effects before correcting sources.
+Qualify a changed bundle and obtain a fresh decision for that stage.
+Existing `show-hash` and `execute` contracts remain available. Preserve
+previously sealed commands, credential boundaries and recovery procedures.
+
 ## Application upgrades
 
 1. **Discover updates.** Verify the running images and identify available releases

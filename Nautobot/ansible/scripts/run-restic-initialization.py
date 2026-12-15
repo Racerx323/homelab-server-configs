@@ -146,17 +146,19 @@ def execute(authorized_hash):
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser()
-    parser.add_argument('mode', choices=['execute', 'show-command', 'show-hash'])
+    parser.add_argument('mode', choices=['execute', 'show-command', 'show-hash', 'show-request'])
     parser.add_argument('authorized_hash', nargs='?')
     args = parser.parse_args()
     if args.mode == 'show-command':
         print('python3 Nautobot/ansible/scripts/run-restic-initialization.py execute AUTHORIZED_SHA256')
         print('Requires accepted baseline, archived absence proof, clean source and exact bundle.')
         return 0
-    if args.mode == 'show-hash':
+    if args.mode in ('show-hash', 'show-request'):
+        if args.authorized_hash is not None:
+            parser.error('review accepts no hash')
         try:
             require_ready(common.validate_operation())
-            print(common.bundle_hash())
+            common.show_candidate(args.mode, __file__, common.bundle_hash())
             return 0
         except common.PreflightBlocked as exc:
             print('result=blocked error=' + exc.code)

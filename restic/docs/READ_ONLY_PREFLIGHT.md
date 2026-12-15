@@ -145,10 +145,12 @@ approved exact hash. The outer `operation.authorization_ready: false` and
 Prepare locally:
 
 ```sh
-python3 Nautobot/ansible/scripts/run-restic-repository-preflight.py show-hash
+python3 Nautobot/ansible/scripts/run-restic-repository-preflight.py show-request
 ```
 
-After approval, use the same entrypoint with
+Keep the [pending request](../../Nautobot/docs/OPERATIONS.md#review-a-single-execution-candidate)
+private. After one explicit approval of this read-only stage, use the retained
+arguments for
 `execute APPROVED_SHA256`. Its bundle covers the playbook, launcher, validators,
 operation/schema, inventory inputs, predecessor records and this procedure.
 Changed inputs require a new hash. Never invoke the playbook directly to bypass

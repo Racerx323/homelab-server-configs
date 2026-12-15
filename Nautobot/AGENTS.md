@@ -75,7 +75,10 @@ when its owning implementation or operation contract is reviewed.
    specification, desired-state manifest, playbooks, templates, validators,
    and other non-secret execution inputs.
 6. Request authorization for that bundle, exact command, target, and one live
-   stage. Do not combine later stages into the authorization.
+   stage. Do not combine later stages into the authorization. Link one
+   operator reply to the exact reviewed candidate. Pass its recorded digest
+   to the launcher after approval. No separate digest confirmation. Recheck
+   the candidate before execution. A changed exact bundle needs fresh authority.
 7. Execute the reviewed reusable path and retain bounded decision evidence.
    Prefer forward correction only within an approved branch and verified
    database compatibility limits. Preserve required checkpoints, restore

@@ -130,12 +130,15 @@ The launcher verifies those bindings before credentials and requires clean sourc
 
 Readiness booleans in the candidate definition describe permitted scope *after*
 exact-hash approval. `approval_record: not_yet_granted` records preparation state;
-the `execute APPROVED_SHA256` argument supplies the separate live authorization.
+the `execute APPROVED_SHA256` argument binds execution to the reviewed inputs.
+Only an explicit operator decision authorizes initialization. Preflight approval
+does not cover this mutation.
 Do not edit the consumed definition to record approval: that changes the bundle.
 Do not invoke the playbook directly or use extra-variable overrides.
 
 Prepare and commit reviewed non-secret inputs, then use the initialization
-launcher's `show-hash` mode to freeze the exact bundle. Preserve every input by
+launcher's [show-request mode](../../Nautobot/docs/OPERATIONS.md#review-a-single-execution-candidate)
+to prepare one exact command for review. Preserve every input by
 hash. Review target, existing credential references, fresh absence, one `init`,
 config readback and read-only lock listing. Approval excludes backup, restore,
 retention, secret changes and application deployment. Record the actual decision

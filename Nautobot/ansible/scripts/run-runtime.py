@@ -207,15 +207,18 @@ def execute(authorized_hash):
 
 def main():
     os.umask(0o077)
-    p=argparse.ArgumentParser();p.add_argument('mode',choices=['show-command','show-hash','execute']);p.add_argument('authorized_hash',nargs='?');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('mode',choices=['show-command','show-hash','show-request','execute']);p.add_argument('authorized_hash',nargs='?');a=p.parse_args()
     if a.mode=='show-command':
         print('python3 Nautobot/ansible/scripts/run-runtime.py execute AUTHORIZED_SHA256')
         print('One reviewed runtime stage only; exact-bundle live authorization required.')
         return 0
-    if a.mode=='show-hash':
+    if a.mode in ('show-hash', 'show-request'):
+        if a.authorized_hash is not None:
+            p.error('review accepts no hash')
         operation=validate();verify_prerequisites(operation, require_clean=False)
         bounded.BUNDLE_DOMAIN='nautobot-runtime-bundle-v1'
-        print(bounded.bundle_hash(bundle_rows(operation)));return 0
+        bounded.show_candidate(a.mode, __file__, bounded.bundle_hash(bundle_rows(operation)))
+        return 0
     if not a.authorized_hash:p.error('exact authorized SHA256 required')
     try:return execute(a.authorized_hash)
     except bounded.PreflightBlocked as exc:

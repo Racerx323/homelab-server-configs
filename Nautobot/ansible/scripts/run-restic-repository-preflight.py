@@ -461,15 +461,25 @@ def execute(authorized_hash: str) -> tuple[int, Path]:
     return (0 if terminal["result"] == "passed" else 69), root
 
 
+def show_candidate(mode: str, launcher: str, digest: str, *inputs: str) -> None:
+    """Print a private review draft. Only execute can consume a decision."""
+    if mode == "show-hash":
+        print(digest)
+        return
+    script = str(Path(launcher).resolve().relative_to(ROOT))
+    print(json.dumps({"approval": "pending", "bundle_domain": BUNDLE_DOMAIN,
+                      "execution_argv": ["python3", script, "execute", *inputs, digest]}))
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("execute", "show-hash"))
+    parser.add_argument("mode", choices=("execute", "show-hash", "show-request"))
     parser.add_argument("authorized_hash", nargs="?")
     args = parser.parse_args()
     if args.mode == "execute" and args.authorized_hash is None:
         parser.error("execute requires AUTHORIZED_HASH")
-    if args.mode == "show-hash" and args.authorized_hash is not None:
-        parser.error("show-hash accepts no hash")
+    if args.mode != "execute" and args.authorized_hash is not None:
+        parser.error(f"{args.mode} accepts no hash")
     return args
 
 
@@ -477,7 +487,7 @@ def main() -> int:
     os.umask(0o077)
     args = parse_args()
     try:
-        if args.mode == "show-hash":
+        if args.mode in ("show-hash", "show-request"):
             document = validate_operation()
             operation = document.get("operation", {})
             preflight = document.get("preflight", {})
@@ -489,7 +499,7 @@ def main() -> int:
                 or preflight.get("execution_authorized") is not True
             ):
                 raise PreflightBlocked("show_hash_requires_ready_preflight")
-            print(bundle_hash())
+            show_candidate(args.mode, __file__, bundle_hash())
             return 0
         status, _ = execute(args.authorized_hash)
         return status

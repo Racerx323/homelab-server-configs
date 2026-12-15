@@ -73,6 +73,11 @@ deliberately stricter than the repository defaults.
   SHA-256 after its operation specification, transaction, state contract, and
   coverage graph are hash-pinned and authorization-ready. That closed graph is
   the Caddy deployment bundle required by the repository rules.
+- Present the exact runner and its operational effects together. One explicit
+  reply bound to that reviewed identity covers the declared branches. Supply
+  the recorded digest automatically. Stop on mismatch or changed runner.
+  Preserve separate HA, transfer and publication boundaries.
+
 - Put preflight, convergence, postcondition, rollback, and residue checks in
   the transaction that uses them.
 - Add a diagnostic only when retained evidence cannot determine the cause.
