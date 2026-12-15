@@ -76,8 +76,11 @@ when its owning implementation or operation contract is reviewed.
    and other non-secret execution inputs.
 6. Request authorization for that bundle, exact command, target, and one live
    stage. Do not combine later stages into the authorization.
-7. Execute the reviewed reusable path, retain bounded decision evidence, and
-   accept, roll back, or report manual intervention explicitly.
+7. Execute the reviewed reusable path and retain bounded decision evidence.
+   Prefer forward correction only within an approved branch and verified
+   database compatibility limits. Preserve required checkpoints, restore
+   checks and rollback triggers. Accept, roll back, or report manual
+   intervention explicitly. A changed migration needs new review and authority.
 8. Reconcile accepted-live state only after every stage acceptance criterion
    passes. Preserve the terminal definition and sanitized evidence manifest in
    an annotated tag, add one concise history entry, and return operation state

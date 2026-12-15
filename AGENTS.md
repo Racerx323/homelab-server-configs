@@ -99,9 +99,13 @@ including changes requested by application or host onboarding.
 - Bound captured output, reject secrets and unsafe control data, and use exact,
   mode-checked temporary paths. Clean up only paths whose ownership and scope
   the operation has proved.
-- A pre-mutation failure performs cleanup only. After mutation, either prove
-  acceptance, prove rollback in reverse order, or stop with an explicit
-  manual-intervention result.
+- A pre-mutation failure performs cleanup only. Prefer correcting the maintained
+  source for the next authorized attempt. After mutation, a forward correction
+  may run only through an explicitly approved branch within service limits.
+  Honor mandatory rollback triggers and deadlines. Prove acceptance, prove
+  required rollback in reverse order, or report manual intervention and stop.
+  Changed inputs require a new authorized bundle. Hold the rest of the fleet
+  until acceptance and service capacity are verified.
 
 ## Validation
 
