@@ -86,6 +86,36 @@ For a local discovery preview, run from the repository root:
 Preview uses the repository baseline. The weekly user service also verifies the
 running containers on j2-svpi4mf before sending.
 
+## Weekly checker transport
+
+Keep the weekly checker on hold for new installations and replacements
+until the notification owner confirms a restricted HTTPS proxy on port 443,
+the saved Apprise route, backend protection and access controls. Preserve
+authentication. Stop if the proxy needs credentials the checker cannot
+supply. Never put credentials in the URL. Review DNS, the system CA trust
+chain and certificate renewal with the owners. Do not expose the API
+directly or use an HTTP redirect to upgrade a POST.
+
+Set only the approved DNS name in `APPRISE_HOST` in
+`ansible/scripts/check-releases.py` and review it with the operation inputs.
+Run `/usr/bin/python3 -IB Nautobot/ansible/scripts/check-releases.py --check-endpoint`
+from the repository root. This checks syntax offline. Preview skips delivery.
+Include the checker, manifests and units in the reviewed bundle. The
+commissioning playbook expects scripts, templates and manifests beside
+playbooks and refuses existing installations or delivery state.
+
+For replacement, use a separately reviewed maintenance operation. Preserve
+the previous files, timer settings and delivery state. Verify no run is
+active before pausing the timer. Replace only reviewed inputs. Never clear
+state to force a message or rerun the fresh installer over an existing unit.
+Under separate host and send approvals verify DNS and TLS as the service
+user, then confirm HTTP 200, journal and reminder state, receipt on email,
+Discord and Pushover, and the next enabled timer run. A quiet check does
+not prove delivery. On failure retain the journal, stop promotion and
+correct the route or trust chain. Restore only an approved secure baseline.
+If none exists, keep the affected timer paused under the recovery plan and
+arrange manual release reviews until delivery is verified.
+
 ## Browser access
 
 From an allowed client, open `https://nautobot.local.theama.co/` using ordinary

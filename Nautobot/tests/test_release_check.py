@@ -64,6 +64,22 @@ class ReleaseCheck(unittest.TestCase):
             self.assertEqual(send.call_count, 2)
             self.assertFalse(state.exists())
 
+    def test_notification_transport(self):
+        with patch.object(checker, "build_opener") as build:
+            for host in ("", "http://example.org", "user@example.org", "example.org/path", "example.org:80"):
+                with patch.object(checker, "APPRISE_HOST", host), self.assertRaises(ValueError):
+                    checker.deliver({})
+            build.assert_not_called()
+            opened = build.return_value.open
+            opened.return_value.__enter__.return_value.status = 200
+            with patch.object(checker, "APPRISE_HOST", "notify.example.org"):
+                checker.deliver({})
+                self.assertEqual(opened.call_args.args[0].full_url, "https://notify.example.org/notify/apprise")
+                self.assertIsInstance(build.call_args.args[0], checker.NoRedirect)
+                opened.return_value.__enter__.return_value.status = 302
+                with self.assertRaises(ValueError):
+                    checker.deliver({})
+
     def test_running_image_drift(self):
         with patch.object(checker.socket, "gethostname", return_value=checker.HOST), patch.object(
                 checker.subprocess, "check_output", return_value="true wrong") as inspect:

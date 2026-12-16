@@ -230,7 +230,13 @@ an inconclusive check from a current installation. Host packages follow fleet
 APT maintenance. Application upgrades and migrations require separate review.
 
 For an available update, send an informational plain-text message through the
-saved fleet Apprise API configuration at `http://10.1.3.83:8000/notify/apprise`.
+saved fleet Apprise API configuration through a notification-owner HTTPS
+reverse proxy at `/notify/apprise`. Plain HTTP exposes alert contents and
+allows a forged success response to suppress reminders. Require a reviewed
+DNS name, trusted certificate chain and hostname verification. Reject
+redirects and plaintext fallback. Keep the backend local to the proxy or
+protect the upstream connection with verified TLS. This requirement applies
+only to the weekly checker.
 Use the fleet release template: a component-specific title, a **Summary** with
 labeled host, installed version and latest stable version, a **Next step** for
 the operator and both **Release notes** and **Upgrade instructions** with each URL alone on its own line. Group pending components in one alert and include their current and available artifact digests.

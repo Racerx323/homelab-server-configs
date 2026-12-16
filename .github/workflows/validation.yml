@@ -15,7 +15,7 @@ jobs:
     name: Apache ACL transaction offline contracts
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - run: python3 -I -B Apache2/tests/test_deploy_acl.py
   baseline:
     name: Baseline validation
@@ -25,12 +25,12 @@ jobs:
     name: Caddy current-production contracts
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
           path: homelab-server-configs
       - name: Check out the accepted DNS dependency
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: Racerx323/homelab-dns
           ref: 609bb48c5c3d4d9e6796200f8b671e5226dc7014
@@ -50,14 +50,14 @@ jobs:
     name: Nautobot and Restic candidate contracts
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           # Contract preservation tests compare against archived Git revisions.
           fetch-depth: 0
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
         with:
           python-version: '3.12'
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16  # v6.5.0
         with:
           go-version: '1.23.6'
           cache: false

@@ -16,12 +16,12 @@ jobs:
   guards:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           path: homelab-server-configs
           persist-credentials: false
       - name: Check out qualified NTP helper sources
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: Racerx323/homelab-ntp
           ref: 897e4971c0310476e14b37389dd9cfa05f73198d

@@ -19,7 +19,8 @@ from packaging.utils import canonicalize_name
 from packaging.version import Version
 import yaml
 
-API = "http://10.1.3.83:8000/notify/apprise"
+# Set only after the notification owner approves the proxy and trust chain.
+APPRISE_HOST = ""
 GUIDE = "https://github.com/Racerx323/homelab-server-configs/blob/main/Nautobot/docs/OPERATIONS.md#application-upgrades"
 STATE = Path.home() / ".local/state/nautobot-release-check/last.json"
 HOST = "j2-svpi4mf"
@@ -140,8 +141,15 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def notification_url():
+    label = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+    if len(APPRISE_HOST) > 253 or not re.fullmatch(rf"(?:{label}\.)+[a-z]{{2,63}}", APPRISE_HOST):
+        raise ValueError("approved Apprise HTTPS hostname required")
+    return f"https://{APPRISE_HOST}/notify/apprise"
+
+
 def deliver(payload):
-    request = Request(API, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
+    request = Request(notification_url(), data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
     with build_opener(NoRedirect()).open(request, timeout=15) as response:
         if response.status != 200:
             raise ValueError(f"Apprise HTTP {response.status}")
@@ -198,9 +206,16 @@ def verify_running(config, qualified):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifests", type=Path, required=True)
+    parser.add_argument("--manifests", type=Path)
+    parser.add_argument("--check-endpoint", action="store_true", help="validate the configured hostname offline")
     parser.add_argument("--preview", action="store_true", help="compare manifest inputs only; never deliver or write state")
     args = parser.parse_args()
+    if not args.preview or args.check_endpoint:
+        notification_url()
+    if args.check_endpoint:
+        sys.exit(0)
+    if not args.manifests:
+        parser.error("--manifests is required")
     os.umask(0o077)
     config = yaml.safe_load((args.manifests/"desired-state.yaml").read_text())
     qualified = json.loads((args.manifests/"qualified-image.json").read_text())

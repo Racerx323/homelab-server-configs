@@ -16,6 +16,13 @@
       - {src: templates/release-check/nautobot-release-check.service, dest: "{{ unit_dir }}/nautobot-release-check.service"}
       - {src: templates/release-check/nautobot-release-check.timer, dest: "{{ unit_dir }}/nautobot-release-check.timer"}
   tasks:
+    - name: Refuse commissioning without the reviewed HTTPS destination
+      ansible.builtin.command:
+        argv: [/usr/bin/python3, -IB, "{{ inputs }}/scripts/check-releases.py", --check-endpoint]
+      delegate_to: localhost
+      become: false
+      check_mode: false
+      changed_when: false
     - name: Identify host and service account
       ansible.builtin.command: "{{ item }}"
       loop: [hostname -s, id -u nautobot]
