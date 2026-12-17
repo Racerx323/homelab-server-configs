@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "action": "20261217-expiry-monitoring",
+  "result": "accepted",
+  "outer_sha256": "6f5641f341ca3b35f8785e05c7a27f59aa208a512109c5216bfc5ef10e53cd8c",
+  "transaction_sha256": "e4cbfb4a883d053607e02b3e9caf8741dd11dc6bf44c866dc68ce3d83c9cbfda",
+  "operation_sha256": "6b8b3df810ccaec545b56df67c5098aa46f2d99c7f78aa7b07300092a8d0228e",
+  "runner_exit": 0,
+  "order": [
+    "node-b",
+    "node-a"
+  ],
+  "scheduled_check": "pending",
+  "reboot": "pending"
+}

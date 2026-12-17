@@ -1,5 +1,1 @@
 scenario	phase	entrypoint	expectation	decision-evidence	raw-evidence
-expiry-preflight	pre-mutation	outer	reach	decisions/expiry-preflight.tsv	raw/expiry-preflight.txt
-expiry-rejection	pre-mutation	transaction	reject	decisions/expiry-rejection.tsv	raw/expiry-rejection.txt
-expiry-accept	accepted-path	transaction	accept	decisions/expiry-accept.tsv	raw/expiry-accept.txt
-expiry-pair	accepted-path	outer	accept	decisions/expiry-pair.tsv	raw/expiry-pair.txt

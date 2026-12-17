@@ -4,6 +4,18 @@ The current branch contains accepted production state and neutral reusable
 tools. Annotated Git tags preserve consumed operation definitions, hashes, and
 terminal provenance. Inspect a tag when you need the full record.
 
+## December 17 expiry monitoring
+
+Action: `20261217-expiry-monitoring`
+Status: terminal-pending; result: accepted.
+Tag: `caddy-expiry-monitoring-terminal-2026-12-17` (planned).
+
+Both nodes accepted the notifier, checker and expiry service. Standby B
+passed before installation on A. Both reported healthy local and backend
+leaves expiring January 19, 2027 at 23:59:59 UTC. The failure handler
+remained configured. No delivery was exercised. Check the next daily
+invocations and verify persistence at the next approved reboot.
+
 ## December 14 Netdata route
 
 Action: `20261214-netdata-route`
