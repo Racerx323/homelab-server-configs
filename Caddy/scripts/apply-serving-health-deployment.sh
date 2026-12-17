@@ -2893,7 +2893,7 @@ accept_installed_node() {
     require enqueue_candidate_hash test "$serving_health_enqueue_hash" = \
         5101792e178ede8f6ae4cae23f9d22d57bd4c453c3578dc164175a57fe4dc56f
     require sync_notifier_candidate_hash test "$serving_health_sync_notifier_hash" = \
-        278e0ff1695feca3806f24cf74c6e4007723e0b8ddbb086aaf1e121d7e9c183c
+        e1e69fdf51492347cb3e18c161f197b4ada6b01a3845bc9fa66a8f159b897d07
     require keepalived_notifier_candidate_hash test "$serving_health_keepalived_notifier_hash" = \
         ffaf6d7e09b808dd71848ca481da01e144c715a305858d2922accedaecb5aabf
     require tmpfiles_candidate_hash test "$serving_health_tmpfiles_hash" = \

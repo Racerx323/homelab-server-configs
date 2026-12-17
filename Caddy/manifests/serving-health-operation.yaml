@@ -1,14 +1,14 @@
 schema_version: 2
-action: 20261217-expiry-monitoring
-status: defined-unexecuted
+action: none
+status: inactive
 transaction: Caddy/scripts/apply-serving-health-deployment.sh
-transaction_sha256: e4cbfb4a883d053607e02b3e9caf8741dd11dc6bf44c866dc68ce3d83c9cbfda
+transaction_sha256: 0a77e9fe51ea7aace7164cd966a77957a71c2fcb70125b7df80995c1e4a8c2f5
 outer_runner: Caddy/scripts/run-serving-health-deployment-outer.sh
 state_contract: Caddy/manifests/current-live-state.tsv
-state_contract_sha256: c2fcf1498bb2f762ea1ae0c362f01cd84f261fa13ce38c6d4e88677a143e7ebe
+state_contract_sha256: 3ca045771fca86746b7197032d74c023a86eb24507ddeca83e6401df7e77835d
 production_contract: Caddy/manifests/serving-health-production.tsv
-production_contract_sha256: 0ef8f72f33f93bfcc73e02cf6de86a644d6fafe4c080bb53547f7f95a7d61307
-scope: expiry-monitoring-only
-expiry_revision: 20261214T234326Z-31a46b04-7c7e-440f-aa10-4d257bd5c612
-expiry_manifest_sha256: 9863a830d3698667b5e4856c641cb464b76721d3a9c479a47becd4256fa8a015
-expiry_inventory_sha256: 616097b1e0fef697896faca6979686a9997ed321708a81ddc903ee4ec7d264b2
+production_contract_sha256: 49a415c7bd84d6b88be3f0103287a5f7e6f08be8c0f46f45bdeb65ab1f49198e
+implementation:
+  lifecycle: neutral-reusable
+  copy_per_action: prohibited
+live_execution: no-operation-defined

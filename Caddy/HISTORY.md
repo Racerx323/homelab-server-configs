@@ -7,8 +7,8 @@ terminal provenance. Inspect a tag when you need the full record.
 ## December 17 expiry monitoring
 
 Action: `20261217-expiry-monitoring`
-Status: terminal-pending; result: accepted.
-Tag: `caddy-expiry-monitoring-terminal-2026-12-17` (planned).
+Status: archived; result: accepted.
+Tag: `caddy-expiry-monitoring-terminal-2026-12-17`.
 
 Both nodes accepted the notifier, checker and expiry service. Standby B
 passed before installation on A. Both reported healthy local and backend
