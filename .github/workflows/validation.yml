@@ -29,11 +29,11 @@ jobs:
         with:
           fetch-depth: 0
           path: homelab-server-configs
-      - name: Check out the accepted DNS dependency
+      - name: Check out the DNS source pinned by the Caddy production inventory
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: Racerx323/homelab-dns
-          ref: 609bb48c5c3d4d9e6796200f8b671e5226dc7014
+          ref: c65bbdc2bfc1f89a5a8125398f730f3b899ec08d
           path: homelab-dns
       - name: Install focused-validation dependencies
         run: sudo apt-get update && sudo apt-get install -y jq shellcheck shfmt
