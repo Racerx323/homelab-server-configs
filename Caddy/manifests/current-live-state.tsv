@@ -1,6 +1,6 @@
 schema_version	scope	key	value	evidence
 1	cluster	accepted-live-artifacts-sha256	4a3b1438888c298cbf5b9015b06d0304394ab9e15f4fae8fc5ea993ed7dc2ab0	accepted-live-artifacts.tsv
-1	cluster	runtime-production-sha256	fd91302891c653c604f8eeccbbc45c1f88b8272ee6961f986e183eedc9126af0	runtime-production.tsv
+1	cluster	runtime-production-sha256	1f1fc320a76b6e803e5088bacb4017cd57f0136a0e9db617a6171a482a3d8ff4	runtime-production.tsv
 1	cluster	reproducibility-production-sha256	c0eb235106723cf74618a2013bd986f33d11d6bd40b5bb0ef49b7a22e36152cc	reproducibility-production.yaml
 1	cluster	durable-apprise-evidence	tag:caddy-action35al-terminal-2026-08-23	accepted-action35al
 1	cluster	notification-standardization	multiline-rendering,durable-transition-state,planned-maintenance,conservative-fault-attribution	accepted-action35al

@@ -624,7 +624,7 @@ repos:
         entry: python3 -B Nautobot/tests/test_release_check.py
         language: system
         pass_filenames: false
-        files: ^Nautobot/(ansible/scripts/check-releases\.py|tests/test_release_check\.py|manifests/(desired-state\.yaml|qualified-image\.json))$
+        files: ^(Caddy/scripts/weekly_credential\.py|Nautobot/(ansible/scripts/(check-releases|weekly_sender|run-weekly-sender)\.py|tests/test_release_check\.py|manifests/(desired-state\.yaml|qualified-image\.json)))$
       - id: nautobot-cycle-readback
         name: Validate read-only recurring cycle receipt inspection
         entry: python3 Nautobot/tests/test_cycle_readback.py

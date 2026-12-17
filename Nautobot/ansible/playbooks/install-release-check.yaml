@@ -35,6 +35,27 @@
           - inventory_hostname == '10.1.2.170'
           - identities.results[0].stdout == 'j2-svpi4mf'
           - identities.results[1].stdout == '999'
+    - name: Inspect separately provisioned sender credential metadata only
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        get_checksum: false
+        get_mime: false
+        get_attributes: false
+      loop: [/etc/nautobot-release, /etc/nautobot-release/apprise-password]
+      register: sender_paths
+    - name: Refuse missing or exposed sender credentials before installation
+      ansible.builtin.assert:
+        that:
+          - sender_paths.results[0].stat.isdir | default(false)
+          - sender_paths.results[0].stat.uid == 0
+          - sender_paths.results[0].stat.gr_name == 'nautobot'
+          - sender_paths.results[0].stat.mode == '0750'
+          - sender_paths.results[1].stat.isreg | default(false)
+          - sender_paths.results[1].stat.uid == 0
+          - sender_paths.results[1].stat.gr_name == 'nautobot'
+          - sender_paths.results[1].stat.mode == '0640'
+          - 24 <= sender_paths.results[1].stat.size <= 73
     - name: Inspect exclusive installation and state paths
       ansible.builtin.stat:
         path: "{{ item }}"

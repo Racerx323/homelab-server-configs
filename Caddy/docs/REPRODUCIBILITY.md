@@ -44,7 +44,10 @@ Caddy/scripts/install-caddy-ha.sh --node node-a --root "$restore_root" \
 Repeat with a separate root for Node B. The installer resolves each historical
 Git object and checks its bytes against the role’s accepted installed digest
 before writing. The lifecycle registry supplies its installed name and mode.
-Default bootstrap uses working-tree scripts. For a populated bootstrap root,
+For a complete accepted bootstrap, select `--component all` with
+`--accepted-scripts`. This restores the matching certificate timer
+service alongside its checker. A scripts-only restore leaves units alone.
+Default bootstrap uses working-tree scripts and units. For a populated bootstrap root,
 pass the same `--accepted-scripts` flag to `validate-caddy-ha.sh` for readback.
 An exported tree or shallow clone may lack the required Git objects.
 

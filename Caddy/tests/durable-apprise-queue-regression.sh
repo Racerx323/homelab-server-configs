@@ -59,7 +59,8 @@ LOGGER
 cat >"$mock_systemctl" <<'SYSTEMCTL'
 #!/usr/bin/env bash
 case "$1" in
-    show) printf '%s\n' "${NOTIFIER_TEST_RESULT:-exit-code}"; exit "${NOTIFIER_TEST_RESULT_EXIT:-0}" ;;
+    show) if [[ "$*" == *ExecMainStatus* ]]; then echo "${NOTIFIER_TEST_PAIR:-0}"; exit 0; fi
+    printf '%s\n' "${NOTIFIER_TEST_RESULT:-exit-code}"; exit "${NOTIFIER_TEST_RESULT_EXIT:-0}" ;;
     is-active) printf '%s\n' "${NOTIFIER_TEST_STATE-active}"; exit "${NOTIFIER_TEST_EXIT:-0}" ;;
     *) exit 64 ;;
 esac
@@ -534,6 +535,38 @@ cat >"$notifier_capture" <<'CAPTURE'
 printf '%s\n' "$@" >"${NOTIFIER_TEST_CAPTURE:?}"
 CAPTURE
 chmod 0755 "$notifier_capture"
+# Exercise both expiry checks and the failure producer without a live socket.
+(
+    # shellcheck source=/dev/null
+    source "$caddy_root/scripts/check-certificate-expiry.sh"
+    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes \
+        -subj /CN=offline -days 10 -keyout /dev/null -out "$fixture_root/leaf" 2>/dev/null
+    # shellcheck disable=SC2317 # Used by the sourced backend check.
+    timeout() {
+        [[ "$*" == "-k 2s 8s openssl s_client -connect 10.1.3.83:8443 -servername apprise-backend.local.theama.co -verify_hostname apprise-backend.local.theama.co -verify_return_error -showcerts" ]] || return 64
+        command cat "$tls_leaf"
+        return "$tls_status"
+    }
+    tls_status=0
+    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes \
+        -subj /CN=offline -days 60 -keyout /dev/null -out "$fixture_root/healthy" 2>/dev/null
+    tls_leaf=$fixture_root/healthy
+    check_pair "$fixture_root/healthy" >"$fixture_root/pair" 2>&1 || fail pair_healthy
+    tls_leaf=$fixture_root/leaf
+    pair_rc=0
+    check_pair "$fixture_root/leaf" >"$fixture_root/pair" 2>&1 || pair_rc=$?
+    [[ "$pair_rc" = 34 ]] || fail pair_short_lifetime
+    tls_status=124
+    pair_rc=0
+    check_pair "$fixture_root/leaf" >"$fixture_root/pair" 2>&1 || pair_rc=$?
+    [[ "$pair_rc" = 37 ]] || fail pair_tls_failure
+    NOTIFIER_TEST_PAIR=$pair_rc NOTIFIER_TEST_CAPTURE=$fixture_root/notifier-args \
+        CADDY_SYNC_FAILURE_ENQUEUE_COMMAND=$notifier_capture \
+        CADDY_SYNC_FAILURE_SYSTEMCTL_COMMAND=$mock_systemctl \
+        CADDY_SYNC_FAILURE_LOGGER_COMMAND=$mock_logger \
+        /bin/bash "$replication_producer" 'systemd unit failed: caddy-cert-expiry.service'
+    grep -Fq 'Proxy leaf: expiry <=14d; Apprise backend :8443: TLS failed' "$fixture_root/notifier-args" || fail pair_alert
+)
 while IFS='|' read -r notifier_case notifier_output notifier_exit notifier_expected; do
     NOTIFIER_TEST_STATE=$notifier_output NOTIFIER_TEST_EXIT=$notifier_exit \
         NOTIFIER_TEST_CAPTURE=$fixture_root/notifier-args \

@@ -35,6 +35,10 @@ Caddy/tests/deployment-lifecycle-policy.sh --check
 Caddy/tests/deployment-lifecycle-regression.sh
 ```
 
+[weekly_credential.py](weekly_credential.py) provides exclusive file
+creation and [weekly verifier staging](../docs/APPLICATION_ONBOARDING.md#stage-the-inactive-weekly-verifier).
+It is a reviewed bundle input with no standalone launcher or runtime install.
+
 `validate-pihole-authentication.py` is the workstation-side Pi-hole Web v5.21
 HTTP acceptance workflow. It accepts a protected password descriptor or
 `--password-doppler` for the fixed reference shared by both nodes (operator

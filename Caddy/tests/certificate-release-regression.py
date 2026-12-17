@@ -24,6 +24,7 @@ SCENARIOS = ['success', 'namespace-absent', 'worker-failure', 'primary-worker-fa
 GRAPH_FILES = ['Caddy/scripts/apply-serving-health-deployment.sh',
                'Caddy/scripts/run-serving-health-deployment-outer.sh',
                'Caddy/scripts/publish-release-v2.sh',
+               'Caddy/scripts/validate-caddy-isolated.sh',
                'Caddy/scripts/check-certificate-expiry.sh',
                'Caddy/scripts/finalize-incoming-release-v2.sh',
                'Caddy/scripts/reconcile-release-v2.sh',
@@ -328,6 +329,7 @@ def setup(root):
         (node / 'libexec').chmod(0o755)
         for source, target in [('check-certificate-expiry.sh', 'check-certificate-expiry.sh'), ('finalize-incoming-release-v2.sh', 'finalize-incoming-release-v2.sh')]:
             shutil.copy2(REPO / 'Caddy/scripts' / source, node / 'libexec' / target)
+        shutil.copy2(REPO / 'Caddy/scripts/validate-caddy-isolated.sh', node / 'libexec/validate-caddy-isolated.sh')
         shutil.copy2(accepted_reconciler(), node/'libexec/reconcile-release.sh')
         (node/'libexec/reconcile-release.sh').chmod(0o755)
         # A distinct baseline publisher makes installation and restoration observable.

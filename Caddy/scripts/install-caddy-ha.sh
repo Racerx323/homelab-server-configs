@@ -178,7 +178,7 @@ if [[ "$accepted_scripts" == true ]]; then
     awk -F '\t' -v role="$node_role" '
         /^[[:space:]]*(#|$)/ { next }
         FNR == NR { pin[$1] = $2; next }
-        $3 ~ /^Caddy\/scripts\// && ($5 == role || $5 == "both") {
+        ($3 ~ /^Caddy\/scripts\// || $3 == "Caddy/systemd/caddy-cert-expiry.service") && ($5 == role || $5 == "both") {
             if (($6 != $7) != ($3 in pin) || seen[$3]++) exit 1
             print $3 FS $7 FS (($3 in pin) ? pin[$3] : "-")
         }
@@ -316,7 +316,8 @@ install_registered() {
         : "$install_authority"
         [[ "$install_lifecycle" == production-current && "$install_deployable" == yes ]] || continue
         local registered_file="$caddy_root/${install_source#Caddy/}"
-        if [[ "$accepted_scripts" == true && "$install_source" == Caddy/scripts/* &&
+        if [[ "$accepted_scripts" == true && ("$install_source" == Caddy/scripts/* ||
+            "$install_source" == Caddy/systemd/caddy-cert-expiry.service) &&
             -f "$render_dir/${install_source##*/}" ]]; then
             registered_file="$render_dir/${install_source##*/}"
         fi

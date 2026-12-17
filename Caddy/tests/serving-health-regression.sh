@@ -325,4 +325,13 @@ while IFS=$'\t' read -r health_repository health_source health_target \
     [[ "$(sha256sum "$health_root/$health_source" | awk '{ print $1 }')" = "$health_source_hash" ]]
 done <"$caddy_root/manifests/serving-health-production.tsv"
 printf '%s_accepted_manifest=true\n' "$prefix"
+if grep -Fxq 'status: inactive' "$caddy_root/manifests/serving-health-operation.yaml"; then
+    for weekly_entry in apply-serving-health-deployment run-serving-health-deployment-outer; do
+        mkdir -m 0700 "$root/$weekly_entry"
+        CADDY_WEEKLY_OFFLINE_CHECK=1 CADDY_PRODUCTION_PATH_EVIDENCE_ROOT="$root/$weekly_entry" \
+            "$caddy_root/scripts/$weekly_entry.sh" --production-path-test
+    done
+    grep -q '^weekly-accept' "$root/apply-serving-health-deployment/decisions/weekly-accept.tsv"
+    grep -q '^weekly-pair' "$root/run-serving-health-deployment-outer/decisions/weekly-pair.tsv"
+fi
 printf '%s_complete=true\n' "$prefix"

@@ -17,3 +17,7 @@ production inventory, installer, or renderer may consume it.
 
 Keepalived templates and generic lsyncd templates are absent. Their current
 sources live in `Keepalived/` and `Caddy/configs/lsyncd`.
+
+The [Apprise weekly template](apprise.caddy.in) is a future input.
+Follow [sender onboarding](../docs/APPLICATION_ONBOARDING.md#apprise-weekly-sender).
+It is excluded from the active release.

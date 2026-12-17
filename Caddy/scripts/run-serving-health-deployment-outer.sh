@@ -9,8 +9,8 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment_outer
-readonly transaction_sha256=443a59cdcc3d80564eb469a293061cfbedcba6d9d4cf7bc743b161e4dcaeba90
-readonly operation_sha256=d4ac8b5842cbe9c63eb1e8dc104d4ea2c0fb44acac0d04b70e05607ebc4f58b4
+readonly transaction_sha256=e4cbfb4a883d053607e02b3e9caf8741dd11dc6bf44c866dc68ce3d83c9cbfda
+readonly operation_sha256=6b8b3df810ccaec545b56df67c5098aa46f2d99c7f78aa7b07300092a8d0228e
 node_a_host=pi@10.1.0.53
 node_b_host=pi@10.1.0.54
 apprise_host=pi@10.1.3.83
@@ -105,6 +105,24 @@ build_payload() {
     local serving_health_hash serving_health_lifecycle serving_health_source_path serving_health_destination
 
     install -d -m 0700 "$payload_stage/manifests" "$payload_stage/repositories"
+    if [[ "$operation_scope" = expiry-monitoring-only ]]; then
+        install -m 0600 "$repository_root/Caddy/manifests/production-artifacts.tsv" "$payload_stage/inventory"
+        [[ "$(sha256sum "$payload_stage/inventory" | cut -d' ' -f1)" = "$expiry_inventory" ]]
+        install -m 0600 "$repository_root"/Caddy/scripts/{check-certificate-expiry,lsyncd-sync-failure-notify}.sh "$repository_root/Caddy/systemd/caddy-cert-expiry.service" "$payload_stage/"
+        tar -C "$payload_stage" -cf "$payload_archive" inventory check-certificate-expiry.sh lsyncd-sync-failure-notify.sh caddy-cert-expiry.service
+        chmod 0600 "$payload_archive"
+        sha256sum "$payload_archive" >"$workstation_evidence/payload.sha256"
+        return
+    fi
+    if [[ "${operation_scope:-}" = weekly-credential-only ]]; then
+        regular_file "$repository_root/Caddy/scripts/weekly_credential.py"
+        install -m 0600 "$transaction" "$payload_stage/transaction.sh"
+        install -m 0600 "$repository_root/Caddy/scripts/weekly_credential.py" "$payload_stage/weekly_credential.py"
+        tar -C "$payload_stage" -cf "$payload_archive" transaction.sh weekly_credential.py
+        chmod 0600 "$payload_archive"
+        sha256sum "$payload_archive" >"$workstation_evidence/payload.sha256"
+        return
+    fi
     if release_operation; then
         install -m 0600 "${CADDY_CERTIFICATE_TEST_INPUTS:-$repository_root/Caddy/manifests/certificate-release-inputs.tsv}" \
             "$payload_stage/manifests/certificate-release-inputs.tsv"
@@ -349,7 +367,13 @@ ssh_stream() {
     local serving_health_host=$1
     local serving_health_program=$2
     shift 2
-    if [[ -n "${application_forward_deadline:-}" ]]; then
+    if [[ "$operation_scope" = expiry-monitoring-only ]]; then
+        timeout -k 5 60 "$ssh_command" "${weekly_options[@]}" "$serving_health_host" \
+            "cd / && sudo -n /usr/bin/timeout -k 5 50 /bin/bash -s --$(printf ' %q' "$@")" <"$serving_health_program"
+    elif [[ "${operation_scope:-}" = weekly-credential-only ]]; then
+        timeout 45 "$ssh_command" "${weekly_options[@]}" "$serving_health_host" \
+            "cd / && sudo -n /bin/bash -s --$(printf ' %q' "$@")" <"$serving_health_program"
+    elif [[ -n "${application_forward_deadline:-}" ]]; then
         local app_remote_seconds app_remote_cap=90
         [[ "${1:-}" != application-trial-monitor ]] || app_remote_cap=170
         app_remote_seconds=$(application_budget_seconds "$app_remote_cap") || return $?
@@ -384,7 +408,10 @@ upload_payload() {
     serving_health_hash=$(sha256sum "$serving_health_upload_archive" | awk '{ print $1 }')
     capture "$serving_health_role-upload-prepare" ssh_stream "$serving_health_host" \
         "$prepare_program" "$serving_health_remote_root" "$serving_health_remote_archive" || return 1
-    if release_operation; then
+    if [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = expiry-monitoring-only ]]; then
+        capture "$serving_health_role-upload-copy" timeout 45 "$scp_command" "${weekly_options[@]}" -p -- \
+            "$serving_health_upload_archive" "$serving_health_host:$serving_health_remote_archive" || return 1
+    elif release_operation; then
         capture "$serving_health_role-upload-copy" application_budget_copy "$scp_command" -o BatchMode=yes -o ConnectTimeout=10 \
             -o ServerAliveInterval=5 -o ServerAliveCountMax=3 -p -- \
             "$serving_health_upload_archive" "$serving_health_host:$serving_health_remote_archive" || return 1
@@ -1388,6 +1415,213 @@ run_certificate_release_live() {
     return "$cert_status"
 }
 
+weekly_call() {
+    local weekly_host=$1 weekly_role=$2 weekly_dir=$3 weekly_phase=$4 weekly_identity=$5
+    local weekly_program weekly_reply
+    # shellcheck disable=SC2016 # The pinned remote shell expands positional parameters.
+    printf -v weekly_program 'cd / && sudo -n /usr/bin/timeout 30 /bin/bash -c %q -- %q %q %q %q %q %q %q' \
+        'set -eu; cd "$1"; test "$(sha256sum transaction.sh | cut -d" " -f1)" = "$2"; exec /bin/bash transaction.sh "$3" "$4" "$1" "$5" "$6" "$7"' \
+        "$weekly_dir" "$transaction_sha256" "$weekly_phase" "$weekly_role" "$weekly_revision" "$weekly_manifest" "$weekly_identity"
+    weekly_reply=$(builtin printf '%s' "$weekly_input" | timeout 45 "$ssh_command" "${weekly_options[@]}" "$weekly_host" "$weekly_program" 3<&- 4<&- 5>&- 6<&-) || return 1
+    [[ "$weekly_reply" =~ ^"$weekly_role $weekly_phase "[a-f0-9]{64}$ ]] || return 1
+    weekly_reply=${weekly_reply##* }
+    [[ "$weekly_identity" = admit || "$weekly_identity" = "$weekly_reply" ]] || return 1
+    printf '%s\n' "$weekly_reply"
+}
+
+weekly_pair() {
+    local weekly_input='' weekly_a weekly_b weekly_result
+    export -n weekly_input
+    ulimit -c 0
+    weekly_a=$(weekly_call "$node_a_host" node-a "$node_a_payload" weekly-preflight admit) || return 1
+    weekly_b=$(weekly_call "$node_b_host" node-b "$node_b_payload" weekly-preflight admit) || return 1
+    printf 'both admitted\n'
+    if [[ "$invocation_mode" = live || "${1:-}" = coordinated ]]; then
+        # Signal only after both nonmutating admissions. No verifier is read yet.
+        printf 'admitted\n' >&5 || return 1
+        local weekly_release
+        IFS= read -r -t 60 weekly_release <&6 || return 1
+        [[ "$weekly_release" = release ]] || return 1
+        local weekly_again
+        weekly_again=$(weekly_call "$node_a_host" node-a "$node_a_payload" weekly-preflight admit) || return 1
+        [[ "$weekly_again" = "$weekly_a" ]] || return 1
+        weekly_again=$(weekly_call "$node_b_host" node-b "$node_b_payload" weekly-preflight admit) || return 1
+        [[ "$weekly_again" = "$weekly_b" ]] || return 1
+    fi
+    # shellcheck disable=SC2016 # Python owns the verifier format.
+    weekly_input=$(timeout 10 /usr/bin/python3 -IB -c '
+import os, re, secrets, sys
+a, b = (os.fdopen(n,"rb").read(78) for n in (3,4))
+if not secrets.compare_digest(a,b) or not re.fullmatch(rb"nautobot-weekly \$2b\$12\$[./A-Za-z0-9]{53}\n", a):
+    sys.exit(1)
+sys.stdout.buffer.write(a+b)
+') || return 1
+    weekly_input+=$'\n'
+    [[ "${#weekly_input}" = 154 ]] || return 1
+    for weekly_result in weekly-stage weekly-verify; do
+        weekly_call "$node_a_host" node-a "$node_a_payload" "$weekly_result" "$weekly_a" >/dev/null || return 125
+        printf '%s node-a passed\n' "$weekly_result"
+        weekly_call "$node_b_host" node-b "$node_b_payload" "$weekly_result" "$weekly_b" >/dev/null || return 125
+        printf '%s node-b passed\n' "$weekly_result"
+    done
+}
+
+run_weekly_pair() {
+    local weekly_rc=0
+    upload_payload node-a "$node_a_host" "$node_a_payload" "$node_a_archive" 3<&- 4<&- 5>&- 6<&-
+    if ! upload_payload node-b "$node_b_host" "$node_b_payload" "$node_b_archive" 3<&- 4<&- 5>&- 6<&-; then
+        cleanup_remote node-a "$node_a_host" "$node_a_payload" "$node_a_archive" || return 125
+        return 1
+    fi
+    capture weekly-pair weekly_pair || weekly_rc=$?
+    cleanup_remote node-b "$node_b_host" "$node_b_payload" "$node_b_archive" || weekly_rc=125
+    cleanup_remote node-a "$node_a_host" "$node_a_payload" "$node_a_archive" || weekly_rc=125
+    return "$weekly_rc"
+}
+
+expiry_call() {
+    local exp_role=$1 exp_phase=$2 exp_label=$3 exp_expect=$4
+    local exp_host=$node_b_host exp_folder=$node_b_payload
+    if [[ "$exp_role" = node-a ]]; then
+        exp_host=$node_a_host
+        exp_folder=$node_a_payload
+    fi
+    ((SECONDS < 1135)) || return 1
+    remote_transaction "$exp_label" "$exp_host" expiry-monitor "$exp_phase" "$exp_role" "$exp_folder" "$expiry_inventory" "$expiry_revision" "$expiry_manifest" || return 1
+    [[ "$(tail -1 "$workstation_evidence/$exp_label.stdout")" = "$exp_role $exp_expect" ]]
+}
+
+expiry_pair() {
+    local exp_node exp_raw exp_count exp_status exp_folder
+    upload_payload node-b "$node_b_host" "$node_b_payload" "$node_b_archive"
+    upload_payload node-a "$node_a_host" "$node_a_payload" "$node_a_archive"
+    if [[ "$invocation_mode" = --production-path-test ]]; then
+        for exp_node in "$node_b_payload" "$node_a_payload"; do
+            /bin/bash "$transaction" --expiry-test-seed "$exp_node" "$repository_root"
+        done
+    fi
+    expiry_call node-b admit b-admit admitted
+    expiry_call node-a admit a-admit admitted
+    if [[ "$invocation_mode" = --production-path-test ]]; then
+        exp_raw=$serving_health_test_root/raw/expiry-preflight.txt
+        cat "$workstation_evidence"/{b,a}-admit.stdout >"$exp_raw"
+        exp_count=$(grep -c ' admitted$' "$exp_raw")
+        [[ "$exp_count" = 2 ]]
+        write_decision expiry-preflight reach 0 2 "$exp_count" "$exp_raw" "$serving_health_test_root/decisions/expiry-preflight.tsv"
+    fi
+    expiry_call node-b apply b-install installed
+    expiry_call node-b accepted b-read accepted
+    expiry_call node-a recheck a-ready recheck
+    expiry_call node-a apply a-install installed
+    expiry_call node-a accepted a-read accepted
+    expiry_call node-b accepted b-final accepted
+    if [[ "$invocation_mode" = --production-path-test ]]; then
+        exp_raw=$serving_health_test_root/raw/expiry-pair.txt
+        cat "$workstation_evidence"/{b-install,b-read,a-ready,a-install,a-read,b-final}.stdout >"$exp_raw"
+        for exp_node in node-a node-b; do
+            exp_folder=$node_a_payload
+            [[ "$exp_node" = node-a ]] || exp_folder=$node_b_payload
+            printf x >>"$exp_folder/isolated/etc/systemd/system/caddy-cert-expiry.service"
+            exp_status=0
+            expiry_call "$exp_node" accepted "$exp_node-drift" accepted || exp_status=$?
+            [[ "$exp_status" != 0 ]]
+            grep -F 'caddy-cert-expiry.service drift' "$workstation_evidence/$exp_node-drift.stderr" >>"$exp_raw"
+        done
+        exp_count=$(grep -c ' accepted$' "$exp_raw")
+        [[ "$exp_count" = 3 ]]
+        write_decision expiry-pair accept 0 3 "$exp_count" "$exp_raw" "$serving_health_test_root/decisions/expiry-pair.tsv"
+    fi
+    cleanup_remote node-b "$node_b_host" "$node_b_payload" "$node_b_archive"
+    cleanup_remote node-a "$node_a_host" "$node_a_payload" "$node_a_archive"
+}
+
+isolated_pair_test() {
+    local wk_dir wk_role wk_rev wk_raw wk_decision wk_test_line wk_status
+    wk_dir=$(mktemp -d /tmp/caddy-serving-health-weekly.XXXXXX)
+    wk_rev=${weekly_revision:-}
+    node_a_payload=$wk_dir/node-a
+    node_b_payload=$wk_dir/node-b
+    node_a_archive=$node_a_payload.tar
+    node_b_archive=$node_b_payload.tar
+    mkdir "$wk_dir/bin"
+    ssh_command=$wk_dir/ssh
+    scp_command=$wk_dir/scp
+    export CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST=1
+    cat >"$wk_dir/bin/sudo" <<'EOF'
+#!/bin/bash
+set -eu
+[[ "$1" = -n ]]
+shift
+exec "$@"
+EOF
+    cat >"$ssh_command" <<'EOF'
+#!/bin/bash
+set -eu
+while [[ "$1" = -F || "$1" = -o ]]; do shift 2; done
+[[ "$1" = pi@10.1.0.53 || "$1" = pi@10.1.0.54 ]]
+shift
+export PATH="${0%/*}/bin:/usr/bin:/bin"
+/bin/bash -c "$*"
+EOF
+    cat >"$scp_command" <<'EOF'
+#!/bin/bash
+set -eu
+while [[ "$1" = -F || "$1" = -o ]]; do shift 2; done
+cp -p -- "$3" "${4#*:}"
+EOF
+    chmod 0700 "$ssh_command" "$scp_command" "$wk_dir/bin/sudo"
+    if [[ "$operation_scope" = expiry-monitoring-only ]]; then
+        expiry_pair
+        rm -rf -- "$wk_dir"
+        return
+    fi
+    for wk_role in node-a node-b; do
+        local wk_host=$node_a_host
+        [[ "$wk_role" = node-a ]] || wk_host=$node_b_host
+        upload_payload "$wk_role" "$wk_host" "$wk_dir/$wk_role" "$wk_dir/$wk_role.tar"
+        mkdir -p "$wk_dir/$wk_role/isolated/releases/$wk_rev"
+        ln -s "releases/$wk_rev" "$wk_dir/$wk_role/isolated/current"
+        printf 'offline\n' >"$wk_dir/$wk_role/isolated/current/manifest.sha256"
+    done
+    weekly_manifest=$(sha256sum "$node_a_payload/isolated/current/manifest.sha256" | cut -d' ' -f1)
+    # shellcheck disable=SC2016 # Literal bcrypt delimiters.
+    wk_test_line=$(printf 'nautobot-weekly $2b$12$%053d' 0)
+    wk_raw=$serving_health_test_root/raw/weekly-preflight.txt
+    wk_decision=$serving_health_test_root/decisions/weekly-preflight.tsv
+    # Closed controller pipe after admission must stop before consuming valid inputs.
+    if weekly_pair coordinated 3<<<"$wk_test_line" 4<<<"$wk_test_line" 5>/dev/null 6</dev/null >"$wk_raw"; then
+        return 1
+    fi
+    [[ ! -e "$node_a_payload/isolated/private" && ! -e "$node_b_payload/isolated/private" ]]
+    wk_status=0
+    weekly_pair 3<<<"$wk_test_line" 4<<<"${wk_test_line%?}1" >"$wk_raw" || wk_status=$?
+    [[ $wk_status -ne 0 && ! -e "$node_a_payload/isolated/private" && ! -e "$node_b_payload/isolated/private" ]]
+    grep -Fxq 'both admitted' "$wk_raw"
+    write_decision weekly-preflight reach 0 'both admitted' "$(cat "$wk_raw")" "$wk_raw" "$wk_decision"
+    wk_raw=$serving_health_test_root/raw/weekly-pair.txt
+    wk_decision=$serving_health_test_root/decisions/weekly-pair.tsv
+    if [[ "${CADDY_WEEKLY_TEST_HANDOFF:-0}" = 1 ]]; then
+        weekly_pair coordinated >"$wk_raw"
+        cmp -s "$node_a_payload/isolated/private/apprise-weekly.users" "$node_b_payload/isolated/private/apprise-weekly.users"
+    else
+        weekly_pair 3<<<"$wk_test_line" 4<<<"$wk_test_line" >"$wk_raw"
+    fi
+    if weekly_pair 3<<<"$wk_test_line" 4<<<"$wk_test_line" >/dev/null 2>&1; then
+        return 1
+    fi
+    for wk_role in node-a node-b; do
+        if [[ "${CADDY_WEEKLY_TEST_HANDOFF:-0}" != 1 ]]; then
+            cmp -s <(printf '%s\n' "$wk_test_line") "$wk_dir/$wk_role/isolated/private/apprise-weekly.users"
+        fi
+        wk_host=$node_a_host
+        [[ "$wk_role" = node-a ]] || wk_host=$node_b_host
+        cleanup_remote "$wk_role" "$wk_host" "$wk_dir/$wk_role" "$wk_dir/$wk_role.tar"
+        [[ ! -e "$wk_dir/$wk_role" ]]
+    done
+    write_decision weekly-pair accept 0 2 "$(grep -c '^weekly-verify .* passed$' "$wk_raw")" "$wk_raw" "$wk_decision"
+    rm -rf -- "$wk_dir"
+}
+
 run_live() {
     local serving_health_node_b_mutated=false
     local serving_health_node_a_mutated=false
@@ -1395,6 +1629,14 @@ run_live() {
     local serving_health_phase_status=0
     local serving_health_target_revision=
 
+    if [[ "$operation_scope" = expiry-monitoring-only ]]; then
+        expiry_pair
+        return
+    fi
+    if [[ "${operation_scope:-}" = weekly-credential-only ]]; then
+        run_weekly_pair
+        return
+    fi
     if [[ "$operation_scope" = application-onboarding ]]; then
         run_application_onboarding_live
         return
@@ -2824,6 +3066,11 @@ production_path_test() {
     [[ "$serving_health_test_root" = /tmp/* && -d "$serving_health_test_root" && ! -L "$serving_health_test_root" ]]
     chmod 0700 "$serving_health_test_root"
     install -d -m 0700 "$serving_health_test_root/raw" "$serving_health_test_root/decisions"
+    if [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = expiry-monitoring-only ]]; then
+        isolated_pair_test
+        rm -rf -- "$workstation_evidence"
+        return
+    fi
     if [[ "$operation_scope" = pihole-web-health-unit-only ]]; then
         web_health_unit_outer_production_path_test
         return
@@ -3287,11 +3534,34 @@ elif [[ "${CADDY_CONTROLLED_EXERCISE_CONTRACT_ONLY:-0}" = 1 ]]; then
 else
     operation_scope=$(sed -n 's/^scope: //p' "$operation_spec")
 fi
+if [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]]; then
+    [[ "$invocation_mode" = --production-path-test ]]
+    grep -Fxq 'status: inactive' "$operation_spec"
+    operation_scope=weekly-credential-only
+    weekly_revision=20000101T000000Z-00000000-0000-0000-0000-000000000000
+elif [[ "$operation_scope" = expiry-monitoring-only ]]; then
+    grep -Fxq 'status: defined-unexecuted' "$operation_spec"
+    if [[ "$invocation_mode" = live ]]; then
+        "$repository_root/Caddy/tests/deployable-successor-policy.sh" --authorization-ready
+    fi
+    expiry_revision=$(sed -n 's/^expiry_revision: //p' "$operation_spec")
+    expiry_manifest=$(sed -n 's/^expiry_manifest_sha256: //p' "$operation_spec")
+    expiry_inventory=$(sed -n 's/^expiry_inventory_sha256: //p' "$operation_spec")
+    [[ "$expiry_revision" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$ && "$expiry_manifest" =~ ^[0-9a-f]{64}$ && "$expiry_inventory" =~ ^[0-9a-f]{64}$ ]]
+elif [[ "${operation_scope:-}" = weekly-credential-only ]]; then
+    grep -Fxq 'status: defined-unexecuted' "$operation_spec"
+    if [[ "$invocation_mode" = live ]]; then
+        "$repository_root/Caddy/tests/deployable-successor-policy.sh" --authorization-ready 3<&- 4<&- 5>&- 6<&-
+    fi
+    weekly_revision=$(sed -n 's/^weekly_revision: //p' "$operation_spec")
+    weekly_manifest=$(sed -n 's/^weekly_manifest_sha256: //p' "$operation_spec")
+    [[ "$weekly_revision" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$ && "$weekly_manifest" =~ ^[0-9a-f]{64}$ ]]
+fi
 readonly operation_scope
 if release_operation && [[ "$invocation_mode" = live ]]; then
     grep -Fxq 'status: defined-unexecuted' "$operation_spec"
 fi
-[[ "$operation_scope" =~ ^(pihole-web-health-unit-only|notification-standardization-only|external-notification-attribution-read-only|controlled-serving-failure-exercise|full-serving-health|certificate-release-repair|application-onboarding)$ ]]
+[[ "$operation_scope" =~ ^(pihole-web-health-unit-only|notification-standardization-only|external-notification-attribution-read-only|controlled-serving-failure-exercise|full-serving-health|certificate-release-repair|application-onboarding|weekly-credential-only|expiry-monitoring-only)$ ]]
 
 if [[ "$invocation_mode" = --production-path-test ]]; then
     workstation_evidence=$(mktemp -d /tmp/caddy-serving-health-outer-test.XXXXXX)
@@ -3329,6 +3599,8 @@ node_a_evidence=$node_a_payload/evidence
 node_b_evidence=$node_b_payload/evidence
 ssh_command=/usr/bin/ssh
 scp_command=/usr/bin/scp
+weekly_options=(-F /dev/null -o BatchMode=yes -o StrictHostKeyChecking=yes -o UpdateHostKeys=no
+    -o IdentityFile=none -o ForwardAgent=no -o ClearAllForwardings=yes -o ConnectTimeout=8)
 
 if [[ -n "${CADDY_CERTIFICATE_TEST_INPUTS:-}${CADDY_CERTIFICATE_TEST_SSH:-}${CADDY_CERTIFICATE_TEST_SCP:-}" ]]; then
     [[ "$invocation_mode" = --production-path-test && "${CADDY_VALIDATION_CONTAINER:-}" = 1 && -f /run/.containerenv ]]

@@ -18,6 +18,12 @@ identifies Proxy backend failures and states that VRRP ownership did not
 change. Replication workers identify lsyncd, reconciliation, synchronization
 health, or certificate-expiry failures.
 
+With the dual certificate check installed, the failure producer reads
+the checker exit status from systemd. The alert distinguishes the proxy
+leaf from the Apprise backend and reports the expiry band or failure.
+If the status is unavailable, inspect the service journal. Shared
+Apprise outages can delay delivery. Preserve the queue for recovery.
+
 The notification-delivery worker records retry, dead-letter, and queue health
 events in journald. It does not enqueue an alert about its own delivery failure
 because that would recurse through the failed channel.

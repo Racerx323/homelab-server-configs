@@ -112,7 +112,53 @@ be proven; stop further work and retain all bounded evidence.
 
 ## Certificates
 
-The certificate timer checks `/etc/caddy/current/tls/leaf.pem`. Inspect it with:
+### Renew the shared wildcard
+
+The proxy release updates the two HA nodes only. The Apprise sidecar
+on svmf has its own key and certificate files. Doppler supplies the
+renewal to both procedures. Updating Doppler alone changes no listener.
+
+Track both steps in the same renewal record. Keep their approvals and
+acceptance separate.
+
+1. Use the proxy release procedure below. Record the new leaf and expiry
+   privately. Verify the served certificate and expiry checker on both nodes.
+2. Coordinate the [Apprise sidecar replacement](https://github.com/Racerx323/homelab-notification/blob/main/apprise-api/docs/CONFIGURATION.md#replace-the-apprise-sidecar-certificate)
+   with Notification. Use the same approved issuance. Check the backend
+   on port 8443 from each proxy with the backend hostname and verify
+   the served leaf, ordered chain, expiry and non-sending status response.
+
+Record each outcome independently. If the sidecar still serves the
+previous valid certificate, leave its replacement open with its own
+deadline. The proxy timer cannot establish backend expiry coverage.
+Do not close the shared renewal based on VIP checks alone.
+
+A future single renewal command should coordinate these steps from
+the workstation. Validate one issuance, show all targets and their
+planned effects, then use the approved release and sidecar procedures.
+Keep the service boundaries intact. Stop on an unexpected identity
+or failed check. After partial success, recheck served identities
+and resume only the outstanding work under applicable authority.
+Report both proxies and the sidecar individually. Certificate inventory
+repair preserves the existing key and chain and cannot renew them.
+
+### Check the proxy certificates
+
+The accepted daily timer checks `/etc/caddy/current/tls/leaf.pem`.
+The reviewed extension requires the updated checker, failure notifier
+and service on each proxy. Confirm the installed service uses
+`--with-backend` before counting backend coverage. Running the checker
+without arguments checks only the local leaf.
+
+The extension checks the local leaf and the certificate served at
+`10.1.3.83:8443` independently. It uses `apprise-backend.local.theama.co`
+for SNI and hostname verification. Check both journal entries for a
+successful result and expected expiry after each renewal. A TLS failure
+leaves the backend lifetime unknown. Expiry within 30, 14 or 7 days
+triggers the existing [failure queue](APPRISE_DELIVERY.md). Neither
+failure changes proxy ownership. Keep the existing proxy-only ingress.
+
+Inspect the timer and local leaf with the following commands.
 
 ```bash
 systemctl --no-pager --full status caddy-cert-expiry.timer
@@ -135,6 +181,75 @@ and verify its exit status and cursor-bounded journal on Node B before proceedin
 to Node A. An enabled, active timer does not prove its checker succeeds. Include
 this service invocation in the reviewed deployment operation; do not use a
 diagnostic instruction as authorization for a service transition.
+
+### Deploy expiry monitoring separately
+
+Use the [platform gate](#platform-production-change-gate) with
+`expiry-monitoring-only`. Bind `expiry_revision` and
+`expiry_manifest_sha256` to the accepted release common to both nodes.
+Bind `expiry_inventory_sha256` to the reviewed production artifact table.
+Verify the two roles' deployed and source identities before defining the
+operation. Register expiry-preflight, expiry-rejection, expiry-accept and
+expiry-pair in successor coverage. Keep credential work in another window.
+
+Use the current serving health profile and the exact installation regression
+on the host and in the Python-enabled Debian validation image. The regression
+uses the accepted Git revisions for the predecessors. Make those objects
+available in the checkout. Offline tests exercise file replacement, recovery
+and ordering. Verify the actual systemd, TLS and HA results during rollout.
+
+Allow 30 attended minutes, reserving ten for recovery. Start away from
+the daily timer and other changes. Verify peer health and both VIP families.
+Admit both nodes before installing the notifier, checker and service on B.
+Verify the loaded command and failure route after daemon reload. Invoke the
+unit once and compare both journal expiry dates with the approved leaf.
+Include existing automatic failure alerts in authorization. Advance only
+after B passes. Repeat on A and check B again. Leave the timer, Caddy,
+Keepalived, certificate files and published routes unchanged.
+
+Stop on drift or missing evidence. On a verified installation defect,
+restore the affected node's files from verified backups while continuity
+holds. Preserve a genuine certificate warning and reconcile uncertain
+state before touching anything else. Inspect retained staging on failure.
+After acceptance reconcile both inventories and accepted bootstrap pins.
+Check the next scheduled results and verify persistence after an approved
+reboot.
+
+### Prepare the fleet certificate chain
+
+Use this procedure for first installation and renewal. The
+[fleet manifest](../manifests/deployment.yaml) identifies the Doppler
+source. Each service owns its transfer, permissions and activation.
+
+1. Under public inspection authority, read only `CADDY_TLS_CERT_PEM`
+   and `CADDY_TLS_CA_BUNDLE_PEM` in memory. Require one leaf and
+   certificate-only PEM input. Match the leaf SHA-256 fingerprint
+   against the independently approved issuance. For renewal, use the
+   approved new identity even when the installed leaf differs.
+2. Starting at the leaf, identify each issuer by name and verify the
+   child's signature with that issuer. Require one unambiguous path.
+   Stop on duplicate, unrelated or unexplained certificates. A matching
+   subject and issuer alone cannot identify a trusted root.
+3. A supplier bundle can include a root. Exclude a terminal self-signed
+   root after verifying its signature and matching its certificate to
+   an independently trusted anchor. Never grant trust from the bundle
+   itself. If the root is absent, verify the path against existing trust.
+   Do not drop an intermediate by position or assume a fixed count.
+4. Keep only the ordered issuing intermediates in `intermediates.pem`.
+   Build `fullchain.pem` from `leaf.pem` followed by those intermediates.
+   For each approved service name, check the serving chain against the
+   system trust store using the intermediates as untrusted input.
+
+   ```sh
+   openssl verify -purpose sslserver -verify_hostname "$name" -untrusted intermediates.pem leaf.pem
+   openssl x509 -in leaf.pem -checkend 2592000 -noout
+   ```
+
+   Review any failure before key retrieval. Record the failing step,
+   certificate position and sanitized result. Keep fingerprints private.
+5. With separate key authority, verify the service key matches the leaf
+   and repeat chain and identity checks at the destination. Preserve
+   the complete Caddy release inventory and immutable release process.
 
 ### Certificate-inventory repair qualification
 

@@ -8,7 +8,7 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment
-readonly certificate_inputs_sha256=60bdacded5d9d20131afa9455d7b9e429d3e9877a85efb6cd3041c3994b2c35e
+readonly certificate_inputs_sha256=38596e6469b6b21ba75786074c9cf6bb48c33fa734e2993e320a1ac652b2eef3
 readonly node_a_revision=20260811T180754Z-d7816a72-48c7-461c-a86f-451027f5de04
 readonly serving_revision=20260817T160328Z-472d68b9-2bfb-40f1-8563-0754067182ca
 readonly serving_parent=$node_a_revision
@@ -5444,6 +5444,14 @@ production_path_test() {
     else
         serving_health_repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
     fi
+    if grep -Fxq 'scope: expiry-monitoring-only' "$serving_health_repo_root/Caddy/manifests/serving-health-operation.yaml"; then
+        expiry_transaction_test
+        return
+    fi
+    if [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]] || grep -Fxq 'scope: weekly-credential-only' "$serving_health_repo_root/Caddy/manifests/serving-health-operation.yaml"; then
+        weekly_transaction_test
+        return
+    fi
     notification_state_contract_production_path_test "$serving_health_test_root"
     if [[ "${CADDY_NOTIFICATION_STATE_CONTRACT_ONLY:-0}" = 1 ]]; then
         printf '%s_production_path_test_complete=true\n' "$prefix"
@@ -6373,6 +6381,324 @@ SLEEP
     rm -rf -- "$serving_health_promotion_payload" "$serving_health_promotion_root"
     rm -rf -- "$serving_health_payload" "$serving_health_evidence"
     printf '%s_production_path_test_complete=true\n' "$prefix"
+}
+
+expiry_transaction() {
+    local exp_phase=$1 exp_role=$2 exp_dir=$3 exp_digest=$4 exp_revision=$5 exp_manifest=$6
+    safe_root "$exp_dir"
+    [[ "$exp_role" = node-a || "$exp_role" = node-b ]] || return 64
+    /usr/bin/python3 -IB - "$exp_phase" "$exp_role" "$exp_dir" "$exp_digest" "$exp_revision" "$exp_manifest" <<'PYTHON'
+import hashlib, os, stat, subprocess, sys, tempfile
+from pathlib import Path
+
+phase, role, folder, pin, revision, manifest = sys.argv[1:]
+base = Path(folder)
+trial = os.environ.get('CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST') == '1'
+root = base/'isolated' if trial else Path('/')
+state = base/'admission'
+unit = 'caddy-cert-expiry.service'
+timer = 'caddy-cert-expiry.timer'
+names = ['lsyncd-sync-failure-notify.sh', 'check-certificate-expiry.sh', unit]
+
+def require(ok, reason):
+    if not ok:
+        raise RuntimeError(reason)
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def run(*argv):
+    return subprocess.run(argv, capture_output=True, text=True, check=True, timeout=35).stdout.strip()
+
+def control(*args):
+    return run('/usr/bin/systemctl', *args)
+
+def verify(path, expected, mode):
+    t = path.lstat()
+    require(stat.S_ISREG(t.st_mode) and t.st_nlink == 1 and t.st_uid == os.geteuid()
+            and t.st_gid == os.getegid() and stat.S_IMODE(t.st_mode) == mode
+            and 'system.posix_acl_access' not in os.listxattr(path)
+            and digest(path) == expected, path.name + ' drift')
+
+def install(source, path, expected, mode):
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
+        out.write(source.read_bytes())
+        out.flush()
+        os.fchmod(out.fileno(), mode)
+        os.fsync(out.fileno())
+    verify(Path(out.name), expected, mode)
+    os.replace(out.name, path)
+    verify(path, expected, mode)
+
+def snapshot():
+    boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+    require(boot, 'boot')
+    if trial:
+        return boot
+    require(os.uname().nodename.split('.')[0] == ('j1-svpihole0' if role == 'node-a' else 'j1-svpihole00'), 'host')
+    current = Path('/etc/caddy/current')
+    require(current.resolve(strict=True) == Path('/etc/caddy/releases')/revision
+            and digest(current/'manifest.sha256') == manifest, 'release')
+    services = ['caddy.service','keepalived.service','caddy-lsyncd.service','caddy-sync-reconcile.path',timer]
+    require(control('is-active', *services).split() == ['active']*len(services), 'services')
+    for unchanged in (timer, 'caddy-sync-failure@.service'):
+        target = Path('/etc/systemd/system')/unchanged
+        row, = [r for r in rows if r[4]==role and r[3]==str(target)]
+        verify(target,row[6],0o644)
+    due = control('show',timer,'-p','NextElapseUSecRealtime','--value')
+    require(due and due != 'n/a' and int(run('/usr/bin/date','-d',due,'+%s')) > int(run('/usr/bin/date','+%s'))+1800,'daily check window')
+    require(control('is-enabled', timer) == 'enabled','timer')
+    require(control('show',unit,'-p','ActiveState','--value') == 'inactive','checker busy or failed')
+    addresses = {a.split('/')[0] for a in run('/usr/sbin/ip','-o','addr','show').split() if '/' in a}
+    for vip in ('10.1.0.55','10.1.0.56','fd36:5aa8:6971:1::55','fd36:5aa8:6971:1::56'):
+        require((vip in addresses) == (role == 'node-a'), 'ownership')
+    ids = control('show','-p','InvocationID','--value',*services[:3]).split()
+    require(len(ids)==3 and all(len(i)==32 for i in ids),'invocations')
+    return ' '.join([boot,*ids])
+
+require(base.resolve()==base and base.stat().st_uid==os.geteuid() and stat.S_IMODE(base.stat().st_mode)==0o700,'workspace')
+require(trial or os.geteuid()==0,'root')
+if trial:
+    require(root.is_dir() and root.resolve()==root,'test root')
+require(digest(base/'inventory')==pin,'inventory drift')
+files = []
+for name in names:
+    rows = [line.split('\t') for line in (base/'inventory').read_text().splitlines()
+            if line and not line.startswith('#')]
+    target = ('etc/systemd/system/' if name==unit else 'usr/local/libexec/')+name
+    row, = [r for r in rows if r[4]==role and r[3]=='/'+target]
+    path, mode = root/target, 0o644 if name==unit else 0o755
+    for parent in path.parents:
+        if parent == root: break
+        require(not parent.is_symlink() and parent.stat().st_uid==os.geteuid() and not parent.stat().st_mode&0o022,'parent')
+    verify(base/name,row[5],0o600)
+    if phase != 'accepted':
+        verify(path,row[6],mode)
+    else:
+        verify(path,row[5],mode)
+    files.append((path,base/name,row[5],row[6],mode))
+
+identity = snapshot()
+if phase=='admit':
+    for _,source,_,_,_ in files[:2]:
+        run('/bin/bash','-n',str(source))
+    with state.open('x') as record:
+        record.write(identity)
+    for path,_,_,old,_ in files:
+        install(path,base/(path.name+'.bak'),old,0o600)
+    print(role,'admitted')
+    sys.exit()
+require(state.read_text()==identity,'continuity')
+if phase=='accepted':
+    require((base/'verified').read_text()==identity,'missing successful check')
+if phase in ('accepted','recheck'):
+    print(role,phase)
+    sys.exit()
+require(phase=='apply','phase')
+for path,_,_,old,_ in files:
+    verify(base/(path.name+'.bak'),old,0o600)
+try:
+    for path,source,new,old,mode in files:
+        verify(path,old,mode)
+        install(source,path,new,mode)
+        if trial and os.environ.get('CADDY_EXPIRY_TEST_INTERRUPT')=='1':
+            raise RuntimeError('test partial installation')
+    if not trial:
+        run('/usr/bin/systemd-analyze','verify',str(files[-1][0]))
+        control('daemon-reload')
+        require(control('show',unit,'-p','OnFailure','--value')=='caddy-sync-failure@caddy-cert-expiry.service.service','failure route')
+        require('--with-backend' in control('show',unit,'-p','ExecStart','--value'),'loaded checker')
+    require(snapshot()==identity,'service drift')
+except Exception:
+    require(snapshot()==identity,'uncertain recovery')
+    for path,_,new,old,mode in reversed(files):
+        if digest(path)==new:
+            verify(path,new,mode)
+            install(base/(path.name+'.bak'),path,old,mode)
+        verify(path,old,mode)
+    if not trial:
+        control('daemon-reload')
+    require(snapshot()==identity,'restoration')
+    print(role,'restored',flush=True)
+    raise
+# A genuine warning or missing observation must not disable monitoring.
+if not trial:
+    journal = ['/usr/bin/journalctl','--no-pager','-u',unit]
+    cursor = run('/usr/bin/journalctl','--no-pager','-n','1','--show-cursor').partition('-- cursor: ')[2]
+    require(cursor and '\n' not in cursor,'journal cursor')
+    result = subprocess.run(['/usr/bin/systemctl','start',unit],timeout=30)
+    print(role,'start status',result.returncode,flush=True)
+    result.check_returncode()
+    require(control('show',unit,'-p','Result','--value')=='success'
+            and control('show',unit,'-p','ExecMainStatus','--value')=='0','checker result')
+    lines = run(*journal,'--after-cursor',cursor,'-o','cat','-n','100').splitlines()
+    expiry = run('/usr/bin/openssl','x509','-in','/etc/caddy/current/tls/leaf.pem','-noout','-enddate')
+    for label in ('proxy','apprise-backend.local.theama.co:8443'):
+        line, = [x for x in lines if x.startswith(label+' notAfter=') and x.endswith(' GMT healthy')]
+        require(line == f'{label} {expiry} healthy','expiry mismatch')
+        print(role,line)
+    require(snapshot()==identity,'post-check continuity')
+for path,_,new,_,mode in files:
+    verify(path,new,mode)
+with (base/'verified').open('x') as receipt:
+    receipt.write(identity)
+print(role,'installed')
+PYTHON
+}
+
+expiry_seed() {
+    local exp_base=$1 exp_repo=$2 exp_src exp_rev exp_path exp_mode
+    [[ "${CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST:-0}" = 1 && "$exp_base" = /tmp/caddy-serving-health-* ]]
+    mkdir -m 0700 "$exp_base/isolated"
+    for exp_src in Caddy/scripts/{check-certificate-expiry,lsyncd-sync-failure-notify}.sh Caddy/systemd/caddy-cert-expiry.service; do
+        exp_rev=$(awk -v src="$exp_src" '$1==src {print $2}' "$exp_repo/Caddy/manifests/accepted-script-sources.tsv")
+        [[ "$exp_rev" =~ ^[a-f0-9]{40}$ ]]
+        exp_path=$exp_base/isolated/usr/local/libexec
+        exp_mode=0755
+        if [[ "$exp_src" = *.service ]]; then
+            exp_path=$exp_base/isolated/etc/systemd/system
+            exp_mode=0644
+        fi
+        mkdir -p "$exp_path"
+        git -C "$exp_repo" show "$exp_rev:$exp_src" >"$exp_path/${exp_src##*/}"
+        chmod "$exp_mode" "$exp_path/${exp_src##*/}"
+    done
+}
+
+expiry_transaction_test() {
+    local exp_test exp_raw exp_rc=0 exp_pin exp_op
+    exp_test=$(mktemp -d /tmp/caddy-serving-health-expiry.XXXXXX)
+    export CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST=1
+    exp_op=$serving_health_repo_root/Caddy/manifests/serving-health-operation.yaml
+    exp_pin=$(sed -n 's/^expiry_inventory_sha256: //p' "$exp_op")
+    install -m 0600 "$serving_health_repo_root/Caddy/manifests/production-artifacts.tsv" "$exp_test/inventory"
+    install -m 0600 "$serving_health_repo_root"/Caddy/scripts/{check-certificate-expiry,lsyncd-sync-failure-notify}.sh "$serving_health_repo_root/Caddy/systemd/caddy-cert-expiry.service" "$exp_test/"
+    expiry_seed "$exp_test" "$serving_health_repo_root"
+    local -a exp_args=(node-b "$exp_test" "$exp_pin" "$(sed -n 's/^expiry_revision: //p' "$exp_op")" "$(sed -n 's/^expiry_manifest_sha256: //p' "$exp_op")")
+    expiry_transaction admit "${exp_args[@]}"
+    exp_raw=$serving_health_test_root/raw/expiry-rejection.txt
+    printf x >>"$exp_test/check-certificate-expiry.sh"
+    expiry_transaction apply "${exp_args[@]}" >"$exp_raw" 2>&1 || exp_rc=$?
+    [[ $exp_rc -ne 0 ]]
+    grep -Fq 'check-certificate-expiry.sh drift' "$exp_raw"
+    write_decision expiry-rejection reject "$exp_rc" match drift "$exp_raw" "$serving_health_test_root/decisions/expiry-rejection.tsv"
+    install -m 0600 "$serving_health_repo_root/Caddy/scripts/check-certificate-expiry.sh" "$exp_test/"
+    exp_raw=$serving_health_test_root/raw/expiry-accept.txt
+    if CADDY_EXPIRY_TEST_INTERRUPT=1 expiry_transaction apply "${exp_args[@]}" >"$exp_raw" 2>&1; then return 1; fi
+    grep -Fxq 'node-b restored' "$exp_raw"
+    {
+        expiry_transaction recheck "${exp_args[@]}"
+        expiry_transaction apply "${exp_args[@]}"
+        expiry_transaction accepted "${exp_args[@]}"
+    } >>"$exp_raw"
+    write_decision expiry-accept accept 0 'node-b accepted' "$(tail -1 "$exp_raw")" "$exp_raw" "$serving_health_test_root/decisions/expiry-accept.tsv"
+    rm -rf -- "$exp_test"
+}
+
+if [[ "${1:-}" = --expiry-test-seed ]]; then
+    expiry_seed "$2" "$3"
+    exit
+fi
+if [[ "${1:-}" = expiry-monitor ]]; then
+    [[ $# = 7 ]]
+    shift
+    expiry_transaction "$@"
+    exit
+fi
+
+weekly_transaction() {
+    local weekly_phase=$1 weekly_node=$2 weekly_root=$3 weekly_revision=$4 weekly_manifest=$5 weekly_boot=$6
+    local weekly_parent=/etc/caddy weekly_group weekly_identity weekly_before weekly_after weekly_expected
+    ulimit -c 0
+    safe_root "$weekly_root"
+    [[ "$weekly_node" = node-a || "$weekly_node" = node-b ]]
+    [[ "$weekly_revision" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$ && "$weekly_manifest" =~ ^[0-9a-f]{64}$ ]]
+    regular_file "$weekly_root/weekly_credential.py"
+    [[ "$(sha256sum "$weekly_root/weekly_credential.py" | cut -d' ' -f1)" = 0c1b92af2570cea8bb29c15287d4df21613c453193a7443495175b39f3b55538 ]]
+    if [[ "${CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST:-0}" = 1 ]]; then
+        [[ "$weekly_root" = /tmp/caddy-serving-health-* && "$(realpath -e "$weekly_root")" = "$weekly_root" ]]
+        weekly_parent=$weekly_root/isolated
+        weekly_group=$(id -g)
+    else
+        [[ "$EUID" = 0 && "$(stat -c %u:%a "$weekly_root")" = 0:700 ]]
+        weekly_expected=j1-svpihole0
+        [[ "$weekly_node" = node-a ]] || weekly_expected=j1-svpihole00
+        [[ "$(hostname -s)" = "$weekly_expected" ]]
+        weekly_group=$(id -g caddy)
+        [[ "$weekly_group" != 0 && "$(id -gn caddy)" = caddy ]]
+        getent passwd | awk -F: -v g="$weekly_group" '$4==g && $1!="caddy" {exit 1}'
+        getent group caddy | awk -F: '$4!="" && $4!="caddy" {exit 1}'
+    fi
+    weekly_snapshot() {
+        cat /proc/sys/kernel/random/boot_id || return 1
+        [[ "$(readlink -f "$weekly_parent/current")" = "$weekly_parent/releases/$weekly_revision" ]] || return 1
+        [[ "$(sha256sum "$weekly_parent/current/manifest.sha256" | cut -d' ' -f1)" = "$weekly_manifest" ]] || return 1
+        if [[ "$weekly_parent" = /etc/caddy ]]; then
+            systemctl is-active --quiet caddy.service || return 1
+            systemctl is-active --quiet keepalived.service || return 1
+            systemctl show -p InvocationID --value caddy.service keepalived.service
+        fi
+    }
+    weekly_before=$(weekly_snapshot)
+    if [[ "$weekly_parent" = /etc/caddy ]]; then
+        [[ "$(grep -Ec '^[0-9a-f]{32}$' <<<"$weekly_before")" = 2 ]]
+    fi
+    weekly_identity=$(printf '%s' "$weekly_before" | sha256sum | cut -d' ' -f1)
+    if [[ "$weekly_phase" = weekly-preflight ]]; then
+        [[ "$weekly_boot" = admit ]]
+    else
+        [[ "$weekly_identity" = "$weekly_boot" ]]
+    fi
+    /usr/bin/python3 -IB -c '
+import os,runpy,sys
+module, parent, group, phase = sys.argv[1:]
+fd = os.open(parent, os.O_DIRECTORY | os.O_NOFOLLOW)
+runpy.run_path(module)["edge_phase"](fd, int(group), phase, sys.stdin.buffer)
+' "$weekly_root/weekly_credential.py" "$weekly_parent" "$weekly_group" "$weekly_phase"
+    if [[ "$weekly_parent" = /etc/caddy && "$weekly_phase" != weekly-preflight ]]; then
+        runuser -u caddy -- test -r /etc/caddy/private/apprise-weekly.users
+    fi
+    weekly_after=$(weekly_snapshot)
+    [[ "$weekly_before" = "$weekly_after" ]]
+    printf '%s %s %s\n' "$weekly_node" "$weekly_phase" "$weekly_identity"
+}
+
+if [[ "${1:-}" =~ ^weekly-(preflight|stage|verify)$ ]]; then
+    [[ $# = 6 ]]
+    weekly_transaction "$@"
+    exit 0
+fi
+
+weekly_transaction_test() {
+    local wk_root wk_module wk_rev wk_digest wk_line wk_status wk_raw wk_decision
+    wk_root=$(mktemp -d /tmp/caddy-serving-health-weekly.XXXXXX)
+    wk_module=$serving_health_repo_root/Caddy/scripts/weekly_credential.py
+    install -m 0600 "$wk_module" "$wk_root/weekly_credential.py"
+    wk_rev=20000101T000000Z-00000000-0000-0000-0000-000000000000
+    mkdir -p "$wk_root/isolated/releases/$wk_rev"
+    ln -s "releases/$wk_rev" "$wk_root/isolated/current"
+    printf 'offline\n' >"$wk_root/isolated/current/manifest.sha256"
+    wk_digest=$(sha256sum "$wk_root/isolated/current/manifest.sha256" | cut -d' ' -f1)
+    # shellcheck disable=SC2016 # Literal bcrypt delimiters.
+    wk_line=$(printf 'nautobot-weekly $2b$12$%053d' 0)
+    local -a wk_args=(node-a "$wk_root" "$wk_rev" "$wk_digest" "$(tr -d '\n' </proc/sys/kernel/random/boot_id | sha256sum | cut -d' ' -f1)")
+    export CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST=1
+    if printf '%s\n%s\n' "$wk_line" "$wk_line" | /bin/bash "$0" weekly-stage node-a "$wk_root" "$wk_rev" "$wk_digest" changed; then
+        return 1
+    fi
+    [[ ! -e "$wk_root/isolated/private" ]]
+    wk_raw=$serving_health_test_root/raw/weekly-rejection.txt
+    wk_decision=$serving_health_test_root/decisions/weekly-rejection.tsv
+    wk_status=0
+    printf '%s\n%s\n' "$wk_line" "${wk_line%?}1" | /bin/bash "$0" weekly-stage "${wk_args[@]}" >"$wk_raw" 2>&1 || wk_status=$?
+    [[ $wk_status -ne 0 && ! -e "$wk_root/isolated/private" ]]
+    write_decision weekly-rejection reject "$wk_status" match mismatch "$wk_raw" "$wk_decision"
+    wk_raw=$serving_health_test_root/raw/weekly-accept.txt
+    wk_decision=$serving_health_test_root/decisions/weekly-accept.tsv
+    printf '%s\n%s\n' "$wk_line" "$wk_line" | /bin/bash "$0" weekly-stage "${wk_args[@]}" >"$wk_raw"
+    cmp -s <(printf '%s\n' "$wk_line") "$wk_root/isolated/private/apprise-weekly.users"
+    write_decision weekly-accept accept 0 640 "$(stat -c %a "$wk_root/isolated/private/apprise-weekly.users")" "$wk_raw" "$wk_decision"
+    rm -rf -- "$wk_root"
 }
 
 if [[ "${1:-}" = --production-path-test ]]; then

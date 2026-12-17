@@ -1,17 +1,22 @@
 #!/usr/bin/python3
 """Compare the accepted Nautobot stack with stable upstream releases."""
 import argparse
+import base64
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import socket
+import ssl
+import stat
 import subprocess
 import sys
 import time
-from urllib.error import URLError
-from urllib.request import Request, HTTPRedirectHandler, build_opener, urlopen
+from contextlib import closing
+from http.client import HTTPSConnection
+from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
 
 from packaging.requirements import Requirement
 from packaging.specifiers import SpecifierSet
@@ -20,7 +25,7 @@ from packaging.version import Version
 import yaml
 
 # Set only after the notification owner approves the proxy and trust chain.
-APPRISE_HOST = ""
+APPRISE_HOST = "apprise.local.theama.co"
 GUIDE = "https://github.com/Racerx323/homelab-server-configs/blob/main/Nautobot/docs/OPERATIONS.md#application-upgrades"
 STATE = Path.home() / ".local/state/nautobot-release-check/last.json"
 HOST = "j2-svpi4mf"
@@ -136,23 +141,53 @@ def message(rows):
     return dict(type="info", format="text", title=f"[Nautobot] Updates available on {HOST}", body="\n\n".join(sections))
 
 
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *args):
-        return None
+class BeforePostError(Exception):
+    """A transient connection failure before any HTTP request bytes."""
 
 
 def notification_url():
-    label = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
-    if len(APPRISE_HOST) > 253 or not re.fullmatch(rf"(?:{label}\.)+[a-z]{{2,63}}", APPRISE_HOST):
-        raise ValueError("approved Apprise HTTPS hostname required")
+    if APPRISE_HOST != "apprise.local.theama.co":
+        raise ValueError("unapproved Apprise destination")
     return f"https://{APPRISE_HOST}/notify/apprise"
 
 
+def sender_authorization():
+    directory = os.environ.get("CREDENTIALS_DIRECTORY", "")
+    if not Path(directory).is_absolute():
+        raise PermissionError("missing service credentials")
+    path = Path(directory) / "apprise-password"
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as source:
+        info = os.fstat(source.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
+            raise PermissionError("unsafe sender credential")
+        value = source.read(74)
+    # One line of printable ASCII, within bcrypt's byte limit.
+    password = value.removesuffix(b"\n")
+    if not re.fullmatch(rb"[!-~]{24,72}", password):
+        raise ValueError("invalid sender credential")
+    return "Basic " + base64.b64encode(b"nautobot-weekly:" + password).decode("ascii")
+
+
 def deliver(payload):
-    request = Request(notification_url(), data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
-    with build_opener(NoRedirect()).open(request, timeout=15) as response:
-        if response.status != 200:
-            raise ValueError(f"Apprise HTTP {response.status}")
+    endpoint = urlsplit(notification_url())
+    authorization = sender_authorization()
+    body = json.dumps(payload).encode()
+    with closing(HTTPSConnection(endpoint.hostname, timeout=15, context=ssl.create_default_context())) as conn:
+        try:
+            conn.connect()
+        except socket.gaierror as error:
+            if error.errno != socket.EAI_AGAIN:
+                raise
+            raise BeforePostError("temporary DNS failure") from error
+        except (ConnectionError, TimeoutError) as error:
+            raise BeforePostError("connection unavailable") from error
+
+        # Once request() starts, even a lost response can mean accepted delivery.
+        conn.request("POST", endpoint.path, body, {"Content-Type": "application/json",
+                                                   "Authorization": authorization})
+        with conn.getresponse() as response:
+            if response.status != 200:
+                raise ValueError(f"Apprise HTTP {response.status}")
 
 
 def report(rows, state, dry=False, send=deliver, now=None, sleep=time.sleep):
@@ -177,7 +212,7 @@ def report(rows, state, dry=False, send=deliver, now=None, sleep=time.sleep):
         try:
             send(payload)
             break
-        except (OSError, URLError, ValueError) as error:
+        except BeforePostError as error:
             print(f"Apprise attempt {attempt} failed: {type(error).__name__}", flush=True)
             if attempt == 4:
                 raise
@@ -220,5 +255,6 @@ if __name__ == "__main__":
     config = yaml.safe_load((args.manifests/"desired-state.yaml").read_text())
     qualified = json.loads((args.manifests/"qualified-image.json").read_text())
     if not args.preview:
+        sender_authorization()
         verify_running(config, qualified)
     report(changes(config), STATE, args.preview)

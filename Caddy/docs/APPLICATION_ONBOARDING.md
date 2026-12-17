@@ -736,3 +736,96 @@ contract. Repository package intent does not prove the installed binary version.
 ### Primary-only application diagnosis
 
 For the single-node Webmin diagnostic, use the [owner procedure](../../Webmin/docs/CADDY_ONBOARDING.md#primary-only-diagnostic-qualification). Paired route acceptance requires independent secondary readback.
+
+## Apprise weekly sender
+
+The [weekly route template](../templates/apprise.caddy.in) is future source
+only. Before publication confirm the actual source addresses against its
+two host entries. Verify the edge certificate and private upstream on both
+nodes. Qualify the status contract before enabling active checks. Do not
+publish if either identity or health response differs.
+
+On each node provision `/etc/caddy/private/apprise-weekly.users` outside
+the replicated release. Require a root-owned directory and regular file
+readable only by root and the Caddy service, with no symlink or additional
+writers. The file must contain exactly one Caddy account line with username
+`nautobot-weekly` and a bcrypt verifier of the approved sender password.
+Treat this import as trusted configuration. Validate its content and
+bind the reviewed identity privately on both nodes. Never import a
+sender-controlled file. Keep adapted configuration and administrative
+API output private. Revalidate and reload through the approved HA
+procedure on verifier rotation. Preserve the dependency through recovery.
+
+### Stage the inactive weekly verifier
+
+Use the existing [outer runner](../scripts/run-serving-health-deployment-outer.sh)
+and [transaction](../scripts/apply-serving-health-deployment.sh) with
+scope `weekly-credential-only`. This scope stages the inactive import
+only. It has no release, reload, replication, certificate or send step.
+The [credential module](../scripts/weekly_credential.py) travels in the
+verified payload. It has no standalone deployment command.
+
+Follow the [deployment lifecycle](DEPLOYMENT_LIFECYCLE.md). Bind the
+accepted common release identifier as `weekly_revision` and the approved
+manifest identity as `weekly_manifest_sha256` in the operation. Obtain
+them from the reviewed state record. Pin the helper in the transaction,
+then the transaction, operation and runner through the usual chain.
+Use the serving-health regression and the four coverage rows below.
+The raw and decision paths use each scenario name with the standard
+`raw/*.txt` and `decisions/*.tsv` conventions.
+
+| Scenario | Phase | Entrypoint | Expected |
+| --- | --- | --- | --- |
+| weekly-preflight | pre-mutation | outer | reach |
+| weekly-rejection | pre-mutation | transaction | reject |
+| weekly-accept | accepted-path | transaction | accept |
+| weekly-pair | accepted-path | outer | accept |
+
+Run the current-serving-health host profile offline. For a defined
+candidate require the successor policy authorization-ready check and
+explicit authority for the exact outer runner. Use the approved Nautobot
+`stage-pair` controller with both reviewed identities. Do not invoke the
+live runner alone. The controller creates separate anonymous pipes for
+the verified readback and original reference (3 and 4), edge readiness
+(5) and sender completion (6). Keep tracing and recording off.
+
+The runner signals readiness only after both nonmutating preflights.
+It waits up to 60 seconds for the controller to complete the bounded
+sender call (45 seconds), close both writers and release the pair.
+Failure or EOF on the control pipe stops staging. Both preflights run
+again and must match the original identities before the ten-second
+verifier read starts. Each data pipe must deliver one matching line
+and EOF. Reconcile partial sender state before any continuation.
+
+1. Admit both hosts and check release continuity, HA health, exclusive
+   caddy group membership and absence of both destination files before
+   writing. Confirm that no loaded route references the proposed import.
+   Stop if the group contains another account or a path is unexpected.
+2. Use the [sender handoff](https://github.com/Racerx323/homelab-server-configs/blob/main/Nautobot/docs/OPERATIONS.md#stage-the-inactive-weekly-password)
+   to retain one bcrypt line privately. Bind it to the approved sender
+   stage. Supply the retained reference and received line independently.
+   Never use an incoming line as its own expected value.
+3. On Node A then Node B, as root, open the verified /etc/caddy directory
+   without following symlinks. Pass its descriptor, `private` and the
+   verified caddy GID to `private_directory`. It accepts an existing
+   root:caddy 0750 directory or creates it on absence. Use `stage_edge`
+   to install the matching single account line exclusively at 0640.
+   Require a regular single-link file, correct ownership, no additional
+   ACLs, effective Caddy read access and an exact private readback on
+   each node. Verify unchanged release and service state before advancing.
+4. If a destination exists, staging stops. On interruption retain any
+   installed file under restricted access and reconcile its identity
+   privately. Preserve Node A on a Node B failure. Never replace or
+   regenerate the input to resume. Affected hosts need a reviewed
+   continuation after reconciliation. Treat exit 125 or loss of contact
+   after staging starts as uncertain state. Inspect the last private
+   stage receipt and reconcile both destinations before continuing.
+   Do not reload or publish here.
+
+### Qualify the weekly route
+
+Check that the allowed source with absent or wrong credentials gets 401,
+the wrong source or method gets 403, and only the intended authorized
+POST reaches the backend with credentials stripped. Check both address
+families. Failed authentication must not mark the upstream unhealthy.
+Real POSTs require separate send authority.

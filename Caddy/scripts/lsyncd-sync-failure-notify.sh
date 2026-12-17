@@ -40,6 +40,18 @@ esac
 unit_result_status=0
 unit_result=$("$systemctl_command" show "$unit_name" --property=Result --value 2>/dev/null) || unit_result_status=$?
 [[ "$unit_result" =~ ^[A-Za-z0-9_-]{1,64}$ ]] || unit_result=unknown
+# Decode only normal checker exits. Never carry untrusted journal data into alerts.
+if [[ "$unit_name" = caddy-cert-expiry.service && "$unit_result" = exit-code ]]; then
+    pair_status=$("$systemctl_command" show "$unit_name" --property=ExecMainStatus --value 2>/dev/null) || pair_status=
+    if [[ "$pair_status" =~ ^(2[1-9]|[34][0-9])$ ]]; then
+        reasons=(healthy 'expiry <=7d' 'expiry <=14d' 'expiry <=30d' 'missing/invalid' 'TLS failed')
+        proxy_reason=${reasons[(pair_status - 20) / 6]}
+        backend_reason=${reasons[(pair_status - 20) % 6]}
+        impact="Proxy leaf: $proxy_reason; Apprise backend :8443: $backend_reason"
+        first_check='journalctl -u caddy-cert-expiry.service -n 10'
+    fi
+fi
+
 lsyncd_status=0
 lsyncd_state=$("$systemctl_command" is-active caddy-lsyncd.service 2>/dev/null) || lsyncd_status=$?
 caddy_status=0

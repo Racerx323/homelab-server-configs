@@ -3,6 +3,7 @@ Description=Discover stable releases for the Nautobot stack
 
 [Service]
 Type=oneshot
+LoadCredential=apprise-password:/etc/nautobot-release/apprise-password
 ExecStart=/usr/bin/python3 -IB /usr/local/libexec/nautobot-release/check-releases.py --manifests /usr/local/share/nautobot-release
 TimeoutStartSec=50min
 UMask=0077

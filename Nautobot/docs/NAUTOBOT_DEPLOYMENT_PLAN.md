@@ -236,13 +236,19 @@ allows a forged success response to suppress reminders. Require a reviewed
 DNS name, trusted certificate chain and hostname verification. Reject
 redirects and plaintext fallback. Keep the backend local to the proxy or
 protect the upstream connection with verified TLS. This requirement applies
-only to the weekly checker.
+only to the weekly checker. The weekly user unit loads a dedicated
+password through systemd. Send Basic authentication only to the fixed
+Apprise HTTPS endpoint. Both proxies enforce source and sender identity
+and remove credentials before forwarding. Keep the verifier outside
+the replicated route and the password outside application manifests.
 Use the fleet release template: a component-specific title, a **Summary** with
 labeled host, installed version and latest stable version, a **Next step** for
 the operator and both **Release notes** and **Upgrade instructions** with each URL alone on its own line. Group pending components in one alert and include their current and available artifact digests.
 Keep unchanged checks quiet. Suppress repeat alerts for the same candidate for
-six days after HTTP 200. Retry failed delivery at 15-minute intervals within
-a limit of four delivery attempts per check. At commissioning verify rendering
+six days after HTTP 200. Allow up to four connection attempts per
+check, 15 minutes apart, only for transient failures before the POST.
+Stop on trust failure, rejection or uncertain delivery. Never repeat a
+POST within a check. At commissioning verify rendering
 and receipt on email, Discord and Pushover.
 
 ### Internal metrics runtime requirement

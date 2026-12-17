@@ -82,7 +82,8 @@ validate_registered() {
         validation_installed=$(root_path "$validation_target")
         [[ -f "$validation_installed" && ! -L "$validation_installed" ]] || return 1
         local expected_digest=
-        if [[ "$accepted_scripts" == true && "$validation_source" == Caddy/scripts/* ]]; then
+        if [[ "$accepted_scripts" == true && ("$validation_source" == Caddy/scripts/* ||
+            "$validation_source" == Caddy/systemd/caddy-cert-expiry.service) ]]; then
             expected_digest=$(awk -F '\t' -v path="$validation_target" -v role="$node_role" '
                 $4 == path && ($5 == role || $5 == "both") { print $7 }
             ' "$caddy_root/manifests/production-artifacts.tsv") || return 1

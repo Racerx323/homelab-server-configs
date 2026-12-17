@@ -50,6 +50,26 @@ CADDY_PRODUCTION_PATH_EVIDENCE_ROOT=$root/transaction \
 CADDY_PRODUCTION_PATH_EVIDENCE_ROOT=$root/outer \
     /bin/bash "$outer" --production-path-test >"$root/outer.stdout"
 
+if [[ "$operation_scope" = expiry-monitoring-only ]]; then
+    for decision in expiry-accept expiry-rejection; do
+        test -s "$root/transaction/decisions/$decision.tsv"
+    done
+    for decision in expiry-preflight expiry-pair; do
+        test -s "$root/outer/decisions/$decision.tsv"
+    done
+    printf '%s_expiry_monitoring_only=true\n' "$prefix"
+    exit 0
+fi
+if [[ "$operation_scope" = weekly-credential-only ]]; then
+    for decision in weekly-accept weekly-rejection; do
+        test -s "$root/transaction/decisions/$decision.tsv"
+    done
+    for decision in weekly-preflight weekly-pair; do
+        test -s "$root/outer/decisions/$decision.tsv"
+    done
+    printf '%s_weekly_credential_only=true\n' "$prefix"
+    exit 0
+fi
 grep -Eq '_production_path_test_complete=true$' "$root/transaction.stdout"
 grep -Eq '_production_path_test_complete=true$' "$root/outer.stdout"
 for entrypoint_root in transaction outer; do

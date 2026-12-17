@@ -1,5 +1,8 @@
+import base64
 import importlib.util
+import os
 from pathlib import Path
+import ssl
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
@@ -42,11 +45,11 @@ class ReleaseCheck(unittest.TestCase):
     def test_failed_delivery_reminder_and_current_reset(self):
         row = dict(component="Redis", installed="7.4.11", candidate="7.4.12", detail="Track 7.4",
                    current_id="old", candidate_id="new", notes="https://github.com/redis/redis/releases")
-        sends = Mock(side_effect=OSError("offline"))
+        sends = Mock(side_effect=checker.BeforePostError("offline"))
         sleep = Mock()
         with tempfile.TemporaryDirectory() as root:
             state = Path(root)/"last.json"
-            with self.assertRaises(OSError):
+            with self.assertRaises(checker.BeforePostError):
                 checker.report([row], state, send=sends, sleep=sleep)
             self.assertFalse(state.exists())
             self.assertEqual(sends.call_count, 4)
@@ -64,21 +67,81 @@ class ReleaseCheck(unittest.TestCase):
             self.assertEqual(send.call_count, 2)
             self.assertFalse(state.exists())
 
-    def test_notification_transport(self):
-        with patch.object(checker, "build_opener") as build:
-            for host in ("", "http://example.org", "user@example.org", "example.org/path", "example.org:80"):
+    def test_sender_boundary(self):
+        with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, CREDENTIALS_DIRECTORY=root), \
+                patch.object(checker, "HTTPSConnection") as connect:
+            path = Path(root) / "apprise-password"
+            with self.assertRaises(FileNotFoundError):
+                checker.deliver({})
+            path.write_bytes(b"x" * 32)
+            path.chmod(0o644)
+            with self.assertRaises(PermissionError):
+                checker.deliver({})
+            path.chmod(0o400)
+            self.assertEqual(base64.b64decode(checker.sender_authorization().split()[1]),
+                             b"nautobot-weekly:" + b"x" * 32)
+            path.chmod(0o600)
+            for value in (b"", b"x" * 73, b"x" * 32 + b"\nmore"):
+                path.write_bytes(value)
+                with self.assertRaises(ValueError):
+                    checker.deliver({})
+            path.unlink()
+            path.symlink_to("missing")
+            with self.assertRaises(OSError):
+                checker.deliver({})
+            connect.assert_not_called()
+
+    @patch.object(checker, "sender_authorization", return_value="Basic test")
+    def test_notification_transport(self, auth):
+        with patch.object(checker, "HTTPSConnection") as build:
+            for host in ("", "wrong.example.org", "http://example.org", "user@example.org", "example.org/path", "example.org:80"):
                 with patch.object(checker, "APPRISE_HOST", host), self.assertRaises(ValueError):
                     checker.deliver({})
             build.assert_not_called()
-            opened = build.return_value.open
-            opened.return_value.__enter__.return_value.status = 200
-            with patch.object(checker, "APPRISE_HOST", "notify.example.org"):
+            auth.assert_not_called()
+            conn = build.return_value
+            conn.getresponse.return_value.__enter__.return_value.status = 200
+            with patch.object(checker, "APPRISE_HOST", "apprise.local.theama.co"):
                 checker.deliver({})
-                self.assertEqual(opened.call_args.args[0].full_url, "https://notify.example.org/notify/apprise")
-                self.assertIsInstance(build.call_args.args[0], checker.NoRedirect)
-                opened.return_value.__enter__.return_value.status = 302
-                with self.assertRaises(ValueError):
-                    checker.deliver({})
+                self.assertEqual(build.call_args.args, ("apprise.local.theama.co",))
+                self.assertTrue(build.call_args.kwargs["context"].check_hostname)
+                conn.request.assert_called_once_with("POST", "/notify/apprise", b"{}",
+                                                     {"Content-Type": "application/json", "Authorization": "Basic test"})
+                conn.close.assert_called_once()
+
+    @patch.object(checker, "sender_authorization", return_value="Basic test")
+    def test_retry_boundary(self, auth):
+        row = dict(component="Redis", installed="1", candidate="2", detail="update",
+                   current_id="one", candidate_id="two", notes="https://example.org/")
+        with tempfile.TemporaryDirectory() as root, patch.object(checker, "APPRISE_HOST", "apprise.local.theama.co"):
+            state = Path(root) / "last.json"
+            prior = '{"key": [], "sent": 1}'
+            for phase, failure in (("connect", ssl.SSLCertVerificationError()),
+                                   ("request", ConnectionResetError()), ("getresponse", TimeoutError()),
+                                   ("status", 302), ("status", 401), ("status", 403), ("status", 503)):
+                with self.subTest(phase=phase, failure=failure), patch.object(checker, "HTTPSConnection") as build:
+                    state.write_text(prior)
+                    conn = build.return_value
+                    if phase == "status":
+                        conn.getresponse.return_value.__enter__.return_value.status = failure
+                    else:
+                        getattr(conn, phase).side_effect = failure
+                    sleep = Mock()
+                    with self.assertRaises(ValueError if phase == "status" else type(failure)):
+                        checker.report([row], state, sleep=sleep)
+                    build.assert_called_once()
+                    self.assertEqual(conn.request.call_count, int(phase != "connect"))
+                    sleep.assert_not_called()
+                    self.assertEqual(state.read_text(), prior)
+            with patch.object(checker, "HTTPSConnection") as build:
+                conn = build.return_value
+                conn.connect.side_effect = [TimeoutError(), None]
+                conn.getresponse.return_value.__enter__.return_value.status = 200
+                sleep = Mock()
+                checker.report([row], state, sleep=sleep)
+                sleep.assert_called_once_with(900)
+                conn.request.assert_called_once()
+                self.assertNotEqual(state.read_text(), prior)
 
     def test_running_image_drift(self):
         with patch.object(checker.socket, "gethostname", return_value=checker.HOST), patch.object(
@@ -86,6 +149,165 @@ class ReleaseCheck(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "web"):
                 checker.verify_running(self.config, {"image_id":"accepted"})
             self.assertEqual(inspect.call_count, 1)
+
+
+def load_stage(name, path):
+    stage_spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(stage_spec)
+    stage_spec.loader.exec_module(module)
+    return module
+
+
+class WeeklyStaging(unittest.TestCase):
+    def setUp(self):
+        self.edge = load_stage("weekly_credential", ROOT.parent / "Caddy/scripts/weekly_credential.py")
+        root = tempfile.TemporaryDirectory()
+        self.addCleanup(root.cleanup)
+        self.path = Path(root.name)
+        self.parent = os.open(root.name, os.O_RDONLY | os.O_DIRECTORY)
+        self.addCleanup(os.close, self.parent)
+        self.group = os.getegid()
+
+    def directory(self, name):
+        return self.edge.private_directory(self.parent, name, self.group)
+
+    @unittest.skipUnless(importlib.util.find_spec("bcrypt"), "requires sender bcrypt")
+    def test_private_handoff(self):
+        sender = load_stage("weekly_sender", ROOT / "ansible/scripts/weekly_sender.py")
+        with self.directory("nautobot-release") as directory:
+            line = sender.stage_sender(directory, self.group, self.edge.install_once)
+        path = self.path / "nautobot-release/apprise-password"
+        self.assertEqual(path.stat().st_mode & 0o777, 0o640)
+        self.assertEqual(path.stat().st_nlink, 1)
+        with patch.dict(os.environ, CREDENTIALS_DIRECTORY=str(path.parent)):
+            with self.assertRaises(PermissionError):
+                checker.sender_authorization()
+        copy = self.path / "apprise-password"
+        copy.touch(mode=0o600)
+        copy.write_bytes(path.read_bytes())
+        with patch.dict(os.environ, CREDENTIALS_DIRECTORY=str(self.path)):
+            user, password = base64.b64decode(checker.sender_authorization().split()[1]).split(b":")
+        self.assertTrue(sender.bcrypt.checkpw(password, line.split()[1]))
+        self.assertTrue(line.startswith(user + b" "))
+        with self.directory("private") as directory:
+            for wrong in (line + line, line.replace(b"weekly", b"other")):
+                with self.assertRaises(PermissionError):
+                    self.edge.stage_edge(directory, self.group, wrong, wrong)
+            with self.assertRaises(PermissionError):
+                self.edge.stage_edge(directory, self.group, line, b"mismatch")
+            self.edge.stage_edge(directory, self.group, line, line)
+            with self.assertRaises(FileExistsError):
+                self.edge.stage_edge(directory, self.group, line, line)
+        target = self.path / "private/apprise-weekly.users"
+        self.assertTrue(target.read_bytes() == line)
+        self.assertEqual(list(target.parent.iterdir()), [target])
+
+    @unittest.skipUnless(importlib.util.find_spec("bcrypt"), "requires sender bcrypt")
+    def test_runner_handoff(self):
+        import subprocess
+        sender = load_stage("weekly_sender", ROOT / "ansible/scripts/weekly_sender.py")
+        runner = ROOT.parent / "Caddy/scripts/run-serving-health-deployment-outer.sh"
+        definition = (runner.parents[1] / "manifests/serving-health-operation.yaml").read_text()
+        if "status: inactive" not in definition and "scope: weekly-credential-only" not in definition:
+            self.skipTest("another Caddy operation is registered")
+        first, second = os.pipe(), os.pipe()
+        try:
+            with self.assertRaises(PermissionError):
+                sender.stage_handoff(self.parent, self.group, self.edge, first[1], first[1])
+            self.assertFalse(list(self.path.iterdir()))
+            launcher = load_stage("weekly_launcher", ROOT / "ansible/scripts/run-weekly-sender.py")
+            digest, inputs = launcher.candidate(launcher.load_owner())
+            run = subprocess.run
+
+            def offline_ssh(argv, *, input, **kwargs):
+                self.assertEqual(argv[-7:], ("ama@10.1.2.170", "/usr/bin/sudo", "-n",
+                                              "/usr/bin/python3", "-I", "-B", "-"))
+                self.assertIn("-oStrictHostKeyChecking=yes", argv)
+                self.assertIn("-T", argv)
+                # Substitute only target admission and service identity in the child.
+                wrapper = r"""
+import sys, os
+payload = sys.stdin.buffer.read()
+exec(payload.split(b'\nremote_stage(sys.modules')[0])
+admit_sender = lambda: (os.open('.', os.O_RDONLY | os.O_DIRECTORY), os.getegid(), os.getuid(), 'test')
+verify_access = lambda *_: os.stat('nautobot-release/apprise-password')
+exec(payload[payload.index(b'remote_stage(sys.modules'):])
+"""
+                return run(["/usr/bin/python3", "-IB", "-c", wrapper], cwd=self.path,
+                           input=input, **kwargs)
+
+            env = dict(PATH="/usr/bin:/bin", CADDY_PRODUCTION_PATH_EVIDENCE_ROOT=str(self.path),
+                       CADDY_WEEKLY_TEST_HANDOFF="1")
+            if "status: inactive" in definition:
+                env["CADDY_WEEKLY_OFFLINE_CHECK"] = "1"
+
+            def send(received, retained):
+                self.assertTrue((self.path / "decisions/weekly-preflight.tsv").exists())
+                if "status: inactive" in definition:
+                    launcher.transfer(inputs, received, retained)
+                else:
+                    launcher.execute(digest, digest, inputs, received, retained)
+
+            with patch.object(subprocess, "run", side_effect=offline_ssh) as ssh:
+                with self.assertRaises(PermissionError):
+                    launcher.execute("wrong", digest, inputs)
+                if "status: inactive" in definition:
+                    with self.assertRaises(PermissionError):
+                        launcher.execute(digest, digest, inputs)
+                ssh.assert_not_called()
+                launcher.coordinate(send, "--production-path-test", env)
+                ssh.assert_called_once()
+            self.assertTrue((self.path / "decisions/weekly-pair.tsv").is_file())
+            for path in self.path.glob("raw/*"):
+                self.assertFalse(b"$2b$" in path.read_bytes())
+        finally:
+            for fd in (*first, *second):
+                os.close(fd)
+
+    @unittest.skipUnless(importlib.util.find_spec("bcrypt"), "requires sender bcrypt")
+    def test_invalid_private_reply(self):
+        import subprocess
+        launcher = load_stage("weekly_launcher", ROOT / "ansible/scripts/run-weekly-sender.py")
+        _, inputs = launcher.candidate(launcher.load_owner())
+        line = b"nautobot-weekly $2b$12$" + b"A" * 53 + b"\n"
+        first, second = os.pipe(), os.pipe()
+        for fd in (*first, *second):
+            self.addCleanup(os.close, fd)
+        for status, reply, diagnostic in ((1, line * 2, b""), (0, line, b""),
+                                          (0, line * 2, b"warning"),
+                                          (0, line + line.replace(b"A", b"B"), b"")):
+            with patch.object(subprocess, "run", return_value=subprocess.CompletedProcess(
+                    [], status, reply, diagnostic)) as ssh:
+                with self.assertRaises((RuntimeError, PermissionError)):
+                    launcher.transfer(inputs, first[1], second[1])
+                ssh.assert_called_once()
+        for reader in (first[0], second[0]):
+            os.set_blocking(reader, False)
+            with self.assertRaises(BlockingIOError):
+                os.read(reader, 1)
+
+    def test_conflict_and_interruption(self):
+        with self.directory("private") as directory:
+            name = "apprise-weekly.users"
+            dest = self.path / "private" / name
+            with patch.object(self.edge.os, "link", side_effect=InterruptedError):
+                with self.assertRaises(InterruptedError):
+                    self.edge.install_once(directory, self.group, name, b"test")
+            self.assertFalse(list(dest.parent.iterdir()))
+            dest.symlink_to(self.path / "missing")
+            with self.assertRaises(FileExistsError):
+                self.edge.install_once(directory, self.group, name, b"test")
+            self.assertTrue(dest.is_symlink())
+        with self.directory("nautobot-release") as directory:
+            with patch.object(self.edge.os, "fchown", side_effect=InterruptedError):
+                with self.assertRaises(InterruptedError):
+                    self.edge.install_once(directory, self.group, "apprise-password", b"test")
+            source = self.path / "nautobot-release/apprise-password"
+            self.assertEqual(source.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(source.stat().st_nlink, 1)
+        dest.parent.chmod(0o755)
+        with self.assertRaises(PermissionError), self.directory("private"):
+            self.fail("unsafe parent accepted")
 
 
 if __name__ == "__main__":

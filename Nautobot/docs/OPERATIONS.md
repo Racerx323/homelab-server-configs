@@ -15,6 +15,7 @@ for preparation and execution. The following launchers under
 | --- | --- |
 | `run-restic-repository-preflight.py` | Read-only absence check |
 | `run-restic-initialization.py` | One repository initialization after accepted absence proof |
+| `run-weekly-sender.py` | Coordinated inactive password and two edge verifiers |
 | `run-runtime.py` | One selected runtime stage |
 | `run-startup.py` | Application startup with the reviewed specification path after the mode |
 
@@ -96,13 +97,53 @@ supply. Never put credentials in the URL. Review DNS, the system CA trust
 chain and certificate renewal with the owners. Do not expose the API
 directly or use an HTTP redirect to upgrade a POST.
 
-Set only the approved DNS name in `APPRISE_HOST` in
-`ansible/scripts/check-releases.py` and review it with the operation inputs.
+Use the approved `apprise.local.theama.co` endpoint. Before a fresh
+installation or replacement, provision a unique random password for
+`nautobot-weekly` through an approved private channel. Use 24 to 72
+printable non-space ASCII bytes with at most one trailing LF. Keep the
+source at `/etc/nautobot-release/apprise-password` as root:nautobot 0640
+inside a root:nautobot 0750 directory. Confirm group access is limited
+to the intended service. Do not place this directory in a container
+mount, bundle or environment file. The playbook checks metadata only.
+The [weekly unit](../ansible/templates/release-check/nautobot-release-check.service)
+loads the file into its private credential directory. The checker rejects
+unsafe copies before release discovery and excludes the password from
+preview, reminder state and upstream queries.
+
+Coordinate [edge verifier installation](../../Caddy/docs/APPLICATION_ONBOARDING.md#apprise-weekly-sender)
+before the first run. For rotation, pause scheduled delivery under the
+approved procedure, confirm no active checker, replace both edge verifiers
+and the sender file, then verify a separately approved delivery before
+resuming. Hold on disagreement. Never fall back to an old revoked password.
+
 Run `/usr/bin/python3 -IB Nautobot/ansible/scripts/check-releases.py --check-endpoint`
 from the repository root. This checks syntax offline. Preview skips delivery.
 Include the checker, manifests and units in the reviewed bundle. The
 commissioning playbook expects scripts, templates and manifests beside
 playbooks and refuses existing installations or delivery state.
+
+The weekly checker connects directly to the approved HTTPS endpoint.
+It retries temporary DNS failures, connection errors and timeouts only
+while establishing the connection. Allow at most four connection attempts
+15 minutes apart. Certificate validation errors stop immediately. Once
+the POST starts, any exception, redirect or non-200 response ends this
+check without changing the previous reminder record. The proxy must not
+retry a POST either. A failed check does not prove the alert was lost.
+
+For a rejection, correct the authorization or route before the next
+approved send. For an uncertain result, reconcile the journal with
+Apprise and destination evidence before any manual rerun. Do not mark
+the alert delivered without evidence. The next scheduled check is
+independent. This change does not affect recurring protection.
+
+Before replacement, check the loaded weekly service on the Nautobot
+user manager under approved metadata scope. Inspect the typed
+`org.freedesktop.systemd1.Service` property `LoadCredential` on the
+loaded unit using the user bus. Compare the array count and expected
+name and source path privately. Record only the count and match verdict.
+A nonempty text rendering from `systemctl show` can represent an empty
+array. Stop on any unexplained binding. Verify the new binding again
+after reload. Never read credential contents for this check.
 
 For replacement, use a separately reviewed maintenance operation. Preserve
 the previous files, timer settings and delivery state. Verify no run is
@@ -115,6 +156,39 @@ not prove delivery. On failure retain the journal, stop promotion and
 correct the route or trust chain. Restore only an approved secure baseline.
 If none exists, keep the affected timer paused under the recovery plan and
 arrange manual release reviews until delivery is verified.
+
+### Stage the inactive weekly password
+
+Keep the running checker and its timer unchanged. Use a separate
+credential stage before installation. The fresh installer only checks
+metadata and cannot replace an existing checker.
+
+1. From the reviewed checkout, use the [sender launcher](../ansible/scripts/run-weekly-sender.py)
+   with `show-request` as described in [candidate review](#review-a-single-execution-candidate).
+   Keep the draft private. Review the source revision, both edge preflights,
+   the clean Nautobot operation and the defined weekly-only Caddy operation.
+   The digest covers both runners, the transaction, the owner helper,
+   desired state, operation files, [sender](../ansible/scripts/weekly_sender.py)
+   and [credential helper](../../Caddy/scripts/weekly_credential.py).
+   An inactive edge definition blocks execution.
+2. Verify private SSH and sudo transport without payload recording.
+   Require explicit authority for the sender and both proxy stages
+   before using the retained `stage-pair` argument list. It binds the
+   sender bundle and exact Caddy outer runner. The earlier sender-only
+   command is retired. Confirm HA roles, capacity and absence of a loaded
+   import separately. Never copy verifier data into arguments or evidence.
+3. The controller starts the [edge runner](../../Caddy/docs/APPLICATION_ONBOARDING.md#stage-the-inactive-weekly-verifier)
+   and waits for both preflights before contacting j2-svpi4mf. The sender
+   creates the password exclusively, verifies service read access and
+   returns only matching verifier lines over authenticated SSH. The
+   controller closes both writers before signalling success. Both edges
+   repeat admission before consuming the lines and staging Node A then
+   Node B. Confirm the checker and timer are unchanged. Never point the
+   checker directly at the group-readable file.
+4. On failure record the last confirmed step and path metadata. Stop
+   if a file already exists or transfer is uncertain. Verify partial
+   files privately before separate continuation. Never regenerate
+   automatically. Leave unrelated files and existing credentials alone.
 
 ## Browser access
 

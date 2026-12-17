@@ -1,35 +1,14 @@
 schema_version: 2
-action: 20261214-netdata-route
+action: 20261217-expiry-monitoring
 status: defined-unexecuted
-scope: application-onboarding
-qualification_profile: paired-application
 transaction: Caddy/scripts/apply-serving-health-deployment.sh
-transaction_sha256: 443a59cdcc3d80564eb469a293061cfbedcba6d9d4cf7bc743b161e4dcaeba90
+transaction_sha256: e4cbfb4a883d053607e02b3e9caf8741dd11dc6bf44c866dc68ce3d83c9cbfda
 outer_runner: Caddy/scripts/run-serving-health-deployment-outer.sh
 state_contract: Caddy/manifests/current-live-state.tsv
-state_contract_sha256: 8f3629b3b4969526aa4d5ba1419f4623843c7ae8cdada8bbdaf8df7206a87a72
+state_contract_sha256: c2fcf1498bb2f762ea1ae0c362f01cd84f261fa13ce38c6d4e88677a143e7ebe
 production_contract: Caddy/manifests/serving-health-production.tsv
 production_contract_sha256: 0ef8f72f33f93bfcc73e02cf6de86a644d6fafe4c080bb53547f7f95a7d61307
-certificate_inputs: Caddy/manifests/certificate-release-inputs.tsv
-certificate_inputs_sha256: 60bdacded5d9d20131afa9455d7b9e429d3e9877a85efb6cd3041c3994b2c35e
-coverage_sha256: f36061fe41dab2b715d769d5e9511a707adace0e68386b506bca0f288e52d2e0
-regression_sha256: c7ce9405cdeaf2c23cf4cd4c9cf6d0e7dc3d0619dd9f0e617ff1c12920f277dd
-fixture_sha256: 6192445fbeb661e677a947c7d10708d6825c101c7c14fec0cee97bcf9e626e6a
-qualification_launcher_sha256: 9f2c9211ffd8e028c0f4393bee9c4f13bc818f6b2e44e5e94d796009516a5c5d
-authorization_policy_sha256: 6c1f687ef421a88d463f26b4fe446535452caa954e069cc73076c6257e7128e6
-targets:
-- pi@10.1.0.53
-- pi@10.1.0.54
-sequence:
-- Stage the pinned publisher and dashboard fragment on A only.
-- Prepare one child of the accepted release using existing TLS.
-- Activate and check A over both families before exposing the child.
-- Verify B baseline and replicate that exact child using managed sync.
-- Require matching manifests and dual-stack checks on A, B and shared VIPs.
-recovery:
-- On primary activation failure verify restoration before exposure.
-- On partial replication hold DNS and reconcile both selections before repair.
-- Preserve evidence on ambiguous recovery and never replay.
-excluded:
-- DNS, Child enrollment, certificate replacement and installed tool changes
-- Login automation and automatic rollback on delayed browser acceptance
+scope: expiry-monitoring-only
+expiry_revision: 20261214T234326Z-31a46b04-7c7e-440f-aa10-4d257bd5c612
+expiry_manifest_sha256: 9863a830d3698667b5e4856c641cb464b76721d3a9c479a47becd4256fa8a015
+expiry_inventory_sha256: 616097b1e0fef697896faca6979686a9997ed321708a81ddc903ee4ec7d264b2
