@@ -1,6 +1,6 @@
 schema_version: 2
-action: none
-status: inactive
+action: 20261217-weekly-post-reset
+status: defined-unexecuted
 transaction: Caddy/scripts/apply-serving-health-deployment.sh
 transaction_sha256: 0a77e9fe51ea7aace7164cd966a77957a71c2fcb70125b7df80995c1e4a8c2f5
 outer_runner: Caddy/scripts/run-serving-health-deployment-outer.sh
@@ -8,7 +8,6 @@ state_contract: Caddy/manifests/current-live-state.tsv
 state_contract_sha256: 3ca045771fca86746b7197032d74c023a86eb24507ddeca83e6401df7e77835d
 production_contract: Caddy/manifests/serving-health-production.tsv
 production_contract_sha256: 49a415c7bd84d6b88be3f0103287a5f7e6f08be8c0f46f45bdeb65ab1f49198e
-implementation:
-  lifecycle: neutral-reusable
-  copy_per_action: prohibited
-live_execution: no-operation-defined
+scope: weekly-credential-only
+weekly_revision: 20261214T234326Z-31a46b04-7c7e-440f-aa10-4d257bd5c612
+weekly_manifest_sha256: 9863a830d3698667b5e4856c641cb464b76721d3a9c479a47becd4256fa8a015
