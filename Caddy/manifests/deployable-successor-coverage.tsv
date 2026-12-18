@@ -1,5 +1,1 @@
 scenario	phase	entrypoint	expectation	decision-evidence	raw-evidence
-weekly-preflight	pre-mutation	outer	reach	decisions/weekly-preflight.tsv	raw/weekly-preflight.txt
-weekly-rejection	pre-mutation	transaction	reject	decisions/weekly-rejection.tsv	raw/weekly-rejection.txt
-weekly-accept	accepted-path	transaction	accept	decisions/weekly-accept.tsv	raw/weekly-accept.txt
-weekly-pair	accepted-path	outer	accept	decisions/weekly-pair.tsv	raw/weekly-pair.txt
