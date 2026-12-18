@@ -50,7 +50,7 @@ GRAPH_FILES += ['Caddy/manifests/' + name for name in ['serving-health-operation
     'deployable-successor-coverage.tsv', 'current-live-state.tsv',
     'serving-health-production.tsv', 'accepted-live-artifacts.tsv', 'production-artifacts.tsv']]
 GRAPH_FILES += ['../homelab-monitoring-observability/uptime-kuma/proposals/20-uptime-kuma.caddy',
-                'Webmin/proposals/30-webmin-example.caddy']
+                'Caddy/proposals/20-apprise.caddy', 'Webmin/proposals/30-webmin-example.caddy']
 
 
 def source_graph():
@@ -103,6 +103,11 @@ def coverage_rows():
                'decisions/application-' + case + '.tsv', 'raw/application-' + case + '.json']
 
 
+def weekly_addition(recipe):
+    return (recipe.get('application_action') != 'withdraw' and
+            recipe.get('application_fqdn') == 'apprise.local.theama.co')
+
+
 def definition_check():
     operation = (REPO/'Caddy/manifests/serving-health-operation.yaml').read_text()
     entries = re.findall(r'^([a-z0-9_]+): (\S+)$', operation, re.M)
@@ -150,7 +155,14 @@ def definition_check():
     assert re.fullmatch(r'[a-z0-9-]+\.local\.theama\.co', recipe['application_fqdn'])
     assert re.fullmatch(r'(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+/?', recipe['application_probe_path'])
     assert not {'.', '..'}.intersection(recipe['application_probe_path'].split('/'))
-    assert re.fullmatch(r'[234][0-9]{2}', recipe['application_http_status'])
+    if recipe.get('application_action') != 'withdraw':
+        if weekly_addition(recipe):
+            assert recipe['application_installed_validator_sha256'] == release.digest(REPO/'Caddy/scripts/validate-caddy-isolated.sh')
+            assert recipe['application_fragment_source'] == 'homelab-server-configs/Caddy/proposals/20-apprise.caddy'
+            assert recipe['application_probe_path'] == 'notify/apprise'
+            assert recipe['application_http_status'] == '403'
+        else:
+            assert re.fullmatch(r'[23][0-9]{2}', recipe['application_http_status'])
     actual = [line.split('\t') for line in (REPO/'Caddy/manifests/deployable-successor-coverage.tsv').read_text().splitlines()[1:]]
     assert actual == list(coverage_rows()), 'primary-first coverage contract'
 
@@ -223,6 +235,7 @@ prefix=test
 payload_root={shlex.quote(str(payload))}
 evidence_root={shlex.quote(str(evidence))}
 payload_stage=$payload_root
+operation_scope=application-onboarding
 payload_archive={root}/payload.tar
 repository_root={root}/repository
 workstation_evidence=$evidence_root
@@ -422,7 +435,8 @@ def probe_diagnostic_tests():
     """Check the real shell probe's evidence/exit contract, not host capacity."""
     source = (REPO/'Caddy/scripts/apply-serving-health-deployment.sh').read_text()
     functions = '\n'.join(re.search(r'^'+name+r'\(\) \{\n.*?^\}', source, re.M|re.S)[0]
-                          for name in ('capture_command', 'application_failure_journal', 'application_routes'))
+                          for name in ('capture_command', 'application_failure_journal', 'application_fragment',
+                                       'application_probe_allowed', 'application_routes'))
     with tempfile.TemporaryDirectory(prefix='caddy-probe-contract-') as name:
         root = Path(name)
         journal = root/'journal'
@@ -439,6 +453,7 @@ set -Eeuo pipefail
 umask 077
 evidence_root=$1; journalctl_command=$2; export CADDY_SERVING_HEALTH_CURL_COMMAND=$3
 node_role=node-a
+application_withdrawal() { return 1; }
 certificate_setting() { case "$1" in application_fqdn) echo webmin.example;; application_probe_path) echo session_login.cgi;; application_http_status) echo 200;; esac; }
 require_equal() { [[ "$2" = "$3" ]]; }
 certificate_serving_check() { :; }
@@ -473,6 +488,35 @@ application_routes
                 assert json.loads(retained) == [{'epoch_us':'1234','category':'timeout'}]
                 assert 'PRIVATE' not in ''.join(p.read_text() for p in evidence.iterdir())
                 assert not (evidence/'application-node-ipv6.stdout').exists()
+        # Run the same probe against the denial-only route without sending a request.
+        weekly = script.replace("webmin.example", "apprise.local.theama.co").replace(
+            "session_login.cgi", "notify/apprise").replace("echo 200;;", "echo 403;; application_fragment_name) echo 20-apprise.caddy;;")
+        for case, probe, response, rc, expected in [
+            ("denied", weekly, 403, 0, 0),
+            ("unexpected-success", weekly, 200, 0, 1),
+            ("tls-error", weekly, 403, 60, 60),
+            ("other-host", weekly.replace("echo apprise.local.theama.co", "echo other.example"), 403, 0, 1),
+            ("other-path", weekly.replace("echo notify/apprise", "echo status"), 403, 0, 1),
+            ("other-fragment", weekly.replace("echo 20-apprise.caddy", "echo 20-other.caddy"), 403, 0, 1),
+        ]:
+            folder = root/case
+            folder.mkdir()
+            curl.write_text(f"""#!/bin/sh
+printf '%s\\n' "$@" >> {shlex.quote(str(folder/'args'))}
+echo {response}
+exit {rc}
+""")
+            result = subprocess.run(['bash', '-c', probe, 'probe', str(folder), str(journal), str(curl)],
+                                    capture_output=True, text=True)
+            assert result.returncode == expected, (case, result.stderr)
+            if case.startswith('other-'):
+                assert not (folder/'args').exists()
+            if case == 'denied':
+                args = (folder/'args').read_text().splitlines()
+                assert args.count('https://apprise.local.theama.co/notify/apprise') == 2
+                assert '-4' in args and '-6' in args and args[0] == '--disable'
+                assert not {'--fail', '-k', '-L', '--location', '--data', '--request', 'POST'}.intersection(args)
+        curl.write_text("#!/bin/sh\necho 503\nexit 22\n")
         # Diagnostic failure must not replace the original failure or prevent recovery.
         journal.write_text('#!/bin/sh\nexit 1\n')
         unavailable = root/'unavailable'; unavailable.mkdir()
@@ -508,7 +552,7 @@ def budget_contract_tests():
         root = Path(name); ssh = root/'ssh'; program = root/'remote'
         ssh.write_text("#!/usr/bin/python3\nimport os,sys\ncommand=sys.argv[-1]\nassert command.startswith('cd / && sudo -n /usr/bin/timeout --signal=TERM --kill-after=5 ')\nassert '/bin/bash -s --' in command\nos.execv('/bin/bash',['bash','-c',command.replace('sudo -n ','',1)])\n")
         ssh.chmod(0o700)
-        prelude = functions + "\nset -Eeuo pipefail\nssh_command=$1; program=$2\napplication_forward_deadline=$(awk '{printf \"%.0f\\n\", $1+22}' /proc/uptime)\napplication_recovery_deadline=$((application_forward_deadline+600))\n"
+        prelude = functions + "\nset -Eeuo pipefail\noperation_scope=application-onboarding\nssh_command=$1; program=$2\napplication_forward_deadline=$(awk '{printf \"%.0f\\n\", $1+22}' /proc/uptime)\napplication_recovery_deadline=$((application_forward_deadline+600))\n"
         program.write_text('printf \"%s\\n\" \"$1\"\n')
         run = subprocess.run(['bash', '-c', prelude+'ssh_stream fixture "$program" "argument with spaces"', 'budget', str(ssh), str(program)], capture_output=True, text=True, timeout=15)
         assert run.returncode == 0 and run.stdout.strip() == 'argument with spaces', run.stderr
@@ -642,6 +686,7 @@ def payload_tests():
         workspace = root/'workspace'
         for source in ('homelab-monitoring-observability/netdata/proposals/20-netdata.caddy',
                        'homelab-monitoring-observability/uptime-kuma/proposals/20-uptime-kuma.caddy',
+                       'homelab-server-configs/Caddy/proposals/20-apprise.caddy',
                        'homelab-server-configs/Webmin/proposals/30-webmin-example.caddy'):
             target = workspace/source
             target.parent.mkdir(parents=True)
@@ -849,10 +894,15 @@ def case_observation(root, case):
     assert int(read('runner-evidence/application-primary-a-readback.status')) == 0
     primary = release.decode_stream(runner/'application-primary-a-readback.stdout')
     read('runner-evidence/application-primary-a-readback.stdout')
+    expected_http = '200\n'
+    if case == 'webmin-source':
+        owner = dict(line.split('\t') for line in (REPO/'Caddy/manifests/certificate-release-inputs.tsv').read_text().splitlines()[1:])
+        if weekly_addition(owner):
+            expected_http = '403\n'
     if primary_status == 0:
         for family in [4, 6]:
             assert primary[f'application-node-ipv{family}.status'] == '0\n'
-            assert primary[f'application-node-ipv{family}.stdout'] == '200\n'
+            assert primary[f'application-node-ipv{family}.stdout'] == expected_http
             assert primary[f'certificate-serving-ipv{family}.stdout'] == '204\n'
         assert modes.index('application-primary') < modes.index('application-secondary-ready')
     if case in ['primary-reload', 'primary-http', 'recovery-failure', 'exposure-tamper']:
@@ -899,8 +949,8 @@ def case_observation(root, case):
             stream = runner/f'application-result-{role}-readback.stdout'
             records = release.decode_stream(stream); read(str(stream.relative_to(root)))
             for family in [4, 6]:
-                assert records[f'application-node-ipv{family}.stdout'] == '200\n'
-                if role == 'a': assert records[f'application-shared-ipv{family}.stdout'] == '200\n'
+                assert records[f'application-node-ipv{family}.stdout'] == expected_http
+                if role == 'a': assert records[f'application-shared-ipv{family}.stdout'] == expected_http
             assert records['application-manifest.tsv'] == primary['application-manifest.tsv']
     if case in ['primary-reload', 'primary-http']:
         assert primary['application-recovery.tsv'] == 'restored\n'
@@ -1291,9 +1341,23 @@ def suite(primary_tools_only=False):
             recipe.write_text('key\tvalue\n'+''.join(k+'\t'+v+'\n' for k,v in rows.items()))
         else:
             host, probe = ('webmin-example.local.theama.co', 'session_login.cgi') if scenario == 'webmin-source' or scenario in TRIALS or scenario in NARROW else ('uptime.local.theama.co', 'dashboard')
+            status = '200'
+            if scenario == 'webmin-source' and weekly_addition(owner):
+                assert rows['application_fragment_sha256'] == owner['application_fragment_sha256']
+                status = '403'
+                # Only the isolated nodes need a disposable import for native parsing.
+                verifier = subprocess.check_output(['/usr/bin/caddy', 'hash-password'], input=os.urandom(32).hex().encode()).strip()
+                for role in ('node-a', 'node-b'):
+                    private = root/'nodes'/role/'caddy/private'
+                    private.mkdir(mode=0o750)
+                    account = private/'apprise-weekly.users'
+                    account.write_bytes(b'nautobot-weekly ' + verifier + b'\n')
+                    account.chmod(0o640)
+                    for item in (private, account):
+                        shutil.chown(item, group='caddy')
             if scenario == 'webmin-source' and owner.get('application_installed_validator_sha256'):
                 host, probe = owner['application_fqdn'], owner['application_probe_path']
-            recipe.write_text(recipe.read_text()+f'application_fqdn\t{host}\napplication_probe_path\t{probe}\napplication_http_status\t200\n')
+            recipe.write_text(recipe.read_text()+f'application_fqdn\t{host}\napplication_probe_path\t{probe}\napplication_http_status\t{status}\n')
         if scenario in TRIALS or scenario in NARROW:
             recipe.write_text(recipe.read_text()+'application_trial_seconds\t660\n')
         if scenario in NARROW:

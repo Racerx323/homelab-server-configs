@@ -1221,6 +1221,16 @@ application_withdrawal() {
     grep -Fxq $'application_action\twithdraw' "$payload_root/manifests/certificate-release-inputs.tsv"
 }
 
+application_probe_allowed() {
+    local probe_host=$1 probe_path=$2 probe_status=$3
+    if [[ "$probe_host" = apprise.local.theama.co ]]; then
+        [[ "$probe_path" = notify/apprise && "$probe_status" = 403 &&
+            "$(application_fragment)" = 20-apprise.caddy ]]
+    else
+        [[ "$probe_status" =~ ^[23][0-9][0-9]$ ]]
+    fi
+}
+
 application_routes() {
     local app_address app_family app_host app_code app_endpoint=${1:-node}
     local app_probe_rc app_probe_epoch app_label app_request_id app_frontend
@@ -1228,12 +1238,15 @@ application_routes() {
     local -a app_http_options=(--fail)
     app_status=$(certificate_setting application_http_status)
     app_path=$(certificate_setting application_probe_path)
+    app_host=$(certificate_setting application_fqdn)
     if application_withdrawal; then
         app_http_options=()
         if [[ ${2:-} = restored ]]; then app_status=200; fi
+    else
+        application_probe_allowed "$app_host" "$app_path" "$app_status" || return 1
+        if [[ "$app_status" = 403 ]]; then app_http_options=(); fi
     fi
     app_frontend=$(certificate_setting application_diagnostic_frontend_family 2>/dev/null) || app_frontend=
-    app_host=$(certificate_setting application_fqdn)
     for app_family in 4 6; do
         if [[ "$(certificate_setting application_diagnostic_scope 2>/dev/null)" = primary-ipv4 ]]; then
             [[ "$node_role" = node-a && "$app_endpoint" = node ]] || return 1
@@ -1259,7 +1272,7 @@ application_routes() {
         awk '{print $1}' /proc/uptime >"$evidence_root/$app_label.monotonic-start.tsv"
         app_probe_rc=0
         capture_command "$app_label" "${CADDY_SERVING_HEALTH_CURL_COMMAND:-/usr/bin/curl}" \
-            --noproxy '*' "-$app_family" --silent --show-error "${app_http_options[@]}" \
+            --disable --noproxy '*' "-$app_family" --silent --show-error "${app_http_options[@]}" \
             --connect-timeout 3 --max-time 5 --resolve "$app_host:443:$app_address" \
             --header "X-Homelab-Diagnostic: $app_request_id" \
             --header "Accept-Encoding: identity" --user-agent homelab-proxy-diagnostic \
@@ -1669,7 +1682,8 @@ certificate_payload() {
         fi
         certificate_setting application_fqdn >/dev/null
         certificate_setting application_probe_path >/dev/null
-        application_withdrawal || [[ "$(certificate_setting application_http_status)" =~ ^[23][0-9][0-9]$ ]]
+        application_withdrawal || application_probe_allowed "$(certificate_setting application_fqdn)" \
+            "$(certificate_setting application_probe_path)" "$(certificate_setting application_http_status)" || return 1
         [[ "$(certificate_setting tls_source_revision)" = "$(certificate_setting baseline_revision)" ]]
         [[ "$(certificate_setting tls_source_manifest_sha256)" = "$(certificate_setting baseline_manifest_sha256)" ]]
     fi

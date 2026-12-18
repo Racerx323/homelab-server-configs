@@ -739,7 +739,7 @@ For the single-node Webmin diagnostic, use the [owner procedure](../../Webmin/do
 
 ## Apprise weekly sender
 
-The [weekly route template](../templates/apprise.caddy.in) is future source
+The [weekly route proposal](../proposals/20-apprise.caddy) is future source
 only. Before publication confirm the actual source addresses against its
 two host entries. Verify the edge certificate and private upstream on both
 nodes. Qualify the status contract before enabling active checks. Do not
@@ -824,8 +824,32 @@ and EOF. Reconcile partial sender state before any continuation.
 
 ### Qualify the weekly route
 
+Use the [numbered proposal](../proposals/20-apprise.caddy) as the single
+source. Keep it outside the accepted configuration until commissioning.
+Set the application recipe fields below and bind the fragment digest
+and the installed validator identity from the reviewed sources.
+
+| Field | Value |
+| --- | --- |
+| `application_fragment_source` | `homelab-server-configs/Caddy/proposals/20-apprise.caddy` |
+| `application_fragment_name` | `20-apprise.caddy` |
+| `application_fqdn` | `apprise.local.theama.co` |
+| `application_probe_path` | `notify/apprise` |
+| `application_http_status` | `403` |
+
+Use the [primary-first sequence](#routine-release-sequence). Verify the
+private import on each node and the backend TLS identity and GET
+`/status` response (200) independently. Check the selected fragment and
+successful load. The edge probe sends a credential-free GET on both
+address families to each node and the shared VIP. Require verified TLS,
+a successful transfer and exactly 403. A denial alone cannot establish
+which rule answered, authenticated forwarding or delivery. Never substitute
+a successful GET endpoint or disable certificate verification.
+
+Obtain separate send authority for every live POST test, including
+negative cases. Keep DNS publication and sender cutover separately scoped.
+
 Check that the allowed source with absent or wrong credentials gets 401,
 the wrong source or method gets 403, and only the intended authorized
 POST reaches the backend with credentials stripped. Check both address
 families. Failed authentication must not mark the upstream unhealthy.
-Real POSTs require separate send authority.

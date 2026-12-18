@@ -485,6 +485,7 @@
     "application-onboarding": {
       "description": "Primary-first definition checks; native causal qualification runs separately through run-application-qualification.py.",
       "path_patterns": [
+        "Caddy/proposals/20-apprise.caddy",
         "Caddy/tests/Containerfile.application",
         "Caddy/tests/application-onboarding-regression.*",
         "Caddy/tests/run-application-qualification.py",
