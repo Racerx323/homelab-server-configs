@@ -7,8 +7,8 @@ terminal provenance. Inspect a tag when you need the full record.
 ## December 17 inactive weekly credential
 
 Action: `20261217-weekly-post-reset`
-Status: terminal-pending; result: accepted.
-Tag: `caddy-weekly-credential-terminal-2026-12-17` (planned).
+Status: archived; result: accepted.
+Tag: `caddy-weekly-credential-terminal-2026-12-17`.
 
 Both proxies passed admission before Nautobot created the inactive
 password. Both passed repeat admission and verified the staged
