@@ -1,14 +1,35 @@
 schema_version: 2
-action: none
-status: inactive
+action: 20261219-apprise-weekly-edge-v4
+status: defined-unexecuted
+scope: application-onboarding
+qualification_profile: paired-application
 transaction: Caddy/scripts/apply-serving-health-deployment.sh
-transaction_sha256: d22205806718b768bffc0e5e4a940c175c56ab12148b797c4d29dc41bbe4ce87
+transaction_sha256: 8ad94b854f1cfafbe4b4530953ff05616e95f245b5947ee7f5bce605d40b4b4f
 outer_runner: Caddy/scripts/run-serving-health-deployment-outer.sh
 state_contract: Caddy/manifests/current-live-state.tsv
 state_contract_sha256: 3ca045771fca86746b7197032d74c023a86eb24507ddeca83e6401df7e77835d
 production_contract: Caddy/manifests/serving-health-production.tsv
 production_contract_sha256: 49a415c7bd84d6b88be3f0103287a5f7e6f08be8c0f46f45bdeb65ab1f49198e
-implementation:
-  lifecycle: neutral-reusable
-  copy_per_action: prohibited
-live_execution: no-operation-defined
+certificate_inputs: Caddy/manifests/certificate-release-inputs.tsv
+certificate_inputs_sha256: e5d880a92741a7fc34fb8987823f7fa140f0f1a74882972133575cb85c587c87
+coverage_sha256: f36061fe41dab2b715d769d5e9511a707adace0e68386b506bca0f288e52d2e0
+regression_sha256: c7ce9405cdeaf2c23cf4cd4c9cf6d0e7dc3d0619dd9f0e617ff1c12920f277dd
+fixture_sha256: 465c637bcf70e2e7f501329eacf689f1a07f27247a7e9c419207b5a8166d0ed4
+qualification_launcher_sha256: 9f2c9211ffd8e028c0f4393bee9c4f13bc818f6b2e44e5e94d796009516a5c5d
+authorization_policy_sha256: 37e23dde3a1c0c2d220f04c5254812613d9d548e3f56e28bde7c22c6524d9475
+targets:
+- pi@10.1.0.53
+- pi@10.1.0.54
+sequence:
+- Verify both local imports, HA health and backend status before mutation.
+- Prepare the pinned Apprise fragment on A using the accepted parent and TLS.
+- Check A and retained routes over both families before exposure.
+- Replicate the same child to B and verify matching manifests.
+- Require verified TLS and GET denial on A, B and both VIP families.
+recovery:
+- Verify primary restoration on activation failure before exposure.
+- Hold DNS and reconcile both selections on partial replication.
+- Preserve evidence and never replay an uncertain operation.
+excluded:
+- DNS changes, sender cutover, POSTs, credentials and certificate changes
+- Failover, installed tool changes and unrelated routes

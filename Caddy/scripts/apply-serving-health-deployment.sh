@@ -8,7 +8,7 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment
-readonly certificate_inputs_sha256=38596e6469b6b21ba75786074c9cf6bb48c33fa734e2993e320a1ac652b2eef3
+readonly certificate_inputs_sha256=e5d880a92741a7fc34fb8987823f7fa140f0f1a74882972133575cb85c587c87
 readonly node_a_revision=20260811T180754Z-d7816a72-48c7-461c-a86f-451027f5de04
 readonly serving_revision=20260817T160328Z-472d68b9-2bfb-40f1-8563-0754067182ca
 readonly serving_parent=$node_a_revision
@@ -1179,7 +1179,26 @@ application_validation_no_target() {
     fi
 }
 
+# The restricted finalizer sees an empty import. Require the exact account
+# for the service before preparation, replication and acceptance.
+application_weekly_import() {
+    local weekly_path=/etc/caddy/private/apprise-weekly.users
+    local -a weekly_matches
+    if [[ "$(certificate_setting application_fqdn)" != apprise.local.theama.co ]] || application_withdrawal; then
+        return 0
+    fi
+    weekly_matches=(/etc/caddy/private/apprise-weekly*.users)
+    [[ ${#weekly_matches[@]} = 1 && "${weekly_matches[0]}" = "$weekly_path" ]] || return 1
+    [[ ! -L /etc/caddy/private && ! -L "$weekly_path" && -f "$weekly_path" ]] || return 1
+    [[ "$(stat -c '%U:%G:%a' /etc/caddy/private)" = root:caddy:750 ]] || return 1
+    [[ "$(stat -c '%U:%G:%a:%h:%s' "$weekly_path")" = root:caddy:640:1:77 ]] || return 1
+    "$runuser_command" -u "$sync_user" -- test ! -r "$weekly_path" || return 1
+    "$runuser_command" -u caddy -- test -r /etc/caddy/private || return 1
+    "$runuser_command" -u caddy -- grep -Eq '^nautobot-weekly [$]2b[$]12[$][./A-Za-z0-9]{53}$' "$weekly_path"
+}
+
 application_baseline() {
+    application_weekly_import || return 1
     local app_base
     app_base=$releases_root/$(certificate_setting baseline_revision)
     require_equal application_baseline "$app_base" "$(readlink -f /etc/caddy/current)"
@@ -1305,6 +1324,7 @@ application_routes() {
 }
 
 application_selected() {
+    application_weekly_import || return 1
     local app_selected=$1
     require_equal application_selection "$releases_root/$app_selected" "$(readlink -f /etc/caddy/current)"
     require_equal application_parent "$(certificate_setting baseline_revision)" \

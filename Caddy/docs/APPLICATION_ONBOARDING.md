@@ -837,6 +837,20 @@ and the installed validator identity from the reviewed sources.
 | `application_probe_path` | `notify/apprise` |
 | `application_http_status` | `403` |
 
+Reserve `/etc/caddy/private/apprise-weekly*.users` exclusively for
+`apprise-weekly.users`. Keep backups and rotation files outside that
+pattern. The restricted `caddy-sync` finalizer cannot list the directory.
+Caddy therefore validates the route with an empty account list during
+finalization. A missing-match warning is expected only for that reader.
+Never grant the sync account access to the verifier.
+
+The transaction checks the single expected file, its ownership, mode,
+link count, account format and effective access at baseline and selection.
+The publisher, reconciler and serving process must load the actual account.
+Stop on an extra match, missing account or service-side import warning.
+Repeat the single-file and access checks after rotation or a fresh install.
+A successful structural check alone cannot establish sender authentication.
+
 Use the [primary-first sequence](#routine-release-sequence). Verify the
 private import on each node and the backend TLS identity and GET
 `/status` response (200) independently. Check the selected fragment and

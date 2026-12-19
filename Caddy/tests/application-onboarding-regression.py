@@ -178,7 +178,7 @@ def validation_tools_tests():
     names = re.findall(r'^(application_validation_[a-z_]+)\(\) \{', source, re.M)
     names += ['regular_file', 'path_absent', 'release_identifier', 'require', 'require_equal',
               'certificate_setting', 'certificate_hash', 'certificate_release_integrity',
-              'application_fragment', 'application_baseline', 'application_recovery_clock', 'application_restore', 'application_trial_inventory',
+              'application_fragment', 'application_weekly_import', 'application_withdrawal', 'application_baseline', 'application_recovery_clock', 'application_restore', 'application_trial_inventory',
               'application_trial_wait_idle', 'application_trial_contain', 'application_trial_quiesce',
               'application_trial_restore', 'application_trial_resume', 'capture_command',
               'require_exact_directory_inventory', 'require_empty_or_absent_sync_directory']
@@ -1345,8 +1345,17 @@ def suite(primary_tools_only=False):
             if scenario == 'webmin-source' and weekly_addition(owner):
                 assert rows['application_fragment_sha256'] == owner['application_fragment_sha256']
                 status = '403'
+                installed = Path(os.environ['CADDY_ACCEPTED_FINALIZER_FIXTURE'])
+                assert release.digest(installed) == owner['finalizer_sha256']
+                rows['finalizer_sha256'] = owner['finalizer_sha256']
+                recipe.write_text('key\tvalue\n'+''.join(k+'\t'+v+'\n' for k,v in rows.items()))
+                for role in ('node-a', 'node-b'):
+                    shutil.copyfile(installed, root/'nodes'/role/'libexec/finalize-incoming-release-v2.sh')
                 # Only the isolated nodes need a disposable import for native parsing.
-                verifier = subprocess.check_output(['/usr/bin/caddy', 'hash-password'], input=os.urandom(32).hex().encode()).strip()
+                import crypt
+                salt = crypt.mksalt(crypt.METHOD_BLOWFISH, rounds=4096)
+                verifier = crypt.crypt(os.urandom(32).hex(), salt).encode()
+                assert verifier.startswith(b'$2b$12$')
                 for role in ('node-a', 'node-b'):
                     private = root/'nodes'/role/'caddy/private'
                     private.mkdir(mode=0o750)
@@ -1371,6 +1380,9 @@ def suite(primary_tools_only=False):
             # Exercise actual tool delivery, not preinstalled candidate tools.
             # A distinct old finalizer makes replacement/restoration observable.
             for role in ('node-a', 'node-b'):
+                # Shared certificate setup now preinstalls the helper. These
+                # tool trials explicitly exercise first installation on A.
+                (root/'nodes'/role/'libexec/validate-caddy-isolated.sh').unlink()
                 old = root/'nodes'/role/'libexec/finalize-incoming-release-v2.sh'
                 accepted_finalizer = Path(os.environ['CADDY_ACCEPTED_FINALIZER_FIXTURE'])
                 assert accepted_finalizer.is_file() and not accepted_finalizer.is_symlink()
