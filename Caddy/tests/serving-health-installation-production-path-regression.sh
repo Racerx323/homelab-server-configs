@@ -28,6 +28,13 @@ readonly outer=$repository_root/$outer_relative
 operation_scope=$(sed -n 's/^scope: //p' \
     "$repository_root/Caddy/manifests/serving-health-operation.yaml")
 readonly operation_scope
+if [[ "$operation_scope" = application-onboarding ]]; then
+    # Check the registered application definition here. The paired runner
+    # exercises both entrypoints and supplies the required release evidence.
+    /bin/bash "$repository_root/Caddy/tests/deployable-successor-policy.sh" --check
+    printf '%s_application_profile_required=true\n' "$prefix"
+    exit 0
+fi
 if [[ "$operation_scope" = certificate-release-repair ]]; then
     /bin/bash "$repository_root/Caddy/tests/deployable-successor-policy.sh" --check
     # Certificate qualification has a dedicated Python-enabled Debian profile.
