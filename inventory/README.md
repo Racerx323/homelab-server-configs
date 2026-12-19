@@ -13,7 +13,8 @@ inventory/
 │   ├── groups/
 │   │   └── all.yaml
 │   ├── hosts/
-│   │   └── .gitkeep
+│   │   ├── .gitkeep
+│   │   └── j2-svnjn2gbdev.yaml
 │   └── hosts.yaml
 └── prod/
     ├── groups/
@@ -256,3 +257,72 @@ through its owner. A repeat import verifies the original receipt.
 For each new supported Linux host select child or constrained-child after
 reviewing memory, storage and workload. Record exceptions in the commissioning
 ledger. Only svmf uses parent. Follow the [foundation procedure](../foundation/README.md#netdata).
+
+## Jetson development host
+
+Use [dev membership](dev/hosts.yaml) for the SSH endpoint and
+[board facts](dev/hosts/j2-svnjn2gbdev.yaml) for replacement media.
+On a cloned Nano image, compare the partition map with the physical card.
+Back up GPT before expanding APP. Only grow into contiguous free space after
+APP. Preserve every partition start, identifier and boot partition. Verify
+GPT and the kernel's partition size before growing ext4 with resize2fs.
+
+On Focal, review both deb and deb-src. Keep Ubuntu Ports suites aligned
+with Focal and disable obsolete Bionic partner entries. Verify NVIDIA and
+local package sources separately with a warning-free apt-get update.
+If the Tegra kernel lacks lp, ppdev and parport_pc, comment only those
+requests in /etc/modules-load.d/cups-filters.conf. Recheck after upgrades.
+
+Follow the [Focal notification notes](../Needrestart/msmtp-mailrise.md#jetson-nano-on-focal)
+before enabling the daily job.
+
+### Nano camera and desktop snaps
+
+For a camera-free board running 4.9.253-tegra, verify CONFIG_VIDEO_IMX219=y
+and both imx219_i2c_driver_init and initcall_blacklist in /proc/kallsyms.
+Back up /boot/extlinux/extlinux.conf and retain the original stanza under
+a separate camera-enabled label. Append only
+`initcall_blacklist=imx219_i2c_driver_init` to the default APPEND line.
+After reboot check /proc/cmdline and the kernel journal for probe failures.
+Remove the option before adding an IMX219 camera. Recheck symbols whenever
+the kernel changes.
+
+If CONFIG_SQUASHFS_LZO is absent and signed stable Snap mounts fail with
+an LZO error, install Focal squashfuse and verify liblzo2 linkage.
+On this Nano the native SquashFS read path also caused a boot panic.
+Use /etc/systemd/system/snap-.mount.d/tegra-fuse.conf to cover all Snap
+mounts, including bases and new revisions. Keep signature checks enabled.
+
+```ini
+[Mount]
+Type=fuse.squashfuse
+Options=nodev,nosuid,ro,allow_other,default_permissions
+```
+
+Reload systemd and inspect DropInPaths on every Snap mount. Existing
+mounts retain their current type until remounted. During an attended
+reboot verify SSH returns, no new panic records appear, and all Snap
+mounts use fuse.squashfuse. Verify the desktop user can read the active
+revisions. Check snap changes and refresh status. Revisit this exception
+after a kernel or systemd change. Only retire it with a verified native
+replacement and recovery access. The fallback boot label changes camera
+selection only.
+
+### Automatic updates
+
+Install unattended-upgrades and retain Ubuntu's default security origins.
+Install [90jetson-updates](dev/files/j2-svnjn2gbdev/90jetson-updates) as
+root, mode 0644 under /etc/apt/apt.conf.d/. Verify the origin names against
+apt-cache policy, especially after a release change. Enable apt-daily.timer
+and apt-daily-upgrade.timer and check unattended-upgrade --dry-run --debug.
+Local GPU package archives need new vendor content before newer versions
+are available. Check snap refresh --time separately. Review firmware,
+custom GPU wheels and reboot requirements during attended maintenance.
+
+Use Focal gnome-software and gnome-software-plugin-snap for the desktop
+store on the Nano. Disable the snap-store frontend with snap disable
+snap-store if present. Its launcher stalled on SquashFUSE even with the
+distribution helper. Keep nosuid. Verify org.gnome.Software starts in
+the desktop session and loads both PackageKit and Snap plugins. Review
+this choice before installing other Snap applications that require a
+privileged launcher. Retest before enabling snap-store again.

@@ -1,0 +1,20 @@
+---
+display_name: NVIDIA Jetson Nano 2GB Developer Kit
+functions:
+  - development
+hardware:
+  platform: nvidia_jetson_nano_2gb
+  architecture: arm64
+  memory_mib: 2048
+storage:
+  root:
+    medium: microsd
+    raw_capacity_gb: 64
+    filesystem: ext4
+os:
+  distribution: Ubuntu
+  release: focal
+common_configuration:
+  automatic_security_updates: true
+  needrestart: true
+  watchdog: false

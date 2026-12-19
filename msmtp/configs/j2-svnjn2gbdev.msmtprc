@@ -1,0 +1,12 @@
+defaults
+aliases /etc/aliases
+
+account apprise
+host mailrise.local.theama.co
+port 8025
+from j2-svnjn2gbdev@local.theama.co
+domain j2-svnjn2gbdev
+auth off
+tls off
+
+account default: apprise

@@ -179,3 +179,23 @@ hostname, falling back to its short hostname when necessary.
 
 Explicit account selection leaves the default Mailrise route unchanged. Confirm
 receipt at the external mailbox before relying on this path.
+
+## Jetson Nano on Focal
+
+For j2-svnjn2gbdev use the [host configuration](../msmtp/configs/j2-svnjn2gbdev.msmtprc)
+as /etc/msmtprc (root, mode 0600) and [fleet aliases](../msmtp/configs/msmtp_aliases)
+as /etc/aliases (root, mode 0644). Focal msmtp 1.8.6 rejects set_from_header.
+This profile uses a literal sender. Callers can override the envelope sender
+with -f. Review sender enforcement and return to the common profile when
+the installed parser supports it. Check msmtp --pretend root and
+msmtp --serverinfo as root before scheduling. Neither proves delivery.
+
+Install the [ARM list-only settings](configs/profiles/tegra-focal.conf) in
+/etc/needrestart/conf.d/ as root, mode 0644. Needrestart 3.4 scans *.img
+but misses the bare Image filename. When extlinux selects /boot/Image
+and the link path is unused, run
+`sudo ln -s Image /boot/needrestart-tegra.img`. Verify
+`sudo needrestart -bkl` reports the expected image release and compare it
+with uname -r. Recheck the link on boot layout changes. Remove only that
+verified link if it no longer represents the selected image. Follow the
+[reporter and cron installation](README.md#install) after verification.

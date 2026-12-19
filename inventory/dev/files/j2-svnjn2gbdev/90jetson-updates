@@ -1,0 +1,15 @@
+APT::Periodic::Enable "1";
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+Unattended-Upgrade::Origins-Pattern {
+    "origin=Ubuntu,archive=focal-updates";
+    "origin=Ubuntu,archive=focal-backports";
+    "origin=UbuntuESMApps,archive=focal-apps-updates";
+    "origin=UbuntuESM,archive=focal-infra-updates";
+    "origin=Nvidia,codename=r32.6,archive=stable,site=repo.download.nvidia.com";
+    "origin=NVIDIA,label=NVIDIA CUDA";
+    "origin=NVIDIA,label=NVIDIA VisionWorks";
+    "origin=NVIDIA,label=NVIDIA VisionWorks SFM";
+    "origin=NVIDIA,label=NVIDIA VisionWorks Tracking";
+};
+Unattended-Upgrade::Automatic-Reboot "false";
