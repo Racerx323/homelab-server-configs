@@ -39,3 +39,26 @@ W-010 Resolved AC-005. Store change 31 completed, but client re-exec on nosuid F
 W-010 Reassessment. Global environment override rejected by automatic review. Scoped Store client tests twice blocked the Store FUSE connection during launch. Both connections were recovered, probes exited and no requests remained queued. The stable refresh itself and content links passed. Stop custom client changes. Use Focal GNOME Software with its Snap plugin, disable the conflicting Store frontend and preserve its data for recovery. Check plugin loading and native app discovery.
 
 W-008 and W-010 closed by replacement. See RESULT for the original runtime failure and verified native service. W-009 daily APT and automatic Snap refresh verified. No compatible unattended upgrade path established for custom GPU builds or firmware.
+
+## Standing limits
+
+Preserve the plan’s acceptance and recovery requirements. No operational
+authority carries forward from a dated record.
+
+## Portfolio
+
+```json
+{
+  "schema": 1,
+  "project": "jetson",
+  "owner": "homelab-server-configs",
+  "status": "in-progress",
+  "last_reconciled": "2026-12-19",
+  "next_action": "W-009",
+  "blocked_by": [
+    "W-009 vendor compatibility evidence for GPU wheels and firmware"
+  ],
+  "decisions": [],
+  "reviews": []
+}
+```

@@ -2,11 +2,15 @@
 
 ## Current next action
 
-The seven-day pilot began December 7 at 17:00:58 CST. Two one-time controller timers are armed for December 8. The first samples the
-03:20 CST backup every five seconds from 03:18 to 04:05 CST. The second reads
+December 19 review. Seven-day acceptance remains open. Reconcile the
+missing daily receipts, scheduled trigger and recovery evidence under
+separate scope. Do not replay collection or infer acceptance from a date.
+
+The seven-day pilot began December 7 at 17:00:58 CST. Two one-time controller timers were scheduled for December 8. The first targeted the
+03:20 CST backup every five seconds from 03:18 to 04:05 CST. The second targeted
 cycle receipts at 17:01 CST. Review collection status, timestamp gaps, recovery
 and daily evidence before counting the period. The December 7 device lookup provided the separate inventory measurement.
-The earliest seven-day review is December 14 at 17:00:58 CST, subject to complete
+The earliest seven-day review was December 14 at 17:00:58 CST, subject to complete
 daily evidence, both measured phases and a stable interval.
 [Observation procedure](OPERATIONS.md#production-pilot-observation) · [Baseline and work ledger](../manifests/workload-review.json)
 
@@ -78,6 +82,11 @@ establish ARM64 timing or target capacity. Target headroom and pilot stability r
 
 ## Operational follow-ups
 
+W-031 is open for Nautobot recurring protection, separate from the
+weekly checker. Review its HTTP dependency offline. Return verified secure
+delivery and recovery or an explicit exception to [Notification W-034](https://github.com/Racerx323/homelab-notification/blob/main/changes/2026-12-19-fleet-notification-security/WORK.md).
+See [original scope](https://github.com/Racerx323/personal-codex-skills/blob/main/changes/2026-12-15-engineering-methodology/WORK.md#service-handoffs). No cutover authorized.
+
 - **Credential rotation:** Aaron owns rotation by January 13, 2027 at 21:17:52 UTC;
   the accepted token expires January 27, 2027 at 21:17:52 UTC. Provider state was
   not refreshed in this audit. Use the protected credential procedure.
@@ -102,3 +111,19 @@ only. The [work ledger](../manifests/workload-review.json) records findings and 
 The pre-audit roadmap at commit `7617734` retains detailed historical narratives;
 current instructions do not require private preparation notes or approval files.
 SMART, Webmin, host transport and Caddy remain owner-controlled components.
+
+## December 19 pilot evidence review
+
+The December 7 inventory capture contains 120 samples. The December 8
+backup window contains 564 samples from 03:18 to 04:05 CST, on the
+baseline boot. The largest sample gap in either capture was under 5.01
+seconds. Minimum available memory was at least 5.73 GiB in both, with
+no sampled swap use, OOM kills or throttling. Peak temperature was under
+62 C. These results address observed headroom only.
+
+The December 8 primary receipt spans 03:20 to 03:25:43 CST. Local checks
+passed but the receipt explicitly withheld acceptance. Correlate the
+scheduled invocation and journal, retained trees, repository and snapshot
+identity, alert receipt and recovery. Seven consecutive complete daily
+records were unavailable in the reviewed pilot evidence. The owner must
+resolve gaps before counting the interval. No live inspection occurred.
