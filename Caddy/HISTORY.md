@@ -4,6 +4,19 @@ The current branch contains accepted production state and neutral reusable
 tools. Annotated Git tags preserve consumed operation definitions, hashes, and
 terminal provenance. Inspect a tag when you need the full record.
 
+## December 21 weekly Apprise edge
+
+Action: `20261219-apprise-weekly-edge-v4`
+Status: terminal-pending; result: accepted.
+Tag: `caddy-apprise-weekly-edge-terminal-2026-12-21` (planned).
+
+Both nodes selected the same child of the five-second Pi-hole release.
+Verified TLS GET denial on both nodes and the shared VIP over IPv4 and
+IPv6. Aaron accepted only the three repeated HTTP listener warnings.
+The [terminal record](manifests/serving-health-terminal-result.yaml)
+distinguishes runner and enclosing session status. No replay, DNS change,
+POST, client switch or authenticated delivery test.
+
 ## December 17 inactive weekly credential
 
 Action: `20261217-weekly-post-reset`

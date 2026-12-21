@@ -43,6 +43,15 @@ def main():
                    '--volume', str(fixture)+':/accepted-reconciler.sh:ro',
                    '--volume', str(finalizer)+':/accepted-finalizer.sh:ro', result['image'], '-lc',
                    'python3 /workspace/homelab-server-configs/Caddy/tests/application-onboarding-regression.py'+(' --primary-validation-tools' if sys.argv[1:] else '')]
+        # Replacement exercises a staged publisher alongside the retained installed one.
+        recipe = (REPO/'Caddy/manifests/certificate-release-inputs.tsv').read_text().splitlines()
+        if 'application_action\treplace' in recipe:
+            installed = subprocess.check_output([
+                'git', 'show', '0613b898de88961c270185534c2e087206bd9173:Caddy/scripts/publish-release-v2.sh',
+            ], cwd=REPO)
+            result['accepted_publisher_sha256'] = hashlib.sha256(installed).hexdigest()
+            assert 'publisher_baseline_sha256\t'+result['accepted_publisher_sha256'] in recipe
+            (evidence/'installed-publisher.sh').write_bytes(installed)
         with (evidence/'qualification.log').open('wb') as log:
             completed = subprocess.run(command, stdout=log, stderr=log, timeout=1800)
         result.update(exit=completed.returncode, status='passed' if completed.returncode == 0 else 'failed')

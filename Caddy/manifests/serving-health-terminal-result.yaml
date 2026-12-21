@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "action": "20261219-apprise-weekly-edge-v4",
+  "result": "accepted",
+  "outer_sha256": "b000ff7eb3934f94d0ad42195eacbb48963e792e801ac471a13479cdbc911373",
+  "transaction_sha256": "53cb2e208194c11690c57369cd2e6a7efef735113e9d0a3c73ecae53c0d19457",
+  "operation_sha256": "7807ec0c209a8e3482bca60a4bf8bfca4afd2a904b7147e16ebd8713fbe5bcbb",
+  "runner_exit": 0,
+  "enclosing_session_exit": 1,
+  "phase_statuses_passed": 18,
+  "revision": "20261221T222624Z-5e7b48ef-3418-4536-b8b5-9dae1383fd43",
+  "manifest_sha256": "c126bee67d408d9c94e48ba0aa6564ba2a0368d5add48611b9e63fc1bfae3447",
+  "verified_get_denials": 6,
+  "authenticated_delivery": "not tested",
+  "sender_cutover": false
+}

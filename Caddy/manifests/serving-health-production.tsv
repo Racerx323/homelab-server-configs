@@ -7,7 +7,7 @@ homelab-server-configs	Caddy/scripts/lsyncd-sync-failure-notify.sh	/usr/local/li
 homelab-server-configs	Caddy/configs/tmpfiles.d/caddy-ha.conf	/etc/tmpfiles.d/caddy-ha.conf	0644	0a6fa67671acb390e8faff5a22c44eb673767351e65d72035917470c31f550f3	production-current
 homelab-server-configs	Caddy/systemd/caddy-pihole-web-health.service	/etc/systemd/system/caddy-pihole-web-health.service	0644	d773cf7b88429b819a7919dbdf5e939654616c84be538ca1ebfd3d7e3ed9c3fc	production-current
 homelab-server-configs	Caddy/systemd/caddy-pihole-web-health.timer	/etc/systemd/system/caddy-pihole-web-health.timer	0644	f214b69fecaeb322dbaba61f683f9cf35970596784adcd707e25278f0ace1505	production-current
-homelab-server-configs	Caddy/configs/caddy/conf.d/10-pihole-admin.caddy	/etc/caddy/releases/REVISION/conf.d/10-pihole-admin.caddy	0640	a54a92badef54abbc647cee745c839113cb9a79e4818e23b70539d3247ae23db	production-current
+homelab-server-configs	Caddy/configs/caddy/conf.d/10-pihole-admin.caddy	/etc/caddy/releases/REVISION/conf.d/10-pihole-admin.caddy	0640	870ceff23a98b80458732726b1adc162d1abae96e163fba1faaa05f8ed77cd39	production-current
 homelab-server-configs	Keepalived/scripts/dns-check.sh	/etc/scripts/check-dns.sh	0755	39e13951657bc02e054c6387a4647fea031177f92c0bda86f55e8970f6005f98	production-current
 homelab-server-configs	Keepalived/scripts/keepalived-notify.sh	/usr/local/bin/keepalived-notify.sh	0755	81d3ebb308e9b326282f60a0887376c4eb50af9cd7ac29180c5278b14abfcdc9	production-current
 homelab-dns	Unbound/configs/pihole-local-zone.conf	/etc/unbound/unbound.conf.d/pihole-local-zone.conf	0644	451d8494f03cb00d06652771ce4047f155f7448b8008a050178327daeb2c2ddc	production-current
