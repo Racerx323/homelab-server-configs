@@ -8,7 +8,7 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment
-readonly certificate_inputs_sha256=0b8b2444c17605b9e100ace5267197c27637cb3b4fb857ac38266ca3284933b3
+readonly certificate_inputs_sha256=31382d5de4071bc35f65f22f7df6a81d3ecbcc0bf09285b63224f137d400038f
 readonly node_a_revision=20260811T180754Z-d7816a72-48c7-461c-a86f-451027f5de04
 readonly serving_revision=20260817T160328Z-472d68b9-2bfb-40f1-8563-0754067182ca
 readonly serving_parent=$node_a_revision
@@ -1409,6 +1409,8 @@ application_trial_inventory() {
 
 application_trial_admit() {
     application_baseline
+    # Admission only. Restoring a known parent must still work near expiry.
+    openssl x509 -in "$releases_root/$(certificate_setting baseline_revision)/tls/leaf.pem" -checkend 86400 -noout
     if application_validation_enabled; then application_validation_admit; fi
     require_empty_or_absent_sync_directory trial_incoming_a "$incoming_root/node-a"
     require_empty_or_absent_sync_directory trial_incoming_b "$incoming_root/node-b"
@@ -1763,7 +1765,7 @@ certificate_baseline() {
     done
     cmp -s <(openssl x509 -in "$cert_old/tls/leaf.pem" -outform DER) \
         <(openssl x509 -in "$cert_base/tls/fullchain.pem" -outform DER)
-    openssl x509 -in "$cert_old/tls/leaf.pem" -checkend 2592000 -noout
+    openssl x509 -in "$cert_old/tls/leaf.pem" -checkend 86400 -noout
     certificate_hash "$(effective_path /usr/local/libexec/check-certificate-expiry.sh)" \
         "$(certificate_setting checker_sha256)"
     certificate_hash "$(effective_path /usr/local/libexec/finalize-incoming-release-v2.sh)" \

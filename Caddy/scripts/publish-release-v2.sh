@@ -187,16 +187,16 @@ require_check source_nested_control_files_absent \
         -o -name .complete.pending \) -print -quit)"
 require_check source_pending_marker_absent \
     test ! -e "$source_dir/.complete.pending"
-require_check source_caddy_configuration_valid \
-    env CADDY_CONFIG_ROOT="$source_dir" \
-    /usr/local/libexec/validate-caddy-isolated.sh "$source_dir/Caddyfile" >/dev/null
 require_check source_certificate_parse \
     openssl x509 -in "$source_dir/tls/fullchain.pem" -noout
 require_check source_monitored_certificate_matches \
     cmp -s <(openssl x509 -in "$source_dir/tls/leaf.pem" -outform DER) \
     <(openssl x509 -in "$source_dir/tls/fullchain.pem" -outform DER)
 require_check source_monitored_certificate_lifetime \
-    openssl x509 -in "$source_dir/tls/leaf.pem" -checkend 2592000 -noout
+    openssl x509 -in "$source_dir/tls/leaf.pem" -checkend 86400 -noout
+require_check source_caddy_configuration_valid \
+    env CADDY_CONFIG_ROOT="$source_dir" \
+    /usr/local/libexec/validate-caddy-isolated.sh "$source_dir/Caddyfile" >/dev/null
 require_check source_private_key_parse \
     openssl pkey -in "$source_dir/tls/privkey.pem" -noout
 

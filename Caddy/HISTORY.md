@@ -1,21 +1,31 @@
 # Caddy deployment history
 
-The current branch contains accepted production state and neutral reusable
-tools. Annotated Git tags preserve consumed operation definitions, hashes, and
-terminal provenance. Inspect a tag when you need the full record.
+Each entry records a terminal outcome. Follow the listed tag for published
+archives. Reconciled failures may retain their executed inputs privately.
+
+## December 21 Pi-hole five-second interval
+
+Action: `20261221-pihole-readiness-v2`
+Status: terminal-pending; result: accepted.
+Tag: `caddy-pihole-readiness-v2-terminal-2026-12-21` (planned).
+
+Both peers selected the same child and passed monitor and dual-stack
+login checks. The preferred node retained the VIPs at readback.
+[Release evidence](manifests/serving-health-terminal-result.yaml)
+excludes cold return. Do not replay the consumed operation.
 
 ## December 21 Pi-hole interval replacement
 
 Action: `20261221-pihole-readiness`
-Status: terminal-pending; result: failed-consumed.
-Tag: `caddy-pihole-readiness-terminal-2026-12-21` (planned).
+Status: archived; result: failed-consumed.
+Tag: `caddy-pihole-readiness-terminal-2026-12-21`.
 
 Both nodes admitted the accepted parent. Primary preparation rejected
 the leaf with less than 30 days remaining. No revision was created.
 The outer runner stopped without a target receipt. Independent readback
 confirmed unchanged selections, manifests, queues and VIP ownership.
 Both temporary uploads were removed after reconciliation. See the
-[terminal result](manifests/serving-health-terminal-result.yaml) for the
+[terminal result](https://github.com/Racerx323/homelab-server-configs/blob/caddy-pihole-readiness-terminal-2026-12-21/Caddy/manifests/serving-health-terminal-result.yaml) for the
 failed check and the handoff to Foundation W-016.
 Do not replay this definition.
 
