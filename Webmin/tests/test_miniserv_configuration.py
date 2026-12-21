@@ -13,6 +13,23 @@ spec.loader.exec_module(module)
 
 
 class MiniservConfiguration(unittest.TestCase):
+    def test_lan_https_recovery_and_drift(self):
+        base = b'ssl=1\nlisten=10000\nsession=1\nkeyfile=/preserved\n'
+        for host in ('pihole00', 'pihole0'):
+            policy = json.loads((Path(__file__).parents[1] / 'configs/profiles' /
+                                 f'j1-sv{host}-lan-https.json').read_bytes())
+            self.assertEqual(policy['ssl'], '1')
+            self.assertEqual(policy['listen'], '')
+            candidate = module.render(base, policy)
+            self.assertIn(b'keyfile=/preserved', candidate)
+            self.assertEqual(module.recovery_bytes(candidate, base, policy), base)
+            with self.assertRaises(ValueError):
+                module.recovery_bytes(candidate + b'other=changed\n', base, policy)
+            with self.assertRaises(ValueError):
+                module.render(base + b'ssl=0\n', policy)
+            with self.assertRaises(ValueError):
+                module.check_https(base.replace(b'session=1', b'session=0'), policy)
+
     def test_native_ipv6_prerequisite_stops_before_mutation(self):
         import yaml
         owner = Path(__file__).parents[1]
@@ -56,16 +73,16 @@ class MiniservConfiguration(unittest.TestCase):
             path = Path(directory) / 'play.yaml'
             plays = []
             for profile, addresses, urls in [
-                ('j2-svntp-lan-http', ['10.1.0.50:10000', '[fd36:5aa8:6971:1::50]:10000'],
-                 ['http://10.1.0.50:10000/session_login.cgi', 'http://[fd36:5aa8:6971:1::50]:10000/session_login.cgi']),
+                ('j2-svntp-lan-https', ['10.1.0.50:10000', '[fd36:5aa8:6971:1::50]:10000'],
+                 []),
                 ('ssh-loopback', ['127.0.0.1:10000', '[::1]:10000'],
                  ['http://127.0.0.1:10000/session_login.cgi', 'http://[::1]:10000/session_login.cgi'])]:
                 plays.append({'hosts': 'localhost', 'connection': 'local', 'gather_facts': False,
-                              'vars': {'ansible_hostname': 'j2-svntp', 'fleet_server_root': str(owner.parent),
-                                       'foundation': {'webmin_access_profile': profile},
+                              'vars': {'ansible_hostname': 'example' if profile == 'ssh-loopback' else 'j2-svntp',
+                                       'fleet_server_root': str(owner.parent), 'foundation': {'webmin_access_profile': profile},
                                        'fleet_webmin_listeners': {'stdout_lines': ['LISTEN 0 128 ' + a + ' *:*' for a in addresses]},
                                        'actual_urls': http, 'expected_urls': urls},
-                              'tasks': tasks[1:4] + [{'ansible.builtin.assert': {'that': [listener, 'actual_urls == expected_urls']}}]})
+                              'tasks': tasks[1:4] + [{'ansible.builtin.assert': {'that': [listener, 'actual_urls == expected_urls' if urls else "fleet_webmin_expected.ssl == '1'"]}}]})
             path.write_text(yaml.safe_dump(plays))
             result = subprocess.run(['/bin/bash', str(owner.parent / 'tests/repository/run-with-ansible-local-temp.sh'),
                                      'ansible-playbook', '-i', 'localhost,', str(path)],

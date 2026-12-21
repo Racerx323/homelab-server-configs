@@ -34,6 +34,11 @@ selection for external email; changing its password does not change the default
 account. Existing host defaults must be inspected before migration. Repository
 configuration is desired state, not evidence that any host has been changed.
 
+For [Pi-hole enrollment](PIHOLE.md), compare the installed frontend,
+aliases and protected account before changing the default. Pretend mode
+can execute a selected account’s password lookup. Review the effective
+account first and use disposable credentials for offline checks.
+
 ## Automated setup
 
 The repository includes a Debian 12 helper that performs the password prompt,

@@ -6,6 +6,9 @@ import json
 import os
 from pathlib import Path
 import stat
+import ssl
+import socket
+import subprocess
 import tempfile
 
 
@@ -50,9 +53,56 @@ def verify(path, policy):
             'sha256': hashlib.sha256(raw).hexdigest()}
 
 
-def configure(path, policy):
+def check_https(raw, policy):
+    """MiniServ can silently fall back if TLS or both requested binds fail."""
+    if policy.get('ssl') != '1' or policy.get('redirect_ssl') != '1':
+        raise ValueError('direct HTTPS required')
+    values = {}
+    for line in raw.decode().splitlines():
+        key, _, value = line.partition('=')
+        if key in ('keyfile', 'certfile', 'session', 'ssl'):
+            if key in values:
+                raise ValueError('ambiguous TLS or session settings')
+            values[key] = value
+    if values.get('ssl') != '1' or values.get('session') != '1':
+        raise ValueError('require existing TLS and session authentication')
+    subprocess.run(['perl', '-MSocket6', '-MNet::SSLeay', '-e', '1'], check=True, timeout=10)
+    key = values['keyfile']
+    cert = values.get('certfile') or key
+    if not all(Path(n).is_absolute() for n in (key, cert)):
+        raise ValueError('absolute TLS files required')
+    ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER).load_cert_chain(cert, key, password=b'')
+    subprocess.run(['openssl', 'x509', '-in', cert, '-noout', '-checkend', '0'],
+                   check=True, timeout=10, stdout=subprocess.DEVNULL)
+    for family, address in [(socket.AF_INET, policy['bind']),
+                            (socket.AF_INET6, policy['sockets'].rsplit(':', 1)[0])]:
+        with socket.socket(family) as probe:
+            probe.bind((address, 0))
+
+
+def recovery_bytes(current, backup, policy):
+    """Accept only the reviewed edit or the exact Authentic theme additions."""
+    candidate = render(backup, policy)
+    if current != candidate:
+        handlers = [f'error_handler_{n}={n}.cgi'.encode() for n in (401, 403, 404)]
+        lines = candidate.splitlines()
+        if (any(line.startswith(b'error_handler_40') for line in lines)
+                or sorted(current.splitlines()) != sorted(lines + handlers)):
+            raise ValueError('unrelated Webmin drift, preserve for review')
+    return backup
+
+
+def configure(path, policy, restore=None, *, expected=None):
     info, original = read_configuration(path)
-    updated = render(original, policy)
+    if expected is not None and original != expected:
+        raise ValueError('configuration drift before edit')
+    if restore is None:
+        updated = render(original, policy)
+    else:
+        saved, backup = read_configuration(restore)
+        if (saved.st_uid, saved.st_gid, saved.st_mode) != (info.st_uid, info.st_gid, info.st_mode):
+            raise ValueError('backup metadata mismatch')
+        updated = recovery_bytes(original, backup, policy)
     fd, temporary = tempfile.mkstemp(prefix='.miniserv-', dir=path.parent)
     try:
         with os.fdopen(fd, 'wb') as stream:
@@ -82,10 +132,15 @@ if __name__ == '__main__':
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument('--policy', type=Path)
     selection.add_argument('--policy-json')
-    parser.add_argument('--verify', action='store_true')
+    operation = parser.add_mutually_exclusive_group()
+    operation.add_argument('--verify', action='store_true')
+    operation.add_argument('--check-https', action='store_true')
+    operation.add_argument('--restore-from', type=Path)
     args = parser.parse_args()
     policy = json.loads(args.policy.read_text() if args.policy else args.policy_json)
-    if args.verify:
+    if args.check_https:
+        check_https(read_configuration(args.config)[1], policy)
+    elif args.verify:
         print(json.dumps(verify(args.config, policy)))
     else:
-        configure(args.config, policy)
+        configure(args.config, policy, args.restore_from)

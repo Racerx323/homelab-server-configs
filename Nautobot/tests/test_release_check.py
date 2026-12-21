@@ -1,4 +1,7 @@
 import base64
+import hashlib
+from io import BytesIO
+from zipfile import ZipFile
 import importlib.util
 import os
 from pathlib import Path
@@ -17,6 +20,9 @@ spec.loader.exec_module(checker)
 
 class ReleaseCheck(unittest.TestCase):
     def setUp(self):
+        offline = patch.object(checker, "urlopen", side_effect=AssertionError("unexpected upstream call"))
+        offline.start()
+        self.addCleanup(offline.stop)
         self.config = yaml.safe_load((ROOT / "manifests/desired-state.yaml").read_text())
         self.plugin, = self.config["custom_image"]["python_artifacts"]
         self.images = self.config["images"]
@@ -39,11 +45,138 @@ class ReleaseCheck(unittest.TestCase):
         self.assertEqual(row["component"], "Redis")
         self.assertNotEqual(row["current_id"], row["candidate_id"])
         images.clear()
-        with self.assertRaisesRegex(ValueError, "ARM64"):
-            checker.changes(self.config, self.releases.__getitem__)
+        gap, = checker.changes(self.config, self.releases.__getitem__)
+        self.assertIn("ARM64", gap["component"])
+        with tempfile.TemporaryDirectory() as root:
+            state = Path(root) / "last.json"
+            state.write_text('{"sent":1}')
+            send = Mock()
+            with self.assertRaisesRegex(ValueError, "incomplete"):
+                checker.report([gap], state, send=send)
+            self.assertEqual(state.read_text(), '{"sent":1}')
+            send.assert_not_called()
+
+    def candidates(self, deps="Requires-Dist: nautobot>=3.3", python=">=3.12"):
+        core = "https://api.github.com/repos/nautobot/nautobot/releases/latest"
+        self.releases[core] = dict(tag_name="v3.3.0", draft=False, prerelease=False)
+        self.releases["https://hub.docker.com/v2/repositories/networktocode/nautobot/tags/3.3.0-py3.12"] = {
+            "images": [dict(os="linux", architecture="arm64", digest="sha256:" + "c"*64)]}
+        for version in ("3.3.0", self.images["nautobot_base"]["accepted_version"]):
+            self.releases[f"https://pypi.org/pypi/nautobot/{version}/json"] = {
+                "info": dict(name="nautobot", version=version, requires_python=">=3.11")}
+        index = "https://pypi.org/pypi/nautobot-dns-models"
+        self.blobs = {}
+        for version, requirements in ((self.plugin["version"], "Requires-Dist: nautobot<3.3"), ("2.4.0", deps)):
+            name = "nautobot_dns_models-" + version
+            buf = BytesIO()
+            with ZipFile(buf, "w") as archive:
+                archive.writestr(name + ".dist-info/METADATA",
+                                 f"Name: nautobot-dns-models\nVersion: {version}\n"
+                                 f"Requires-Python: {python}\n{requirements}\n\n")
+            digest = hashlib.sha256(buf.getvalue()).hexdigest()
+            filename = name + "-py3-none-any.whl"
+            url = "https://files.pythonhosted.org/packages/" + filename
+            self.blobs[url] = buf.getvalue()
+            key = index + "/json"
+            if version == self.plugin["version"]:
+                key = f"{index}/{version}/json"
+                self.plugin["sha256"] = digest
+            self.releases[key] = dict(info=dict(version=version), urls=[
+                dict(yanked=False, filename=filename, digests=dict(sha256=digest), url=url)])
+
+    def discover(self, runtime="3.12.15"):
+        def version(repo, digest, variable):
+            return {"PYTHON_VERSION": runtime, "PG_VERSION": "18.1", "REDIS_VERSION": "7.4.12"}[variable]
+        with patch.object(checker, "urlopen", side_effect=lambda url, timeout: BytesIO(self.blobs[url])):
+            return checker.changes(self.config, self.releases.__getitem__, version)
+
+    def test_pair_and_databases_in_one_alert(self):
+        self.candidates()
+        for tag in ("postgres/tags/17", "redis/tags/7.4"):
+            self.releases["https://hub.docker.com/v2/repositories/library/" + tag]["images"][0]["digest"] = "sha256:" + "d"*64
+        rows = self.discover()
+        self.assertEqual([(r["component"], r["status"]) for r in rows], [
+            ("Nautobot", "Declared incompatible"), ("DNS Models", "Declared incompatible"),
+            ("Nautobot + DNS Models", "Declared compatible"), ("PostgreSQL", "Declared incompatible"),
+            ("Redis", "Declared compatible")])
+        body = checker.message(rows)["body"]
+        for r in rows:
+            self.assertIn(r["component"], body)
+            self.assertIn(r["detail"], body)
+        self.assertIn("outside configured line 17", body)
+        self.assertIn("Python 3.12.15", body)
+        self.assertEqual(body.count(checker.GUIDE), 1)
+
+    def test_conflict_missing_and_ambiguous_requirements(self):
+        self.candidates(python=">=99")
+        rows = self.discover()
+        self.assertIn("needs Python >=99", checker.message(rows)["body"])
+        self.assertEqual(rows[-1]["status"], "Declared incompatible")
+        for deps, python in (("", ">=3"), ("Requires-Dist: nautobot>=3", ""),
+                             ("Requires-Dist: ???", ">=3"), ("Requires-Dist: nautobot; extra=='test'", ">=3"),
+                             ("Requires-Dist: nautobot>=3\nRequires-Dist: other", ">=3")):
+            with self.subTest(deps=deps, python=python):
+                self.candidates(deps, python)
+                self.assertEqual(self.discover()[-1]["status"], "Manual review needed")
+
+    def test_partial_failure_preserves_candidates_and_changes_reminder(self):
+        self.candidates()
+        rows = self.discover()
+        self.blobs.clear()
+        broken = self.discover()
+        self.assertTrue(any(r.get("incomplete") for r in broken))
+        self.assertIn("2.4.0", checker.message(broken)["body"])
+        self.assertEqual(broken[-1]["status"], "Manual review needed")
+        with tempfile.TemporaryDirectory() as root:
+            send = Mock()
+            state = Path(root) / "last.json"
+            for result in (broken, broken, rows, rows):
+                checker.report(result, state, send=send, now=1)
+            self.assertEqual(send.call_count, 2)
+
+    def test_bad_hash_and_unknown_core_keep_independent_results(self):
+        self.candidates("Requires-Dist: nautobot>=3")
+        self.blobs[max(self.blobs)] = b"wrong"
+        rows = self.discover()
+        self.assertEqual(rows[-1]["status"], "Manual review needed")
+        self.candidates("Requires-Dist: nautobot>=3")
+        del self.releases["https://pypi.org/pypi/nautobot/3.3.0/json"]
+        rows = self.discover()
+        self.assertEqual(next(r for r in rows if r["component"] == "DNS Models")["status"], "Declared compatible")
+        self.assertEqual(rows[-1]["status"], "Manual review needed")
+
+    def test_independent_rebuild_and_plugin_only(self):
+        self.candidates("Requires-Dist: nautobot>=3")
+        del self.releases["https://api.github.com/repos/nautobot/nautobot/releases/latest"]
+        rows = self.discover()
+        self.assertIn("lookup incomplete", checker.message(rows)["body"])
+        self.assertEqual(rows[-1]["status"], "Declared compatible")
+        self.candidates()
+        installed = self.images["nautobot_base"]["accepted_version"]
+        self.releases["https://api.github.com/repos/nautobot/nautobot/releases/latest"]["tag_name"] = installed
+        tag = self.images["nautobot_base"]["source_tag"]
+        self.releases[f"https://hub.docker.com/v2/repositories/networktocode/nautobot/tags/{tag}"]["images"][0]["digest"] = "sha256:" + "b"*64
+        index = "https://pypi.org/pypi/nautobot-dns-models"
+        self.releases[index + "/json"] = self.releases[f"{index}/{self.plugin['version']}/json"]
+        row, = self.discover()
+        self.assertIn("Rebuild:", checker.message([row])["body"])
+        self.assertEqual(row["status"], "Declared compatible")
+        self.assertEqual(self.discover("3.13.1")[0]["status"], "Declared incompatible")
+
+    def test_missing_platform_and_version_keep_known_updates(self):
+        self.candidates()
+        del self.releases["https://hub.docker.com/v2/repositories/networktocode/nautobot/tags/3.3.0-py3.12"]
+        self.releases["https://hub.docker.com/v2/repositories/library/redis/tags/7.4"]["images"][0]["digest"] = "sha256:" + "a"*64
+        with patch.object(checker, "urlopen", side_effect=lambda url, timeout: BytesIO(self.blobs[url])):
+            rows = checker.changes(self.config, self.releases.__getitem__, Mock(side_effect=TimeoutError))
+        body = checker.message(rows)["body"]
+        self.assertIn("3.3.0 (unknown)", body)
+        self.assertIn("verify ARM64 digest", body)
+        self.assertIn("verify release line 7.4", body)
+        self.assertIn("Redis image version", body)
 
     def test_failed_delivery_reminder_and_current_reset(self):
-        row = dict(component="Redis", installed="7.4.11", candidate="7.4.12", detail="Track 7.4",
+        row = dict(component="Redis", status="Declared compatible", installed="7.4.11", candidate="7.4.12", detail="Track 7.4",
                    current_id="old", candidate_id="new", notes="https://github.com/redis/redis/releases")
         sends = Mock(side_effect=checker.BeforePostError("offline"))
         sleep = Mock()
@@ -111,7 +244,7 @@ class ReleaseCheck(unittest.TestCase):
 
     @patch.object(checker, "sender_authorization", return_value="Basic test")
     def test_retry_boundary(self, auth):
-        row = dict(component="Redis", installed="1", candidate="2", detail="update",
+        row = dict(component="Redis", status="Declared compatible", installed="1", candidate="2", detail="update",
                    current_id="one", candidate_id="two", notes="https://example.org/")
         with tempfile.TemporaryDirectory() as root, patch.object(checker, "APPRISE_HOST", "apprise.local.theama.co"):
             state = Path(root) / "last.json"

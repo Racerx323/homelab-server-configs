@@ -18,7 +18,9 @@ class BrowserAcceptance(unittest.TestCase):
         # Native service/HTTP checks belong to accept.yaml; this test exercises
         # the actual finish gates and receipt writer with controlled results.
         service = ['MainPID=10', 'ActiveEnterTimestampMonotonic=100', 'NRestarts=0']
-        for case in ['success', 'login_only', 'restarted', 'measurement_failed', 'transport_failed']:
+        profiles = {'pihole00': 'j1-svpihole00', 'pihole0': 'j1-svpihole0', 'ntp1': 'j2-svntp1',
+                    'svmf': 'j1-svmf', 'j2-svpi4mf': 'j2-svpi4mf', 'ntp': 'j2-svntp'}
+        for case in [*profiles, 'login_only', 'restarted', 'measurement_failed', 'transport_failed']:
             with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 baseline = root / 'baseline.json'
@@ -38,24 +40,32 @@ class BrowserAcceptance(unittest.TestCase):
                     'MainPID=11', 'ActiveEnterTimestampMonotonic=200', 'NRestarts=0']
                 variables = {'ansible_hostname': 'j2-svntp', 'webmin_browser_baseline_file': str(baseline),
                              'operation_evidence_directory': str(root), 'fleet_server_root': str(OWNER.parent),
-                             'foundation': {'webmin_access_profile': 'j2-svntp-lan-http'},
-                             'webmin_browser_confirmation': {'hostname_dashboard_loaded': True, 'url': 'http://ntp.local.theama.co:10000/',
+                             'foundation': {'webmin_access_profile': 'j2-svntp-lan-https'},
+                             'webmin_browser_confirmation': {'hostname_dashboard_loaded': True, 'url': 'https://ntp.local.theama.co:10000/',
                                                              'normal_refresh_without_rejection': case != 'login_only'},
                              'fleet_webmin_boot': {'stdout': 'boot-a'},
                              'fleet_webmin_unit': {'stdout_lines': observed},
                              'fleet_webmin_cgroup': {'stdout': '{}'}}
+                if case in profiles:
+                    host = profiles[case]
+                    variables['ansible_hostname'] = host
+                    variables['foundation']['webmin_access_profile'] = host + '-lan-https'
+                    variables['webmin_browser_confirmation']['url'] = 'https://' + case + '.local.theama.co:10000/'
+                    record = json.loads(baseline.read_bytes())
+                    record['host'] = host
+                    baseline.write_text(json.dumps(record))
                 play = root / 'play.yaml'
                 play.write_text(yaml.safe_dump([{'hosts': 'localhost', 'connection': 'local',
                                                 'gather_facts': False, 'vars': variables, 'tasks': tasks}]))
                 result = subprocess.run(['/bin/bash', str(OWNER.parent / 'tests/repository/run-with-ansible-local-temp.sh'),
                                          'ansible-playbook', '-i', 'localhost,', str(play)],
                                         capture_output=True, text=True, timeout=60)
-                self.assertEqual(result.returncode == 0, case == 'success', result.stdout + result.stderr)
+                self.assertEqual(result.returncode == 0, case in profiles, result.stdout + result.stderr)
                 receipt = root / 'webmin-browser-acceptance.json'
                 if case == 'login_only':
                     self.assertFalse(receipt.exists())
                 else:
-                    self.assertEqual(json.loads(receipt.read_text())['accepted'], case == 'success')
+                    self.assertEqual(json.loads(receipt.read_text())['accepted'], case in profiles)
 
 
 if __name__ == '__main__':

@@ -2,6 +2,7 @@
 
 Webmin foundation acceptance requires [dual-stack management support](../Webmin/docs/WEBMIN_ARCHITECTURE.md#dual-stack-foundation-requirement),
 including explicit IPv6 package prerequisites and native IPv4/IPv6 access checks.
+Apply the [fleet startup safeguards](../Webmin/docs/WEBMIN_ARCHITECTURE.md#fleet-startup-safeguards) to every Webmin installation.
 Use the approved profile: direct LAN access does not require localhost listeners.
 See [the NTP commissioning procedure](docs/NTP-COMMISSIONING.md#webmin-ipv6-package-prerequisite)
 for package resolution and the pre-start import check.
@@ -45,9 +46,9 @@ The X872 host has a [bridge-specific package and monitoring profile](../smartmon
   explicitly checks kernels even when the vendor kernelhints setting is zero.
 - [Webmin](../Webmin/README.md) owns its pinned installation asset, configuration
   helper and selected access profile. `ssh-loopback` binds localhost; the
-  approved `j2-svntp-lan-http` profile binds only its fixed IPv4/IPv6 LAN
+  [guarded HTTPS](../Webmin/docs/OPERATIONS.md#fleet-certificate-replacement) `j2-svntp-lan-https` profile binds only its fixed IPv4/IPv6 LAN
   addresses. Require canonical-hostname full-dashboard acceptance and independent
-  fixed-family DNS/HTTP transport checks.
+  fixed-family DNS/HTTPS transport checks.
 - [Fleet msmtp](../msmtp/docs/FLEET_AUDIT_STANDARDIZATION_PROMPT.md)
   owns mail accounts/aliases. Its desired default is Mailrise (`apprise` account);
   Mailgun is explicitly selected and secret references remain external.
@@ -280,3 +281,33 @@ The phase neither installs nor starts a service. Complete the
 [Netdata procedure](../../homelab-monitoring-observability/netdata/docs/OPERATIONS.md)
 before declaring a selected host commissioned. Recheck the package, updater
 and start controls on changes to upstream packaging.
+
+## Bookworm scan accounting
+
+For the Pi-hole profile, add `--cgroup-peaks` to the existing guard
+command for diagnostics and scheduled producer runs. Other profiles
+retain their systemd property checks. The flag cannot be combined with
+a trial or headroom-only check. A manager that removes the transient
+cgroup at exit cannot supply the required counters afterward.
+
+The [observer](scripts/observe-needrestart.py) checks its effective cap
+before launching. A Python parent inside the original scan unit checks
+the unit path, memory and swap limits, CPU quota, kernel peaks and memory
+events before invoking the fixed command. It records peaks and events
+again when the command returns, before leaving the group. This includes
+the parent process overhead through command completion and excludes
+subsequent receipt teardown. The outer observation requires the same
+systemd invocation while running and at exit. Missing counters, mismatched
+receipts, swap, limit or OOM events, failed commands and cleanup errors
+reject the run. Keep all guard reserves, deadlines and locking unchanged.
+
+Require cgroup v2 memory accounting, readable memory.peak and
+memory.swap.peak and verified enforcement in the transient groups.
+Check the actual kernel after [boot correction](docs/MEMORY-CONTROLLER.md).
+For an authorized diagnostic use a new root-owned empty 0700 directory
+and the installed observer with `--guard --cgroup-peaks DIRECTORY`.
+Check guard.json, observation.json, scan-peaks.json and kernel reporting.
+Do not add the producer flag or enable cron to test the diagnostic.
+If validation fails preserve private receipts and leave the prior
+schedule intact. A missing counter requires investigation, never a
+sampled substitute or automatic switch to weaker controls.

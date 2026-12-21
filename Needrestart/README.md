@@ -217,3 +217,21 @@ must not advance the record. A genuine quiet successful reporter run does.
 Do not synthesize/backdate production evidence or treat sendmail acceptance as
 proof of downstream receipt. NTP retention has its own independent producer;
 reporter success cannot stand in for its scheduled cleanup completion.
+
+## Raspberry Pi 5 with a 2712 kernel
+
+Use the [2712 list-only profile](configs/profiles/rpi-2712-list-only.conf)
+only after verifying the running and next boot kernel family. Install as
+`/etc/needrestart/conf.d/zzz-fleet-rpi-2712.conf`, root-owned mode 0644.
+Keep the vendor file and compatible kernel filter. Review conflicting or
+later overrides first. For a fresh installation apply the same selection
+after checking vendor configuration. Do not import the v8 setup task.
+The profile sets list-only restart handling, disables ARM microcode checks
+and leaves kernel hints alone. Check batch output against the actual
+running release and installed 2712 images. Reassess on kernel family change.
+
+For the Pi-hole pair use the [mail profile](../msmtp/docs/PIHOLE.md)
+and [Bookworm accounting](../foundation/README.md#bookworm-scan-accounting).
+Verify the diagnostic before activating the single guarded schedule.
+On recovery restore prior policy bytes or absence along with the matched
+schedule and reporter. Never remove a pre-existing kernel configuration.

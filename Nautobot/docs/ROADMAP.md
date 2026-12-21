@@ -2,9 +2,10 @@
 
 ## Current next action
 
-December 19 review. Seven-day acceptance remains open. Reconcile the
-missing daily receipts, scheduled trigger and recovery evidence under
-separate scope. Do not replay collection or infer acceptance from a date.
+December 19 review. [Host receipts](#december-19-host-receipts) cover
+the seven dates. Acceptance remains open. Seek archived timer, recovery
+and continuity evidence before deciding whether a new interval is needed.
+Do not replay collection.
 
 The seven-day pilot began December 7 at 17:00:58 CST. Two one-time controller timers were scheduled for December 8. The first targeted the
 03:20 CST backup every five seconds from 03:18 to 04:05 CST. The second targeted
@@ -32,7 +33,7 @@ later accepted sections supersede them only within their stated scope.
 | --- | --- | --- |
 | Host baseline and dual-stack identity | Accepted, with recorded storage and external-IPv6 evidence limitations. | Revalidate scoped readiness at the next authorized admission; old boot IDs are historical. |
 | Application runtime | Private application startup accepted September 23. Pinned Nautobot 3.2.3 / DNS Models 2.3.0 and service artifacts are recorded. | No version upgrade is implied. Public-route/browser acceptance belongs to Caddy onboarding. |
-| Application release notifications | Weekly checker enabled on j2-svpi4mf. The first discovery completed and Apprise accepted the combined alert. | Aaron confirmed receipt on email, Discord and Pushover and opened the release notes and upgrade guide. Keep the installed retry behavior distinct from the revised source until replacement. Before replacing the checker, obtain the notification owner’s HTTPS route and [qualify delivery](OPERATIONS.md#weekly-checker-transport). The earlier receipt covers HTTP only. Also implement and locally qualify the compatibility summary for the weekly alert. The current alert reports available updates; release selection and approval remain with the operator. |
+| Application release notifications | Weekly checker enabled on j2-svpi4mf. The first discovery completed and Apprise accepted the combined alert. | Aaron confirmed receipt on email, Discord and Pushover and opened the release notes and upgrade guide. Keep the installed retry behavior distinct from the revised source until replacement. Before replacing the checker, obtain the notification owner’s HTTPS route and [qualify delivery](OPERATIONS.md#weekly-checker-transport). The earlier receipt covers HTTP only. The compatibility summary passed offline checks. The installed alert still reports availability only. Aaron selects and approves releases. |
 | Historical synthetic workload | September 25 default profile accepted with controller-evidence limitations. | Does not cover the agreed mixed DNS/IP profile or establish general host capacity. |
 | Logout and reboot persistence | Bounded September 25 stages accepted and archived. | Do not repeat them merely because another workload trial failed. Preserve recorded limitations. |
 | Application restore | September 26 historical snapshot restored with logical equality and directory-only media. | Populated media and restored uWSGI/browser serving remain outside that acceptance. |
@@ -79,6 +80,84 @@ refusal, repeat import without writes, deterministic exports and Celery audits a
 concurrency two. Existing default/expanded datasets remain historical comparison
 inputs. Local workstation timings and synthetic backup/restore results do not
 establish ARM64 timing or target capacity. Target headroom and pilot stability remain open.
+
+## W-042 application update assessment
+
+December 20, 2026. The [checker](../ansible/scripts/check-releases.py)
+passed offline qualification for discovery and combined alerts. The
+installed timer and sender remain unchanged. The [weekly sender handoff](https://github.com/Racerx323/homelab-notification/blob/main/changes/2026-12-19-fleet-notification-security/WORK.md#tasks-and-findings)
+tracks W-015 separately. No release was selected. The
+[operation record](../manifests/operation.yaml) remains clean.
+
+**Next independent action.** Map the existing image qualification and
+isolated restore entrypoints to one selected upgrade combination.
+Define the missing dependency, migration and recovery checks before
+preparing an operational candidate. Keep the service pilot and W-015
+cutover gates in place.
+
+### Component coverage and gaps
+
+The [desired baseline](../manifests/desired-state.yaml) supplies versions,
+release lines and digests. Scheduled discovery checks running identities
+for all five containers against that baseline and the qualified application
+image. The three application roles share one custom build. Refresh the
+checker copies after acceptance or a later check can flag baseline drift.
+Host packages stay under fleet APT maintenance.
+
+| Candidate | Current coverage | Required before qualification |
+| --- | --- | --- |
+| Nautobot alone | Candidate ARM64 image Python, version-specific core requirement and pinned DNS Models wheel. | Verify build dependencies, plugin behavior and migration notes. |
+| DNS Models alone | Hash and metadata of the candidate wheel against installed Nautobot and Python. | Pin additional dependencies and rebuild the shared application image. |
+| Core and plugin together | Candidate wheel against the candidate core and image Python, independent of either single change. | Qualify the selected pair as one image. |
+| PostgreSQL | ARM64 digest and image version on line 17. | Verify database support, extensions, storage, migrations and restore. |
+| Redis | ARM64 digest and image version on line 7.4. | Verify client, queue, authentication and persistence across restart. |
+
+### Acceptance gaps
+
+1. **Discovery and notification.** The December 19 review found hidden
+   Python conflicts, missing requirements treated as matches and a
+   dependency error that stopped discovery. The [offline tests](../tests/test_release_check.py)
+   now use hashed in-memory wheels and independent registry responses
+   to exercise those cases without upstream calls. They cover a pair
+   that passes while each single choice fails, database line changes,
+   rebuilds, incomplete discovery and changed reminder decisions. The
+   existing tests also cover sender retries and failed delivery. The
+   separate staging handoff skipped because another Caddy operation
+   is registered. Real upstream metadata, channel rendering and receipt
+   remain unverified for this revision.
+2. **Release qualification.** Reuse [image qualification](../ansible/playbooks/qualify-image.yaml)
+   and [isolated restore](OPERATIONS.md#on-demand-isolated-restore).
+   No reviewed end-to-end upgrade of a selected combination was found.
+   Bind pinned ARM64 images, wheel and dependency hashes, configuration
+   and prior accepted identities. Rehearse against a disposable restored
+   copy, including migration failure, populated media, restored serving,
+   login, DNS Models data, Job execution and recovery. Prior snapshot
+   restoration cannot establish reversibility of a new schema.
+3. **Approval.** The [operator procedure](OPERATIONS.md#application-upgrades)
+   defines selection, review and recovery. A release alert permits no
+   mutation. Present one exact reviewed stage, target, changes, outage,
+   checkpoint, stop conditions and conditional recovery per proposal.
+   Recheck the approved bundle and baseline before execution. Return for
+   a new decision if the candidate, migration or recovery scope changes.
+4. **Deployment.** The [checker installer](../ansible/playbooks/install-release-check.yaml)
+   refuses existing installations and retained delivery state. W-015
+   needs a replacement path preserving timer and reminder history.
+   Separately, use the existing Ansible and rootless Quadlet lifecycle
+   for an application upgrade. Bind writer quiescence, backup schedule
+   coordination, database and cache readiness, selected image changes,
+   explicit post_upgrade and ordered restart to the reviewed stage.
+   Keep migration out of routine startup. Verify all five roles, access,
+   Jobs, data integrity and readiness for the next backup before acceptance.
+5. **Recovery and closeout.** Record the exact restorable snapshot and
+   matching logical reference, previous images, configuration and media.
+   Establish the last safe image-only rollback point. Once schema or data
+   compatibility is lost, keep writers stopped and use the rehearsed,
+   authorized data restoration path. Reconcile queued work and writes
+   since the checkpoint before reopening. Repeat service and backup
+   checks after recovery. Hold for manual intervention on uncertain
+   state. Preserve the original failure. On success reconcile desired,
+   qualified and accepted identities, installed checker inputs and
+   terminal evidence before declaring the update complete.
 
 ## Operational follow-ups
 
@@ -127,3 +206,46 @@ scheduled invocation and journal, retained trees, repository and snapshot
 identity, alert receipt and recovery. Seven consecutive complete daily
 records were unavailable in the reviewed pilot evidence. The owner must
 resolve gaps before counting the interval. No live inspection occurred.
+
+## December 19 host receipts
+
+Nautobot recovered December 8–14 producer records from the seven
+staging trees. Each showed matching capture and upload identities and
+six content hashes, successful pause, resume, health, upload and
+integrity checks, one new snapshot, completed disposal and logical
+equality. The seven snapshot IDs were distinct. December 8 matched
+the original controller receipt. December 16 and 17 also passed
+these checks for the Netdata review.
+
+The host journal starts December 16 at 20:05 CST. The observed boot
+differs from the pilot baseline. These records cannot establish the
+original timer triggers, continuous operation or recovery. Seek archived
+manager journals and compare older trees and latches. Verify repository
+and snapshot identity under the approved credential boundary and
+reconcile any state-change alerts with recipient evidence. Keep the
+seven-day gate open.
+
+Private evidence `overdue-20261219.yLvCgh5Y` contains the bounded producer and
+journal checks. Nautobot retains them through pilot disposition.
+
+## Check-in handoff
+
+Rotation planning allows a week of lead time. The minute cutoff below rounds the deadline down. If missed, check remaining validity and escalate to Aaron. No credential change is authorized. The [scheduled check-in](https://github.com/Racerx323/homelab-notification/blob/main/changes/2026-12-19-fleet-notification-security/RESULT.md#standing-reminders) prompts Aaron to resume. Confirm delivery at review.
+
+## Portfolio reviews
+
+```json
+[
+  {
+    "task": "Rotation",
+    "due": "2027-01-06",
+    "kind": "review",
+    "resume": "2027-01-06T09:00-06:00",
+    "reminder": "verified",
+    "owner": "Aaron",
+    "step": "Arrange credential rotation before the deadline",
+    "evidence": "Protected credential procedure and provider expiry",
+    "deadline": "2027-01-13T15:17-06:00"
+  }
+]
+```

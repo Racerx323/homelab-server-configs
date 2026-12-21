@@ -1,0 +1,46 @@
+---
+# Import only inside a reviewed stopped-service operation with a protected backup.
+- name: Admit only the enrolled host and explicit HTTPS profile
+  ansible.builtin.assert:
+    that:
+      - ansible_hostname in ['j1-svpihole00', 'j1-svpihole0', 'j1-svmf', 'j2-svpi4mf', 'j2-svntp', 'j2-svntp1']
+      - foundation.webmin_access_profile == ansible_hostname + '-lan-https'
+- name: Require stopped Webmin before staging the startup checks
+  ansible.builtin.command:
+    argv: [systemctl, show, webmin.service, -p, ActiveState, --value]
+  register: webmin_tls_state
+  changed_when: false
+  failed_when: webmin_tls_state.rc != 0 or webmin_tls_state.stdout != 'inactive'
+- name: Ensure the owner paths exist without changing existing permissions
+  ansible.builtin.file:
+    path: '{{ item }}'
+    state: directory
+    owner: root
+    group: root
+  loop:
+    - /usr/local/libexec/fleet
+    - /etc/systemd/system/webmin.service.d
+- name: Stage the owner tools and additive unit guard
+  ansible.builtin.copy:
+    src: '{{ fleet_server_root }}/Webmin/{{ item.source }}'
+    dest: '{{ item.destination }}'
+    owner: root
+    group: root
+    mode: '0644'
+  loop:
+    - {source: scripts/configure-miniserv.py, destination: /usr/local/libexec/fleet/configure-miniserv.py}
+    - {source: scripts/webmin_tls.py, destination: /usr/local/libexec/fleet/webmin_tls.py}
+    - source: systemd/webmin.service.d/40-fleet-https.conf
+      destination: /etc/systemd/system/webmin.service.d/40-fleet-https.conf
+- name: Bind the target to its reviewed owner profile
+  ansible.builtin.copy:
+    content: >-
+      {{ {'host': ansible_hostname, 'policy': lookup('file', fleet_server_root +
+      '/Webmin/configs/profiles/' + foundation.webmin_access_profile + '.json') | from_json} | to_json }}
+    dest: /etc/webmin/fleet-https.json
+    owner: root
+    group: root
+    mode: '0600'
+- name: Load the additive guard without starting the service
+  ansible.builtin.systemd_service:
+    daemon_reload: true

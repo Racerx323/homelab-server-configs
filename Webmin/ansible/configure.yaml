@@ -1,8 +1,11 @@
 - name: Require an owner-defined Webmin access profile
   ansible.builtin.assert:
     that:
-      - foundation.webmin_access_profile | default('ssh-loopback') == 'ssh-loopback' or
-        (ansible_hostname is match('^[a-z0-9][a-z0-9-]*$') and foundation.webmin_access_profile == ansible_hostname + '-lan-http')
+      - >-
+        (foundation.webmin_access_profile | default('ssh-loopback') == ansible_hostname + '-lan-https')
+        if ansible_hostname | default('') in ['j1-svpihole00', 'j1-svpihole0', 'j2-svntp', 'j2-svntp1', 'j1-svmf', 'j2-svpi4mf'] else
+        (foundation.webmin_access_profile | default('ssh-loopback') == 'ssh-loopback' or
+        (ansible_hostname is match('^[a-z0-9][a-z0-9-]*$') and foundation.webmin_access_profile == ansible_hostname + '-lan-http'))
 - name: Observe the native miniserv IPv6 module prerequisite before configuration
   ansible.builtin.command:
     argv:
@@ -37,7 +40,28 @@
     owner: root
     group: root
     mode: '0600'
-- name: Configure Webmin before permitting the first start
+- name: Require staged fleet HTTPS credentials and guard before first start
+  ansible.builtin.command:
+    argv: [/usr/bin/python3, -IB, /usr/local/libexec/fleet/webmin_tls.py, inspect]
+  register: webmin_https_admission
+  changed_when: false
+  when: (foundation.webmin_access_profile | default('')).endswith('-lan-https')
+- name: Require the reviewed policy and active generation before granting a permit
+  when: (foundation.webmin_access_profile | default('')).endswith('-lan-https')
+  block:
+    - name: Compare staged policy with the owner profile
+      ansible.builtin.assert:
+        that:
+          - >-
+            (webmin_https_admission.stdout | from_json).policy ==
+            lookup('file', fleet_server_root + '/Webmin/configs/profiles/' +
+            foundation.webmin_access_profile + '.json') | from_json
+    - name: Check the installed generation
+      ansible.builtin.command:
+        argv: [/usr/bin/python3, -IB, /usr/local/libexec/fleet/webmin_tls.py, check]
+      changed_when: false
+- name: Configure bootstrap profiles before permitting the first start
+  when: not (foundation.webmin_access_profile | default('')).endswith('-lan-https')
   ansible.builtin.command:
     argv:
       - /usr/bin/python3

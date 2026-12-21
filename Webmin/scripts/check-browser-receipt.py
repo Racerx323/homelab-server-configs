@@ -9,12 +9,17 @@ from pathlib import Path
 def verify(directory, continuity, hostname):
     baseline = (directory / 'webmin-startup.json').read_bytes()
     result = json.loads((directory / 'webmin-browser-acceptance.json').read_bytes())
+    scheme = 'https' if hostname in ['j1-svpihole00', 'j1-svpihole0', 'j2-svntp', 'j2-svntp1', 'j1-svmf', 'j2-svpi4mf'] else 'http'
+    if scheme == 'https' and (result['transport'].get('scheme') != scheme
+                              or result['transport'].get('hostname') != (hostname if hostname == 'j2-svpi4mf' else hostname[5:]) + '.local.theama.co'
+                              or result['transport'].get('port') != 10000):
+        raise ValueError('wrong direct HTTPS identity')
     if not (result['accepted'] is True and result['host'] == hostname
             and result['baseline_sha256'] == hashlib.sha256(baseline).hexdigest()
             and result['boot_id'] == json.loads(continuity.read_bytes())['operation_admitted_boot_id']
             and result['operator_confirmation']['url'] == result['canonical_url']
             and result['transport']['accepted'] is True
-            and result['canonical_url'] == 'http://' + result['transport']['hostname'] + ':' + str(result['transport']['port']) + '/'
+            and result['canonical_url'] == scheme + '://' + result['transport']['hostname'] + ':' + str(result['transport']['port']) + '/'
             and [row['family'] for row in result['transport']['checks']] == [4, 6]
             and all(row['accepted'] is True for row in result['transport']['checks'])
             and all(result['operator_confirmation'][key] is True for key in

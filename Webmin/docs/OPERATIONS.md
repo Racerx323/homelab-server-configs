@@ -2,7 +2,7 @@
 
 ## Normal fleet access: browser HTTPS
 
-The required fleet access method is a standard browser URL through Caddy on
+For hosts enrolled behind Caddy, the required access method is a standard browser URL through Caddy on
 port 443. Operators must not need an SSH session, tunnel, custom browser proxy
 or manually selected port for normal administration. Webmin retains application
 login; Caddy owns frontend TLS and client-network restrictions.
@@ -13,6 +13,130 @@ Do not append `:10000` to an application's Caddy hostname. A name resolving to a
 Proxy VIP addresses that proxy node at port 10000, not the intended backend host.
 A reachable login page there does not identify the intended Webmin instance.
 Do not diagnose the target's password from rejection at that different endpoint.
+
+## Direct Pi-hole administration
+
+Use [pihole00](https://pihole00.local.theama.co:10000/) for standby
+and [pihole0](https://pihole0.local.theama.co:10000/) for preferred.
+Connect directly using each node name and Webmin’s installed wildcard
+certificate. Preserve authentication, certificate validation, SSH recovery
+and package checks. Keep renewal with the existing wildcard handoff and
+check both endpoints over both families after replacement. Use the same
+direct profile when rebuilding either host. Verify actual host identity
+after login, especially when both nodes present the same certificate.
+Do not use the shared VIP or onboard these endpoints through Caddy.
+Do not fall back automatically to plaintext HTTP.
+
+### Pi-hole wildcard renewal
+
+Aaron coordinates reissue under the [provider review](../../../homelab-docs/docs/ssls-wildcard-renewal-review.md).
+Webmin owns [serial installation](#fleet-certificate-replacement) after issuance. The
+[Caddy release](../../Caddy/docs/OPERATIONS.md#renew-the-shared-wildcard)
+and its expiry timer do not replace these files or verify port 10000.
+
+Before renewal confirm the current leaf, chain, expiry, key ownership,
+independent access and protected recovery copy. Use the approved
+Webmin certificate workflow for the leaf, intermediates and matching
+key. Keep keys private. Do not copy from the running proxy or change
+certificate paths during a listener correction. Under separate
+authority update standby first. Verify the new public fingerprint,
+issuer chain, hostname, expiry and signed-in node identity on each
+host. Test TLS over both families independently. Stop on mismatch
+before proceeding to the preferred host. Record each result with
+the common renewal record and retain the previous valid set until
+recovery is no longer needed.
+
+### Direct HTTPS profile and recovery
+
+The [standby profile](../configs/profiles/j1-svpihole00-lan-https.json)
+and [preferred profile](../configs/profiles/j1-svpihole0-lan-https.json)
+are offline candidates. Each permits the trusted home LAN, binds the
+node's fixed IPv4 and ULA and turns off UDP server discovery. LAN
+clients still need an authenticated session. Keep SMART, disk polling,
+the Webmin package job, action and notification configuration unchanged.
+
+1. Before live work verify host identity, actual client sources, trusted
+   network boundaries, both assigned addresses and the independent SSH
+   and console paths. Stop for shared untrusted segments, unexpected NAT,
+   missing addresses, certificate drift or active maintenance. Preserve
+   DNS, HA and the peer. Admit standby first under separate authority.
+2. On rebuild use the fleet procedure before foundation configure
+   and start. Preserve session authentication and user policy.
+3. For installed hosts apply only the guard and generation switch.
+   Never replay foundation setup, dashboard changes or package actions.
+4. Require exactly the two approved TCP listeners, no UDP 10000 and
+   no VIP or global listener. Check [both client paths](../scripts/check-direct-transport.py)
+   from an independent trusted workstation and test denial on both
+   families from an authorized outside source. Confirm the signed-in
+   hostname, full dashboard, refresh and package settings. Verify DNS,
+   HA and SSH again. Record each result separately before progression.
+5. Use the recovery rules below. Recheck DNS, HA, SSH and alerts.
+
+## Fleet certificate replacement
+
+Target the next reissue for all [installed hosts](../../changes/2026-12-20-pihole-foundation/RESULT.md#fleet-webmin-qualification).
+Use one shared wildcard for [direct fleet HTTPS](WEBMIN_ARCHITECTURE.md#direct-fleet-https).
+Keep provider issuance independent and retain manual renewal coverage.
+The [controller](../scripts/webmin_renew.py) requires an attended operation
+owner. No live adapter or execution approval accompanies this qualification.
+
+| Order | Profile hosts | Preserve and recheck before advancing |
+| --- | --- | --- |
+| 1–2 | j1-svpihole00 then j1-svpihole0 | Standby first, DNS, HA, VIP ownership and peer health |
+| 3–4 | j2-svntp then j2-svntp1 | Separate startup permits, time service, address pairs and memory limits |
+| 5 | j1-svmf | Existing trusted TLS backup, storage polling and co-resident services |
+| 6 | j2-svpi4mf | Combined PEM backup, full node hostname and independent SSH route |
+
+```mermaid
+flowchart LR
+  A[Approve issuance and order] --> B[Admit one host]
+  B --> C[Stop and stage guard]
+  C --> D[Install and verify]
+  D -->|Accepted| E[Record result]
+  E -->|More hosts| B
+  D -->|Failure| F[Hold wave and reconcile]
+  F -->|Covered recovery only| G[Verify restoration or stopped state]
+```
+
+1. Review a serial plan with leaf DER SHA-256, ordered hosts, SSH targets,
+   profile hashes, key recipients and recovery limits. Start with standby,
+   then preferred after acceptance. Separate NTP peers. Verify real client sources and LAN isolation. Reject
+   untrusted routing or NAT. Disable discovery on all six. Require console, SSH
+   and verified root-only copies of settings, credentials and unit guards.
+2. Call `deploy(plan, owner)` with the reviewed six-host order. Bind approval to the issuance and targets. Use the existing
+   Notification serving-chain helper and workstation cryptography package.
+   Only the controller retrieves wildcard inputs from Doppler
+   `homelab-dev/prd_caddy`. Never copy from a proxy, log input or give
+   hosts Doppler access. Validate chain, hostnames, key and lifetime.
+   Reconcile any prior rollout or unchanged host before scheduling
+   a stop. Do not replay a partial wave through the six-host entrypoint.
+3. In `ready` verify the pinned target and capture current boot ID and
+   MiniServ baseline digest before stopping. Check the backup by content.
+   In `stage` require the same boot and baseline after staging. Check runtime dependencies, peer health,
+   maintenance conflicts and recovery. Under deployment authority stop
+   only the selected Webmin. Import [fleet-https.yaml](../ansible/fleet-https.yaml)
+   and verify staged files, effective unit and policy. The controller
+   rechecks admission before sending the matched set via SSH stdin.
+   The host validates a root-only generation and switches one config.
+4. In `activate` start under existing permits and limits. Verify exact TCP endpoints,
+   no discovery or restarts, trusted new fingerprint on both families,
+   allowed and denied paths, authenticated dashboard and refresh, unchanged
+   package job and healthy dependencies. Record redacted proof. Stop the
+   wave on any failure. Reconcile actual state before considering retry.
+5. Under recovery authority stop the affected service. For later renewals
+   invoke [webmin_tls.py](../scripts/webmin_tls.py) with `restore` and
+   admitted host, boot, failed identity and original baseline on stdin.
+   Require a valid previous generation and no unrelated drift. At first
+   migration use `restore-held` with the same request fields. It restores
+   the exact unmanaged configuration while retaining the startup guard.
+   Verify the baseline, inactive state and empty TCP and UDP listener sets.
+   This leaves Webmin unavailable. Use independent access. For managed
+   recovery repeat full acceptance on the prior trusted generation.
+   Require unchanged controls and healthy peers in either case. Lost
+   publication replies require state reconciliation before any recovery.
+   Hold stopped on uncertainty or unsafe credentials or listeners. Never
+   downgrade automatically. Verify recovery and preserve failure evidence.
+   Review old key retention after acceptance before separate removal.
 
 ## Onboard another host
 

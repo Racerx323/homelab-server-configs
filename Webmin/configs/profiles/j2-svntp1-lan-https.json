@@ -1,0 +1,13 @@
+{
+  "port": "10000",
+  "bind": "10.1.0.51",
+  "sockets": "fd36:5aa8:6971:1::51:10000",
+  "ipv6": "1",
+  "ssl": "1",
+  "listen": "",
+  "allow": "10.1.0.0/22 fd36:5aa8:6971:1::/64",
+  "deny": "",
+  "redirect_host": "ntp1.local.theama.co",
+  "redirect_ssl": "1",
+  "redirect_port": "10000"
+}

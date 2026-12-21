@@ -87,6 +87,28 @@ For a local discovery preview, run from the repository root:
 Preview uses the repository baseline. The weekly user service also verifies the
 running containers on j2-svpi4mf before sending.
 
+### Interpreting the repository checker
+
+The three application roles share one image. Read the combined choice
+separately from either single change. A plugin can require a newer core
+while the installed plugin excludes that same core. A rebuild changes
+an artifact under the same version and still needs qualification.
+
+The checker compares the core Python declaration with the image runtime
+and checks the hash and embedded requirements of the DNS Models wheel.
+It reads wheels in memory from files.pythonhosted.org without installing
+them. Additional plugin dependencies need review against the base image.
+For PostgreSQL and Redis a match covers only Linux ARM64 and the tracked
+release line. Verify migrations, storage, queues and restore separately.
+
+Check the service journal for full identities and failed lookups. If
+discovery is incomplete with no known update, the check fails without
+clearing reminder history. Known updates still appear alongside lookup
+gaps. Resolve missing evidence before selection. A changed result can
+trigger a new combined alert within six days. The first successful alert
+after replacing an older artifact-only key establishes the new baseline.
+Preserve the state file during replacement.
+
 ## Weekly checker transport
 
 Keep the weekly checker on hold for new installations and replacements

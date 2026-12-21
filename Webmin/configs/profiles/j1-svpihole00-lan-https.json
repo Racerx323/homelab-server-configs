@@ -1,0 +1,13 @@
+{
+  "port": "10000",
+  "bind": "10.1.0.54",
+  "sockets": "fd36:5aa8:6971:1::54:10000",
+  "ipv6": "1",
+  "ssl": "1",
+  "listen": "",
+  "allow": "10.1.0.0/255.255.252.0 fd36:5aa8:6971:1::/64",
+  "deny": "",
+  "redirect_host": "pihole00.local.theama.co",
+  "redirect_ssl": "1",
+  "redirect_port": "10000"
+}

@@ -195,26 +195,16 @@ vendor-config, package-inventory and watchdog assumptions must first be resolved
 | Mail | `homelab-server-configs/msmtp/configs/msmtprc` and `msmtp_aliases`; `foundation/ansible/configure.yaml` selects the package-owned sendmail frontend and stops incoming msmtpd. Default is Mailrise; do not install a Mailgun secret for this route. | `readlink -f /usr/sbin/sendmail`; `msmtp --file=/etc/msmtprc --account=default --pretend notify@mailrise.xyz notify.failure@mailrise.xyz`; require the observed hostname-derived sender, Mailrise:8025, no authentication/TLS on the existing LAN relay. Greeting/QUIT only establishes connectivity. | Retain prior bytes/metadata or explicit absence for both files; remove only unchanged owned additions, restore prior files, contain any enabled producer. Never resend an uncertain notification. |
 | Needrestart | Owner `configs/profiles/rpi-v8-list-only.conf`, producer and staged scan guard. Preserve the vendor kernel file. Apply the v8 profile only to an observed v8 running kernel; do not silently apply it to 2712. | Native Perl parse and one guarded list-only scan must report the actual running kernel, without automatic service restart or notification. Require effective limits/accounting before the scan and meaningful kernel status. | Keep the daily cron entry absent during commissioning. Restore only owned profile/producer changes; preserve vendor input. On failure, retain the guard receipt and do not retry automatically. |
 | Watchdog | Adopt the observed systemd hardware owner if its device, vendor policy and effective values meet the owner policy. `foundation/ansible/accept-watchdog.yaml` expresses the existing 60/120-second adoption checks. | Inspect PID 1 descriptor metadata, device/sysfs and manager values without opening the watchdog. Report absent/conflicting/different ownership as an unresolved input. | Do not install a competing watchdog daemon, disable the existing owner, reexec PID 1 or inject failure during baseline setup. Unchanged adoption has no configuration rollback; later disruptive qualification is separately defined. |
-| Webmin | Owner managed-key helper and RAM-selected resource profile; first-start guard and effective policy precede startup. For this rebuild, bind the approved direct HTTP management profile below. | Exact intended LAN listeners on TCP/10000, no UDP discovery, effective service-cgroup limits/accounting and authenticated ama browser access at the approved name. | Remove the start permit and stop/disable Webmin; restore the saved host access configuration. No Caddy release or proxy DNS transaction is included. |
+| Webmin | Owner managed-key helper and RAM-selected resource profile; first-start guard and effective policy precede startup. For this rebuild, bind the approved direct HTTPS management profile below. | Exact intended LAN listeners on TCP/10000, no UDP discovery, effective service-cgroup limits/accounting and authenticated ama browser access at the approved name. | Remove the start permit and stop/disable Webmin; restore the saved host access configuration. No Caddy release or proxy DNS transaction is included. |
 | Munin | Monitoring owner must install a pre-NTP node baseline with explicit fixed listeners, master allowlist and selected generic plugins. Use its explicit `ntp-foundation` profile, protecting systemd-timesyncd before NTPsec exists; retain the `ntp` profile for its original contract. | Native plugin config/fetch, exact listener/allowlist and real protocol queries from J1-SVMF. Keep NTP plugins and their alerts inactive until NTP exists. | Stop/disable only owned node setup on failure, restore package-start policy and matching files; retain package records. Register/restore master entries through the monitoring owner, never by overwriting its entire config. |
 
-For this rebuild, Aaron superseded the earlier Caddy/DNS choice on December 1.
-Use direct unencrypted HTTP at `http://ntp.local.theama.co:10000` on replacement
-host `j2-svntp`. This is an explicit host-specific exception to the Webmin owner's
-normal Caddy HTTPS architecture, not a change to the fleet default. Aaron reports
-existing peer access at `ntp1.local.theama.co:10000`; that is operator-reported
-state, not a new inspection or acceptance of its configuration.
-
-Do not create `webmin-ntp.local.theama.co`, a Caddy route, proxy credentials or
-proxy-VIP DNS records for this rebuild. Verify the existing `ntp.local.theama.co`
-name resolves to the intended host; a necessary record correction remains owned
-by DNS. Bind the exact direct-listener profile, trusted-LAN access restrictions,
-authenticated browser verification and saved-config restoration before execution.
-Select `foundation.webmin_access_profile: j2-svntp-lan-http`; the owner configure
-and acceptance tasks now bind that explicit profile while retaining loopback as
-the default for other hosts. Native miniserv allow-list and denied-source checks
-remain required; local managed-key tests do not prove network enforcement. HTTP provides no transport encryption for login or session traffic; retain
-the approved trusted-LAN management scope and do not expose it to the WAN.
+Both NTP nodes require direct [fleet HTTPS](../../Webmin/docs/OPERATIONS.md#fleet-certificate-replacement)
+on their existing names. Preserve fixed LAN addresses, source restrictions,
+login policy, service limits and the installation permit. Do not create a
+proxy route. Earlier HTTP inventories need review before reuse. Select
+`<hostname>-lan-https`. During rebuild stage the guard and install the
+approved certificate after setup while stopped and before configure.
+Hold first start if this step or denied-source verification is unavailable.
 
 After foundation baseline acceptance, clockmaker owns the core GPSD/NTPsec
 lifecycle. Enable service-dependent Munin readers, maintenance schedules and
@@ -235,11 +225,10 @@ checks. A successful command parser or local fixture does not establish them.
 ## Current owner command bindings
 
 For Webmin, retain complete root-owned mode-0600 copies of miniserv.conf and
-system-status/config before configuration. Use the owner configure-miniserv.py
-with j2-svntp-lan-http.json and system-status-small-host.json, then run its
---verify path for each. Start only after the persistent first-start guard and
+system-status/config before configuration. Use the fleet installer for MiniServ and the owner editor for
+system-status-small-host.json. Verify both before admitting startup. Start only after the persistent first-start guard and
 resource admission pass. Owner accept.yaml checks the exact two fixed LAN listeners and
-HTTP paths for this profile; ordinary-name browser authentication and denied
+HTTPS paths for this profile; ordinary-name browser authentication and denied
 source access remain independent live checks. Failure removes the permit,
 stops/disables Webmin and restores both saved files after matching the authored
 candidate hashes; drift holds restoration for inspection. No proxy transaction.
@@ -285,12 +274,12 @@ existing operator identity. Bind `foundation` from actual observations:
 
 - Bind `foundation.expected_hostname` to the reviewed host's short hostname.
   Existing replacement inventories default to `j2-svntp`. Select its matching
-  owner file `Webmin/configs/profiles/<hostname>-lan-http.json`. For a new
+  owner file `Webmin/configs/profiles/<hostname>-lan-https.json`. For a new
   host, review its two fixed LAN addresses, canonical DNS name and access
   restrictions in that file before preparation. The play checks the observed
   hostname and the profile together before entering any phase.
 - For the existing replacement, `host_components: [webmin, mail, needrestart]`,
-  `webmin_access_profile: j2-svntp-lan-http`, `timezone: America/Chicago`.
+  `webmin_access_profile: j2-svntp-lan-https`, `timezone: America/Chicago`.
 - `work_directory`: new root-owned 0700 operation directory.
 - `package_baseline_sha256`: current `/var/lib/dpkg/status` digest before effects.
 - `watchdog_vendor_sha256`: the observed secure vendor watchdog file digest;
@@ -378,7 +367,7 @@ assume the previous 61-package set includes it.
 The Webmin configure tasks run the native Perl `Socket6` import and retain its
 exit/output before changing configuration or granting startup. A module-load
 failure stops there. A passing import is not listener acceptance: native service
-startup, exact selected listeners, HTTP paths, resource controls and authenticated
+startup, exact selected listeners, HTTPS paths, resource controls and authenticated
 hostname dashboard access plus independent dual-stack client measurements remain required.
 
 Bind the selected fleet host YAML to the operation. Its `storage.has_nvme`
@@ -430,7 +419,7 @@ successful earlier package and scan receipts rather than replaying those phases.
 ### Canonical hostname and independent transport acceptance
 
 For the direct-LAN profile, begin browser authentication at
-`http://ntp.local.theama.co:10000/`. The profile sets `redirect_host` to this
+`https://ntp.local.theama.co:10000/`. The profile sets `redirect_host` to this
 name. Webmin 2.680 issues a host-scoped session cookie and redirects after
 login; starting at an IP literal can therefore require a second login at the
 hostname. Do not disable session, cookie or referrer protections to avoid that
@@ -461,7 +450,7 @@ booleans from one hostname login.
 A successful configure/accept invocation records startup checks with
 `webmin_browser_accepted: false`. It is not full browser acceptance. Retain that
 current-run observation as `webmin_browser_baseline_file`. After the operator
-confirms a fresh login at `http://ntp.local.theama.co:10000/`, full dashboard
+confirms a fresh login at `https://ntp.local.theama.co:10000/`, full dashboard
 and center status content, and normal refresh without rejection, pass
 `webmin_browser_confirmation.url` with that exact URL and true booleans
 `hostname_dashboard_loaded` and `normal_refresh_without_rejection` to the existing
@@ -469,7 +458,7 @@ and center status content, and normal refresh without rejection, pass
 inventory, owner roots and evidence directory.
 
 This read-only finish phase first runs the owner
-`Webmin/scripts/check-direct-transport.py --profile Webmin/configs/profiles/j2-svntp-lan-http.json`
+`Webmin/scripts/check-direct-transport.py --profile Webmin/configs/profiles/j2-svntp-lan-https.json`
 on the management controller through Ansible delegation. The controller needs
 Python 3, getent and curl, DNS and routes to both LAN addresses; inspect these
 capabilities at admission. The helper requires each family resolution to match
@@ -514,7 +503,7 @@ The remaining handoffs use existing entrypoints:
 
 | Transition | Owning implementation | Required evidence before proceeding |
 | --- | --- | --- |
-| Installed baseline → Webmin startup | `foundation/ansible/correct-webmin.yaml` and `Webmin/ansible/start.yaml` | Protected copies, same admitted boot, actual unit state, Socket6, selected limits, dual-stack HTTP, no OOM/restart |
+| Installed baseline → Webmin startup | `foundation/ansible/correct-webmin.yaml` and `Webmin/ansible/start.yaml` | Protected copies, same admitted boot, actual unit state, Socket6, selected limits, dual-stack HTTPS, no OOM/restart |
 | Startup → authenticated browser finish | `foundation/ansible/browser-accept.yaml` | Full canonical-hostname content and fresh independent family measurements; same boot/PID/activation, native checks, accepted current-run receipt |
 | Browser finish → Munin preparation | Monitoring repository `Munin/scripts/prepare_fleet_install.py` | Validate the current-run browser receipt before staging; signed package closure, actual cache paths and target inputs |
 | Munin installation → master acceptance | Monitoring repository `Munin/scripts/install_ntp_node.py` and the reviewed master checks | Actual plugins/listeners/master retrieval; inspect automatic containment result before any explicit recovery |

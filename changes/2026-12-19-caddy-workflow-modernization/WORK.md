@@ -1,0 +1,100 @@
+# Caddy workflow modernization
+
+## Current position
+
+December 20, 2026. [Paired inspection](RESULT.md#w-011-paired-inspection)
+found unattended Webmin upgrades in preferred-node-first order.
+[Recovery planning](RESULT.md#w-004-deployment-and-recovery-plan) complete.
+[W-012](RESULT.md#w-012-isolated-package-qualification) rejected a hold alone.
+W-013 owns the W-008 payload defects. [W-014](RESULT.md#w-014-arm64-package-qualification) passed in emulation. Native evidence remains open.
+No implementation authorized. W-015 remains defined, unexecuted and held.
+Keep [its owner](../2026-12-19-caddy-notification-integration/WORK.md)
+responsible for live decisions. W-042 belongs to Nautobot.
+
+## Next action
+
+W-014. Identify a disposable native ARM64 environment for the [remaining checks](RESULT.md#w-014-arm64-package-qualification). Do not use either serving proxy as a test host.
+W-005 remains independent. W-002 still needs comparable registry counts.
+
+## Tasks and findings
+
+| ID | Criterion | State | Owner and closure |
+| --- | --- | --- | --- |
+| W-001 | AC-001 | Resolved | Caddy. [History](RESULT.md#historical-failures) and [review](RESULT.md#workflow-findings) complete within offline limits. |
+| W-002 | AC-002 | In progress | [Removal proposal](RESULT.md#removal-order) ready. Registry owner to supply comparable charged counts at the next available review. No credit assumed. |
+| W-003 | AC-003 | Blocked | Caddy. Requires W-002 disposition and removal authority. Preserve consumed records and W-015. |
+| W-004 | AC-004 | Resolved | Caddy. [Offline design](RESULT.md#w-004-deployment-and-recovery-plan) complete. W-013 owns implementation and verification. |
+| W-005 | AC-005 | Open | Caddy. Carry W-009 holds through selector rejection and retained recovery checks. Map each coverage case to a caller, risk and affected profile before consolidation. |
+| W-006 | AC-006 | Open | Caddy and operator. Rehearse authorization, supervision, rebuild and archive closeout. |
+| W-007 | AC-007 | Blocked | Caddy. Requires accepted procedure, genuine operational need and separate authority. |
+| W-008 | AC-004 | Resolved | [Offline trace](RESULT.md#w-008-payload-ownership) complete. W-013 owns repair and proof. |
+| W-009 | AC-005 | Resolved | [Retirement decisions](RESULT.md#w-009-mode-decisions) recorded. W-005 owns qualification and W-003 owns authorized removal. |
+| W-010 | AC-008 | Resolved | Caddy. [Offline assessment and proposal](RESULT.md#w-010-caddy-package-updates) complete. No updater installed or qualified. |
+| W-011 | AC-008 | Resolved | Caddy. [Read-only inventory](RESULT.md#w-011-paired-inspection) complete. W-012 owns control qualification. |
+| W-012 | AC-008 | Resolved | [Isolated policy tests](RESULT.md#w-012-isolated-package-qualification) complete. Hold persistence failed. Preference passed within fixture limits. |
+| W-013 | AC-004 | Blocked | Caddy. Repair W-008 and implement W-004 under separate authority. Preserve W-015 until archived or explicitly replaced. Close on [paired proof](RESULT.md#qualification-before-implementation-acceptance). |
+| W-014 | AC-008 | In progress | Caddy and Webmin. Real package upgrade and reversal passed under emulation. Native HA and release notification proof remain open. |
+
+## Portfolio
+
+```json
+{
+  "schema": 1,
+  "project": "caddy-workflow-modernization",
+  "owner": "homelab-server-configs",
+  "status": "in-progress",
+  "last_reconciled": "2026-12-20",
+  "next_action": "W-014",
+  "blocked_by": [
+    "W-003 removal requires final checks and separate authority",
+    "W-007 live pilot outside assessment scope",
+    "W-013 requires implementation authority and clearance of the W-015 graph"
+  ],
+  "decisions": [],
+  "reviews": []
+}
+```
+
+## W-012 qualification scope
+
+December 20. Aaron authorized isolated qualification only. W-011 shows
+the selector logic but cannot establish package-manager behavior. Use
+disposable offline containers and inert local packages to test selection,
+discovery, unrelated upgrades, refusal, controlled replacement and reversal.
+Use actual cached Webmin and Debian APT. Stop at package policy. This
+cannot establish native ARM64 service behavior, delivery or HA continuity.
+
+The initial hold disappeared on explicit replacement in both directions.
+Use the same disposable checks to test one package-specific APT preference
+as an alternative. Require discovery, failure recovery, unrelated updates
+and isolation even if no controller cleanup runs.
+
+Archive rejection occurs before mutation. To distinguish it from failure
+after unpack, add one inert package whose configuration exits unsuccessfully.
+Check the interrupted state, restore the prior version and verify the
+preference and unrelated package. No service or HA simulation.
+
+## W-014 isolated scope
+
+December 20. Aaron approved isolated qualification and read-only retrieval
+from the standby of the two cached ARM64 packages, signed metadata, public
+key and Webmin version. W-012 used inert packages. Reuse its unrelated
+package to distinguish selective exclusion from a disabled updater. Use
+actual package scripts, signed discovery and an isolated health check to
+test replacement and downgrade. Stop at the platform boundary. No host
+change, system-wide emulator registration, live send or HA exercise.
+
+W-014 lab reassessment. Two preparation stops occurred before any ARM
+package operation. The signed mirror offers an absent compressed index.
+Select the authenticated plain index. The next run listed both revisions
+but stopped at truncated output. Retain the complete version list before
+selecting evidence. Check the full path from selection through service
+identity, recovery and unrelated updater behavior. No successor or live
+change is being prepared. The lab uses an emulated binary, disposable
+service manager and synthetic loopback TLS. It cannot establish HA timing.
+
+The seven-second package transaction spans two tracking intervals but
+does not measure unavailability. Sample both local HTTPS paths during
+one upgrade and reversal. Use a synthetic reverse dependency to test
+whether routine selection retains it while still updating unrelated
+packages. Neither test establishes production failover or capacity.

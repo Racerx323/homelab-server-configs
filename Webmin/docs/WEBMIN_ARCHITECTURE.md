@@ -33,6 +33,40 @@ do not silently drop IPv6 or broaden listeners. Apply the approved recovery
 scope. Package-version changes must reassess the native runtime dependency
 rather than assuming this version's requirements remain sufficient.
 
+## Direct fleet HTTPS
+
+The [six direct installations](OPERATIONS.md#fleet-certificate-replacement)
+share the issued `*.local.theama.co` certificate and key. Direct service
+uses each node's fixed IPv4 and ULA on TCP 10000. Permit only
+`10.1.0.0/22` and `fd36:5aa8:6971:1::/64`. Disable UDP discovery.
+A shared key makes compromise of any recipient a fleet rotation event.
+Keep key material root-only and verify the host independently of TLS.
+The separate Caddy backend key rule still applies to proxy onboarding.
+
+## Fleet startup safeguards
+
+Every host with Webmin installed must enforce its approved access
+profile at initial startup, subsequent boots, upgrades, service restarts
+and recovery. Keep disabled installations disabled. Verify the actual
+host, configured addresses, address availability, allowed clients,
+authentication and discovery policy before granting access. Preserve
+existing start permits and stricter service or firewall controls.
+
+For TLS profiles require the TLS runtime, readable matching key and
+certificate, valid lifetime, intended identity and chain under the
+approved trust model. Never fall back to plaintext or broader listeners.
+Every installed Webmin host must move to automated certificate installation.
+HTTP is a migration baseline only. Bind any profile change to an explicit
+host decision. Preserve SSH recovery and existing authentication.
+
+Prefer the existing systemd unit, managed editor and native checks.
+Keep an unsafe service stopped and avoid restart loops. Verify effective
+listeners, discovery state, positive and denied paths and TLS after
+startup and certificate replacement. Preserve independent recovery
+access. Verify the protected previous state before restoring it and
+repeat acceptance. Record any unresolved host gap with an owner.
+The standard alone grants no permission to change a host.
+
 ## RAM-based memory policy
 
 Apply Webmin service memory limits only to hosts with 1 GiB RAM or less. Above
@@ -161,9 +195,14 @@ state is selected by this profile.
 
 ## Fleet browser-access requirement
 
-Normal fleet administration uses a dedicated HTTPS hostname through Caddy on
-port 443, without a workstation tunnel. The initial `ssh-loopback` profile remains
-an installed bootstrap/recovery baseline, not the final fleet access policy.
+The [six installed hosts](../../changes/2026-12-20-pihole-foundation/RESULT.md#fleet-webmin-qualification)
+target direct HTTPS on port 10000 at the next issuance. This includes
+both HTTP NTP hosts. Apply the [shared safeguards and renewal procedure](OPERATIONS.md#fleet-certificate-replacement).
+No proxy enrollment follows from this decision.
+
+For separately selected proxy deployments use a dedicated HTTPS hostname
+through Caddy on port 443, without a workstation tunnel.
+
 [Operations](OPERATIONS.md) clearly separates normal browser use from optional
 SSH recovery; [onboarding](CADDY_ONBOARDING.md) reuses the existing Caddy and DNS
 owner workflows for one selected host at a time.
@@ -190,8 +229,8 @@ acts as a TLS client: it connects directly to the selected Webmin host on port
 This keeps administrator passwords and sessions encrypted on the LAN. Caddy
 remains a trusted endpoint that can read the requests.
 
-Webmin holds its own server private key. Do not distribute the frontend TLS
-key to fleet hosts. Both Caddy nodes must trust the backend issuer and verify
+For proxy backends Webmin holds its own server private key. Never use
+the frontend key for backend onboarding. Both Caddy nodes must trust the backend issuer and verify
 the expected certificate identity. When dialing a fixed IP with a DNS-name
 certificate, set the upstream TLS server name to a DNS subject alternative
 name on that certificate; this does not require another browser DNS record.
@@ -216,19 +255,8 @@ same bound source list in miniserv. Host recovery restores exact prior settings.
 
 ## Approved replacement NTP host exception
 
-For replacement `j2-svntp`, Aaron selected direct HTTP administration at
-`http://ntp.local.theama.co:10000`. This supersedes its proposed Caddy onboarding;
-it does not change the default architecture for other hosts. Use the explicit
-`j2-svntp-lan-http` owner profile, bound to `.50` and its reviewed IPv6 address,
-with Default LAN source access only. Localhost listeners are not required for
-this direct-browser profile; the separate SSH-loopback profile retains them. No wildcard listener, UDP
-discovery, proxy route or new webmin-ntp DNS alias is included. Passwords and
-sessions have no transport encryption on this approved exception.
-
-The configure and acceptance tasks select this profile only through
-`foundation.webmin_access_profile`; the default remains `ssh-loopback`.
-Admission requires the exact hostname and addresses before applying it. Native
-miniserv parsing of the IPv4/IPv6 allow-list, denied-source behavior and real
-browser login/session/logout remain live qualification requirements. Stop and
-restore the saved configuration if those checks fail; fixture rendering does
-not establish ingress enforcement.
+The December 20 fleet decision supersedes the December 1 HTTP exception.
+Keep each NTP node's current hostname, fixed IPv4 and IPv6 addresses,
+LAN restrictions, startup permit and resource policy. Migrate both to
+HTTPS at renewal. Keep HTTP profiles for baseline inspection and incident
+reconciliation only. Never revert to HTTP automatically.

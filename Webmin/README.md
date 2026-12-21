@@ -2,10 +2,17 @@
 
 The governing document is [WEBMIN_ARCHITECTURE.md](docs/WEBMIN_ARCHITECTURE.md).
 [Operations](docs/OPERATIONS.md) defines browser HTTPS as normal fleet access and
-SSH tunneling as optional recovery. Use the shared
-[Caddy onboarding procedure](docs/CADDY_ONBOARDING.md) for each fleet host; the
+SSH tunneling as optional recovery. See [fleet startup and certificate replacement](docs/OPERATIONS.md#fleet-certificate-replacement) for every installation, including both NTP migrations. For both Pi-hole hosts use
+[direct wildcard HTTPS](docs/OPERATIONS.md#direct-pi-hole-administration). Use the shared
+[Caddy onboarding procedure](docs/CADDY_ONBOARDING.md) for hosts selected for proxy access. The
 first approved hostname is not yet deployed. Existing loopback installations
 remain unchanged until their own onboarding is accepted.
+
+Track the six direct HTTPS installations in the
+[Pi-hole Foundation ledger](../changes/2026-12-20-pihole-foundation/WORK.md#tasks-and-findings).
+W-010 covers renewal, W-012 and W-014 cover startup and access controls,
+and W-015 tracks per-host acceptance at reissue.
+
 The [drive-polling trial procedure](docs/DRIVE_POLLING_TRIAL.md) describes the
 guarded configuration change, observation, and rollback.
 The [patched-polling procedure](docs/PATCHED_POLLING_TRIAL.md) covers the
@@ -25,9 +32,38 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s Webmin/tests -v
 git diff --check
 ```
 
+## Direct HTTPS qualification
+
+Use the existing [Bookworm lab image](../../homelab-monitoring-observability/Munin/tests/Containerfile.master)
+with a clean Webmin state and the distro CA store. Record its local
+image ID. Set `PACKAGE` to a private scratch copy of the [verified
+Webmin archive](configs/installation-assets.json). From the server
+repository root run the [isolated test](tests/qualify-pihole-https.py).
+
+```bash
+podman run --network=none --pull=never --rm --cap-add=NET_ADMIN \
+  -e W012_LAB=yes -v "$PWD/Webmin:/work/Webmin:ro" \
+  -v "$PACKAGE:/webmin.deb:ro" --entrypoint /usr/bin/python3 \
+  localhost/munin-master-validation:bookworm -IB /work/Webmin/tests/qualify-pihole-https.py
+```
+
+For the serial six-host exercise run
+`python3 -B Webmin/tests/qualify-webmin-wave.py "$PACKAGE"` as the
+rootless Podman user. It generates one disposable wildcard, verifies
+both source decisions on each family and tests guarded first adoption
+recovery. Live peer and login checks remain with the operation owner.
+
+Only the disposable network namespace needs address configuration.
+The test runs the package setup with service startup disabled. It
+checks the existing system roots, adds a temporary issuer inside the
+container and exercises MiniServ directly. Never mount real key files
+or the workstation trust store. A missing CA package or empty store
+fails qualification. The older browser image lacks that package.
+Keep its other consumers independent of this lab.
+
 ## Fleet browser onboarding
 
-Use the [fleet Webmin onboarding procedure](docs/CADDY_ONBOARDING.md) for backend selection, transport, Caddy publication, DNS and browser acceptance. The loopback profile and managed-settings editor preserve settings outside the selected keys.
+For proxy deployments use the [fleet Webmin onboarding procedure](docs/CADDY_ONBOARDING.md) for backend selection, transport, Caddy publication, DNS and browser acceptance. The loopback profile and managed-settings editor preserve settings outside the selected keys.
 
 ## Small-host dashboard collection
 

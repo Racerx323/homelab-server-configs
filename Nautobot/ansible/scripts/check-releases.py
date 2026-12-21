@@ -13,8 +13,12 @@ import stat
 import subprocess
 import sys
 import time
+import zlib
 from contextlib import closing
-from http.client import HTTPSConnection
+from email.parser import BytesParser
+from http.client import HTTPException, HTTPSConnection
+from io import BytesIO
+from zipfile import BadZipFile, ZipFile
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
@@ -49,6 +53,7 @@ def platform_digest(repository, tag, fetch):
 
 
 def database_version(repository, digest, variable):
+    """Read one version from a verified image config, including base Python."""
     token = upstream("https://auth.docker.io/token?service=registry.docker.io&scope=repository:"
                      + repository + ":pull")["token"]
     headers = {"Accept":
@@ -71,73 +76,205 @@ def database_version(repository, digest, variable):
     return versions[0]
 
 
-def changes(config, fetch=upstream, db_version=database_version):
-    rows = []
+def wheel_metadata(file, version, digest):
+    """Inspect the hashed artifact in memory without installing or importing it."""
+    name = f"nautobot_dns_models-{version}"
+    url = urlsplit(file["url"])
+    if (url.scheme != "https" or url.netloc != "files.pythonhosted.org"
+            or not url.path.endswith("/" + file["filename"])):
+        raise ValueError("unexpected artifact source")
+    with urlopen(file["url"], timeout=20) as response:
+        data = response.read(8_000_001)
+    if len(data) > 8_000_000 or hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError("wheel size or hash mismatch")
+    with ZipFile(BytesIO(data)) as archive:
+        entry, = [i for i in archive.infolist() if i.filename == name + ".dist-info/METADATA"]
+        if entry.file_size > 256_000 or entry.compress_type not in (0, 8):
+            raise ValueError("unsupported wheel metadata")
+        meta = BytesParser().parsebytes(archive.read(entry), headersonly=True)
+    if (meta.get_all("Version") != [version] or len(meta.get_all("Name", [])) != 1
+            or canonicalize_name(meta["Name"]) != "nautobot-dns-models" or meta.defects):
+        raise ValueError("wheel identity mismatch")
+    python, = meta.get_all("Requires-Python", [None])
+    return python, meta.get_all("Requires-Dist", [])
+
+
+def assess(row, core, plugin, runtime, core_python, metadata, gaps, line):
+    conflicts, evidence = [], []
+    missing = list(gaps)
+    if not runtime:
+        missing.append("verify image Python")
+    elif not re.fullmatch(r"\d+\.\d+\.\d+", runtime):
+        missing.append("verify image Python version")
+        runtime = None
+    elif not runtime.startswith(line + "."):
+        conflicts.append(f"image Python {runtime} outside configured line {line}")
+    for label, requirement in (("Nautobot", core_python), ("DNS Models", metadata[0])):
+        try:
+            spec = SpecifierSet(requirement or "")
+            if not spec:
+                raise ValueError
+            evidence.append(f"{label} needs Python {spec}")
+            if runtime and Version(runtime) not in spec:
+                conflicts.append(f"{label} needs Python {spec}, found {runtime}")
+        except (TypeError, ValueError):
+            missing.append(f"verify {label} Python requirement")
+    try:
+        deps = [Requirement(item) for item in metadata[1]]
+        evidence.extend(str(dep) for dep in deps)
+        required, = [dep for dep in deps if canonicalize_name(dep.name) == "nautobot"]
+        if required.marker or required.url or required.extras or not required.specifier:
+            raise ValueError
+        if Version(core) not in required.specifier:
+            conflicts.append(f"DNS Models {plugin} needs Nautobot {required.specifier}, found {core}")
+        if len(deps) > 1:
+            missing.append("verify additional wheel dependencies in the base image")
+    except (TypeError, ValueError):
+        missing.append("verify DNS Models core dependency")
+    row.update(core=core, plugin=plugin, python=runtime, requirements=evidence,
+               missing=missing, conflicts=conflicts)
+    if conflicts:
+        row.update(status="Declared incompatible", detail=", ".join(conflicts))
+    elif missing:
+        row.update(status="Manual review needed", detail=", ".join(dict.fromkeys(missing)))
+    else:
+        row.update(status="Declared compatible",
+                   detail=f"Nautobot {core}, DNS Models {plugin} and Python {runtime} match declarations")
+
+
+def changes(config, fetch=upstream, db_version=database_version, read_wheel=wheel_metadata):
     images = config["images"]
     app = images["nautobot_base"]
     installed = str(app["accepted_version"])
-    release = fetch("https://api.github.com/repos/nautobot/nautobot/releases/latest")
-    tag = release["tag_name"]
-    if release["draft"] or release["prerelease"] or not re.fullmatch(r"v?\d+\.\d+\.\d+", tag):
-        raise ValueError("invalid Nautobot stable release")
-    target = max(Version(installed), Version(tag.lstrip("v")))
-    python_line = app["source_tag"].split("-py", 1)[1]
+    line = app["source_tag"].split("-py", 1)[1]
     plugin, = config["custom_image"]["python_artifacts"]
-    name = plugin["package"]
-    package = fetch(f"https://pypi.org/pypi/{name}/json")
-    latest = Version(package["info"]["version"])
-    if latest.is_prerelease or latest.is_devrelease:
-        raise ValueError("PyPI returned a development release")
-    def constraints(info):
-        reqs = [Requirement(s) for s in info.get("requires_dist") or []]
-        specs = [r.specifier for r in reqs if canonicalize_name(r.name) == "nautobot" and r.marker is None]
-        if len(specs) != 1:
-            raise ValueError("DNS Models Nautobot compatibility is inconclusive")
-        return specs[0]
-    latest_spec = constraints(package["info"])
-    installed_spec = (latest_spec if latest == Version(plugin["version"]) else
-                      constraints(fetch(f"https://pypi.org/pypi/{name}/{plugin['version']}/json")["info"]))
-    for key, label, image_tag, notes in (
-        ("nautobot_base", "Nautobot", f"{target}-py{python_line}",
-         f"https://github.com/nautobot/nautobot/releases/tag/v{target}"),
-        ("postgresql", "PostgreSQL", images["postgresql"]["source_tag"], "https://www.postgresql.org/docs/release/"),
-        ("redis", "Redis", images["redis"]["source_tag"], "https://github.com/redis/redis/releases"),
+    current = plugin["version"]
+    index = f"https://pypi.org/pypi/{plugin['package']}"
+    rows = []
+
+    def lookup(label, action):
+        try:
+            return action()
+        except (OSError, HTTPException, ValueError, TypeError, KeyError, IndexError,
+                AttributeError, BadZipFile, EOFError, RuntimeError, zlib.error) as exc:
+            # Upstream exception messages may include URLs or response bodies.
+            rows.append(dict(component=label, incomplete=True, status="Manual review needed",
+                             detail=f"lookup incomplete ({type(exc).__name__})"))
+
+    def stable_core():
+        release = fetch("https://api.github.com/repos/nautobot/nautobot/releases/latest")
+        tag = release["tag_name"]
+        if release["draft"] or release["prerelease"] or not re.fullmatch(r"v?\d+\.\d+\.\d+", tag):
+            raise ValueError("invalid stable release")
+        return str(max(Version(installed), Version(tag.lstrip("v"))))
+
+    def image_digest(image, label, tag):
+        repo = image["reference"].split("@")[0].removeprefix("docker.io/")
+        digest = lookup(f"{label} ARM64 digest", lambda: platform_digest(repo, tag, fetch))
+        return repo, digest
+
+    def artifact(label, old, new, prior, digest, notes):
+        row = dict(component=label, installed=old, candidate=new, current_id=prior,
+                   candidate_id=digest, notes=notes)
+        rows.append(row)
+        return row
+
+    target = lookup("Nautobot release", stable_core)
+    core_row = plugin_row = None
+    if target:
+        repo, digest = image_digest(app, "Nautobot", f"{target}-py{line}")
+        if target != installed or (digest and digest != app["manifest_digest"]):
+            core_row = artifact("Nautobot", installed, target, app["manifest_digest"], digest,
+                                f"https://github.com/nautobot/nautobot/releases/tag/v{target}")
+            runtime = lookup("Nautobot image Python", lambda: db_version(repo, digest, "PYTHON_VERSION")) if digest else None
+
+    def latest_plugin():
+        package = fetch(index + "/json")
+        version = Version(package["info"]["version"])
+        if version.is_prerelease or version.is_devrelease:
+            raise ValueError("unstable plugin")
+        return str(version), package
+
+    def wheel(package, version):
+        file, = [w for w in package["urls"] if not w["yanked"] and
+                 w["filename"] == f"nautobot_dns_models-{version}-py3-none-any.whl"]
+        digest = file["digests"]["sha256"]
+        if not re.fullmatch("[0-9a-f]{64}", digest):
+            raise ValueError("invalid wheel digest")
+        return file, digest
+
+    latest, package = lookup("DNS Models release", latest_plugin) or (None, None)
+    if latest and Version(latest) >= Version(current):
+        file, sha = lookup("DNS Models wheel", lambda: wheel(package, latest)) or (None, None)
+        if Version(latest) > Version(current) or (sha and sha != plugin["sha256"]):
+            plugin_row = artifact("DNS Models", current, latest, plugin["sha256"], sha,
+                                  f"https://github.com/nautobot/nautobot-app-dns-models/releases/tag/v{latest}")
+            candidate_meta = lookup("DNS Models candidate metadata",
+                                    lambda: read_wheel(file, latest, sha)) if file else None
+
+    def python_spec(version):
+        info = fetch(f"https://pypi.org/pypi/nautobot/{version}/json")["info"]
+        if info["version"] != version or canonicalize_name(info["name"]) != "nautobot":
+            raise ValueError("unexpected core identity")
+        return info["requires_python"]
+
+    if core_row:
+        def installed_metadata():
+            source = package if latest == current else fetch(f"{index}/{current}/json")
+            pinned, checksum = wheel(source, current)
+            if checksum != plugin["sha256"]:
+                raise ValueError("installed wheel differs")
+            return read_wheel(pinned, current, checksum)
+
+        core_spec = lookup("Nautobot candidate requirements", lambda: python_spec(target))
+        pinned_meta = lookup("DNS Models installed metadata", installed_metadata)
+        gaps = [] if digest else ["verify ARM64 digest"]
+        assess(core_row, target, current, runtime, core_spec, pinned_meta or (None, []), gaps, line)
+    if plugin_row:
+        baseline = lookup("Nautobot installed requirements", lambda: python_spec(installed))
+        assess(plugin_row, installed, latest, app["python_release"], baseline, candidate_meta or (None, []), [], line)
+        if core_row:
+            pair = dict(component="Nautobot + DNS Models")
+            rows.append(pair)
+            assess(pair, target, latest, runtime, core_spec, candidate_meta or (None, []), gaps, line)
+
+    for key, label, variable, notes in (
+        ("postgresql", "PostgreSQL", "PG_VERSION", "https://www.postgresql.org/docs/release/"),
+        ("redis", "Redis", "REDIS_VERSION", "https://github.com/redis/redis/releases"),
     ):
         image = images[key]
-        repo = image["reference"].split("@")[0].removeprefix("docker.io/")
-        digest = platform_digest(repo, image_tag, fetch)
-        if digest != image["manifest_digest"] or (key == "nautobot_base" and target > Version(installed)):
-            detail = (f"Installed DNS Models {plugin['version']} declares Nautobot {installed_spec}. "
-                      f"Candidate {'matches' if target in installed_spec else 'requires plugin review'}."
-                      if key == "nautobot_base" else f"Track {image_tag}; review the platform digest.")
-            rows.append(dict(component=label, installed=image["resolved_release"], candidate=(str(target) if key == "nautobot_base" else
-                                 db_version(repo, digest, "PG_VERSION" if key == "postgresql" else "REDIS_VERSION")),
-                             current_id=image["manifest_digest"], candidate_id=digest, detail=detail, notes=notes))
-    if latest >= Version(plugin["version"]):
-        wheels = [w for w in package["urls"] if not w["yanked"] and w["filename"].endswith("-py3-none-any.whl")]
-        if len(wheels) != 1 or not re.fullmatch("[0-9a-f]{64}", wheels[0]["digests"]["sha256"]):
-            raise ValueError("missing unique installable DNS Models wheel")
-        if latest == Version(plugin["version"]) and wheels[0]["digests"]["sha256"] == plugin["sha256"]:
-            return rows
-        python_ok = Version(app["python_release"]) in SpecifierSet(package["info"].get("requires_python") or "")
-        rows.append(dict(component="DNS Models", installed=plugin["version"], candidate=str(latest),
-                         current_id=plugin["sha256"], candidate_id=wheels[0]["digests"]["sha256"],
-                         detail=f"Requires Nautobot {latest_spec}. Installed core "
-                                f"{'matches' if Version(installed) in latest_spec else 'requires review'}. "
-                                f"Python {app['python_release']} {'matches' if python_ok else 'requires review'}. ",
-                         notes=f"https://github.com/nautobot/nautobot-app-dns-models/releases/tag/v{latest}"))
+        track = image["source_tag"]
+        repo, digest = image_digest(image, label, track)
+        if digest and digest != image["manifest_digest"]:
+            version = lookup(f"{label} image version", lambda: db_version(repo, digest, variable))
+            row = artifact(label, image["resolved_release"], version, image["manifest_digest"], digest, notes)
+            if not version or not re.fullmatch(r"\d+(?:\.\d+)+(?:-.*)?", version):
+                row.update(status="Manual review needed", detail=f"verify release line {track}")
+            elif not version.startswith(track + "."):
+                row.update(status="Declared incompatible", detail=f"outside configured line {track}")
+            elif Version(version.split("-")[0]) < Version(image["resolved_release"].split("-")[0]):
+                row.update(status="Manual review needed", detail="registry version is older than installed")
+            else:
+                row.update(status="Declared compatible", detail=f"Linux ARM64 on line {track}")
     return rows
 
 
 def message(rows):
     sections = [f"Summary\nHost: {HOST}"]
     for row in rows:
-        old = row["current_id"].removeprefix("sha256:")[:12]
-        new = row["candidate_id"].removeprefix("sha256:")[:12]
-        sections.append(f"{row['component']}\nInstalled: {row['installed']} ({old})\n"
-                        f"Available: {row['candidate']} ({new})\nRelease notes\n{row['notes']}")
-    sections.append("Next step\nReview compatibility and the full digests in the checker journal before upgrading."
-                    "\n\nUpgrade instructions\n" + GUIDE)
+        lines = [row["component"]]
+        if "current_id" in row:
+            old = row["current_id"].removeprefix("sha256:")[:12]
+            new = (row["candidate_id"] or "unknown").removeprefix("sha256:")[:12]
+            change = "Rebuild" if row["installed"] == row["candidate"] else "Available"
+            lines.extend([f"Installed: {row['installed']} ({old})",
+                          f"{change}: {row['candidate'] or 'unknown'} ({new})"])
+        lines.append(f"{row['status']} — {row['detail']}")
+        if "notes" in row:
+            lines.extend(["Release notes", row["notes"]])
+        sections.append("\n".join(lines))
+    sections.append("Next step\nResolve gaps or conflicts before selection. Qualify matching choices locally."
+                    "\nSee the journal for full identities.\n\nUpgrade instructions\n" + GUIDE)
     return dict(type="info", format="text", title=f"[Nautobot] Updates available on {HOST}", body="\n\n".join(sections))
 
 
@@ -193,6 +330,8 @@ def deliver(payload):
 def report(rows, state, dry=False, send=deliver, now=None, sleep=time.sleep):
     for row in rows:
         print(json.dumps(row), file=sys.stderr, flush=True)
+    if rows and not any("current_id" in row for row in rows):
+        raise ValueError("release discovery incomplete, see journal")
     if dry:
         print(json.dumps(message(rows), indent=2) if rows else "current")
         return
@@ -201,7 +340,7 @@ def report(rows, state, dry=False, send=deliver, now=None, sleep=time.sleep):
         state.unlink(missing_ok=True)
         print("current")
         return
-    key = [[r[k] for k in ("component", "current_id", "candidate_id")] for r in rows]
+    key = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
     now = int(time.time()) if now is None else now
     if prior.get("key") == key and 0 <= now - prior["sent"] < 518400:
         print("already notified")

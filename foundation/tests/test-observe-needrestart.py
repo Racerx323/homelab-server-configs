@@ -142,6 +142,55 @@ class ObserverFailureTests(unittest.TestCase):
                 self.assertIn(unittest.mock.call(['systemctl', 'stop', observer.UNIT]), commands.call_args_list)
 
 
+class KernelAccountingTests(unittest.TestCase):
+    def test_native_peaks_are_mandatory_and_limits_are_enforced(self):
+        with tempfile.TemporaryDirectory() as name:
+            group = Path(name)
+            values = {'memory.peak': '1024', 'memory.swap.peak': '0',
+                      'memory.events': 'max 0\noom 0\noom_kill 0\n'}
+            for key, value in values.items():
+                (group / key).write_text(value)
+            self.assertEqual(observer.kernel_peaks(group)['peak'], 1024)
+            for key, value in [('memory.peak', '0'), ('memory.peak', str(observer.RESERVE + 1)),
+                               ('memory.swap.peak', '1'), ('memory.events', 'max 1\noom 0\noom_kill 0')]:
+                with self.subTest(key=key, value=value):
+                    (group / key).write_text(value)
+                    with self.assertRaises(ValueError):
+                        observer.kernel_peaks(group)
+                    (group / key).write_text(values[key])
+            (group / 'memory.swap.peak').unlink()
+            with self.assertRaises(FileNotFoundError):
+                observer.kernel_peaks(group)
+
+    def test_incomplete_evidence_cannot_launch_producer(self):
+        with tempfile.TemporaryDirectory() as name:
+            group = Path(name)
+            (group / 'cpu.max').write_text('100000 100000')
+            with patch.object(observer, 'unit_group', return_value=group), \
+                    patch.dict(observer.os.environ, INVOCATION_ID='a' * 32, NEEDRESTART_MODE='l'), \
+                    patch.object(observer.subprocess, 'run') as run:
+                with self.assertRaises(FileNotFoundError):
+                    observer.measured_scan(group, True)
+                run.assert_not_called()
+
+    def test_receipt_bound_to_running_and_terminal_invocation(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            state = {'InvocationID': 'a' * 32}
+            running = [{'scan_state': state}]
+            receipt = dict(invocation=state['InvocationID'], status=0, peak=1024, swap=0,
+                           events=dict(max=0, oom=0, oom_kill=0))
+            observer.atomic_receipt(root / 'scan-peaks.json', receipt)
+            self.assertEqual(observer.verified_peak(root, state, running), 1024)
+            for terminal, samples in [({}, running), (state, []), (state, [{'scan_state': {}}])]:
+                with self.assertRaises(ValueError):
+                    observer.verified_peak(root, terminal, samples)
+            for bad in [dict(invocation='b' * 32), dict(status=7), dict(swap=1), dict(peak=0)]:
+                observer.atomic_receipt(root / 'scan-peaks.json', receipt | bad)
+                with self.assertRaises(ValueError):
+                    observer.verified_peak(root, state, running)
+
+
 class GuardTests(unittest.TestCase):
     def run_guard(self, host=800000, parent=None, failure=None, producer=False, trial=False):
         with tempfile.TemporaryDirectory() as name, ExitStack() as stack:

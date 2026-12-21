@@ -18,8 +18,8 @@ class Receipt(unittest.TestCase):
             (root / 'webmin-startup.json').write_text('{}')
             continuity = root / 'continuity.json'
             continuity.write_text(json.dumps({'operation_admitted_boot_id': 'current'}))
-            result = {'accepted': True, 'host': 'j2-svntp', 'baseline_sha256': hashlib.sha256(b'{}').hexdigest(), 'boot_id': 'current', 'operator_confirmation': {'hostname_dashboard_loaded': True, 'normal_refresh_without_rejection': True, 'url': 'http://ntp.local.theama.co:10000/'}}
-            result.update(canonical_url='http://ntp.local.theama.co:10000/', transport={'hostname': 'ntp.local.theama.co', 'port': 10000, 'accepted': True, 'checks': [{'family': 4, 'accepted': True}, {'family': 6, 'accepted': True}]})
+            result = {'accepted': True, 'host': 'j2-svntp', 'baseline_sha256': hashlib.sha256(b'{}').hexdigest(), 'boot_id': 'current', 'operator_confirmation': {'hostname_dashboard_loaded': True, 'normal_refresh_without_rejection': True, 'url': 'https://ntp.local.theama.co:10000/'}}
+            result.update(canonical_url='https://ntp.local.theama.co:10000/', transport={'scheme': 'https', 'hostname': 'ntp.local.theama.co', 'port': 10000, 'accepted': True, 'checks': [{'family': 4, 'accepted': True}, {'family': 6, 'accepted': True}]})
             path = root / 'webmin-browser-acceptance.json'
             path.write_text(json.dumps(result))
             self.assertTrue(gate.verify(root, continuity, 'j2-svntp')['accepted'])
@@ -28,6 +28,20 @@ class Receipt(unittest.TestCase):
                 path.write_text(json.dumps(changed))
                 with self.assertRaises(ValueError):
                     gate.verify(root, continuity, 'j2-svntp')
+
+            host = 'j1-svpihole00'
+            name = 'pihole00.local.theama.co'
+            result['host'] = host
+            result['transport'].update(hostname=name, scheme='https')
+            for scheme in ('https', 'http'):
+                url = scheme + '://' + name + ':10000/'
+                result['canonical_url'] = result['operator_confirmation']['url'] = url
+                path.write_text(json.dumps(result))
+                if scheme == 'https':
+                    self.assertTrue(gate.verify(root, continuity, host)['accepted'])
+                else:
+                    with self.assertRaises(ValueError):
+                        gate.verify(root, continuity, host)
 
 
 if __name__ == '__main__':

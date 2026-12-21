@@ -26,7 +26,7 @@ def command(argv, timeout=10):
 def properties(unit=UNIT):
     return dict(line.split('=', 1) for line in command([
         'systemctl', 'show', unit,
-        '--property=LoadState,ActiveState,SubState,MainPID,Result,ExecMainCode,ExecMainStatus,MemoryPeak,MemorySwapPeak,ControlGroup',
+        '--property=LoadState,ActiveState,SubState,MainPID,Result,ExecMainCode,ExecMainStatus,MemoryPeak,MemorySwapPeak,ControlGroup,InvocationID',
     ]).splitlines())
 
 
@@ -221,7 +221,58 @@ class TrialObservation:
         }, indent=2) + '\n')
 
 
-def observe(directory, producer=False, profile=None):
+def unit_group(unit, cap):
+    """Check effective limits from inside the transient unit before any scan."""
+    if Path('/proc/self/cgroup').read_text().strip() != '0::/system.slice/' + unit:
+        raise ValueError('unexpected scan or observer cgroup')
+    group = Path('/sys/fs/cgroup/system.slice') / unit
+    if number(group / 'memory.max') != cap or number(group / 'memory.swap.max') != 0:
+        raise ValueError('required memory or swap limit missing')
+    return group
+
+
+def kernel_peaks(group):
+    events = dict(line.split() for line in (group / 'memory.events').read_text().splitlines())
+    peak = number(group / 'memory.peak')
+    swap = number(group / 'memory.swap.peak')
+    if (not peak or not 0 < peak <= RESERVE or swap != 0
+            or any(int(events[k]) for k in ('max', 'oom', 'oom_kill'))):
+        raise ValueError('invalid kernel peak, swap or limit evidence')
+    return dict(peak=peak, swap=swap, events=events)
+
+
+def measured_scan(directory, producer):
+    # Bookworm removes the group at exit. Measure the entire child command
+    # while its parent still holds the same cgroup, within the original cap.
+    group = unit_group(UNIT, RESERVE)
+    invocation = os.environ['INVOCATION_ID']
+    if not re.fullmatch('[0-9a-f]{32}', invocation) or os.environ.get('NEEDRESTART_MODE') != 'l':
+        raise ValueError('invalid invocation or restart policy')
+    quota, period = (group / 'cpu.max').read_text().split()
+    if int(quota) != int(period) or int(period) <= 0:
+        raise ValueError('one CPU quota required')
+    kernel_peaks(group)
+    argv = (['/bin/bash', '/usr/local/sbin/needrestart.sh'] if producer
+            else ['/usr/sbin/needrestart', '-bkl'])
+    status = subprocess.run(argv).returncode
+    evidence = kernel_peaks(group)
+    atomic_receipt(directory / 'scan-peaks.json', dict(evidence, invocation=invocation, status=status))
+    return status if status >= 0 else 128 - status
+
+
+def verified_peak(directory, state, running):
+    record = json.loads((directory / 'scan-peaks.json').read_text())
+    invocation = record['invocation']
+    if (not re.fullmatch('[0-9a-f]{32}', invocation) or record['status'] != 0
+            or state.get('InvocationID') != invocation or not running
+            or any(s['scan_state'].get('InvocationID') != invocation for s in running)
+            or record['swap'] != 0 or not 0 < record['peak'] <= RESERVE
+            or any(int(record['events'][k]) for k in ('max', 'oom', 'oom_kill'))):
+        raise ValueError('invalid or mismatched scan accounting')
+    return record['peak']
+
+
+def observe(directory, producer=False, profile=None, *, cgroup_peaks=False):
     info = directory.lstat()
     if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or stat.S_IMODE(info.st_mode) != 0o700:
         raise ValueError('observation directory must be root-owned mode 0700')
@@ -236,6 +287,10 @@ def observe(directory, producer=False, profile=None):
     attempted = False
     trial = None
     try:
+        if cgroup_peaks:
+            unit_group(OBSERVER_UNIT, 32 * 1024 * 1024)
+            if (directory / 'scan-peaks.json').exists():
+                raise ValueError('preexisting scan receipt')
         before = snapshot()
         result['samples'].append(before)
         if not has_reserve(before, 2 * RESERVE):
@@ -257,6 +312,11 @@ def observe(directory, producer=False, profile=None):
         for name in ('scan.stdout', 'scan.stderr'):
             with (directory / name).open('x'):
                 pass
+        scan = (['/bin/bash', '/usr/local/sbin/needrestart.sh'] if producer
+                else ['/usr/sbin/needrestart', '-bkl'])
+        if cgroup_peaks:
+            scan = ['/usr/bin/python3', '-I', '-B', str(Path(__file__).resolve()),
+                    str(directory), '--measured-scan'] + (['--producer'] if producer else [])
         attempted = True
         command([
             'systemd-run', '--no-block', '--unit=' + UNIT, '--service-type=oneshot',
@@ -267,8 +327,7 @@ def observe(directory, producer=False, profile=None):
             '--property=StandardOutput=append:' + str(directory / 'scan.stdout'),
             '--property=StandardError=append:' + str(directory / 'scan.stderr'),
             '--setenv=NEEDRESTART_MODE=l',
-        ] + (['--setenv=RECIPIENT=' + os.environ['RECIPIENT'], '/bin/bash',
-              '/usr/local/sbin/needrestart.sh'] if producer else ['/usr/sbin/needrestart', '-bkl']))
+        ] + (['--setenv=RECIPIENT=' + os.environ['RECIPIENT']] if producer else []) + scan)
         deadline = time.monotonic() + scan_seconds + 10
         while time.monotonic() < deadline:
             sample = snapshot()
@@ -299,14 +358,18 @@ def observe(directory, producer=False, profile=None):
             if state['ActiveState'] == 'failed':
                 raise ValueError('native scan failure: ' + state.get('Result', 'unknown'))
             if state['SubState'] == 'exited':
-                peak = int(state['MemoryPeak'])
+                during = [s for s in result['samples'] if int(s.get('scan_state', {}).get('MainPID', '0')) > 0]
+                if cgroup_peaks:
+                    peak = verified_peak(directory, state, during)
+                    result['peak_source'] = 'cgroup v2 through scan command exit'
+                else:
+                    peak = int(state['MemoryPeak'])
                 if state['Result'] != 'success' or state['ExecMainStatus'] != '0':
                     raise ValueError('scan exit was unsuccessful')
-                if not 0 < peak <= RESERVE or state['MemorySwapPeak'] != '0':
+                if not 0 < peak <= RESERVE or (not cgroup_peaks and state['MemorySwapPeak'] != '0'):
                     raise ValueError('missing or invalid native scan peak/no-swap evidence')
                 result['scan_peak_bytes'] = peak
                 result['scan_terminal'] = state
-                during = [s for s in result['samples'] if int(s.get('scan_state', {}).get('MainPID', '0')) > 0]
                 result['samples_with_scan_running'] = len(during)
                 if not during:
                     raise ValueError('no headroom sample observed with a running scan')
@@ -343,7 +406,8 @@ def observe(directory, producer=False, profile=None):
             result['sampling_error'] = 'sample gap exceeded one second; timing is insufficient for acceptance'
         result['limitations'] = ['Discrete samples cannot exclude dips between samples.',
                                 'Observer/SSH/Ansible overhead is included, not subtracted.',
-                                'Native MemoryPeak is retained before stopping the exited unit.']
+                                'Kernel peaks cover the command, excluding subsequent receipt teardown.' if cgroup_peaks
+                                else 'Native MemoryPeak is retained before stopping the exited unit.']
         if trial:
             trial.close(result['accepted'])
         atomic_receipt(directory / 'observation.json', result)
@@ -354,7 +418,7 @@ def observe(directory, producer=False, profile=None):
 OBSERVER_UNIT = 'kuma-capacity-observer.service'
 
 
-def guarded(directory, producer=False, profile_path=None):
+def guarded(directory, producer=False, profile_path=None, *, cgroup_peaks=False):
     """One 224 MiB admission and one supervised observation; never retry."""
     info = directory.lstat()
     if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or stat.S_IMODE(info.st_mode) != 0o700:
@@ -392,6 +456,8 @@ def guarded(directory, producer=False, profile_path=None):
         argv += ['/usr/bin/python3', '-I', '-B', str(Path(__file__).resolve()), str(directory)]
         if producer:
             argv += ['--producer']
+        if cgroup_peaks:
+            argv += ['--cgroup-peaks']
         if profile_path is not None:
             argv += ['--trial-profile', str(profile_path)]
         launched = True
@@ -441,8 +507,16 @@ if __name__ == '__main__':
     parser.add_argument('--trial-profile', type=Path)
     parser.add_argument('--guard', action='store_true')
     parser.add_argument('--admit-mib', type=int, choices=(160, 416))
+    parser.add_argument('--cgroup-peaks', action='store_true')
+    parser.add_argument('--measured-scan', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
     os.umask(0o077)
+    if args.measured_scan:
+        if args.directory is None or args.guard or args.cgroup_peaks or args.admit_mib or args.trial_profile:
+            parser.error('invalid scan execution mode')
+        raise SystemExit(measured_scan(args.directory, args.producer))
+    if args.cgroup_peaks and (args.admit_mib or args.trial_profile):
+        parser.error('cgroup accounting applies only to individual scans')
     def interrupted(signum, frame):
         raise InterruptedError('observer interrupted')
     signal.signal(signal.SIGTERM, interrupted)
@@ -461,11 +535,15 @@ if __name__ == '__main__':
             parser.error('directory is required except for guarded scheduled producer')
         # Cron retains failure stdout/stderr; no unbounded per-run disk accumulation.
         directory = Path(tempfile.mkdtemp(prefix='needrestart-guard-', dir='/run'))
-        rc = guarded(directory, producer=True)
+        rc = guarded(directory, producer=True, cgroup_peaks=args.cgroup_peaks)
         receipt = json.loads((directory / 'guard.json').read_text())
         if 'cleanup_error' in receipt:
             print('Cleanup unverified; private evidence retained at ' + str(directory), file=sys.stderr)
         else:
             shutil.rmtree(directory)
         raise SystemExit(rc)
-    raise SystemExit(guarded(args.directory, args.producer, args.trial_profile) if args.guard else observe(args.directory, args.producer, trial_profile(args.trial_profile) if args.trial_profile else None))
+    if args.guard:
+        raise SystemExit(guarded(args.directory, args.producer, args.trial_profile,
+                                 cgroup_peaks=args.cgroup_peaks))
+    profile = trial_profile(args.trial_profile) if args.trial_profile else None
+    raise SystemExit(observe(args.directory, args.producer, profile, cgroup_peaks=args.cgroup_peaks))
