@@ -179,15 +179,98 @@ deployment_window_streams_valid() {
     done <"$deployment_window_registry"
 }
 
+# Registrations never change the runner, its pinned inputs or the live window.
+deployment_window_candidates() {
+    local root=$deployment_window_repository_root
+    local registry=$root/Caddy/manifests/deployment-candidates.tsv
+    local base=$root/Caddy/manifests/caddy-release-source.tsv
+    local selected=${1:-}
+    local active action owner change fragment proposed parent source state version
+    deployment_window_regular_file "$registry" || return 1
+    [[ "$(head -1 "$registry")" = $'schema_version\taction\towner\tchange\tfragment\tsource_sha256\tbaseline_sha256' ]] || return 1
+    [[ "$(realpath -e "$registry")" = "$registry" ]] || return 1
+    active=$(awk -F '\t' '$2=="caddy"{print $9}' "$deployment_window_registry") || return 1
+    awk -F '\t' -v active="$active" '
+        NR == 1 { next }
+        NF != 7 || $1 != "1" || $2 !~ /^[0-9]+[a-z0-9-]*$/ || $2 == active || seen[$2]++ { exit 1 }
+        $3 !~ /^changes\/[a-z0-9-]+\/WORK[.]md$/ || $4 !~ /^(add|replace)$/ { exit 1 }
+        $5 !~ /^[0-9][0-9]-[a-z0-9-]+\.caddy$/ { exit 1 }
+        length($6)!=64 || length($7)!=64 || ($6 $7) ~ /[^a-f0-9]/ { exit 1 }
+    ' "$registry" || return 1
+    [[ -z "$(tail -c 1 "$registry")" ]] || return 1
+    while IFS=$'\t' read -r version action owner change fragment proposed parent; do
+        [[ "$version" != schema_version ]] || continue
+        [[ -z "$selected" || "$selected" = "$action" ]] || continue
+        source=$root/Caddy/proposals/$fragment
+        deployment_window_regular_file "$root/$owner" || return 1
+        [[ "$(realpath -e "$root/$owner")" = "$root/$owner" ]] || return 1
+        deployment_window_regular_file "$source" || return 1
+        [[ "$(realpath -e "$source")" = "$source" ]] || return 1
+        [[ "$(sha256sum "$source" | cut -d' ' -f1)" = "$proposed" ]] || return 1
+        deployment_window_regular_file "$base" || return 1
+        state=registered
+        if [[ "$(sha256sum "$base" | cut -d' ' -f1)" != "$parent" ]]; then
+            state=stale
+        fi
+        printf '%s\t%s\t%s\n' "$action" "$state" "$owner"
+    done <"$registry"
+}
+
+deployment_window_prepare() (
+    local id=$1 root=$deployment_window_repository_root
+    local recipe=$root/Caddy/manifests/deployment-candidates.tsv
+    local base=$root/Caddy/manifests/caddy-release-source.tsv
+    local version action owner change fragment proposed parent path relative digest _payload lifecycle
+    local output found=0
+    [[ "$id" =~ ^[0-9]+[a-z0-9-]*$ ]] || return 1
+    IFS=$'\t' read -r version action owner change fragment proposed parent < <(
+        awk -F '\t' -v id="$id" '$2==id {print}' "$recipe"
+    ) || return 1
+    [[ "$version" = 1 && -n "$owner" && "$action" = "$id" && "$(sha256sum "$base" | cut -d' ' -f1)" = "$parent" ]] || return 1
+    output=$(mktemp -d /tmp/caddy-candidate.XXXXXXXX) || return 1
+    trap 'rm -rf -- "$output"' EXIT
+    # A config snapshot for offline testing only. Never include TLS, credentials or a publisher.
+    while IFS=$'\t' read -r path relative digest _payload lifecycle; do
+        [[ "$path" != '# source-path' ]] || continue
+        [[ "$relative" = Caddyfile || "$relative" =~ ^conf[.]d/[a-z0-9-]+\.caddy$ ]] || return 1
+        [[ "$path" = "Caddy/configs/caddy/$relative" && "$lifecycle" = production-current ]] || return 1
+        [[ "$(realpath -e "$root/$path")" = "$root/$path" && ! -e "$output/$relative" ]] || return 1
+        install -Dm0600 "$root/$path" "$output/$relative" || return 1
+        [[ "$(sha256sum "$output/$relative" | cut -d' ' -f1)" = "$digest" ]] || return 1
+        if [[ "$relative" = "conf.d/$fragment" ]]; then
+            [[ "$digest" != "$proposed" ]] || return 1
+            found=1
+        fi
+    done <"$base"
+    [[ -f "$output/Caddyfile" && -z "$(tail -c 1 "$base")" ]] || return 1
+    [[ "$change:$found" = add:0 || "$change:$found" = replace:1 ]] || return 1
+    install -Dm0600 "$root/Caddy/proposals/$fragment" "$output/conf.d/$fragment" || return 1
+    [[ "$(sha256sum "$output/conf.d/$fragment" | cut -d' ' -f1)" = "$proposed" ]] || return 1
+    printf '%s\n' "$output" || return 1
+    trap - EXIT
+)
+
 case "${1:-}" in
-    --check)
-        [[ $# -eq 1 ]] || exit 64
+    --check | --prepare)
+        if [[ "$1" = --prepare ]]; then
+            [[ $# -eq 2 ]] || exit 64
+        else
+            [[ $# -eq 1 ]] || exit 64
+        fi
+        if [[ "$1" = --prepare ]]; then
+            exec 3>&1 1>&2
+        fi
         deployment_window_record_check schema deployment_window_schema_valid || exit 1
         deployment_window_record_check streams deployment_window_streams_valid || exit 1
+        deployment_window_record_check candidates deployment_window_candidates "${2:-}" || exit 1
+        if [[ "$1" = --prepare ]]; then
+            deployment_window_prepare "$2" >&3 || exit 1
+            exit 0
+        fi
         printf '%s_complete=true\n' "$deployment_window_prefix"
         ;;
     *)
-        printf 'Usage: %s --check\n' "${0##*/}" >&2
+        printf 'Usage: %s --check | --prepare ACTION\n' "${0##*/}" >&2
         exit 64
         ;;
 esac

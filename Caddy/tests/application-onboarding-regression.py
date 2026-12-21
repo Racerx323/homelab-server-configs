@@ -38,6 +38,8 @@ EXPECTED_STATUS.update(NARROW)
 CASES = list(EXPECTED_STATUS)
 WITHDRAW = {'withdraw-success': 0, 'withdraw-secondary-failure': 1}
 EXPECTED_STATUS.update(WITHDRAW)
+REPLACE = {'replace-success': 0, 'replace-secondary-failure': 1}
+EXPECTED_STATUS.update(REPLACE)
 GRAPH_FILES = [
     'Caddy/scripts/' + name for name in ['publish-release-v2.sh',
     'apply-serving-health-deployment.sh', 'run-serving-health-deployment-outer.sh',
@@ -65,6 +67,9 @@ def qualification_cases():
     operation = (REPO/'Caddy/manifests/serving-health-operation.yaml').read_text()
     fields = dict(re.findall(r'^([a-z0-9_]+): (\S+)$', operation, re.M))
     profile = fields.get('qualification_profile', 'paired-application')
+    if profile == 'paired-replacement':
+        assert 'application_action\treplace' in (REPO/'Caddy/manifests/certificate-release-inputs.tsv').read_text().splitlines()
+        return list(REPLACE)
     if profile == 'paired-withdrawal':
         recipe = (REPO/'Caddy/manifests/certificate-release-inputs.tsv').read_text().splitlines()
         assert 'application_action\twithdraw' in recipe
@@ -96,8 +101,8 @@ def coverage_rows():
         phase = ('pre-mutation' if case == 'publisher-boundaries' else
                  'pre-exposure' if case == 'exposure-tamper' else
                  'convergence' if case.startswith('secondary-') or case == 'timeout' else
-                 'accepted-path' if case in ('success', 'webmin-source', 'withdraw-success') else 'recovery')
-        entrypoint = 'outer' if case in ['publisher-boundaries', 'timeout', 'trial-primary-only-install-failure', 'withdraw-secondary-failure'] else 'transaction'
+                 'accepted-path' if case in ('success', 'webmin-source', 'withdraw-success', 'replace-success') else 'recovery')
+        entrypoint = 'outer' if case in REPLACE or case in ['publisher-boundaries', 'timeout', 'trial-primary-only-install-failure', 'withdraw-secondary-failure'] else 'transaction'
         expectation = 'reach' if case == 'publisher-boundaries' else 'accept' if EXPECTED_STATUS[case] == 0 else 'reject'
         yield ['application-' + case, phase, entrypoint, expectation,
                'decisions/application-' + case + '.tsv', 'raw/application-' + case + '.json']
@@ -139,7 +144,24 @@ def definition_check():
     assert recipe['publisher_candidate_sha256'] == release.digest(REPO/'Caddy/scripts/publish-release-v2.sh')
     assert recipe['reconciler_installed_sha256'] == release.accepted_hash('protocol_v2_reconciler')
     assert recipe['finalizer_sha256'] == release.accepted_hash('protocol_v2_finalizer')
-    if 'application_action' in recipe:
+    if recipe.get('application_action') == 'replace':
+        assert fields['qualification_profile'] == 'paired-replacement'
+        assert recipe['publisher_baseline_sha256'] == release.accepted_hash('protocol_v2_publisher')
+        assert recipe['application_fragment_name'] == '10-pihole-admin.caddy'
+        assert recipe['application_fragment_source'] == 'homelab-server-configs/Caddy/proposals/10-pihole-admin.caddy'
+        assert recipe['application_fqdn'] == 'pihole-admin.local.theama.co'
+        assert recipe['application_probe_path'] == 'admin/login.php' and recipe['application_http_status'] == '200'
+        assert not any(k.startswith(('application_diagnostic_', 'application_trial_', 'validation_tools_')) for k in recipe)
+        assert recipe['application_installed_validator_sha256'] == release.digest(REPO/'Caddy/scripts/validate-caddy-isolated.sh')
+        path = REPO.parent/recipe['application_fragment_source']
+        parent = REPO/'Caddy/configs/caddy/conf.d'/path.name
+        assert path.resolve() == path and parent.resolve() == parent
+        assert recipe['application_previous_sha256'] == release.digest(parent)
+        assert recipe['application_fragment_sha256'] == release.digest(path)
+        before = b'\t\t\thealth_interval 30s\n'
+        assert parent.read_bytes().count(before) == 1
+        assert path.read_bytes() == parent.read_bytes().replace(before, b'\t\t\thealth_interval 5s\n')
+    elif 'application_action' in recipe:
         assert recipe['application_action'] == 'withdraw' and 'application_fragment_source' not in recipe
         assert recipe['application_http_status'] == '421'
         assert re.fullmatch(r'[2-7][0-9]-[a-z0-9-]+\.caddy', recipe['application_fragment_name'])
@@ -178,7 +200,7 @@ def validation_tools_tests():
     names = re.findall(r'^(application_validation_[a-z_]+)\(\) \{', source, re.M)
     names += ['regular_file', 'path_absent', 'release_identifier', 'require', 'require_equal',
               'certificate_setting', 'certificate_hash', 'certificate_release_integrity',
-              'application_fragment', 'application_weekly_import', 'application_withdrawal', 'application_baseline', 'application_recovery_clock', 'application_restore', 'application_trial_inventory',
+              'application_fragment', 'application_replacement', 'application_paired_change', 'application_weekly_import', 'application_withdrawal', 'application_baseline', 'application_recovery_clock', 'application_restore', 'application_trial_inventory',
               'application_trial_wait_idle', 'application_trial_contain', 'application_trial_quiesce',
               'application_trial_restore', 'application_trial_resume', 'capture_command',
               'require_exact_directory_inventory', 'require_empty_or_absent_sync_directory']
@@ -454,6 +476,7 @@ umask 077
 evidence_root=$1; journalctl_command=$2; export CADDY_SERVING_HEALTH_CURL_COMMAND=$3
 node_role=node-a
 application_withdrawal() { return 1; }
+application_replacement() { return 1; }
 certificate_setting() { case "$1" in application_fqdn) echo webmin.example;; application_probe_path) echo session_login.cgi;; application_http_status) echo 200;; esac; }
 require_equal() { [[ "$2" = "$3" ]]; }
 certificate_serving_check() { :; }
@@ -687,9 +710,10 @@ def payload_tests():
         for source in ('homelab-monitoring-observability/netdata/proposals/20-netdata.caddy',
                        'homelab-monitoring-observability/uptime-kuma/proposals/20-uptime-kuma.caddy',
                        'homelab-server-configs/Caddy/proposals/20-apprise.caddy',
+                       'homelab-server-configs/Caddy/proposals/10-pihole-admin.caddy',
                        'homelab-server-configs/Webmin/proposals/30-webmin-example.caddy'):
             target = workspace/source
-            target.parent.mkdir(parents=True)
+            target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes((REPO.parent/source).read_bytes())
             recipe = root/'inputs.tsv'
             fields = dict(application_fragment_source=source, application_fragment_name=target.name,
@@ -704,6 +728,12 @@ def payload_tests():
                 result = subprocess.run(['/bin/bash', '-euc', script, 'payload-test', str(workspace), str(stage), str(recipe)],
                                         capture_output=True, timeout=10)
                 return result.returncode, output
+            if target.name == '10-pihole-admin.caddy':
+                assert run()[0] != 0
+                fields['application_action'] = 'replace'
+                assert run({'application_action': 'withdraw'})[0] != 0
+            else:
+                assert run({'application_action': 'replace'})[0] != 0
             status, output = run()
             assert status == 0 and output.read_bytes() == target.read_bytes()
             assert output.stat().st_mode & 0o777 == 0o600
@@ -722,6 +752,7 @@ def payload_tests():
             saved_directory = target.parent.with_name('saved-directory')
             target.parent.rename(saved_directory); target.parent.symlink_to(saved_directory)
             assert run()[0] != 0
+            target.parent.unlink(); saved_directory.rename(target.parent)
         print('application payload: owner proposals, exact identity, mode and unsafe-input rejection passed')
 
 
@@ -763,12 +794,32 @@ def case_observation(root, case):
     with tarfile.open(control) as archive:
         assert archive.getnames() == ['manifests/certificate-release-inputs.tsv']
     evidence_hashes['runner-evidence/secondary-control.tar'] = release.digest(control)
-    if case in WITHDRAW:
+    if case in WITHDRAW or case in REPLACE:
         exposed = json.loads(read('exposure.json'))
         assert exposed['revision'] != 'baseline' and exposed['primary'].endswith('/'+exposed['revision'])
         assert modes.index('application-primary') < modes.index('application-expose') < modes.index('application-secondary')
         assert read('transport.status') == '0'
-        restored = case == 'withdraw-secondary-failure'
+        restored = case.endswith('-secondary-failure')
+        if case in REPLACE:
+            phases = ['admit-a', 'admit-b', 'primary-a', 'primary-a-readback', 'ready-b',
+                      'expose-a', 'result-a-readback', 'result-b-readback']
+            if restored:
+                phases.extend(phase+'-'+peer for phase in ('contain','quiesce','restore','resume','monitor')
+                              for peer in ('a','b'))
+                phases.extend(['restored-a-readback', 'restored-b-readback'])
+            else:
+                phases.extend(['final-a', 'final-b', 'shared-a'])
+            for phase in phases:
+                assert int(read('runner-evidence/application-'+phase+'.status')) == 0, phase
+            secondary = int(read('runner-evidence/application-secondary-b.status'))
+            assert secondary in ((22, 125) if restored else (0,))
+            primary_path = 'runner-evidence/application-primary-a-readback.stdout'
+            read(primary_path)
+            primary = release.decode_stream(root/primary_path)
+            assert primary['application-target.tsv'].strip() == exposed['revision']
+            assert primary['application-manifest.tsv'].strip() == exposed['manifest']
+            for family in (4, 6):
+                assert primary[f'application-node-ipv{family}.stdout'].strip() == '200'
         tested = dict(line.split('\t') for line in read('inputs.tsv').splitlines()[1:])
         owner = dict(line.split('\t') for line in (REPO/'Caddy/manifests/certificate-release-inputs.tsv').read_text().splitlines()[1:])
         for key, value in owner.items():
@@ -776,6 +827,11 @@ def case_observation(root, case):
                 assert tested[key] == value, key
         for role, suffix in [('node-a', 'a'), ('node-b', 'b')]:
             assert observed['nodes'][role]['selection'] == ('baseline' if restored else exposed['revision'])
+            if case in REPLACE:
+                # The adapter returns the active filesystem view only after both checks.
+                installed = f'nodes/{role}/libexec/publish-release-v2.sh'
+                read(installed)
+                assert evidence_hashes[installed] == owner['publisher_baseline_sha256']
             path = 'runner-evidence/application-' + ('restored-' if restored else 'result-') + suffix + '-readback.stdout'
             read(path)
             records = release.decode_stream(root/path)
@@ -788,12 +844,19 @@ def case_observation(root, case):
                 for family in [4,6]:
                     label = ('monitor' if endpoint == 'shared' else 'restore') if restored else ('shared' if endpoint == 'shared' else 'final')
                     command = read(f'runner-evidence/application-{label}-{suffix}.stdout')
+                    if case in REPLACE:
+                        assert records[f'application-{endpoint}-ipv{family}.stdout'].strip() == '200'
+                        assert f'serving_health_deployment_observed_application_{endpoint}_ipv{family}=200' in command.splitlines()
+                        continue
                     assert f'serving_health_deployment_observed_retained_dashboard_{endpoint}_ipv{family}=200' in command.splitlines()
                     assert records[f'application-{endpoint}-ipv{family}.stdout'].strip() == ('200' if restored else '421')
         if restored:
             assert modes.count('application-trial-restore') == 2
             failed = read('runner-evidence/application-secondary-b.stderr')
-            assert 'retained_dashboard_node_ipv4' in failed, failed
+            if case in REPLACE:
+                assert 'application_probe_failure endpoint=node family=4 expected=200 observed=503' in failed, failed
+            else:
+                assert 'retained_dashboard_node_ipv4' in failed, failed
         else:
             assert 'application-trial-restore' not in modes
         return dict(case=case, status=EXPECTED_STATUS[case], expected='verified-'+case,
@@ -1041,6 +1104,14 @@ def verification_tests(evidence):
             ('missing-decision', 'decisions/application-timeout.tsv', lambda data: b''),
         ]
         control_case = 'success'
+        if qualification_cases() == list(REPLACE):
+            control_case = 'replace-success'
+            mutations = [(name, relative.replace('success', control_case).replace('timeout', 'replace-secondary-failure'), mutate)
+                         for name, relative, mutate in mutations]
+            mutations.extend([
+                ('missing-restore', 'replace-secondary-failure/runner-evidence/application-restore-a.status', lambda data: b'1\n'),
+                ('wrong-installed-publisher', control_case+'/nodes/node-a/libexec/publish-release-v2.sh', lambda data: data+b'# altered\n'),
+            ])
         if qualification_cases() == list(NARROW):
             control_case = 'trial-primary-only-success'
             mutations = [
@@ -1228,6 +1299,8 @@ def adapter(name, args):
         should_fail = selected != 'baseline' and endpoint.endswith('/dashboard') and (
             scenario == 'primary-http' and release.active_role() == 'node-a' or
             scenario in ('secondary-http', 'withdraw-secondary-failure') and release.active_role() == 'node-b')
+        if scenario == 'replace-secondary-failure' and selected != 'baseline' and endpoint.endswith('/admin/login.php') and release.active_role() == 'node-b':
+            should_fail = True
         if scenario == 'trial-primary-only-http' and selected != 'baseline' and endpoint.endswith('/session_login.cgi'):
             should_fail = True
         if should_fail:
@@ -1326,7 +1399,7 @@ def suite(primary_tools_only=False):
         rows = dict(line.split('\t') for line in recipe.read_text().splitlines()[1:])
         rows.update(baseline_manifest_sha256=baseline_hash, tls_source_manifest_sha256=baseline_hash)
         recipe.write_text('key\tvalue\n'+''.join(k+'\t'+v+'\n' for k,v in rows.items()))
-        if scenario in WITHDRAW:
+        if scenario in WITHDRAW or scenario in REPLACE:
             owner_recipe = dict(line.split('\t') for line in (REPO/'Caddy/manifests/certificate-release-inputs.tsv').read_text().splitlines()[1:])
             installed_finalizer = Path(os.environ['CADDY_ACCEPTED_FINALIZER_FIXTURE'])
             assert release.digest(installed_finalizer) == owner_recipe['finalizer_sha256']
@@ -1335,6 +1408,9 @@ def suite(primary_tools_only=False):
             rows['finalizer_sha256'] = owner_recipe['finalizer_sha256']
             for key in ['application_fragment_source','application_operator_sha256','application_client_sha256']:
                 rows.pop(key, None)
+            if scenario in REPLACE:
+                for key in ('application_fragment_source', 'application_previous_sha256'):
+                    rows[key] = owner_recipe[key]
             for key in ['application_action','application_fragment_name','application_fragment_sha256','application_fqdn',
                         'application_probe_path','application_http_status','application_installed_validator_sha256']:
                 rows[key] = owner_recipe[key]
@@ -1483,13 +1559,16 @@ def suite(primary_tools_only=False):
                         expected_selection = 'baseline'
                     if scenario in TRIALS:
                         expected_selection = 'baseline' if expected != 125 or scenario == 'trial-recovery-failure' and role == 'node-b' or scenario == 'trial-incomplete' and role == 'node-b' else None
-                    if scenario == 'withdraw-secondary-failure':
+                    if scenario in ('withdraw-secondary-failure', 'replace-secondary-failure'):
                         expected_selection = 'baseline'
                     if expected_selection:
                         assert selected == expected_selection, (scenario, role, selected)
                     else:
                         assert selected != 'baseline'
                         assert Path('/etc/caddy/current/tls/fullchain.pem').read_bytes() == Path('/etc/caddy/releases/baseline/tls/fullchain.pem').read_bytes()
+                    if scenario in REPLACE:
+                        expected_key = 'application_previous_sha256' if expected_selection else 'application_fragment_sha256'
+                        assert release.digest(Path('/etc/caddy/current/conf.d/10-pihole-admin.caddy')) == owner[expected_key]
                     state = release.state()
                     assert state['checker_runs'] == 0
                     observed[role] = dict(selection=selected, reloads=state['reloads'], checker_runs=state['checker_runs'])

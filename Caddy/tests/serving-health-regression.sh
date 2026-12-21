@@ -186,6 +186,13 @@ printf '%s_keepalived_contract=true\n' "$prefix"
 
 grep -Fq $'\t\t\thealth_uri /admin/' "$proxy_route"
 grep -Fq $'\t\t\thealth_interval 30s' "$proxy_route"
+# The accepted route stays at 30s until release acceptance. Exercise the
+# selected replacement separately, with no changes to listener or backend policy.
+if grep -Fxq $'application_action\treplace' "$caddy_root/manifests/certificate-release-inputs.tsv"; then
+    replacement_route=$caddy_root/proposals/10-pihole-admin.caddy
+    sed 's/^\t\t\thealth_interval 30s$/\t\t\thealth_interval 5s/' "$proxy_route" | cmp -s - "$replacement_route"
+    grep -Fxq $'\t\t\thealth_interval 5s' "$replacement_route"
+fi
 grep -Fq $'\t\t\thealth_timeout 3s' "$proxy_route"
 grep -Fq $'\t\t\thealth_status 200' "$proxy_route"
 grep -Fq $'\t\t\thealth_follow_redirects' "$proxy_route"

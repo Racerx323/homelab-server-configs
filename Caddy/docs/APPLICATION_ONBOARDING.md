@@ -17,7 +17,14 @@ Check the [implementation boundary](#implementation-boundary) for accepted route
 1. **Prepare one candidate.** Start from the accepted release and add the reviewed
    application fragment. Preserve unrelated routes and TLS material. Validate
    the complete configuration, certificate coverage, changed inputs and exact
-   parent/revision/manifest. Keep the candidate outside transport-visible outbound
+   parent/revision/manifest. Before requesting approval and again at
+   admission, check the selected leaf on each node with
+   `openssl x509 -in /etc/caddy/current/tls/leaf.pem -checkend 2592000 -noout`.
+   The [publisher](../scripts/publish-release-v2.sh) requires more than
+   30 days remaining even for a route-only change. On failure stop before
+   upload and return to the certificate owner. Rebase on the accepted
+   renewed release and requalify before selection.
+   Keep the candidate outside transport-visible outbound
    state. Record the previous release for recovery.
    Validation provisions modules and can send immediate active-health probes;
    the configured interval does not bound startup probes across validation
@@ -81,6 +88,34 @@ than a separate approval for each field.
 Do not derive an endpoint from an existing DNS name. Confirm the backend owner,
 service listener, health response, authentication boundary, and certificate
 identity.
+
+## Replacing the Pi-hole health interval
+
+Use the paired replacement profile in the selected W-016 worktree.
+The usual 20–79 range still applies to additions and withdrawals.
+The only replacement is `10-pihole-admin.caddy` from Caddy proposals.
+Bind the existing and proposed digests separately. The new file must
+differ only by changing the active check from 30 to 5 seconds.
+
+Run the primary-first qualification with the accepted reconciler and
+finalizer. It reads the historical publisher from Git and verifies its
+identity separately from the staged publisher. Require both the normal
+release and the injected secondary failure to pass evidence verification.
+Use the [authorization checks](#primary-first-authorization-evidence)
+before requesting execution. The held Apprise operation remains separate.
+
+Both nodes must start from the same parent. Verify the new immutable
+child on A before replication. Require the same child and manifest on B,
+unchanged TLS and other routes, resumed monitors and dual-stack login
+on both node names and the shared name. On failure verify paired recovery
+to the exact parent. Stop on uncertain ownership or incomplete recovery.
+
+Keep the production source and rebuild checks on 30 seconds until live
+acceptance. Then promote the accepted fragment, refresh the release
+inventory and serving-health assertions and retire the proposal through
+the normal archive procedure. Verify [authenticated access](#pi-hole-login-validation)
+separately. A successful GET cannot establish session behavior or login
+continuity during cold return.
 
 ## Fragment layout and ordering
 

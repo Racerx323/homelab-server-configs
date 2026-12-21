@@ -8,7 +8,7 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment
-readonly certificate_inputs_sha256=e5d880a92741a7fc34fb8987823f7fa140f0f1a74882972133575cb85c587c87
+readonly certificate_inputs_sha256=0b8b2444c17605b9e100ace5267197c27637cb3b4fb857ac38266ca3284933b3
 readonly node_a_revision=20260811T180754Z-d7816a72-48c7-461c-a86f-451027f5de04
 readonly serving_revision=20260817T160328Z-472d68b9-2bfb-40f1-8563-0754067182ca
 readonly serving_parent=$node_a_revision
@@ -947,7 +947,7 @@ certificate_setting() {
     local cert_key=$1 cert_value
     cert_value=$(awk -F '\t' -v key="$cert_key" '$1 == key { print $2; found++ } END { if (found != 1) exit 1 }' \
         "$payload_root/manifests/certificate-release-inputs.tsv") || return 1
-    if [[ "$cert_key" = application_probe_path ]]; then
+    if [[ "$cert_key" = application_probe_path || "$cert_key" = application_fragment_source ]]; then
         [[ "$cert_value" =~ ^([A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+/?$ ]] || return 1
         [[ "/$cert_value/" != */../* && "/$cert_value/" != */./* ]] || return 1
     else
@@ -992,7 +992,11 @@ application_release() {
 application_fragment() {
     local app_fragment
     app_fragment=$(certificate_setting application_fragment_name) || return 1
-    [[ "$app_fragment" =~ ^[2-7][0-9]-[a-z0-9-]+\.caddy$ ]] || return 1
+    if application_replacement; then
+        [[ "$app_fragment" = 10-pihole-admin.caddy ]] || return 1
+    else
+        [[ "$app_fragment" =~ ^[2-7][0-9]-[a-z0-9-]+\.caddy$ ]] || return 1
+    fi
     printf '%s\n' "$app_fragment"
 }
 
@@ -1240,6 +1244,22 @@ application_withdrawal() {
     grep -Fxq $'application_action\twithdraw' "$payload_root/manifests/certificate-release-inputs.tsv"
 }
 
+application_replacement() {
+    grep -Fxq $'application_action\treplace' "$payload_root/manifests/certificate-release-inputs.tsv"
+}
+
+application_paired_change() {
+    application_withdrawal || application_replacement
+}
+
+application_verify_replacement() {
+    local old_route=$1 new_route=$2
+    certificate_hash "$old_route" "$(certificate_setting application_previous_sha256)" || return 1
+    certificate_hash "$new_route" "$(certificate_setting application_fragment_sha256)" || return 1
+    [[ "$(grep -Fxc $'\t\t\thealth_interval 30s' "$old_route")" = 1 ]] || return 1
+    sed 's/^\t\t\thealth_interval 30s$/\t\t\thealth_interval 5s/' "$old_route" | cmp -s - "$new_route"
+}
+
 application_probe_allowed() {
     local probe_host=$1 probe_path=$2 probe_status=$3
     if [[ "$probe_host" = apprise.local.theama.co ]]; then
@@ -1270,6 +1290,10 @@ application_routes() {
         if [[ "$(certificate_setting application_diagnostic_scope 2>/dev/null)" = primary-ipv4 ]]; then
             [[ "$node_role" = node-a && "$app_endpoint" = node ]] || return 1
             [[ "$app_family" = "${app_frontend:-4}" ]] || continue
+        fi
+        if [[ "$app_endpoint" = node ]] && application_replacement; then
+            app_host=pihole0.local.theama.co
+            if [[ "$node_role" = node-b ]]; then app_host=pihole00.local.theama.co; fi
         fi
         if [[ "$app_endpoint" = shared ]]; then
             app_address=10.1.0.56
@@ -1364,7 +1388,7 @@ application_restore() {
     capture_command application-restore-reload "$systemctl_command" reload caddy.service || return 1
     require_equal application_restored "$app_restore_base" "$(readlink -f /etc/caddy/current)" || return 1
     certificate_serving_check || return 1
-    if application_withdrawal; then application_routes node restored || return 1; fi
+    if application_paired_change; then application_routes node restored || return 1; fi
     application_recovery_clock end
     printf 'restored\n' >"$evidence_root/application-recovery.tsv"
 }
@@ -1486,7 +1510,7 @@ application_monitor_value() {
 application_trial_monitor() {
     local app_monitor_resume app_monitor_deadline app_monitor_now app_monitor_start app_monitor_exit
     local app_monitor_id app_monitor_before_id app_monitor_before_exit app_monitor_pid app_monitor_restarts
-    if [[ "${mode:-}" = application-final ]] && application_withdrawal; then
+    if [[ "${mode:-}" = application-final ]] && application_paired_change; then
         capture_command application-monitor-before /usr/bin/timeout 5 "$systemctl_command" show caddy-sync-health.service \
             --property=InvocationID,ExecMainExitTimestampMonotonic || return 1
         awk '{printf "%.0f\n", $1 * 1000000}' /proc/uptime >"$evidence_root/application-monitor-resume-us.tsv"
@@ -1531,7 +1555,7 @@ application_trial_monitor() {
                 return 1
             }
             require_equal monitor_final_boot "$(<"$evidence_root/application-trial-boot.tsv")" "$(cat /proc/sys/kernel/random/boot_id)" || return 1
-            if [[ "${mode:-}" = application-trial-monitor && "$node_role" = node-a ]] && application_withdrawal; then
+            if [[ "${mode:-}" = application-trial-monitor && "$node_role" = node-a ]] && application_paired_change; then
                 application_routes shared restored || return 1
             fi
             printf 'passed\n' >"$evidence_root/application-trial-monitor.tsv"
@@ -1568,7 +1592,11 @@ application_primary() (
         certificate_hash "$app_stage/conf.d/$(application_fragment)" "$(certificate_setting application_fragment_sha256)"
         rm -- "$app_stage/conf.d/$(application_fragment)"
     else
-        path_absent "$app_stage/conf.d/$(application_fragment)"
+        if application_replacement; then
+            application_verify_replacement "$app_stage/conf.d/$(application_fragment)" "$payload_root/manifests/application.caddy" || exit 1
+        else
+            path_absent "$app_stage/conf.d/$(application_fragment)"
+        fi
         install -m 0600 "$payload_root/manifests/application.caddy" "$app_stage/conf.d/$(application_fragment)"
     fi
     if application_validation_enabled; then
@@ -1673,11 +1701,19 @@ certificate_payload() {
         path_absent "$payload_root/manifests/application.caddy"
     fi
     if grep -q $'^application_action\t' "$cert_contract"; then
-        [[ "$(certificate_setting application_action)" = withdraw && "$(certificate_setting release_kind)" = application && "$mode" = application-* ]] || return 1
+        [[ "$(certificate_setting application_action)" =~ ^(withdraw|replace)$ && "$(certificate_setting release_kind)" = application && "$mode" = application-* ]] || return 1
     fi
     if grep -q $'^release_kind\t' "$cert_contract"; then
         [[ "$(certificate_setting release_kind)" = application ]]
-        application_fragment >/dev/null
+        application_fragment >/dev/null || return 1
+        if application_replacement; then
+            [[ "$(certificate_setting application_previous_sha256)" =~ ^[a-f0-9]{64}$ &&
+            "$(certificate_setting application_fragment_source)" = homelab-server-configs/Caddy/proposals/10-pihole-admin.caddy &&
+            "$(certificate_setting application_fqdn)" = pihole-admin.local.theama.co &&
+            "$(certificate_setting application_probe_path)" = admin/login.php &&
+            "$(certificate_setting application_http_status)" = 200 ]] || return 1
+            ! grep -Eq '^(application_diagnostic_|application_trial_seconds|validation_tools_trial)' "$cert_contract" || return 1
+        fi
         if application_withdrawal; then
             path_absent "$payload_root/manifests/application.caddy"
             [[ "$(certificate_setting application_action)" = withdraw ]]
@@ -1867,6 +1903,10 @@ certificate_discover_target() {
     printf '%s\n' "$cert_target" >"$evidence_root/certificate-target.tsv"
 }
 
+application_retained_records() {
+    awk -v route="./conf.d/$2" 'substr($0,67) != route && substr($0,67) != "./release-manifest.json"' "$1/manifest.sha256" | LC_ALL=C sort
+}
+
 certificate_verify_candidate() {
     local cert_candidate=$1 cert_base cert_old cert_name
     cert_base=$releases_root/$(certificate_setting baseline_revision) || return 1
@@ -1875,19 +1915,26 @@ certificate_verify_candidate() {
     cmp -s "$cert_base/Caddyfile" "$cert_candidate/Caddyfile" || return 1
     if application_release; then
         cert_name=$(application_fragment) || return 1
-        if application_withdrawal; then
+        if application_paired_change; then
             local child_name=${cert_candidate##*/}
             release_identifier "$child_name" || return 1
             [[ "$child_name" != "${cert_base##*/}" ]] || return 1
             jq -e --arg child "$child_name" --arg parent "${cert_base##*/}" \
                 '.revision == $child and .parent_revision == $parent and .source_node == "node-a"' \
                 "$cert_candidate/release-manifest.json" >/dev/null || return 1
-            certificate_hash "$cert_base/conf.d/$cert_name" "$(certificate_setting application_fragment_sha256)" || return 1
-            path_absent "$cert_candidate/conf.d/$cert_name" || return 1
             certificate_hash "$cert_base/manifest.sha256" "$(certificate_setting baseline_manifest_sha256)" || return 1
-            # Every payload record other than the one withdrawn and the generated release identity must survive byte-for-byte.
-            diff -u <(awk -v removed="./conf.d/$cert_name" 'substr($0,67) != removed && substr($0,67) != "./release-manifest.json"' "$cert_base/manifest.sha256" | LC_ALL=C sort) \
-                <(awk 'substr($0,67) != "./release-manifest.json"' "$cert_candidate/manifest.sha256" | LC_ALL=C sort) || return 1
+            certificate_release_integrity "$cert_base" || return 1
+            if application_replacement; then
+                application_verify_replacement "$cert_base/conf.d/$cert_name" "$cert_candidate/conf.d/$cert_name" || return 1
+            else
+                certificate_hash "$cert_base/conf.d/$cert_name" "$(certificate_setting application_fragment_sha256)" || return 1
+                path_absent "$cert_candidate/conf.d/$cert_name" || return 1
+            fi
+            # Preserve every payload record except the reviewed route and generated identity.
+            local parent_records child_records
+            parent_records=$(application_retained_records "$cert_base" "$cert_name") || return 1
+            child_records=$(application_retained_records "$cert_candidate" "$cert_name") || return 1
+            [[ -n "$parent_records" && "$parent_records" = "$child_records" ]] || return 1
         else
             path_absent "$cert_base/conf.d/$cert_name" || return 1
             certificate_hash "$cert_candidate/conf.d/$cert_name" "$(certificate_setting application_fragment_sha256)" || return 1
@@ -6798,7 +6845,7 @@ if [[ "$mode" = application-* ]]; then
         application-secondary) application_secondary ;;
         application-final)
             application_selected "$target_revision_argument"
-            if application_withdrawal; then application_trial_monitor; fi
+            if application_paired_change; then application_trial_monitor; fi
             ;;
         application-shared) application_routes shared ;;
         *) exit 64 ;;

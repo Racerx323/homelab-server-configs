@@ -305,10 +305,11 @@ def setup(root):
                 case = os.environ.get('PRIMARY_CASE', '')
                 added = ('30-webmin-example.caddy' if case == 'webmin-source' or case.startswith('trial-')
                          else '20-uptime-kuma.caddy')
-                if case.startswith('withdraw-'):
+                if case.startswith(('withdraw-', 'replace-')):
                     owner = dict(line.split('\t') for line in (REPO/'Caddy/manifests/certificate-release-inputs.tsv').read_text().splitlines()[1:])
                     installed = release/'conf.d'/owner['application_fragment_name']
-                    assert digest(installed) == owner['application_fragment_sha256']
+                    key = 'application_previous_sha256' if case.startswith('replace-') else 'application_fragment_sha256'
+                    assert digest(installed) == owner[key]
                 else:
                     (release/'conf.d'/added).unlink(missing_ok=True)
             shutil.copytree(cert, release / 'tls')
@@ -336,7 +337,11 @@ def setup(root):
         baseline_publisher = node / 'libexec/publish-release-v2.sh'
         baseline_publisher.write_text('#!/bin/bash\nexit 73\n')
         if os.environ.get('CERT_APPLICATION') == '1':
-            shutil.copyfile(REPO / 'Caddy/scripts/publish-release-v2.sh', baseline_publisher)
+            installed_source = REPO/'Caddy/scripts/publish-release-v2.sh'
+            if os.environ.get('PRIMARY_CASE', '').startswith('replace-'):
+                installed_source = Path('/evidence/installed-publisher.sh')
+                assert digest(installed_source) == accepted_hash('protocol_v2_publisher')
+            shutil.copyfile(installed_source, baseline_publisher)
         baseline_publisher.chmod(0o755)
         (node / 'state.json').write_text(json.dumps(dict(lsyncd=True, cert_result='exit-code', cert_status=1, checker_runs=0, reloads=0, journal=[])))
     recipe = root / 'inputs.tsv'

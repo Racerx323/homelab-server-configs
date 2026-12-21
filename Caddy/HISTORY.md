@@ -4,6 +4,21 @@ The current branch contains accepted production state and neutral reusable
 tools. Annotated Git tags preserve consumed operation definitions, hashes, and
 terminal provenance. Inspect a tag when you need the full record.
 
+## December 21 Pi-hole interval replacement
+
+Action: `20261221-pihole-readiness`
+Status: terminal-pending; result: failed-consumed.
+Tag: `caddy-pihole-readiness-terminal-2026-12-21` (planned).
+
+Both nodes admitted the accepted parent. Primary preparation rejected
+the leaf with less than 30 days remaining. No revision was created.
+The outer runner stopped without a target receipt. Independent readback
+confirmed unchanged selections, manifests, queues and VIP ownership.
+Both temporary uploads were removed after reconciliation. See the
+[terminal result](manifests/serving-health-terminal-result.yaml) for the
+failed check and the handoff to Foundation W-016.
+Do not replay this definition.
+
 ## December 17 inactive weekly credential
 
 Action: `20261217-weekly-post-reset`

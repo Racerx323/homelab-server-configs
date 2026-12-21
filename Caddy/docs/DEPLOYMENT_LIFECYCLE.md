@@ -20,12 +20,51 @@ The [implementation boundary](APPLICATION_ONBOARDING.md#implementation-boundary)
 Preserve terminal artifacts before replacing consumed inputs;
 do not reinterpret an old operation's approval as approval for the new order.
 
+## Parallel registration and selection
+
+Independent deployments can be registered and tested at the same time.
+An operator hold applies to its named effects. Preserve it across
+branches. A held publication does not reserve the HA pair.
+
+```text
+Registered changes A, B, … → qualify independently → select one reviewed graph
+                                                       ↓
+New parent → refresh affected candidates ← accept or recover and archive
+```
+
+1. Record each fragment change in [deployment-candidates.tsv](../manifests/deployment-candidates.tsv)
+   with a distinct action, owner ledger, add or replace intent, proposal
+   basename and SHA-256 pins for the proposal and accepted release source
+   table. Keep proposals under `Caddy/proposals`. The execution graph
+   already has its own registration. Never duplicate its action.
+2. From the repository root run
+   `/bin/bash Caddy/tests/deployment-window-policy.sh --check`.
+   Use `/bin/bash Caddy/tests/deployment-window-policy.sh --prepare ACTION`
+   to build one private configuration tree from the accepted sources
+   and just that proposal. Use the printed directory for offline tests,
+   then retire it. No TLS material, upload, approval or activation is
+   included. Refresh stale inputs against the new parent and requalify.
+3. To select a different operation while a definition is held, preserve
+   the held graph on its branch. Use a separate Git worktree with the
+   normal workspace layout. In that checkout move just the selected
+   registration into the execution specification, recipe and coverage.
+   Retain the prior graph on its original branch and link its owner.
+   Reuse the neutral entrypoints. Never carry another operation's
+   scope, evidence or authorization forward. A draft tree alone cannot run.
+4. Before execution reconcile the latest accepted history, immutable
+   parent, live ownership and pending terminal records across branches.
+   Require one attended owner of the pair, no competing execution,
+   passing production-path checks and explicit approval for the exact
+   selected runner. Hold on ambiguity. Selection never releases another
+   hold. Archive the outcome before another live operation. Rebase and
+   requalify affected candidates before their selection.
+
 ## Window states
 
 - `clean`: accepted production state only; the neutral deployment implementation
   remains, the operation specification is inactive, and no successor is
   registered.
-- `defined`: exactly one operation specification is registered against the
+- `defined`: the selected specification is bound to the
   stream's neutral transaction and outer runner with real production-path
   coverage.
 - `terminal-pending`: the operation ran and reached an `accepted`,
@@ -57,7 +96,7 @@ Git commits, and annotated tags.
 
 Git history and annotated tags are the immutable Caddy deployment archive. The
 main branch contains current production, neutral reusable deployment code,
-neutral validation, and at most one defined Caddy operation.
+neutral validation, concurrent registrations and the selected execution graph.
 
 ## Production-state equivalence
 

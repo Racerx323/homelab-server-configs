@@ -10,6 +10,7 @@ Caddy/manifests/deployable-live-hash-consumers.tsv	production-current	yes	Caddy/
 Caddy/manifests/deployable-successor-coverage.tsv	production-current	yes	Caddy/manifests/README.md
 Caddy/manifests/deployable-successor.tsv	production-current	yes	Caddy/manifests/README.md
 Caddy/manifests/deployment.yaml	production-current	yes	Caddy/manifests/README.md
+Caddy/manifests/deployment-candidates.tsv	workstation-only	no	Caddy/docs/DEPLOYMENT_LIFECYCLE.md
 Caddy/manifests/deployment-streams.tsv	production-current	no	Caddy/docs/DEPLOYMENT_LIFECYCLE.md
 Caddy/manifests/dns-records.yaml	production-current	yes	Caddy/manifests/README.md
 Caddy/manifests/durable-apprise-production.tsv	production-current	yes	Caddy/manifests/README.md
@@ -23,5 +24,6 @@ Caddy/manifests/systemd-lifecycle.tsv	production-current	yes	Caddy/manifests/REA
 Caddy/manifests/template-lifecycle.tsv	production-current	yes	Caddy/manifests/README.md
 Caddy/manifests/manifest-lifecycle.tsv	production-current	yes	Caddy/manifests/README.md
 Caddy/manifests/serving-health-quarantine-baseline.tsv	production-current	yes	Caddy/manifests/current-live-state.tsv
-Caddy/manifests/serving-health-operation.yaml	defined-unexecuted	no	Caddy/docs/DEPLOYMENT_LIFECYCLE.md
+Caddy/manifests/serving-health-operation.yaml	failed-consumed	no	Caddy/docs/DEPLOYMENT_LIFECYCLE.md
 Caddy/manifests/certificate-release-inputs.tsv	workstation-only	no	Caddy/docs/DEPLOYMENT_LIFECYCLE.md
+Caddy/manifests/serving-health-terminal-result.yaml	failed-consumed	no	Caddy/docs/DEPLOYMENT_LIFECYCLE.md

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "action": "20261221-pihole-readiness",
+  "result": "failed-consumed",
+  "outer_sha256": "02eee753abb7065042b95db69f41c7d59009ced9395e360f37adb539da11aeb3",
+  "transaction_sha256": "d1be329425841afd81825db3f48da6aee07f4b883f68fcfe7c46e25a573c6f53",
+  "operation_sha256": "86e94952ed8f8283d4f59a5180783c60bb98bc862ff50d23c527dae40e5aa64a",
+  "runner_exit": 125,
+  "phase": "application-primary",
+  "prepare_exit": 1,
+  "failed_check": "source_monitored_certificate_lifetime",
+  "activation": false,
+  "exposure": false,
+  "parent_verified": [
+    "node-a",
+    "node-b"
+  ],
+  "staging": "removed and verified after readback"
+}

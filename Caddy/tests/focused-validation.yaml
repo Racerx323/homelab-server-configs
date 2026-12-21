@@ -325,6 +325,8 @@
         "Caddy/AGENTS.md",
         "Caddy/docs/DEPLOYMENT_LIFECYCLE.md",
         "Caddy/manifests/deployment-streams.tsv",
+        "Caddy/manifests/deployment-candidates.tsv",
+        "Caddy/proposals/*.caddy",
         "Caddy/README.md",
         "Caddy/configs/README.md",
         "Caddy/manifests/README.md",

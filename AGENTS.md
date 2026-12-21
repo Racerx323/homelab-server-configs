@@ -49,9 +49,12 @@ including changes requested by application or host onboarding.
 
 - Keep the main branch limited to current production artifacts, reusable
   automation, neutral validation, and approved future definitions.
-- Keep at most one active live operation per component deployment stream.
-  Do not create a second pending operation while one is defined or awaiting
-  terminal archival.
+- Allow independent operations to be registered, prepared and qualified
+  in parallel. Serialize live changes to shared targets. Keep one selected
+  execution graph per checkout and preserve terminal evidence until archive.
+  An unexecuted definition or hold on another outcome does not reserve
+  the targets. Revalidate affected baselines after any intervening change.
+  Follow the component's selection, authorization and archive procedure.
 - Fix reusable automation, unexecuted definitions, tests, and fixtures in
   place. Do not copy them into action-numbered or attempt-numbered successors.
 - Store an operation identifier only in operation state, component history,
