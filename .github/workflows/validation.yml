@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: Racerx323/homelab-dns
-          ref: c65bbdc2bfc1f89a5a8125398f730f3b899ec08d
+          ref: 5fc3714bf9a18f5c02562a45b8e8c6739d2ed21f
           path: homelab-dns
       - name: Install focused-validation dependencies
         run: sudo apt-get update && sudo apt-get install -y jq shellcheck shfmt

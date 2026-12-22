@@ -9,8 +9,8 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment_outer
-readonly transaction_sha256=8c751905c91763a17f7e3f9db7f28de8bc9478ca31e9d2eac753c200d06d5bf7
-readonly operation_sha256=8f41ea4202dbd6b3d4719e8ff0165b8700a1c4ae9cccb53f714718ddeab27cbd
+readonly transaction_sha256=d46cfc7e908cb3a26c9388638faa7f5703e3c90806f213919c238e3a49e35d72
+readonly operation_sha256=aebc2548a2714e6883d7bba03fc97664b01ba4ef555002ba9d976aa5c0f5ef69
 node_a_host=pi@10.1.0.53
 node_b_host=pi@10.1.0.54
 apprise_host=pi@10.1.3.83
@@ -112,6 +112,18 @@ build_payload() {
     local serving_health_hash serving_health_lifecycle serving_health_source_path serving_health_destination
 
     install -d -m 0700 "$payload_stage/manifests" "$payload_stage/repositories"
+    if [[ "$operation_scope" = private-administration ]]; then
+        local admin_input
+        for admin_input in Caddy/proposals/private-admin.conf Caddy/scripts/publish-release-v2.sh; do
+            regular_file "$repository_root/$admin_input" || return 1
+            install -D -m 0600 "$repository_root/$admin_input" "$payload_stage/repositories/homelab-server-configs/$admin_input" || return 1
+        done
+        tar --sort=name --mtime='UTC 1970-01-01' --owner=0 --group=0 --numeric-owner \
+            -C "$payload_stage" -cf "$payload_archive" repositories || return 1
+        chmod 0600 "$payload_archive" || return 1
+        sha256sum "$payload_archive" >"$workstation_evidence/payload.sha256"
+        return
+    fi
     if [[ "$operation_scope" = expiry-monitoring-only ]]; then
         install -m 0600 "$repository_root/Caddy/manifests/production-artifacts.tsv" "$payload_stage/inventory"
         [[ "$(sha256sum "$payload_stage/inventory" | cut -d' ' -f1)" = "$expiry_inventory" ]]
@@ -418,7 +430,7 @@ upload_payload() {
     if [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = expiry-monitoring-only ]]; then
         capture "$serving_health_role-upload-copy" timeout 45 "$scp_command" "${weekly_options[@]}" -p -- \
             "$serving_health_upload_archive" "$serving_health_host:$serving_health_remote_archive" || return 1
-    elif release_operation; then
+    elif release_operation || [[ "$operation_scope" = private-administration ]]; then
         capture "$serving_health_role-upload-copy" application_budget_copy "$scp_command" -o BatchMode=yes -o ConnectTimeout=10 \
             -o ServerAliveInterval=5 -o ServerAliveCountMax=3 -p -- \
             "$serving_health_upload_archive" "$serving_health_host:$serving_health_remote_archive" || return 1
@@ -496,7 +508,7 @@ correlate_controlled_exercise_continuity() {
     local serving_health_role serving_health_availability serving_health_monitor
     local serving_health_failure_count=0 serving_health_classification serving_health_peer
     local serving_health_recovery_end serving_health_start_epoch serving_health_recovery_epoch
-    local serving_health_recovery_seconds
+    local serving_health_recovery_ns
     local serving_health_monitor_candidate serving_health_transition_observed
 
     if [[ -e "$serving_health_correlation_root" || -L "$serving_health_correlation_root" ]]; then
@@ -545,6 +557,14 @@ correlate_controlled_exercise_continuity() {
         start end _status result _value _error_class _connect _tls _first _total _remote _local_ip \
         state4 state6 vip_count; do
         [[ "$role" = role || "$attempt" != primary || "$result" = success ]] && continue
+        if [[ "${operation_scope:-}" = private-administration ]] &&
+            [[ "$scenario" != node-a-keepalived || "$probe" = node_ui ]]; then
+            serving_health_failure_count=$((serving_health_failure_count + 1))
+            printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$role" "$scenario" "$sequence" \
+                "$probe" "$family" "$start" "$end" outside-authorized-handoff \
+                >>"$serving_health_correlation_root/classifications.tsv"
+            continue
+        fi
         if [[ "$scenario" = node-a-lighttpd || "$scenario" = node-b-lighttpd ]] &&
             { [[ "$probe" = shared_ui ]] ||
                 [[ "$probe" = node_ui && "$role" = "${scenario%-lighttpd}" ]]; }; then
@@ -561,22 +581,27 @@ correlate_controlled_exercise_continuity() {
             continue
         fi
         serving_health_recovery_end=$(awk -F '\t' -v role="$role" -v scenario="$scenario" \
-            -v probe="$probe" -v family="$family" -v failed_end="$end" '
+            -v probe="$probe" -v family="$family" -v endpoint="$_endpoint" -v port="$_port" -v failed_end="$end" '
                 NR > 1 && $1 == role && $2 == scenario && $4 == probe && $5 == family &&
-                    $9 >= failed_end && $12 == "success" { print $10; exit }
+                    $6 == endpoint && $7 == port && $9 >= failed_end && $10 >= $9 && $12 == "success" { print $10; exit }
             ' "$serving_health_correlation_root/$role-availability.tsv")
         serving_health_transition_observed=false
         if [[ -n "$serving_health_recovery_end" ]]; then
-            serving_health_start_epoch=$(/usr/bin/date -u -d "$start" +%s) || return 1
-            serving_health_recovery_epoch=$(/usr/bin/date -u -d "$serving_health_recovery_end" +%s) || return 1
-            serving_health_recovery_seconds=$((serving_health_recovery_epoch - serving_health_start_epoch))
+            serving_health_start_epoch=$(/usr/bin/date -u -d "$start" +%s%N) || return 1
+            serving_health_recovery_epoch=$(/usr/bin/date -u -d "$serving_health_recovery_end" +%s%N) || return 1
+            serving_health_recovery_ns=$((serving_health_recovery_epoch - serving_health_start_epoch))
             if [[ "$serving_health_recovery_epoch" -ge "$serving_health_start_epoch" &&
-                "$serving_health_recovery_seconds" -le "$continuity_retry_window_seconds" ]]; then
+                "$serving_health_recovery_ns" -le "$((continuity_retry_window_seconds * 1000000000))" ]]; then
                 for serving_health_monitor_candidate in \
                     "$serving_health_correlation_root/node-a-vip-address-monitor.tsv" \
                     "$serving_health_correlation_root/node-b-vip-address-monitor.tsv"; do
-                    if awk -F '\t' -v start="$start" -v recovery="$serving_health_recovery_end" '
+                    if awk -F '\t' -v start="$start" -v recovery="$serving_health_recovery_end" \
+                        -v scope="${operation_scope:-}" -v family="$family" -v probe="$probe" '
+                        BEGIN {
+                            vip=(family==4 ? "10.1.0." : "fd36:5aa8:6971:1::") (probe=="dns" ? "55" : "56") (family==4 ? "/22" : "/128")
+                        }
                         $1 == "address-event" && $2 >= start && $2 <= recovery {
+                            if (scope=="private-administration" && !index(" " $3 " ", " " vip " ")) next
                             found=1
                         }
                         END { exit !found }
@@ -792,6 +817,175 @@ run_external_attribution_live() {
     [[ "$attribution_cleanup_status" -eq 0 ]] || return 72
     [[ "$attribution_readback_status" -eq 0 ]] || return 71
     return "$attribution_status"
+}
+
+# Keep admissions private. Every subsequent checkpoint must match the boots
+# admitted here and the exact parent or child expected on each node.
+private_admin_pair_readback() {
+    local label=$1 owner=$2 revision_a=$3 hash_a=$4 revision_b=$5 hash_b=$6
+    local role file admission revision manifest start end latest=0 earliest=9223372036854775807
+    for role in node-a node-b; do
+        file=$workstation_evidence/$label-$role.stdout
+        admission=$workstation_evidence/admission-$role.stdout
+        revision=$revision_a manifest=$hash_a
+        if [[ "$role" = node-b ]]; then revision=$revision_b manifest=$hash_b; fi
+        safe_capture "$file" && safe_capture "$admission" || return 1
+        [[ "$(<"$workstation_evidence/$label-$role.status")" = 0 ]] || return 1
+        [[ "$revision" =~ ^[[:alnum:]][[:alnum:]_.-]*$ && "$manifest" =~ ^[a-f0-9]{64}$ ]] || return 1
+        awk -F '\t' -v role="$role" -v owner="$owner" -v rev="$revision" -v hash="$manifest" '
+            NR==FNR {if (FNR==1) boot=$3; next}
+            FNR==1 {if ($1!="identity" || $2!=role || $3!=boot || length(boot)!=36 || $4!=rev || $5!=hash) exit 1; next}
+            $1=="begin" && $2==++samples && length($3)==19 {next}
+            $1=="ownership" && $2==role && $3==owner && $4==$5 {
+                if (role==owner) {
+                    if ($4!="(us) 2 \"Master\"" || $6!="10.1.0.55/22 10.1.0.56/22 fd36:5aa8:6971:1::55/128 fd36:5aa8:6971:1::56/128") exit 1
+                } else if (role=="node-a" && owner=="node-b") {
+                    if ($4!="inactive" || $6!="") exit 1
+                } else if ($4!="(us) 1 \"Backup\"" || $6!="") exit 1
+                states++; next
+            }
+            $1=="dns" && ($2=="10.1.0.55" || $2=="fd36:5aa8:6971:1::55") {
+                if (($3=="A" && $4=="10.1.0.56") || ($3=="AAAA" && $4=="fd36:5aa8:6971:1::56")) {
+                    if (++seen[samples,$2,$3]>1) exit 1
+                    dns++; next
+                }
+                exit 1
+            }
+            $1=="https" && ($2=="10.1.0.56" || $2=="[fd36:5aa8:6971:1::56]") && $3=="204" {
+                if (++seen[samples,$2]>1) exit 1
+                https++; next
+            }
+            $1=="verified" && $2==role && $3==owner && length($4)==19 {done++; next}
+            {exit 1}
+            END {if (samples!=3 || states!=3 || dns!=12 || https!=6 || done!=1 || $1!="verified") exit 1}
+        ' "$admission" "$file" || return 1
+        start=$(awk 'NR==2 {print $3}' "$file")
+        end=$(tail -1 "$file" | cut -f4)
+        [[ "$start" =~ ^[1-9][0-9]{18}$ && "$end" =~ ^[1-9][0-9]{18}$ ]] || return 1
+        if ((start > latest)); then latest=$start; fi
+        if ((end < earliest)); then earliest=$end; fi
+    done
+    ((latest < earliest))
+}
+
+private_admin_checkpoint() {
+    local label=$1 owner=$2 first second rc=0
+    [[ "$label" =~ ^[a-z][a-z-]*$ && "$owner" =~ ^node-[ab]$ ]] || return 1
+    remote_transaction "$label-node-a" "$node_a_host" private-admin-observe node-a "$owner" &
+    first=$!
+    remote_transaction "$label-node-b" "$node_b_host" private-admin-observe node-b "$owner" &
+    second=$!
+    wait "$first" || rc=1
+    wait "$second" || rc=1
+    ((rc == 0)) && private_admin_pair_readback "$@"
+}
+
+# The live dispatcher remains unselected until the platform operation is bound.
+private_admin_remote() {
+    local label=$1 host=$2 phase=$3 member=$4 payload=$5 evidence=$6 parent=$7 baseline=$8 selection=${9:--}
+    local boot
+    boot=$(awk -F '\t' 'NR==1 && $1=="identity" {print $3}' "$workstation_evidence/admission-$member.stdout") || return 1
+    [[ "$boot" =~ ^[0-9a-f-]{36}$ ]] || return 1
+    remote_transaction "$label" "$host" "$phase" "$member" "$payload" "$evidence" "$selection" "$parent" "$baseline" "$boot"
+}
+
+private_admin_both() {
+    local label=$1 phase=$2 parent=$3 baseline=$4 selection=$5
+    private_admin_remote "$label-b" "$node_b_host" "$phase" node-b "$node_b_payload" "$node_b_evidence" "$parent" "$baseline" "$selection" || return 1
+    private_admin_remote "$label-a" "$node_a_host" "$phase" node-a "$node_a_payload" "$node_a_evidence" "$parent" "$baseline" "$selection"
+}
+
+private_admin_execute() {
+    local parent=$1 baseline=$2 rc=0 revision manifest outcome=accepted
+    upload_payload node-b "$node_b_host" "$node_b_payload" "$node_b_archive" || return 1
+    upload_payload node-a "$node_a_host" "$node_a_payload" "$node_a_archive" || return 1
+    private_admin_rollout "$parent" "$baseline" || rc=$?
+    if ((rc != 0)) || [[ "$invocation_mode" = --production-path-test ]]; then
+        application_budget_phase=recovery
+        if [[ ! -e "$workstation_evidence/publish-a.status" ]]; then
+            [[ -e "$workstation_evidence/prepare-b.status" ]] || return 1
+            private_admin_checkpoint reconcile node-a "$parent" "$baseline" "$parent" "$baseline" || return 125
+            private_admin_remote undo-b "$node_b_host" admin-unprepare node-b "$node_b_payload" "$node_b_evidence" "$parent" "$baseline" || return 125
+            private_admin_checkpoint unchanged node-a "$parent" "$baseline" "$parent" "$baseline" || return 125
+            outcome=unprepared
+        else
+            IFS=$'\t' read -r revision manifest <"$workstation_evidence/publish-a.stdout" || return 125
+            [[ "$revision" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$ && "$manifest" =~ ^[a-f0-9]{64}$ ]] || return 125
+            if [[ -e "$workstation_evidence/promote-a.status" ]]; then
+                private_admin_checkpoint reconcile node-a "$revision" "$manifest" "$revision" "$manifest" || return 125
+                outcome=paired
+            else
+                private_admin_checkpoint reconcile node-a "$parent" "$baseline" "$revision" "$manifest" || return 125
+                outcome=interrupted
+            fi
+            private_admin_contain "$parent" "$baseline" "$revision" "$manifest" || return 125
+            if [[ "$outcome" = paired ]]; then
+                private_admin_recover_pair_member node-a node-b "$parent" "$baseline" "$revision" "$manifest" || return 125
+            fi
+            private_admin_recover_pair_member node-b node-a "$parent" "$baseline" "$revision" "$manifest" || return 125
+        fi
+    fi
+    private_admin_both finish admin-finish "$parent" "$baseline" - || return 125
+    readback node-a "$node_a_host" "$node_a_evidence" || return 125
+    readback node-b "$node_b_host" "$node_b_evidence" || return 125
+    correlate_controlled_exercise_continuity || return 125
+    printf '%s\t%s\n' "$outcome" "$rc" >"$workstation_evidence/admin-result.tsv"
+    if [[ "$invocation_mode" = --production-path-test ]]; then
+        cleanup_remote node-b "$node_b_host" "$node_b_payload" "$node_b_archive" || return 125
+        cleanup_remote node-a "$node_a_host" "$node_a_payload" "$node_a_archive" || return 125
+        return 0
+    fi
+    return "$rc"
+}
+
+private_admin_rollout() {
+    local parent=$1 baseline=$2 child manifest
+    private_admin_checkpoint admission node-a "$parent" "$baseline" "$parent" "$baseline" || return 1
+    private_admin_both watch admin-watch "$parent" "$baseline" - || return 1
+    private_admin_remote prepare-b "$node_b_host" admin-prepare node-b "$node_b_payload" "$node_b_evidence" "$parent" "$baseline" || return 1
+    private_admin_checkpoint prepared node-a "$parent" "$baseline" "$parent" "$baseline" || return 1
+    private_admin_remote publish-a "$node_a_host" admin-publish node-a "$node_a_payload" "$node_a_evidence" "$parent" "$baseline" || return 1
+    IFS=$'\t' read -r child manifest <"$workstation_evidence/publish-a.stdout" || return 1
+    [[ "$child" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$ && "$child" != "$parent" && "$manifest" =~ ^[a-f0-9]{64}$ ]] || return 1
+    private_admin_remote accept-b "$node_b_host" admin-accept node-b "$node_b_payload" "$node_b_evidence" "$parent" "$baseline" "$child:$manifest" || return 1
+    private_admin_checkpoint standby node-a "$parent" "$baseline" "$child" "$manifest" || return 1
+    private_admin_remote promote-a "$node_a_host" admin-promote node-a "$node_a_payload" "$node_a_evidence" "$parent" "$baseline" "$child:$manifest" || return 1
+    private_admin_checkpoint accepted node-a "$child" "$manifest" "$child" "$manifest"
+}
+
+# Contain the exact transport child before restoring either parent. A lost
+# reply requires reconciliation before entering this path, never a replay.
+private_admin_contain() {
+    local parent=$1 baseline=$2 child=$3 manifest=$4
+    private_admin_remote contain-a "$node_a_host" admin-contain node-a "$node_a_payload" "$node_a_evidence" "$parent" "$baseline" "$child:$manifest"
+}
+
+private_admin_recover_pair_member() {
+    local role=$1 peer=$2 parent=$3 baseline=$4 child=$5 manifest=$6
+    case "$role:$peer" in
+        node-b:node-a)
+            private_admin_checkpoint drained-b node-a "$parent" "$baseline" "$child" "$manifest" || return 1
+            private_admin_remote recover-b "$node_b_host" admin-restore node-b "$node_b_payload" "$node_b_evidence" "$parent" "$baseline" "$child:$manifest" || return 1
+            private_admin_checkpoint recovered-b node-a "$parent" "$baseline" "$parent" "$baseline"
+            ;;
+        node-a:node-b)
+            private_admin_checkpoint before-drain node-a "$child" "$manifest" "$child" "$manifest" || return 125
+            private_admin_both drain admin-transfer "$parent" "$baseline" node-a-keepalived || return 125
+            private_admin_remote transfer-a "$node_a_host" admin-drain node-a "$node_a_payload" "$node_a_evidence" "$parent" "$baseline" "$child:$manifest" || return 125
+            sleep 5
+            private_admin_checkpoint drained-a node-b "$child" "$manifest" "$child" "$manifest" || return 125
+            private_admin_both drained admin-transfer "$parent" "$baseline" baseline || return 125
+            private_admin_remote recover-a "$node_a_host" admin-restore node-a "$node_a_payload" "$node_a_evidence" "$parent" "$baseline" "$child:$manifest" || return 125
+            private_admin_checkpoint recovered-a node-b "$parent" "$baseline" "$child" "$manifest" || return 125
+            private_admin_both return admin-transfer "$parent" "$baseline" node-a-keepalived || return 125
+            private_admin_remote return-a "$node_a_host" admin-return node-a "$node_a_payload" "$node_a_evidence" "$parent" "$baseline" "$child:$manifest" || return 125
+            # Keepalived starts in BACKUP with ten seconds of delayed preemption.
+            sleep 15
+            private_admin_checkpoint preferred node-a "$parent" "$baseline" "$child" "$manifest" || return 125
+            private_admin_both settle admin-settle "$parent" "$baseline" final || return 125
+            ;;
+        *) return 1 ;;
+    esac
 }
 
 exercise_expect_pair() {
@@ -3543,7 +3737,13 @@ elif [[ "${CADDY_CONTROLLED_EXERCISE_CONTRACT_ONLY:-0}" = 1 ]]; then
 else
     operation_scope=$(sed -n 's/^scope: //p' "$operation_spec")
 fi
-if [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]]; then
+if [[ "$operation_scope" = private-administration ]]; then
+    [[ "$invocation_mode" = --production-path-test ]] || exit 64
+    grep -Fxq 'status: isolated-qualification' "$operation_spec"
+    admin_parent=$(sed -n 's/^admin_parent: //p' "$operation_spec")
+    admin_baseline=$(sed -n 's/^admin_baseline: //p' "$operation_spec")
+    [[ "$admin_parent" = baseline && "$admin_baseline" =~ ^[a-f0-9]{64}$ ]] || exit 64
+elif [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]]; then
     [[ "$invocation_mode" = --production-path-test ]]
     grep -Fxq 'status: inactive' "$operation_spec"
     operation_scope=weekly-credential-only
@@ -3570,10 +3770,15 @@ readonly operation_scope
 if release_operation && [[ "$invocation_mode" = live ]]; then
     grep -Fxq 'status: defined-unexecuted' "$operation_spec"
 fi
-[[ "$operation_scope" =~ ^(pihole-web-health-unit-only|notification-standardization-only|external-notification-attribution-read-only|controlled-serving-failure-exercise|full-serving-health|certificate-release-repair|application-onboarding|weekly-credential-only|expiry-monitoring-only)$ ]]
+[[ "$operation_scope" =~ ^(pihole-web-health-unit-only|notification-standardization-only|external-notification-attribution-read-only|controlled-serving-failure-exercise|full-serving-health|certificate-release-repair|application-onboarding|weekly-credential-only|expiry-monitoring-only|private-administration)$ ]]
 
 if [[ "$invocation_mode" = --production-path-test ]]; then
-    workstation_evidence=$(mktemp -d /tmp/caddy-serving-health-outer-test.XXXXXX)
+    if [[ "$operation_scope" = private-administration ]]; then
+        [[ "$repository_root" = /tmp/admin-pair-*/repo ]]
+        workstation_evidence=$(mktemp -d "$repository_root/../proof.XXXXXX")
+    else
+        workstation_evidence=$(mktemp -d /tmp/caddy-serving-health-outer-test.XXXXXX)
+    fi
 elif [[ -n "${CADDY_PAIRED_EVIDENCE_PARENT:-}" ]]; then
     [[ "$operation_scope" = application-onboarding ]]
     [[ "$CADDY_PAIRED_EVIDENCE_PARENT" = /* && "$(realpath -e -- "$CADDY_PAIRED_EVIDENCE_PARENT")" = "$CADDY_PAIRED_EVIDENCE_PARENT" ]]
@@ -3619,7 +3824,13 @@ if [[ -n "${CADDY_CERTIFICATE_TEST_INPUTS:-}${CADDY_CERTIFICATE_TEST_SSH:-}${CAD
 fi
 build_payload
 write_remote_programs
-if [[ "$invocation_mode" = --production-path-test ]] && release_operation; then
+if [[ "$operation_scope" = private-administration ]]; then
+    ssh_command=$repository_root/Caddy/tests/admin-ssh
+    scp_command=$repository_root/Caddy/tests/admin-scp
+    application_forward_deadline=$(($(awk '{print int($1)}' /proc/uptime) + 1800))
+    application_recovery_deadline=$((application_forward_deadline + 900))
+    private_admin_execute "$admin_parent" "$admin_baseline"
+elif [[ "$invocation_mode" = --production-path-test ]] && release_operation; then
     if [[ "${CADDY_CERTIFICATE_FIXTURE_EXECUTE:-0}" = 1 ]]; then
         run_live
     else

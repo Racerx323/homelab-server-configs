@@ -1,0 +1,6 @@
+--- a/Caddy/configs/caddy/Caddyfile
++++ b/Caddy/configs/caddy/Caddyfile
+@@ -1,2 +1,2 @@
+ {
+-	admin 127.0.0.1:2019
++	admin unix//run/caddy-admin/admin.sock

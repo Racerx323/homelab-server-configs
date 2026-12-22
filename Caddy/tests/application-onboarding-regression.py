@@ -1300,18 +1300,22 @@ def transfer():
         Path('/etc/caddy/current').unlink()
         Path('/etc/caddy/current').symlink_to('/etc/caddy/releases/drift')
         assert native_reload() == 0
-    dest = Path('/var/lib/caddy-sync/incoming/node-a')/child.name
+    receive_transfer(root, stage, child.name)
+    switch('node-a')
+
+
+def receive_transfer(root, stage, revision):
+    dest = Path('/var/lib/caddy-sync/incoming/node-a')/revision
     subprocess.run(['cp', '-a', str(stage), str(dest)], check=True)
     subprocess.run(['chown', '-R', 'caddy-sync:caddy-sync', str(dest)], check=True)
-    if os.environ['PRIMARY_CASE'] == 'trial-incomplete':
+    if os.environ.get('PRIMARY_CASE') == 'trial-incomplete':
         (dest/'manifest.sha256').unlink()
-        switch('node-a')
         return
     with (root/'transport.log').open('w') as log:
         finalized = subprocess.run(['/usr/sbin/runuser', '-u', 'caddy-sync', '--', '/usr/local/libexec/finalize-incoming-release-v2.sh', '--source-role', 'node-a'], stdout=log, stderr=log)
         reconciled = subprocess.run(['/bin/bash', '/usr/local/libexec/reconcile-release.sh'], stdout=log, stderr=log) if finalized.returncode == 0 else finalized
     (root/'transport.status').write_text(str(reconciled.returncode))
-    switch('node-a')
+    return reconciled.returncode
 
 
 def adapter(name, args):
@@ -1468,6 +1472,91 @@ def serve_backend(port, root):
     server.serve_forever()
 
 
+def install_validation_adapter():
+    Path('/usr/bin/unshare').write_text('#!/bin/bash\n'+
+        'if (( EUID != 0 )); then\n'+
+        '  [[ $# == 10 && $1 == --user && $2 == --map-current-user && $3 == --net && $4 == -- && $5 == /usr/bin/caddy && $6 == validate ]] || exit 64\n'+
+        '  shift 4; exec "$@"\nfi\n'+
+        'exec /usr/bin/python3 '+str(SOURCE)+' --adapter unshare "$@"\n')
+    Path('/usr/bin/unshare').chmod(0o755)
+
+
+def admin_node(role):
+    """Build only inside one of the two network-disabled platform test hosts."""
+    release.require_container()
+    assert role in ('node-a', 'node-b')
+    root = Path('/fixture')
+    root.mkdir()
+    run = release.run
+    run(['systemctl', 'stop', 'caddy'])
+    for group in ('caddy-sync', 'caddy-tls'):
+        run(['groupadd', '-f', group])
+    if subprocess.run(['id', 'caddy-sync'], capture_output=True).returncode:
+        run(['useradd', '--system', '-g', 'caddy-sync', 'caddy-sync'])
+    run(['usermod', '-aG', 'caddy-tls', 'caddy'])
+    run(['install', '-d', '-o', 'caddy-sync', '-g', 'caddy-sync', '-m', '0750',
+         '/home/caddy-sync', '/var/lib/caddy-sync', '/var/lib/caddy-sync/incoming',
+         '/var/lib/caddy-sync/incoming/node-a', '/var/lib/caddy-sync/outbound',
+         '/var/lib/caddy-sync/quarantine'])
+    for address in ('10.1.0.53/32', '10.1.0.54/32', '10.1.0.56/32',
+                    'fd36:5aa8:6971:1::53/128', 'fd36:5aa8:6971:1::54/128', 'fd36:5aa8:6971:1::56/128'):
+        run(['ip', 'address', 'add', address, 'dev', 'lo'])
+    ip, suffix = ('53', '0') if role == 'node-a' else ('54', '00')
+    Path('/etc/default/caddy-ha').write_text(
+        f'NODE_FQDN=pihole{suffix}.local.theama.co\nNODE_IPV4=10.1.0.{ip}\n'
+        f'NODE_IPV6=fd36:5aa8:6971:1::{ip}\nCADDY_CONFIG_ROOT=/etc/caddy/current\n')
+    base = Path('/etc/caddy/releases/baseline')
+    shutil.copytree(REPO/'Caddy/configs/caddy', base)
+    if (base/'tls').exists():
+        (base/'tls').rmdir()  # Permit an empty checkout directory only.
+    shutil.copytree('/pair/tls', base/'tls')
+    release.manifest(base, 'baseline', 'previous')
+    Path('/etc/caddy/current').symlink_to(base)
+    provision_imports(Path('/etc/caddy/private'), role, False)
+    run(['chmod', '0755', '/etc/caddy'])
+    run(['chown', 'root:caddy-tls', '/etc/caddy/releases'])
+    run(['chmod', '0750', '/etc/caddy/releases'])
+    run(['chown', '-R', 'root:caddy-tls', str(base)])
+    run(['chmod', '-R', 'u=rwX,g=rX,o=', str(base)])
+    run(['install', '-m', '0644', str(base/'tls/fullchain.pem'), '/usr/local/share/ca-certificates/pair.crt'])
+    run(['update-ca-certificates'], stdout=subprocess.DEVNULL)
+    finalizer = Path(os.environ['CADDY_ACCEPTED_FINALIZER_FIXTURE'])
+    assert release.digest(finalizer) == release.accepted_hash('protocol_v2_finalizer')
+    for path, name in [(finalizer, 'finalize-incoming-release-v2.sh'),
+                       (release.accepted_reconciler(), 'reconcile-release.sh')]:
+        run(['install', '-Dm755', str(path), '/usr/local/libexec/'+name])
+    if role == 'node-a':
+        run(['install', '-m755', str(REPO/'Caddy/scripts/validate-caddy-isolated.sh'),
+             '/usr/local/libexec/validate-caddy-isolated.sh'])
+        install_validation_adapter()
+    unit = Path('/etc/systemd/system')
+    run(['install', '-Dm644', str(REPO/'Caddy/systemd/caddy.service.d/override.conf'),
+         str(unit/'caddy.service.d/override.conf')])
+    # The transfer adapter explicitly schedules finalization and reconciliation.
+    for service in ('keepalived', 'caddy-lsyncd'):
+        (unit/(service+'.service')).write_text('[Service]\nType=oneshot\nExecStart=/bin/true\nRemainAfterExit=yes\n')
+    (unit/'caddy-sync-reconcile.service').write_text(
+        '[Service]\nType=oneshot\nExecStart=/usr/local/libexec/reconcile-release.sh\n')
+    shutil.copy2(REPO/'Caddy/systemd/caddy-sync-reconcile.path', unit)
+    run(['systemctl', 'daemon-reload'])
+    run(['systemctl', 'start', 'keepalived', 'caddy-lsyncd', 'caddy'])
+    # The real HTTPS endpoints remain local to each network namespace.
+    for name, body in {
+        'busctl': 'if [[ $(cat /pair/owner) == '+role+' ]]; then echo \'(us) 2 "Master"\'; else echo \'(us) 1 "Backup"\'; fi',
+        'sampler-dig': 'echo "${1#@}"',
+        'sampler-curl': 'if [[ "$*" == *time_connect* && $(cat /pair/owner) != '+role+' ]]; then echo 204; else exec /usr/bin/curl "$@"; fi',
+        'ip': 'if [[ "$*" == "-o monitor address dev eth0" ]]; then exec sleep 600; fi; if systemctl is-active --quiet keepalived.service && [[ $(cat /pair/owner) == '+role+' ]]; then echo \'' + json.dumps([dict(ifname='eth0', addr_info=[
+            dict(local=prefix+end, prefixlen=bits) for prefix,bits in [('10.1.0.',22), ('fd36:5aa8:6971:1::',128)] for end in ('55','56')])]) + '\'; else echo \'[{"ifname":"eth0","addr_info":[]}]\'; fi',
+        'dig': 'case "${!#}" in A) echo 10.1.0.56;; AAAA) echo fd36:5aa8:6971:1::56;; *) exit 1;; esac',
+    }.items():
+        path = root/name
+        path.write_text('#!/bin/bash\n' + body + '\n')
+        path.chmod(0o755)
+    shutil.copyfile(root/'dig', '/usr/bin/dig')
+    Path('/usr/bin/dig').chmod(0o755)
+    print(release.digest(base/'manifest.sha256'))
+
+
 def suite(primary_tools_only=False):
     definition_check()
     graph = source_graph()
@@ -1584,12 +1673,7 @@ def suite(primary_tools_only=False):
         # Only the unavailable namespace primitive is substituted. The exact
         # delivered helper and native Caddy validator still execute. W-197
         # owns isolation capability; this fixture cannot accept isolation.
-        Path('/usr/bin/unshare').write_text('#!/bin/bash\n'+
-            'if (( EUID != 0 )); then\n'+
-            '  [[ $# == 10 && $1 == --user && $2 == --map-current-user && $3 == --net && $4 == -- && $5 == /usr/bin/caddy && $6 == validate ]] || exit 64\n'+
-            '  shift 4; exec "$@"\nfi\n'+
-            'exec /usr/bin/python3 '+str(SOURCE)+' --adapter unshare "$@"\n')
-        Path('/usr/bin/unshare').chmod(0o755)
+        install_validation_adapter()
         env.update(CADDY_CERTIFICATE_TEST_SCOPE='application', CADDY_CERTIFICATE_TEST_INPUTS_SHA256=release.digest(recipe), PRIMARY_CASE=scenario)
         os.environ.update(env)
         switch('node-a')
@@ -1712,7 +1796,14 @@ def suite(primary_tools_only=False):
 
 
 if __name__ == '__main__':
-    if sys.argv[1:] == ['--source-graph']:
+    if sys.argv[1:2] == ['--admin-node']:
+        admin_node(sys.argv[2])
+    elif sys.argv[1:2] == ['--admin-receive']:
+        release.require_container()
+        revision = sys.argv[2]
+        assert re.fullmatch(r'[0-9]{8}T[0-9]{6}Z-[0-9a-f-]{36}', revision)
+        raise SystemExit(receive_transfer(Path('/fixture'), Path('/fixture/transport'), revision))
+    elif sys.argv[1:] == ['--source-graph']:
         print(json.dumps(source_graph()))
     elif sys.argv[1:2] == ['--adapter']:
         raise SystemExit(adapter(sys.argv[2], sys.argv[3:]))

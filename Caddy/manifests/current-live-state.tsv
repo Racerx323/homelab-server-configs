@@ -1,7 +1,7 @@
 schema_version	scope	key	value	evidence
-1	cluster	accepted-live-artifacts-sha256	da70039348dd346c6359e150c07c4e0f41fa042f7293eddf6293e58f95460bee	accepted-live-artifacts.tsv
+1	cluster	accepted-live-artifacts-sha256	cf0a96599c33ebe419f67d35d458d51bd511c16f907bb840056e8c24449a447b	accepted-live-artifacts.tsv
 1	cluster	runtime-production-sha256	30c7cf7f319d2a7cde0d8fd8625061940b14ea4960645ee46a79ff9c2e9dd3df	runtime-production.tsv
-1	cluster	reproducibility-production-sha256	c0eb235106723cf74618a2013bd986f33d11d6bd40b5bb0ef49b7a22e36152cc	reproducibility-production.yaml
+1	cluster	reproducibility-production-sha256	d6bcd364b43ef9603a7dc4a095ab93b3c61b5a29fe9d1369a2e069276eba9ddf	reproducibility-production.yaml
 1	cluster	durable-apprise-evidence	tag:caddy-action35al-terminal-2026-08-23	accepted-action35al
 1	cluster	notification-standardization	multiline-rendering,durable-transition-state,planned-maintenance,conservative-fault-attribution	accepted-action35al
 1	node-a	ownership	ipv4-master,ipv6-master,shared-vips=4,stable-samples=3	tag:caddy-certificate-repair-terminal-2026-09-15

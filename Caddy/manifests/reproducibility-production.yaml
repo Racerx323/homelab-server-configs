@@ -95,11 +95,11 @@ unbound_local_zone:
   owner: root
   group: root
   mode: "0644"
-  source_sha256: 451d8494f03cb00d06652771ce4047f155f7448b8008a050178327daeb2c2ddc
-  deployed_sha256: 451d8494f03cb00d06652771ce4047f155f7448b8008a050178327daeb2c2ddc
+  source_sha256: 9f86bed9dbfb4f8bfb709b622b11df79e826a96d516c7d8e3795d6835569154b
+  deployed_sha256: 9f86bed9dbfb4f8bfb709b622b11df79e826a96d516c7d8e3795d6835569154b
   nodes_identical: true
-  source_commit: 609bb48c5c3d4d9e6796200f8b671e5226dc7014
-  accepted_evidence: homelab-dns/Unbound/HISTORY.md (2026-12-07 paired gate)
+  source_base_commit: 6f816ba9f798c01a1b524180a6f41846443b57fd
+  accepted_evidence: homelab-dns/Unbound/HISTORY.md (2026-12-22 paired gate)
 
 lighttpd_tree:
   root: /etc/lighttpd

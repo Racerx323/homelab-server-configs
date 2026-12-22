@@ -1185,6 +1185,38 @@ application_validation_no_target() {
 
 # The restricted finalizer sees an empty import. Require the exact account
 # for the service before preparation, replication and acceptance.
+private_admin_check() {
+    [[ -d /run/caddy-admin && ! -L /run/caddy-admin &&
+        "$(stat -c '%U:%G:%a' /run/caddy-admin)" = caddy:caddy:700 &&
+        -S /run/caddy-admin/admin.sock && ! -L /run/caddy-admin/admin.sock ]] || return 1
+    "$runuser_command" -u "$sync_user" -- test ! -x /run/caddy-admin || return 1
+    "$runuser_command" -u nobody -- test ! -x /run/caddy-admin || return 1
+    local admin_pid
+    admin_pid=$("$systemctl_command" show caddy.service -p MainPID --value) || return 1
+    [[ "$admin_pid" =~ ^[1-9][0-9]*$ ]] || return 1
+    "$runuser_command" -u caddy -- /usr/bin/python3 -IB - "$admin_pid" <<'PYADMIN' || return 1
+import errno, http.client, json, os, socket, struct, sys
+with socket.socket(socket.AF_UNIX) as admin:
+    admin.settimeout(2)
+    admin.connect('/run/caddy-admin/admin.sock')
+    pid, uid, _ = struct.unpack('3i', admin.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+    print("admin_peer", pid, uid, "expected", sys.argv[1], os.getuid(), flush=True)
+    if (pid, uid) != (int(sys.argv[1]), os.getuid()):
+        sys.exit(1)
+    admin.sendall(b'GET /config/admin/listen HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n')
+    with http.client.HTTPResponse(admin) as response:
+        response.begin()
+        print("admin_listener_status", response.status, flush=True)
+        if response.status != 200 or json.loads(response.read(256)) != 'unix//run/caddy-admin/admin.sock':
+            sys.exit(1)
+for family, host in ((socket.AF_INET, '127.0.0.1'), (socket.AF_INET6, '::1')):
+    with socket.socket(family) as tcp:
+        tcp.settimeout(2)
+        if tcp.connect_ex((host, 2019)) != errno.ECONNREFUSED:
+            sys.exit(1)
+PYADMIN
+}
+
 application_weekly_import() {
     local weekly_path=/etc/caddy/private/apprise-weekly.users
     local -a weekly_matches
@@ -1201,6 +1233,8 @@ application_weekly_import() {
     "$runuser_command" -u caddy -- grep -Eq '^nautobot-weekly [$]2b[$]12[$][./A-Za-z0-9]{53}$' "$weekly_path" || return 1
     # The restored weekly route has no upstream credential dependency.
     if application_replacement && [[ ${mode:-} != application-trial-resume ]]; then
+        # Never load a reusable upstream secret while local users can read admin JSON.
+        private_admin_check || return 1
         local edge_path=/etc/caddy/private/apprise-edge.header
         local -a edge_matches=(/etc/caddy/private/apprise-edge*.header)
         [[ ${#edge_matches[@]} = 1 && "${edge_matches[0]}" = "$edge_path" ]] || return 1
@@ -1837,8 +1871,8 @@ certificate_serving_check() {
         capture_command "certificate-serving-ipv$cert_family" "${CADDY_SERVING_HEALTH_CURL_COMMAND:-/usr/bin/curl}" \
             --noproxy '*' "-$cert_family" --silent --show-error --fail \
             --connect-timeout 3 --max-time 5 --resolve "$cert_fqdn:443:$cert_address" \
-            -o /dev/null -w '%{http_code}\n' "https://$cert_fqdn/healthz"
-        grep -Fxq 204 "$evidence_root/certificate-serving-ipv$cert_family.stdout"
+            -o /dev/null -w '%{http_code}\n' "https://$cert_fqdn/healthz" || return 1
+        grep -Fxq 204 "$evidence_root/certificate-serving-ipv$cert_family.stdout" || return 1
     done
 }
 
@@ -2650,6 +2684,361 @@ restore_target() {
     esac
 }
 
+# W-062 hooks for the neutral platform transaction. The protocol-v2 reconciler
+# changes current and requests the first reload between prepare and finish.
+# Read-only checkpoint. Compare every VIP and both VRRP instances, including
+# when the expected owner is the recovery peer rather than the primary.
+private_admin_vips() {
+    local vip_role=$1 owner=$2 vip_state=Backup expected='' four six addresses observed
+    [[ "$vip_role" =~ ^node-[ab]$ && "$owner" =~ ^node-[ab]$ ]] || return 1
+    if [[ "$vip_role" = "$owner" ]]; then
+        vip_state=Master
+        expected='10.1.0.55/22 10.1.0.56/22 fd36:5aa8:6971:1::55/128 fd36:5aa8:6971:1::56/128'
+    fi
+    if [[ "$vip_role:$owner" = node-a:node-b ]]; then
+        # During the explicit primary drain the VRRP bus no longer exists.
+        [[ "$("$systemctl_command" show keepalived.service -p ActiveState --value)" = inactive &&
+        "$("$systemctl_command" show keepalived.service -p MainPID --value)" = 0 ]] || return 1
+        four=inactive six=inactive
+    else
+        four=$("$busctl_command" get-property org.keepalived.Vrrp1 /org/keepalived/Vrrp1/Instance/eth0/100/IPv4 org.keepalived.Vrrp1.Instance State) || return 1
+        six=$("$busctl_command" get-property org.keepalived.Vrrp1 /org/keepalived/Vrrp1/Instance/eth0/101/IPv6 org.keepalived.Vrrp1.Instance State) || return 1
+    fi
+    addresses=$("$ip_command" -j address show) || return 1
+    observed=$(jq -er '
+        if type != "array" or (map(select(.ifname=="eth0"))|length)!=1 then error("missing eth0") else . end |
+        [ .[] | .ifname as $dev | .addr_info[] |
+        select(.local=="10.1.0.55" or .local=="10.1.0.56" or .local=="fd36:5aa8:6971:1::55" or .local=="fd36:5aa8:6971:1::56") |
+        if $dev!="eth0" or .tentative or .dadfailed or .deprecated then error("unusable VIP") else
+        "\(.local)/\(.prefixlen)" end ] | sort | join(" ")' <<<"$addresses") || return 1
+    printf 'ownership\t%s\t%s\t%s\t%s\t%s\n' "$vip_role" "$owner" "$four" "$six" "$observed"
+    if [[ "$vip_role:$owner" = node-a:node-b ]]; then
+        [[ -z "$observed" ]]
+        return
+    fi
+    [[ "$four" = "$six" && "$four" = "(us) "*" \"$vip_state\"" && "$observed" = "$expected" ]]
+}
+
+private_admin_observe() {
+    local vip_role=$1 owner=$2 name sample server family answer status boot expected
+    case "$vip_role" in
+        node-a) name=j1-svpihole0 ;;
+        node-b) name=j1-svpihole00 ;;
+        *) return 1 ;;
+    esac
+    [[ "$(hostname -s)" = "$name" ]] || return 1
+    boot=$(</proc/sys/kernel/random/boot_id)
+    printf 'identity\t%s\t%s\t%s\t%s\n' "$vip_role" "$boot" "$(current_revision)" "$(sha256sum /etc/caddy/current/manifest.sha256 | cut -d' ' -f1)"
+    for sample in 1 2 3; do
+        printf 'begin\t%s\t%s\n' "$sample" "$(date +%s%N)"
+        private_admin_vips "$vip_role" "$owner" || return 1
+        for server in 10.1.0.55 fd36:5aa8:6971:1::55; do
+            for family in A AAAA; do
+                expected=10.1.0.56
+                if [[ "$family" = AAAA ]]; then expected=fd36:5aa8:6971:1::56; fi
+                answer=$(dig +short +time=2 +tries=1 "@$server" apprise.local.theama.co "$family") || return 1
+                printf 'dns\t%s\t%s\t%s\n' "$server" "$family" "$answer"
+                [[ "$answer" = "$expected" ]] || return 1
+            done
+        done
+        for server in 10.1.0.56 '[fd36:5aa8:6971:1::56]'; do
+            status=$(curl -q --noproxy '*' --silent --show-error --max-time 4 --output /dev/null --write-out '%{http_code}' \
+                --resolve "proxy.local.theama.co:443:$server" https://proxy.local.theama.co/) || return 1
+            printf 'https\t%s\t%s\n' "$server" "$status"
+            [[ "$status" = 204 ]] || return 1
+        done
+        if [[ "$sample" != 3 ]]; then sleep 2; fi
+    done
+    [[ "$(</proc/sys/kernel/random/boot_id)" = "$boot" ]] || return 1
+    printf 'verified\t%s\t%s\t%s\n' "$vip_role" "$owner" "$(date +%s%N)"
+}
+
+# Accept only the single global directive change and fresh protocol metadata.
+private_admin_render() {
+    [[ "$(grep -Fxc $'\tadmin 127.0.0.1:2019' "$1")" = 1 ]] &&
+        grep -Fxq $'\tpersist_config off' "$1" || return 1
+    sed 's@^\tadmin 127\.0\.0\.1:2019$@\tadmin unix//run/caddy-admin/admin.sock@' "$1"
+}
+
+private_admin_candidate() {
+    local parent=$1 child=$2 baseline=$3 before after
+    sha256_value "$baseline" && [[ "$parent" != "$child" ]] || return 1
+    [[ "$(sha256sum "$parent/manifest.sha256" | cut -d' ' -f1)" = "$baseline" ]] || return 1
+    certificate_release_integrity "$parent" && certificate_release_integrity "$child" || return 1
+    jq -e --arg parent "${parent##*/}" --arg child "${child##*/}" \
+        '.revision == $child and .parent_revision == $parent and .source_node == "node-a"' \
+        "$child/release-manifest.json" >/dev/null || return 1
+    private_admin_render "$parent/Caddyfile" | cmp -s - "$child/Caddyfile" || return 1
+    before=$(awk '$2!="./Caddyfile" && $2!="./release-manifest.json"' "$parent/manifest.sha256") || return 1
+    after=$(awk '$2!="./Caddyfile" && $2!="./release-manifest.json"' "$child/manifest.sha256") || return 1
+    [[ -n "$before" && "$before" = "$after" ]]
+}
+
+private_admin_publish() {
+    local base=$releases_root/$1 baseline=$2 stage=$payload_root/admin-source publisher child
+    [[ "$node_role" = node-a && "$(current_revision)" = "$1" ]] || return 1
+    release_identifier "$1" && sha256_value "$baseline" || return 1
+    [[ "$(sha256sum "$base/manifest.sha256" | cut -d' ' -f1)" = "$baseline" ]] || return 1
+    certificate_release_integrity "$base" || return 1
+    publisher=$(candidate_file homelab-server-configs Caddy/scripts/publish-release-v2.sh) || return 1
+    regular_file "$publisher" && path_absent "$stage" || return 1
+    mkdir -m 0700 "$stage" || return 1
+    cp -a -- "$base/." "$stage/" && chmod -R u+rwX "$stage" || return 1
+    chmod 0700 "$stage" || return 1
+    private_admin_render "$base/Caddyfile" >"$stage/Caddyfile" || return 1
+    local publish_rc=0
+    capture_command admin-publish /bin/bash "$publisher" --source "$stage" --node-role node-a || publish_rc=$?
+    # The operation directory is root-only. Retire the temporary TLS copy
+    # even on failure. Never remove prepared, outgoing or serving revisions.
+    rm -rf -- "$stage" || return 1
+    ((publish_rc == 0)) || return 1
+    child=$(sed -n 's/^Published protocol-v2 release \([^ ]*\) for receiver validation\.$/\1/p' "$evidence_root/admin-publish.stdout") || return 1
+    release_identifier "$child" || return 1
+    private_admin_candidate "$base" "$outgoing_root/$child" "$baseline" || return 1
+    printf '%s\n' "$child" >"$evidence_root/target-revision" || return 1
+    printf '%s\t%s\n' "$child" "$(sha256sum "$outgoing_root/$child/manifest.sha256" | cut -d' ' -f1)"
+}
+
+private_admin_selected() {
+    local parent=$1 baseline=$2 child=$3 manifest=$4
+    release_identifier "$child" && sha256_value "$manifest" || return 1
+    [[ "$(readlink -f /etc/caddy/current)" = "$releases_root/$child" &&
+    "$(sha256sum "$releases_root/$child/manifest.sha256" | cut -d' ' -f1)" = "$manifest" ]] || return 1
+    private_admin_candidate "$releases_root/$parent" "$releases_root/$child" "$baseline" || return 1
+    private_admin_finish || return 1
+    certificate_serving_check
+}
+
+# Called only after a separate, verified drain. Never decide to move the VIPs.
+private_admin_recover_drained() {
+    local peer=$1 parent=$2 baseline=$3 child=$4 selected base=$releases_root/$2
+    local link=/etc/caddy/current.admin-restore
+    [[ "$peer" != "$node_role" ]] && private_admin_vips "$node_role" "$peer" || return 1
+    if [[ "$node_role" = node-b ]]; then
+        "$systemctl_command" is-active --quiet keepalived.service || return 1
+    fi
+    release_identifier "$parent" && release_identifier "$child" && sha256_value "$baseline" || return 1
+    selected=$(readlink -f /etc/caddy/current) || return 1
+    [[ "$selected" = "$base" || "$selected" = "$releases_root/$child" ]] || return 1
+    [[ "$(sha256sum "$base/manifest.sha256" | cut -d' ' -f1)" = "$baseline" ]] || return 1
+    certificate_release_integrity "$base" && path_absent "$link" || return 1
+    path_absent /etc/caddy/private/apprise-edge.header || return 1
+    private_admin_vips "$node_role" "$peer" || return 1
+    "$systemctl_command" stop caddy.service || return 1
+    [[ "$("$systemctl_command" show caddy.service -p ActiveState --value)" = inactive ]] || return 1
+    [[ "$(readlink -f /etc/caddy/current)" = "$selected" ]] || return 1
+    if [[ "$selected" != "$base" ]]; then
+        ln -s "$base" "$link" && mv -Tf "$link" /etc/caddy/current || return 1
+    fi
+    private_admin_restore_unit || return 1
+    [[ "$(readlink -f /etc/caddy/current)" = "$base" ]] && certificate_release_integrity "$base" || return 1
+    "$systemctl_command" start caddy.service && "$systemctl_command" reload caddy.service || return 1
+    certificate_serving_check
+}
+
+# Internal phase handler. The parent and its digest come from the reviewed
+# operation, and the boot ID from the corresponding admission observation.
+private_admin_watch_ready() {
+    local file pid expected
+    for file in availability vip-address-monitor; do
+        regular_file "$evidence_root/$file.pid" || return 1
+        pid=$(<"$evidence_root/$file.pid")
+        [[ "$pid" =~ ^[1-9][0-9]*$ ]] || return 1
+        expected=availability-sampler.sh
+        [[ "$file" = availability ]] || expected=vip-address-observer.sh
+        grep -Fxzq "$evidence_root/$expected" "/proc/$pid/cmdline" || return 1
+    done
+    [[ ! -s "$evidence_root/vip-address-monitor.stderr" && ! -s "$evidence_root/availability.stderr" ]] &&
+        grep -q '^observer-start' "$evidence_root/vip-address-monitor.tsv" &&
+        grep -q '^node-' "$evidence_root/availability.tsv"
+}
+
+private_admin_phase() {
+    local parent=$1 baseline=$2 boot=$3 peer=node-a name=j1-svpihole00 attempt
+    local child=${target_revision_argument%%:*} manifest=${target_revision_argument#*:}
+    if [[ "$node_role" = node-a ]]; then peer=node-b name=j1-svpihole0; fi
+    [[ "$(hostname -s)" = "$name" && "$(</proc/sys/kernel/random/boot_id)" = "$boot" ]] || return 1
+    release_identifier "$parent" && sha256_value "$baseline" || return 1
+    case "$mode" in
+        admin-watch)
+            [[ "$(current_revision)" = "$parent" ]] || return 1
+            capture_journal_cursor
+            start_sampler
+            sleep 2
+            private_admin_watch_ready
+            return
+            ;;
+        admin-transfer | admin-settle)
+            private_admin_watch_ready || return 125
+            set_sampler_scenario
+            return
+            ;;
+        admin-finish)
+            private_admin_watch_ready || return 125
+            stop_sampler
+            capture_post_journal
+            return
+            ;;
+    esac
+    private_admin_watch_ready || return 125
+    if [[ "$mode" != admin-prepare && "$mode" != admin-publish && "$mode" != admin-unprepare ]]; then
+        [[ "$child" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$ && "$child" != "$parent" ]] &&
+            sha256_value "$manifest" || return 1
+    fi
+    [[ "$(sha256sum "$releases_root/$parent/manifest.sha256" | cut -d' ' -f1)" = "$baseline" ]] || return 1
+    certificate_release_integrity "$releases_root/$parent" || return 1
+    if [[ "$mode" = admin-drain || "$mode" = admin-return ]]; then
+        [[ "$node_role" = node-a && "$(target_revision)" = "$child" ]] || return 1
+        local held_child=$evidence_root/contained-child
+        path_absent "$outgoing_root/$child" && certificate_release_integrity "$held_child" || return 1
+        [[ "$(sha256sum "$held_child/manifest.sha256" | cut -d' ' -f1)" = "$manifest" ]] || return 1
+        if [[ "$mode" = admin-drain ]]; then
+            [[ "$(current_revision)" = "$child" ]] || return 1
+            private_admin_vips node-a node-a || return 1
+            path_absent "$evidence_root/primary-drain" || return 1
+            printf '%s\n' "$boot" >"$evidence_root/primary-drain" || return 1
+            "$systemctl_command" stop keepalived.service || return 125
+            private_admin_vips node-a node-b || return 125
+        else
+            regular_file "$evidence_root/primary-drain" &&
+                [[ "$(<"$evidence_root/primary-drain")" = "$boot" && "$(current_revision)" = "$parent" ]] || return 125
+            private_admin_vips node-a node-b && certificate_serving_check || return 125
+            "$systemctl_command" start keepalived.service || return 125
+            "$systemctl_command" is-active --quiet keepalived.service || return 125
+        fi
+        return 0
+    fi
+    if [[ "$mode" = admin-contain ]]; then
+        [[ "$node_role" = node-a && "$(target_revision)" = "$child" ]] || return 1
+        local outbound=$outgoing_root/$child contained_release=$evidence_root/contained-child
+        path_absent "$contained_release" || return 1
+        private_admin_candidate "$releases_root/$parent" "$outbound" "$baseline" || return 1
+        [[ "$(sha256sum "$outbound/manifest.sha256" | cut -d' ' -f1)" = "$manifest" ]] || return 1
+        "$systemctl_command" stop caddy-lsyncd.service || return 1
+        [[ "$("$systemctl_command" show caddy-lsyncd.service -p ActiveState --value)" = inactive ]] || return 125
+        mv -T -- "$outbound" "$contained_release" || return 125
+        certificate_release_integrity "$contained_release" && path_absent "$outbound" || return 125
+        [[ "$(sha256sum "$contained_release/manifest.sha256" | cut -d' ' -f1)" = "$manifest" ]] || return 125
+        "$systemctl_command" start caddy-lsyncd.service || return 125
+        "$systemctl_command" is-active --quiet caddy-lsyncd.service || return 125
+        return 0
+    fi
+    if [[ "$mode" = admin-restore ]]; then
+        [[ "$(current_revision)" = "$child" ]] && sha256_value "$manifest" || return 1
+        [[ "$(sha256sum "$releases_root/$child/manifest.sha256" | cut -d' ' -f1)" = "$manifest" ]] || return 1
+        private_admin_recover_drained "$peer" "$parent" "$baseline" "$child"
+        return
+    fi
+    private_admin_vips "$node_role" node-a >&2 || return 1
+    if [[ "$mode" != admin-accept ]]; then
+        [[ "$(readlink -f /etc/caddy/current)" = "$releases_root/$parent" ]] || return 1
+        certificate_serving_check || return 1
+    fi
+    case "$node_role:$mode" in
+        node-b:admin-unprepare)
+            local persistent=/etc/systemd/system/caddy.service.d/private-admin.conf
+            local transient=/run/systemd/system/caddy.service.d/zz-private-admin-transition.conf
+            [[ "$(current_revision)" = "$parent" && ! -e /run/caddy-admin/admin.sock ]] &&
+                cmp -s "$evidence_root/admin-first.conf" "$transient" &&
+                cmp -s "$(candidate_file homelab-server-configs Caddy/proposals/private-admin.conf)" "$persistent" &&
+                [[ "$(<"$(backup_path "$persistent").state")" = absent && "$(<"$(backup_path "$transient").state")" = absent ]] || return 125
+            restore_target "$transient" && restore_target "$persistent" &&
+                "$systemctl_command" daemon-reload && rmdir /run/caddy-admin && certificate_serving_check || return 125
+            ;;
+        node-b:admin-prepare)
+            [[ "$(current_revision)" = "$parent" ]] && private_admin_prepare
+            ;;
+        node-a:admin-publish)
+            private_admin_publish "$parent" "$baseline"
+            ;;
+        node-b:admin-accept)
+            for ((attempt = 0; attempt < 60; attempt++)); do
+                if [[ "$(current_revision)" = "$child" ]]; then break; fi
+                [[ "$(current_revision)" = "$parent" ]] || return 1
+                "$sleep_command" 1
+            done
+            private_admin_selected "$parent" "$baseline" "$child" "$manifest"
+            ;;
+        node-a:admin-promote)
+            [[ "$(current_revision)" = "$parent" && "$(target_revision)" = "$child" ]] || return 1
+            [[ "$(sha256sum "$outgoing_root/$child/manifest.sha256" | cut -d' ' -f1)" = "$manifest" ]] || return 1
+            private_admin_candidate "$releases_root/$parent" "$outgoing_root/$child" "$baseline" || return 1
+            private_admin_prepare || return 1
+            promote_target_candidate "$parent" || return 1
+            private_admin_selected "$parent" "$baseline" "$child" "$manifest"
+            ;;
+        *) return 64 ;;
+    esac
+}
+
+private_admin_prepare() {
+    local admin_unit=/etc/systemd/system/caddy.service.d/private-admin.conf
+    local admin_once=/run/systemd/system/caddy.service.d/zz-private-admin-transition.conf
+    local admin_source admin_runtime
+    admin_source=$(candidate_file homelab-server-configs Caddy/proposals/private-admin.conf) || return 1
+    admin_runtime=$(effective_path /run/caddy-admin) || return 1
+    regular_file "$admin_source" && path_absent "$admin_runtime" &&
+        path_absent "$(effective_path "$admin_unit")" &&
+        path_absent "$(effective_path "$admin_once")" || return 1
+    mkdir -m 0700 "$admin_runtime" || return 1
+    chown caddy:caddy "$admin_runtime" || return 1
+    # Select the running listener explicitly. Automatic address inference
+    # would select the new socket before it exists.
+    sed 's@--address unix//run/caddy-admin/admin.sock @--address 127.0.0.1:2019 @' \
+        "$admin_source" >"$evidence_root/admin-first.conf" || return 1
+    grep -qF -- '--address 127.0.0.1:2019 ' "$evidence_root/admin-first.conf" || return 1
+    install_target "$admin_source" "$admin_unit" 0644 root root || return 1
+    install_target "$evidence_root/admin-first.conf" "$admin_once" 0644 root root || return 1
+    "$systemctl_command" daemon-reload
+}
+
+private_admin_finish() {
+    local admin_once=/run/systemd/system/caddy.service.d/zz-private-admin-transition.conf
+    cmp -s "$evidence_root/admin-first.conf" "$(effective_path "$admin_once")" || return 1
+    restore_target "$admin_once" || return 1
+    "$systemctl_command" daemon-reload || return 1
+    private_admin_check || return 1
+    "$systemctl_command" reload caddy.service || return 1
+    private_admin_check
+}
+
+# The caller owns draining, stopping and verifying the approved previous
+# release. Never re-enable TCP by hot reload or start a service here.
+private_admin_restore_unit() {
+    local admin_unit=/etc/systemd/system/caddy.service.d/private-admin.conf
+    local admin_once=/run/systemd/system/caddy.service.d/zz-private-admin-transition.conf
+    local admin_source admin_backup
+    admin_source=$(candidate_file homelab-server-configs Caddy/proposals/private-admin.conf) || return 1
+    [[ "$("$systemctl_command" show caddy.service -p ActiveState --value)" = inactive &&
+    "$("$systemctl_command" show caddy.service -p MainPID --value)" = 0 ]] || return 1
+    path_absent "$(effective_path /etc/caddy/private/apprise-edge.header)" &&
+        path_absent "$(effective_path /run/caddy-admin)" &&
+        cmp -s "$admin_source" "$(effective_path "$admin_unit")" || return 1
+    # A pathname check alone cannot exclude an unlinked listening socket.
+    /usr/bin/python3 -IB - <<'PYSTOP' || return 1
+import errno, socket, sys
+with open('/proc/net/unix', 'rb') as sockets:
+    if any(row.split()[7:8] == [b'/run/caddy-admin/admin.sock'] for row in sockets):
+        sys.exit(1)
+for family, host in ((socket.AF_INET, '127.0.0.1'), (socket.AF_INET6, '::1')):
+    with socket.socket(family) as client:
+        client.settimeout(2)
+        if client.connect_ex((host, 2019)) != errno.ECONNREFUSED:
+            sys.exit(1)
+PYSTOP
+    for admin_backup in "$admin_once" "$admin_unit"; do
+        regular_file "$(backup_path "$admin_backup").state" &&
+            [[ "$(<"$(backup_path "$admin_backup").state")" = absent ]] || return 1
+    done
+    if ! path_absent "$(effective_path "$admin_once")"; then
+        cmp -s "$evidence_root/admin-first.conf" "$(effective_path "$admin_once")" || return 1
+        restore_target "$admin_once" || return 1
+    fi
+    restore_target "$admin_unit" || return 1
+    path_absent "$(effective_path "$admin_once")" && path_absent "$(effective_path "$admin_unit")" || return 1
+    "$systemctl_command" daemon-reload
+}
+
 install_serving_artifacts() {
     local serving_health_keepalived_source
 
@@ -2950,26 +3339,29 @@ promote_target_candidate() {
     local serving_health_revision serving_health_source serving_health_destination
     local serving_health_promotion_status=0
 
-    [[ "$node_role" = node-a ]]
-    serving_health_revision=$(target_revision)
+    [[ "$node_role" = node-a ]] || return 1
+    serving_health_revision=$(target_revision) || return 1
     serving_health_source=$outgoing_root/$serving_health_revision
     serving_health_destination=$incoming_root/node-a/$serving_health_revision
-    require target_outbound_regular test -d "$serving_health_source"
-    require target_outbound_not_symlink test ! -L "$serving_health_source"
+    require target_outbound_regular test -d "$serving_health_source" || return 1
+    require target_outbound_not_symlink test ! -L "$serving_health_source" || return 1
     require target_outbound_revision test \
         "$(jq -r '.revision // empty' "$serving_health_source/release-manifest.json")" = \
-        "$serving_health_revision"
+        "$serving_health_revision" || return 1
     require target_outbound_parent test \
         "$(jq -r '.parent_revision // empty' "$serving_health_source/release-manifest.json")" = \
-        "$serving_revision"
+        "${1:-$serving_revision}" || return 1
     # The child Bash expands its positional parameter.
     # shellcheck disable=SC2016
     require target_outbound_manifest_valid /bin/bash -c \
         'cd "$1" && sha256sum --strict --check manifest.sha256 >/dev/null' \
-        _ "$serving_health_source"
-    require target_local_incoming_absent path_absent "$serving_health_destination"
-    "$systemctl_command" stop caddy-lsyncd.service
-    "$systemctl_command" stop caddy-sync-reconcile.path
+        _ "$serving_health_source" || return 1
+    require target_local_incoming_absent path_absent "$serving_health_destination" || return 1
+    "$systemctl_command" stop caddy-lsyncd.service || return 1
+    if ! "$systemctl_command" stop caddy-sync-reconcile.path; then
+        "$systemctl_command" start caddy-lsyncd.service || return 125
+        return 1
+    fi
     if install -d -o "$sync_user" -g "$sync_group" -m 0750 "$incoming_root/node-a" &&
         cp -a -- "$serving_health_source" "$serving_health_destination" &&
         chown -R "$sync_user:$sync_group" "$serving_health_destination" &&
@@ -3018,7 +3410,7 @@ accept_installed_node() {
     require web_timer_hash test "$serving_health_timer_hash" = \
         f214b69fecaeb322dbaba61f683f9cf35970596784adcd707e25278f0ace1505
     require unbound_local_zone_hash test "$serving_health_local_zone_hash" = \
-        451d8494f03cb00d06652771ce4047f155f7448b8008a050178327daeb2c2ddc
+        9f86bed9dbfb4f8bfb709b622b11df79e826a96d516c7d8e3795d6835569154b
     require enqueue_candidate_hash test "$serving_health_enqueue_hash" = \
         5101792e178ede8f6ae4cae23f9d22d57bd4c453c3578dc164175a57fe4dc56f
     require sync_notifier_candidate_hash test "$serving_health_sync_notifier_hash" = \
@@ -3505,6 +3897,7 @@ while [[ ! -e "$root/availability.stop" && "$sequence" -lt "$max_cycles" ]]; do
         fi
         retry_dns "$family" "$server" "$expected" "$type" || :
         retry_curl proxy_https "$family" proxy.local.theama.co "$shared_address" / 204 0 || :
+        [[ "${11:-}" != private-admin ]] || continue
         retry_curl node_ui "$family" "$fqdn" "$address" /admin/login.php 200 2 || :
         retry_curl shared_ui "$family" pihole-admin.local.theama.co "$shared_address" \
             /admin/login.php 200 2 || :
@@ -3565,12 +3958,14 @@ OBSERVER
         2>>"$evidence_root/vip-address-monitor.stderr" &
     printf '%s\n' "$!" >"$evidence_root/vip-address-monitor.pid"
     chmod 0600 "$evidence_root/vip-address-monitor.pid"
+    local sample_scope=all
+    if [[ "${mode:-}" = admin-watch ]]; then sample_scope=private-admin; fi
     nohup /bin/bash "$serving_health_sampler" "$node_role" "$evidence_root" \
         "${CADDY_SERVING_HEALTH_DNS_DIG_COMMAND:-/usr/bin/dig}" \
         "${CADDY_SERVING_HEALTH_CURL_COMMAND:-/usr/bin/curl}" \
         "$date_command" "$sleep_command" "$busctl_command" "$ip_command" \
         "${CADDY_SERVING_HEALTH_SAMPLER_MAX_CYCLES:-900}" \
-        "${CADDY_SERVING_HEALTH_SAMPLER_DELAY:-1}" \
+        "${CADDY_SERVING_HEALTH_SAMPLER_DELAY:-1}" "$sample_scope" \
         >"$evidence_root/availability.stdout" 2>"$evidence_root/availability.stderr" &
     printf '%s\n' "$!" >"$evidence_root/availability.pid"
     chmod 0600 "$evidence_root/availability.pid"
@@ -6829,6 +7224,38 @@ weekly_transaction_test() {
     write_decision weekly-accept accept 0 640 "$(stat -c %a "$wk_root/isolated/private/apprise-weekly.users")" "$wk_raw" "$wk_decision"
     rm -rf -- "$wk_root"
 }
+
+# The operation binds parent, manifest and both shipped inputs. A clean
+# stream has no binding. Never derive the expected pin from a live host.
+if [[ "${1:-}" =~ ^admin-(watch|settle|transfer|finish|unprepare|prepare|publish|accept|promote|contain|drain|return|restore)$ ]]; then
+    [[ $# = 8 ]] || exit 64
+    readonly mode=$1 node_role=$2 payload_root=$3 evidence_root=$4 target_revision_argument=$5
+    readonly admin_parent=$6 admin_baseline=$7 admin_boot=$8
+    readonly admin_binding=inactive
+    sha256_value "$admin_binding" || exit 64
+    [[ "$node_role" =~ ^node-[ab]$ && "$admin_boot" =~ ^[0-9a-f-]{36}$ ]] || exit 64
+    safe_root "$payload_root"
+    safe_root "$evidence_root"
+    admin_tree=$payload_root/repositories/homelab-server-configs
+    regular_file "$admin_tree/Caddy/proposals/private-admin.conf"
+    regular_file "$admin_tree/Caddy/scripts/publish-release-v2.sh"
+    admin_observed=$(
+        cd "$admin_tree" || exit 1
+        {
+            printf '%s\t%s\n' "$admin_parent" "$admin_baseline"
+            sha256sum Caddy/proposals/private-admin.conf Caddy/scripts/publish-release-v2.sh
+        } | sha256sum | cut -d' ' -f1
+    )
+    [[ "$admin_observed" = "$admin_binding" ]]
+    private_admin_phase "$admin_parent" "$admin_baseline" "$admin_boot"
+    exit 0
+fi
+
+if [[ "${1:-}" = private-admin-observe ]]; then
+    [[ $# = 3 ]] || exit 64
+    private_admin_observe "$2" "$3"
+    exit 0
+fi
 
 if [[ "${1:-}" = --production-path-test ]]; then
     [[ $# -eq 1 ]]

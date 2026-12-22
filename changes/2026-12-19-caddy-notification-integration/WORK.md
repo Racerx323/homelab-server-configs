@@ -2,6 +2,8 @@
 
 ## Current position
 
+December 22. [W-062 operational package](RESULT.md#w-062-operational-package) prepared for review. [W-062 paired integration passed in isolation](RESULT.md#paired-integration-result). [VIP baseline](RESULT.md#paired-checkpoint-results) and [native recovery](RESULT.md#native-recovery-result) remain separate evidence. Production remains unchanged. W-024 post-boot warning verified. [Administrative isolation assessment](RESULT.md#administrative-access-qualification) owns the W-030 entry gate.
+
 December 21. [W-015 accepted](RESULT.md#w-015-attended-edge-acceptance).
 Both nodes and the VIP passed. The attempt is consumed. [Terminal archive verified](RESULT.md#w-015-archive-verification). [Rebuild inventory reconciled](RESULT.md#w-015-rebuild-inventory). Sender cutover remains held.
 
@@ -15,6 +17,8 @@ Both installed workers remain unchanged. Notification W-034 retains listener own
 Both certificate warnings were 30-day threshold events. Aaron approved revision 2. [Admission stopped before staging](#revision-2-admission).
 
 ## Next action
+
+W-062. [Paired and interrupted recovery passed offline](RESULT.md#paired-integration-result). Qualify the selected platform entry point with continuous observation, controlled recovery and interrupted preparation before sealing a live operation. See the [review package](RESULT.md#w-062-operational-package).
 
 W-030. Resolve W-062 and verify the protected source references with
 Notification and W-060 before proposing a successor. No replay. The
@@ -170,8 +174,8 @@ Keep W-062, custody and recipient checks open. Never launch that graph.
   "project": "caddy-notification-integration",
   "owner": "homelab-server-configs",
   "status": "in-progress",
-  "last_reconciled": "2026-12-21",
-  "next_action": "W-030",
+  "last_reconciled": "2026-12-22",
+  "next_action": "W-062",
   "blocked_by": [
     "W-024 retained post-boot check on A and successful certificate checks after renewal"
   ],

@@ -1084,3 +1084,239 @@ With the matching DNS and Notification inputs staged the hook passed.
 > Approve W-030 revision 2 on both HA proxies and svmf. I am present
 > for the 90-minute window. Proceed with staging, four controlled tests,
 > deployment, verification and conditional recovery. Keep unrelated holds.
+
+## Administrative access qualification
+
+December 22. W-062 needs proof that ordinary users cannot reach the API even when it contains a credential. The paired suite substitutes deployment and has no process permission check. Use the local network-disabled Caddy image with a disposable response, real service UID and unrelated UIDs. Check both listener transitions, authorized reload and restoration. Stop there. Keep systemd lifecycle and HA integration separate.
+
+## DNS baseline refresh
+
+December 22. Rebound the accepted zone, production inputs and inactive transaction to [the paired DNS change](../../../homelab-dns/Unbound/configs/pihole-local-zone.conf). Both live zones matched the previous source before mutation. The earlier Caddy inventory still listed a December 7 installed digest. Preserve historical evidence. Pin the published DNS revision in CI once available. No Caddy execution authority follows from the DNS release.
+
+### Recovery reassessment
+
+Two isolated recovery checks failed. The first required the socket path to disappear. The second measured a successful Unix connection after the TCP route returned and Caddy logged listener shutdown. The TCP response and shutdown message do not establish socket retirement. Connection success alone does not prove a functioning HTTP admin endpoint. The failure preceded the old unit restoration. Private reload and denied untrusted access passed. This test used Caddy 2.11.4 and a substitute for systemd, not the installed 2.11.9 manager path. No live service or deadline is exposed. Automatic review denied a third attempt with an added delay. Do not infer a settling time or relax the check.
+
+Before another successor, distinguish a retained listener or descriptor from a completed shutdown using process socket ownership and a harmless bounded admin response on the disposable native runtime. Reconcile which process owns each listener, the effective reload command, runtime directory cleanup and reverse transition. Prefer retaining private administration if restoration would expose credentials. Require an explicit decision before TCP recovery of the weekly verifier. Prove both directions with the real manager, protocol-v2 activation, interrupted reload, service restart, untrusted access denial and client continuity. Only then bind the standby-first platform operation, including drop-ins, backup and recovery, to a fresh reviewed candidate. Preserve the inactive stream, publication and activation holds.
+
+Private DNS and qualification receipts are in the December 22 Apprise DNS evidence set (apprise-dns.iCnrjbZw). DNS and Caddy retain them through release reconciliation and recovery qualification.
+
+## Native listener investigation
+
+W-062, December 22. The previous recovery test substituted manager commands and observed connect only. Use an isolated Debian systemd instance, the maintained drop-ins and transaction functions, synthetic routes and no credentials. Compare the effective reload command, PID, socket inode and owning descriptors with bounded GET results for the admin listener only. Distinguish a stale inode from a functioning endpoint and check lifecycle across restart. Stop at identification of the safe recovery boundary. Do not add a sleep or use the previous attempt as authorization for production. The available native image runs x86-64 Caddy 2.11.4. Production is ARM64 2.11.9.
+
+### Recovery correction scope
+
+The manager test reproduced queued Unix connections without an HTTP reply after reverse reload. A normal stop removed the runtime directory. Check descriptor ownership as the service user. Qualify the stopped-unit restoration boundary against a synthetic predecessor, including refusal during service, interrupted handoff, explicit restart and subsequent reload. A production stop must be a separately covered drained-node action. Never couple restoration to an automatic stop or TCP start.
+
+## Native recovery result
+
+December 22. The isolated Debian 12 systemd test identified Caddy itself as the Unix peer. The kernel peer PID matched the current service MainPID and Caddy UID before and after reverse reload. The same listening inode remained. The old socket queued connections and timed out without HTTP bytes in two seconds while TCP returned HTTP 200 and the old route served. The shutdown message concerned the previous server. It did not establish listener retirement. No inference about an indefinite leak or production timing.
+
+The corrected [transaction](../../Caddy/scripts/apply-serving-health-deployment.sh) checks the live peer and a bounded GET of the listener only. The [recovery procedure](../../Caddy/docs/APPRISE_DELIVERY.md#private-administration-before-credential-activation) requires an independently authorized stop on a drained node. Active restoration was refused. A managed stop removed the kernel listener and runtime directory. The isolated previous unit started, reloaded and served normally after restoration. The interrupted transition case also passed with the temporary override still installed. Forward transition, second reload, service restart with the private directory recreated, and denial to nobody and caddy-sync passed. No production effects.
+
+Retain the private W-062 evidence set w062.BnoOkHl3 with Caddy through platform acceptance. The listener, stopped and owner logs and statuses distinguish the initial guard hold from both successful corrected runs. The last run binds the maintained transaction and both unit inputs. Test boundary is a network-disabled x86-64 image with real systemd, Caddy 2.11.4, synthetic serving files and no credentials. The installed ARM64 2.11.9, paired protocol-v2 activation, drained-node recovery and VIP continuity remain unaccepted. The inactive stream grants no execution authority. Do not use the old revision 2 package.
+
+The host serving-health and repository policy profiles passed. A temporary runbook link to the change ledger failed isolated documentation validation and was removed before the successful rerun. Shell format, collision and inactive registry checks passed. The workspace completion helper covered seven of eight paths. The deployment policy independently verified the omitted operation YAML and its binding. The three native input digests matched on readback. Portfolio audit and seven portfolio tests passed.
+
+## Paired platform engineering
+
+December 22. Existing platform ownership counts can miss a duplicate address, a wrong prefix or failed address read. The legacy publisher also replaces a Pi-hole route and the general installer touches workers and Keepalived. Reuse protocol-v2, the neutral transaction and the qualified private-unit functions. Check exact family membership, paired sample overlap, host identity, boot continuity and VIP service responses. Use retained observations to reject split or missing ownership. Exercise the role order and stopped recovery on disposable inputs only. Do not create a second deployment runner or force a failover.
+
+The first metadata read expected the primary-only validator on both nodes. Standby inspection stopped at the absent file. The accepted inventory lists only the primary validator. Require it on the publisher and keep the installed receiver identity checks on both nodes.
+
+### Paired checkpoint results
+
+On December 22 at 10:55:45–10:55:50 CST both hosts passed three overlapping observations through the neutral transaction. A held both VRRP instances and the two DNS and two proxy VIPs. B held none. Both resolvers on the shared addresses returned the expected A and AAAA in all 24 queries. Both shared proxy addresses returned 204 with verified TLS in all 12 requests. Neither Keepalived journal recorded a transition during the interval. These observations establish a baseline only. There was no rollout, forced ownership transfer or service interruption.
+
+Both hosts selected the same accepted release and manifest. Installed publisher, receiver, finalizer and prior service override matched inventory. A had the expected validator. B has no publisher validator and does not publish. Both service sets were active. The [platform sequence](../../Caddy/docs/APPRISE_DELIVERY.md#private-administration-before-credential-activation) preserves standby-first activation. No route, TLS or sender change is part of the candidate.
+
+The paired checker accepted the retained baseline. Altered samples with split ownership, changed boot, missing coverage, nonoverlapping intervals, wrong DNS or failed HTTPS were rejected. A local release comparison matched the reviewed patch and rejected a route edit even with a regenerated manifest. Controlled phase responses confirmed standby failure blocks local promotion and a failed drain check blocks recovery. All five mutation modes rejected the inactive binding. The shell checks exposed a local variable collision and an ambiguous state name. Both were corrected. Explicit failure propagation now protects both serving families and promotion checks when invoked from guarded functions.
+
+Caddy retains private observations and local qualification in w062-pair.WaYJldw2 through paired acceptance. The first partial metadata read is retained separately from successful paired reads. No raw host identifiers or release inputs belong in publication. The neutral functions are inactive. Before selection qualify the actual managed transfer, end-to-end runtime and interrupted recovery, including containment of an outbound child, identity checks, unit and service state, bounded release cleanup and ownership journals. Resolve the drained-node ownership transfer and TCP verifier exposure in the approved operation. The read-only baseline and simulated order do not qualify a live failover. Do not stage credentials or migrate the sender.
+
+Host serving-health and current repository policy profiles passed, including ShellCheck, canonical formatting, name collisions and neutral registry consistency. The documentation self-test passed with its supported no-argument invocation. The portfolio audit and seven tests passed. Workspace completion covered six of seven paths. The registry check verified the omitted operation YAML independently. The network-disabled Debian image has lsyncd and Keepalived but root network namespace creation still returns EPERM. This limits real publisher proof in that image. Keep W-057 separate from the paired control results. Preserve the isolated validator and do not substitute serving hosts. Use the existing application-suite transport substitution only for offline integration evidence and distinguish it from native isolation.
+
+### Paired integration scope
+
+The earlier control tests substituted remote phase replies and could not show whether the real publisher and accepted receiver activate the same child. Reuse the application regression's copy, finalization, reconciliation and isolated validator adapter. Its primary-first assertion still applies to application changes. For this platform case use two isolated systemd hosts so the standby can keep its running listener during primary promotion. Check a completed pair and interruption after standby activation, including containment before stopped restoration. Stop once those boundaries are established. Simulated DNS, ownership, transport scheduling and namespace dispatch cannot prove live HA, root namespace creation or production acceptance.
+
+### Integration entry reassessment
+
+Two disposable launches stopped before publication. The first encountered an empty local TLS directory. Refuse nonempty inputs and accept an empty directory. The second reached admission but returned 421 on A and B failed binding port 80. The missing publication output was downstream of that stop. No target hosts or production operation were involved. Before retrying, inspect the actual fixture manager, sockets, Caddy build, selected configuration and source identities independently. Establish correct startup and dual-stack health first. Preserve all 204 and recovery requirements. After correcting setup check publication, transfer, both receiver selections, interruption, containment, stopped restoration and cleanup together. No successor binding or production selection.
+
+Standalone inspection reproduced separate port-80 listeners after stopping the default image service. Starting the disposable manager at basic.target with explicit test services gave the standby a healthy serving process. The primary passed all six native proxy HTTPS requests through the same observation transaction. Keep the default health contract, check target activation and bounded failure logs before interpreting the release path.
+
+### Paired integration result
+
+December 22. Both isolated cases passed after the operator approved the corrected run following the initial automatic review rejection. The [qualification runner](../../Caddy/tests/run-application-qualification.py) used the existing [application transport adapter](../../Caddy/tests/application-onboarding-regression.py), two disposable network-disabled Debian systemd managers, native Caddy, synthetic keys and independently matched installed finalizer and reconciler inputs. Only the disposable transaction received a fixture binding. The checkout remains inactive.
+
+- Interrupted. Suppressed the successful standby response. No primary promotion occurred. Reconciled the primary parent and standby child, contained the exact outbound child and restored B under the stopped-service guard.
+- Paired. The standby received the published child first. The primary promoted the identical manifest after the paired checkpoint. After containment, the recovery sequence checked the simulated peer owner, restored A while B owned all four addresses, then restored B under A ownership.
+- Both cases checked the previous selection, native reload, HTTP administration, dual-stack proxy responses, absence of private drop-ins and runtime directory, empty outgoing and incoming child paths and quarantine, running services and disposable cleanup. Final runner exit was zero. A subsequent ShellCheck correction renamed only a local containment variable. The inverse substitution matched the tested transaction byte for byte before rebinding the neutral operation and outer hashes.
+
+Caddy retains the private w062-integration.z984uJdM observations, failed setup receipts and basic-pair log and status through operational acceptance. Earlier failures remain part of the record. The test used x86-64 Caddy 2.11.4. File transfer, lsyncd scheduling, DNS, ownership and the unavailable namespace primitive were substituted. The paired checks used the two local HTTPS endpoints. This proves neither real failover nor uninterrupted production service. Keep W-057 separate. No live action, publication or sender change.
+
+Next bind the approved parent, candidate inputs, service and transport checks, journal intervals, peer drain and conditional recovery to a reviewed standby-first operation. Explicitly resolve possible exposure of the weekly verifier if restoring TCP. Include the consumed or retained outbound child and residue in terminal accounting. Do not select credentials or sender migration under that operation.
+
+Final verification passed the host serving-health and repository policy profiles, neutral registry and inactive operation pin, shell formatting and collisions, documentation self-test, seven portfolio tests and portfolio audit. Workspace verification covered nine of ten files and identified both exercised application test entrypoints. The registry verified the omitted YAML. No temporary worktree remains.
+
+### Operational package preparation
+
+December 22. The earlier fixture changed an owner flag directly and never stopped Keepalived. The owner runbook instead stops A's Keepalived, which removes its D-Bus instances. The previous recovery path required A to answer as an active backup, so it would have rejected that drain. Test the stopped state with an inactive service, zero PID, no kernel VIPs and positive peer ownership. Make the simulated transfer follow actual service control. Verify restoration of the preferred owner before B recovery. No live service control or operation selection.
+
+The interrupted standby branch passed. The full isolated run stopped at
+transfer-a (125). The synthetic address command read the old owner until
+the controller returned, while the transaction verifies local withdrawal
+before returning. Tie local address presence to the disposable service's
+active state. Keep peer promotion conditional on an observed stop and
+repeat the affected paired path. This tests ordering only. Actual address
+movement and client continuity remain live checks.
+
+The corrected interrupted and paired cases passed. The disposable primary
+stopped and restarted Keepalived and returned to preferred ownership before
+standby restoration. Address and D-Bus records were simulated. The isolated
+test cannot prove client continuity. The existing correlation check rounded
+to seconds and counted unrelated address events. Exercise the actual
+correlator with a boundary success and failures for late, mismatched and
+settled evidence before relying on the rule. No new live exercise.
+
+## W-062 operational package
+
+December 22, 2026. **Review only.** Caddy owns the private admin change.
+Use the [platform procedure](../../Caddy/docs/APPRISE_DELIVERY.md) and
+[Keepalived transfer procedure](../../Keepalived/docs/keepalived-dual-stack-runbook.md).
+Proposed window is 45 minutes with Aaron at the console. Reserve the last
+15 for recovery and verification. Stop forward progress sooner if remaining
+time cannot cover the next step and recovery. No unattended continuation.
+
+| Phase | Entry and exit evidence |
+| --- | --- |
+| Admit | Verify approved clean revisions, operation and payload pins, SSH identity and hostname for A (j1-svpihole0) and B (j1-svpihole00). Record current boots and enforce them throughout. Check clock agreement, space, service health, effective units, local listeners and client routes. Match accepted parent and full manifest on both, installed Caddy, validator on A, receiver tools and unmodified Keepalived. Exclude concurrent writers and staged upstream credentials. |
+| Preserve | Keep both immutable parents, unit contents and metadata, effective reload commands, selection targets and evidence private. Require empty incoming and quarantine paths and match the exact historical outbound set including hidden locks. Preserve unrelated history. Stop on unexplained state. |
+| Observe | Start bounded per-request samplers and kernel address monitors on both before mutation. Capture journal cursors for Caddy, Keepalived, sender and receiver. Verify coverage before each transition and retain entries after each cursor through disposition, including warnings, restarts and gaps. Retain command status separately from SSH status. |
+| Prepare B | Confirm A owns all VIPs. Stage the runtime directory and persistent socket reload unit on B with the temporary explicit TCP reload override. Verify effective manager and unchanged serving state. Repeat the pair check. |
+| Release | A renders only the admin line from the verified parent. Use isolated validation, one publication to the HA transport and the existing receiver. Verify B selected that exact child, parent lineage and unchanged remaining files. Remove transient override, verify authorized socket reload and pair health before preparing A. Promote the same child on A through its finalizer and reconciler. Repeat full checks. |
+| Accept | Confirm serving MainPID owns the private socket under the 0700 runtime directory, no TCP 2019, no temporary override, authorized reload succeeds and sync and nobody cannot read admin configuration. Check both local families, trusted certificates, existing routes, anonymous Apprise denial (403), synchronization, exact child disposition and no unexpected residue. Reconcile all journals and monitor records. Return proof to W-030 and Notification. |
+
+At each pair check require three overlapping rounds from both hosts. Verify
+Master/Backup in both families and all four kernel addresses on one owner,
+none on its peer. The deliberately stopped A must be inactive with zero PID
+and no VIPs. Require Apprise A/AAAA on each DNS VIP and trusted proxy HTTPS
+204 on each proxy VIP. The healthy rollout keeps A preferred throughout.
+
+### Controlled recovery
+
+1. On failed or uncertain acknowledgement freeze promotion. Reconcile both
+   boots, current links, actual listeners, units, contained and outbound
+   content, receiver progress and journals before acting. Never resend.
+   Before publication unwind only verified operation-owned preparation on
+   the unchanged parent. A pending child or ambiguous activation needs
+   reconciliation before removing any override.
+2. If the child propagated, contain that exact outbound child on A before
+   restoring. Confirm no late delivery. If only B changed, prove A healthy
+   with all VIPs and restore B directly. If both changed, prove B healthy
+   on that child and A preferred before the authorized drain.
+3. Mark the transfer interval on both samplers. Stop only Keepalived on A.
+   Confirm withdrawal locally, then check at five seconds that B owns both
+   families and serves all VIPs. Only then stop Caddy on A and restore its
+   verified parent and original unit. Verify local serving and B ownership.
+   Start Keepalived on A, allow delayed preemption and check at 15 seconds
+   that A again owns and serves all four before restoring B. Repeat the
+   paired checks on the original release. Never stop both peers.
+4. Treat loss of evidence, split ownership, peer failure, unexpected boot,
+   unknown state or recovery status 125 as a stop. Preserve the serving
+   peer and evidence. Aaron directs reconciliation at the console. No
+   blind restart, replay or extension. Recovery reopens local TCP access
+   to configuration including the weekly verifier. Require explicit
+   acceptance of that exposure and no new credential before using it.
+   Recovery leaves W-062 open.
+
+Expect possible brief DNS and HTTPS interruption and ordinary HA alerts
+during a transfer. Record every request and retry. Reject settled failures.
+During deliberate movement only, require success on the same shared probe,
+endpoint, port and family within 12 seconds of request start and a matching
+VIP event on either peer in that interval. Retain both outcomes. Reject
+missing coverage, late recovery or persistent degradation. End the transfer
+label when settled and retain final samples. Stop and verify observer and
+child cleanup. Checkpoints alone cannot establish continuous availability.
+
+No DNS edits, certificate changes, credential staging, sender migration,
+standalone failover drill or repository publication are included.
+
+### Package evidence and release decision
+
+At 11:22 CST on December 22 the paired read-only checkpoint passed all
+three rounds with the same boots as preflight. A held all four VIPs.
+B held none. Both observed the expected DNS records and verified proxy
+responses. Separate unauthenticated Apprise probes returned 403.
+These are point observations. No live transfer or mutation occurred.
+
+Both parents passed strict manifest verification. The installed publishers,
+reconcilers, finalizers and base overrides matched the accepted inventory.
+The isolated validator matched on A. Use the reviewed payload publisher
+for this operation only. The installed publisher has different behavior.
+Preserve A's lock and nine historic outbound revisions. The initial inventory
+missed hidden names and stopped. The complete inventory included them.
+
+The private Caddy receipt `w062-package.QNseaW6z/review` holds the nine
+parent and nine candidate configuration files, the unit set, source and
+receipt indexes, transport member list, payload digest and proposed
+binding. Retain through acceptance and authorized archive disposition.
+The prepared payload contained only the reviewed publisher and drop-in.
+The render matched the one-line patch. No TLS material or executable
+bundle belongs in this review. The actual child identity is assigned at
+publication and must be verified from its full manifest.
+
+The correlator accepted exactly 12 seconds and rejected an additional
+nanosecond, an unrelated VIP, another endpoint and a settled failure.
+These focused checks followed the service test and exercised the changed
+correlation code separately. Host serving-health, canonical shell checks,
+collision checks and neutral registry policy passed. The documentation
+fixture lacked the change tree. Removing a redundant link from the service
+guide restored the repository policy profile.
+
+**Hold selection.** The neutral hooks do not yet dispatch an authorized
+operation. Qualify observer start, journal capture, bounded sampling,
+paired transport, interrupted preparation, conditional recovery, readback
+and cleanup through the actual selected entry point in the isolated
+production-path test. Verify coverage spans each mutation, including
+delayed preemption, within sampler limits. Reconcile published inputs and
+the clean checkout, register exact coverage and check authorization
+readiness before requesting one attended window. Do not activate the
+neutral manifest or use a fixture binding as authorization. Reconcile
+fresh-install source and unit inventory with the accepted child at
+closeout. W-030 staging and weekly replacement remain blocked.
+
+### W-062 entry point qualification
+
+The previous driver extracted functions and unpacked the tar directly.
+That left remote shell parsing, evidence retrieval and partial preparation
+unproven. Use the existing network-disabled pair to run the outer script
+with the real upload and transaction paths. Substitute only transport,
+replication and unavailable network observations. Include a lost reply
+before publication and after standby activation, then paired restoration.
+Stop at proof of execution order and residue. The pair cannot establish
+live availability. The clean synchronized selection gate and publication
+hold remain in effect.
+
+The first isolated entry stopped before remote transport. The launcher
+assigned hostnames to the exported variables used for fixture IDs.
+Separate the fixture IDs from SSH targets, enforce container ID shape
+and report per-phase status before the next run. No proxy was contacted.
+
+The corrected full launcher passed all three network-disabled scenarios.
+The original TCP listener returned on both hosts after each recovery.
+The sampler used synthetic DNS, remote VIP and address-monitor stand-ins.
+Native Caddy, local HTTPS, unit control and journal capture ran in each
+disposable host. This establishes ordering only. Preserve raw decisions
+from the scoped checkout for registration. Bind the accepted zone in CI.
+Keep unrelated provisioning and sender changes local.
+
+Caddy needs a clean checkout because unrelated provisioning edits change
+the neutral transaction pin. Use only the linked checkout
+`.local-workspaces/w062/homelab-server-configs` and the accepted zone
+copy at `.local-workspaces/w062/homelab-dns/Unbound/configs/pihole-local-zone.conf`.
+Include the required operator-guide dependency at
+`.local-workspaces/w062/homelab-dns/Unbound/docs/host-record-deployment.md`.
+Retire both at handoff after comparing the selection and private receipts.
