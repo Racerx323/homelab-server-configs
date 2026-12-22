@@ -1,0 +1,79 @@
+"""Run inside the disposable Caddy validation image with networking disabled."""
+import base64
+import http.client
+from pathlib import Path
+import secrets
+import subprocess
+import sys
+import tempfile
+import time
+
+
+def run():
+    source = Path(sys.argv[1]).read_text()
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        credentials = {}
+        for name, filename in (("monitoring-supervision", "monitoring-supervision.users"),
+                               ("nautobot-weekly", "apprise-weekly.users")):
+            password = secrets.token_urlsafe(36)
+            digest = subprocess.check_output(["caddy", "hash-password"], input=password.encode() + b"\n").strip()
+            (path / filename).write_bytes(name.encode() + b" " + digest + b"\n")
+            credentials[name] = password
+        (path / "apprise-edge.header").write_text("header_up Authorization synthetic\n")
+        config = path / "Caddyfile"
+        first = source.index("\t@weekly")
+        config.write_text("{\n admin off\n}\nhttp://127.0.0.1:18081 {\n" +
+                          source[first:].replace("/etc/caddy/private/", work + "/")
+                          .replace("10.1.2.170 fd36:5aa8:6971:1::170", "127.0.0.2")
+                          .replace("10.1.3.75 fd36:5aa8:6971:1::75", "127.0.0.3"))
+        subprocess.run(["caddy", "validate", "--config", str(config)], check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # Terminate after auth so the real upstream is never contacted.
+        data = config.read_text()
+        block = data[data.index("\t\t\treverse_proxy"):data.index("\n\t\t}\n\t}")]
+        if data.count(block) != 2:
+            raise ValueError("unexpected upstream")
+        config.write_text(data.replace(block, "respond 204"))
+        proc = subprocess.Popen(["caddy", "run", "--config", str(config)],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            for _ in range(40):
+                time.sleep(0.05)
+                try:
+                    conn = http.client.HTTPConnection("127.0.0.1", 18081, timeout=1)
+                    conn.connect()
+                    conn.close()
+                    break
+                except ConnectionRefusedError:
+                    continue
+            def check(node, user, expected, method="POST", suffix="", wrong=False):
+                conn = http.client.HTTPConnection("127.0.0.1", 18081, timeout=3,
+                                                  source_address=("127.0.0." + node, 0))
+                headers = {}
+                if user:
+                    pw = "wrong" if wrong else credentials[user]
+                    headers["Authorization"] = "Basic " + base64.b64encode((user + ":" + pw).encode()).decode()
+                conn.request(method, "/notify/apprise" + suffix, headers=headers)
+                code = conn.getresponse().status
+                conn.close()
+                if code != expected:
+                    raise ValueError((node, user, method, suffix, code, expected))
+            weekly, supervisor = "nautobot-weekly", "monitoring-supervision"
+            check("2", weekly, 204)
+            check("3", supervisor, 204)
+            check("2", supervisor, 401)
+            check("3", weekly, 401)
+            check("3", None, 401)
+            check("3", supervisor, 401, wrong=True)
+            check("4", supervisor, 403)
+            check("3", supervisor, 403, "GET")
+            check("3", supervisor, 403, suffix="?test")
+            print("Two matched accounts and seven denials passed")
+        finally:
+            proc.terminate()
+            proc.wait(timeout=5)
+
+
+if __name__ == "__main__":
+    run()

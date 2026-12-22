@@ -45,3 +45,4 @@ Caddy/tests/Containerfile.application	production-current	support	offline-native-
 Caddy/tests/qualify-protected-provisioning.py	production-current	support	offline-protected-provisioning
 Caddy/tests/run-application-qualification.py	production-current	support	offline-native-application-launcher
 Caddy/tests/validation-network-isolation.py	production-current	support	validation-isolation-permission-and-containment
+Caddy/tests/supervision-route.py	production-current	support	supervision-source-account-isolation

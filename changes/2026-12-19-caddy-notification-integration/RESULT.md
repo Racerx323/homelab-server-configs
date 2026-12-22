@@ -1384,3 +1384,22 @@ and service state were unchanged. No reload, test send or recovery ran.
 The private operation record retains the sender inputs and receipts.
 The archive contains the executed Caddy definition and terminal result.
 It grants no authority to activate the route or repeat the pairing.
+
+## W-065 live edge
+
+December 22, 15:14–15:17 CST. Aaron attended and authorized one paired
+replacement. The reviewed graph matched. Both proxies passed fresh
+admission and retained their boot IDs. The primary loaded the new route,
+exposed one child and the standby selected the same manifest. The runner
+and enclosing shell exited zero. All 20 phase statuses including both
+monitor checks, readbacks and dispositions passed. No recovery was needed.
+
+Each proxy returned 403 over verified HTTPS on both families for A, B
+and the shared VIP. Each serving configuration had one weekly and one
+supervision account per applicable server. Both loads completed with the
+known HTTP-only listener and restricted admin socket warnings. No import
+warning or error appeared. The primary retained all four VIPs at readback.
+Both backend status requests returned 200. Incoming queues, quarantine
+and temporary upload checks were clear.
+
+The executed definition and sanitized terminal manifest record edge acceptance only. No live notification POST occurred. Do not replay.

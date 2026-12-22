@@ -3,11 +3,19 @@
 Each entry records a terminal outcome. Follow the listed tag for published
 archives. Reconciled failures may retain their executed inputs privately.
 
+## December 22 supervision HTTPS route
+
+Action: `20261222-supervision-edge`
+Status: terminal-pending; result: accepted.
+Tag: `caddy-supervision-edge-terminal-2026-12-22` (planned).
+
+[Paired edge accepted](../changes/2026-12-19-caddy-notification-integration/RESULT.md#w-065-live-edge). The attempt is consumed. Dispatcher, evaluator and live sends remain held.
+
 ## December 22 inactive supervision pairing
 
 Action: `20261222-supervision-pair`
-Status: terminal-pending; result: accepted.
-Tag: `caddy-supervision-pair-terminal-2026-12-22` (planned).
+Status: archived; result: accepted.
+Tag: `caddy-supervision-pair-terminal-2026-12-22`.
 
 [Pairing verified](../changes/2026-12-19-caddy-notification-integration/RESULT.md#w-065-inactive-pairing-accepted). Route activation remains separate. Do not replay.
 

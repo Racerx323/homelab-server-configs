@@ -1,12 +1,16 @@
 {
   "schema_version": 1,
-  "action": "20261222-supervision-pair",
+  "action": "20261222-supervision-edge",
   "result": "accepted",
-  "outer_sha256": "f6961831e6ac8e329e6a4ef77de30c52e53a4fec220ca86a8d9f449e1f627c3a",
-  "transaction_sha256": "68404e8b7b2204430f28553df07021ae66b67a4b0ed2bb1830f91b0fb9351529",
-  "operation_sha256": "9dabd6489e449c6694f66124aa91a65c9e17468468a0e14f34864a2f0cd229d0",
+  "outer_sha256": "3f2f5861e99e4b12cd56d03dbf3928ce976afd4e38eadaa9daec97f8c3d50064",
+  "transaction_sha256": "167ee2f353c8ee83f862607a17495075dbcd987e97826aaa00fed13c076e0b32",
+  "operation_sha256": "d4b0606ad7404cd6f9140a5b2619c25141e1effcf9720f895ad27d0e964b599a",
   "runner_exit": 0,
-  "verified_imports": 2,
-  "activated": false,
-  "controlled_events": 0
+  "enclosing_shell_exit": 0,
+  "revision": "20261222T211530Z-628b8885-269e-4490-8626-fd224accdd57",
+  "manifest_sha256": "06c46ba6c7ee270a9b75fd1dbc8ec6c0f4bc2349a1ae737337d092da018ac51f",
+  "paired_readback": true,
+  "dual_stack_denials": 6,
+  "controlled_events": 0,
+  "recovery_used": false
 }

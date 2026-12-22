@@ -8,7 +8,7 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment
-readonly certificate_inputs_sha256=d2d42c281848486edec936e59571294ee1a5049d90d852586698de928b937edc
+readonly certificate_inputs_sha256=72c4751bee47cfe470db220ec4ca7b619ba51defa03c582a8729d7a88e938cbf
 readonly node_a_revision=20260811T180754Z-d7816a72-48c7-461c-a86f-451027f5de04
 readonly serving_revision=20260817T160328Z-472d68b9-2bfb-40f1-8563-0754067182ca
 readonly serving_parent=$node_a_revision
@@ -1231,8 +1231,17 @@ application_weekly_import() {
     "$runuser_command" -u "$sync_user" -- test ! -r "$weekly_path" || return 1
     "$runuser_command" -u caddy -- test -r /etc/caddy/private || return 1
     "$runuser_command" -u caddy -- grep -Eq '^nautobot-weekly [$]2b[$]12[$][./A-Za-z0-9]{53}$' "$weekly_path" || return 1
-    # The restored weekly route has no upstream credential dependency.
-    if application_replacement && [[ ${mode:-} != application-trial-resume ]]; then
+    # The W-030 parent also needs the protected upstream during restoration.
+    if application_replacement; then
+        if [[ ${1:-candidate} != restored && ${mode:-} != application-trial-resume ]]; then
+            local supervisor_path=/etc/caddy/private/monitoring-supervision.users
+            local -a supervisor_matches=(/etc/caddy/private/monitoring-supervision.users*)
+            [[ ${#supervisor_matches[@]} = 1 && "${supervisor_matches[0]}" = "$supervisor_path" ]] || return 1
+            [[ ! -L "$supervisor_path" && -f "$supervisor_path" ]] || return 1
+            [[ "$(stat -c '%U:%G:%a:%h:%s' "$supervisor_path")" = root:caddy:640:1:84 ]] || return 1
+            "$runuser_command" -u "$sync_user" -- test ! -r "$supervisor_path" || return 1
+            "$runuser_command" -u caddy -- grep -Eq '^monitoring-supervision [$]2b[$]12[$][./A-Za-z0-9]{53}$' "$supervisor_path" || return 1
+        fi
         # Never load a reusable upstream secret while local users can read admin JSON.
         private_admin_check || return 1
         local edge_path=/etc/caddy/private/apprise-edge.header
@@ -1314,9 +1323,9 @@ application_replacement_contract() {
     [[ "$(certificate_setting application_fragment_source)" = "homelab-server-configs/Caddy/proposals/$replacement_name" ]] || return 1
     case "$replacement_name" in
         20-apprise.caddy)
-            # Bind the accepted weekly route and its reviewed authentication-only successor.
-            [[ "$(certificate_setting application_previous_sha256)" = c0404ae3f7ee0aee7aba2a345dc06bfbcb0a74771eab1704d93c3abf4b3fe1ae &&
-            "$(certificate_setting application_fragment_sha256)" = 11e583fe19eced555c430b9aaf7d8c85952e7830aba2fb606637001cb92d7138 &&
+            # Bind the W-030 parent and its reviewed supervision-only addition.
+            [[ "$(certificate_setting application_previous_sha256)" = 11e583fe19eced555c430b9aaf7d8c85952e7830aba2fb606637001cb92d7138 &&
+            "$(certificate_setting application_fragment_sha256)" = 864742b445ac5dc720ccd72f11d04fbceee97272b90af1a0a1aeff4cbe2cf0a0 &&
             "$(certificate_setting application_fqdn)" = apprise.local.theama.co &&
             "$(certificate_setting application_probe_path)" = notify/apprise &&
             "$(certificate_setting application_http_status)" = 403 ]]
@@ -1452,6 +1461,7 @@ application_recovery_clock() {
 application_restore() {
     local app_restore_revision=$1 app_restore_base app_restore_current app_restore_pending
     application_recovery_clock start
+    application_weekly_import restored || return 1
     app_restore_base=$releases_root/$(certificate_setting baseline_revision) || return 1
     app_restore_current=$(readlink -f /etc/caddy/current) || return 1
     [[ "$app_restore_current" = "$app_restore_base" || "$app_restore_current" = "$releases_root/$app_restore_revision" ]] || return 1

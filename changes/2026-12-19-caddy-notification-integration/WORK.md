@@ -2,6 +2,12 @@
 
 ## Terminal archive
 
+[W-065 edge accepted](RESULT.md#w-065-live-edge). Both proxies selected the
+authenticated supervision route. Do not replay. Dispatcher, evaluator,
+incident activation and live notification tests remain held.
+
+## Previous pairing archive
+
 [W-065 pairing passed](RESULT.md#w-065-inactive-pairing-accepted).
 The consumed operation installed inactive supervision credentials only.
 Do not replay. Activation, dispatch and incident qualification remain held.

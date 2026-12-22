@@ -787,6 +787,11 @@ def provision_imports(private, role, replacement):
         shutil.chown(item, group='caddy')
     if replacement:
         import base64
+        supervisor = private/'monitoring-supervision.users'
+        unique = crypt.crypt(os.urandom(32).hex(), crypt.mksalt(crypt.METHOD_BLOWFISH, rounds=4096))
+        supervisor.write_bytes(b'monitoring-supervision ' + unique.encode() + b'\n')
+        supervisor.chmod(0o640)
+        shutil.chown(supervisor, group='caddy')
         header = private/'apprise-edge.header'
         token = base64.b64encode(('edge-' + role[-1] + ':' + os.urandom(24).hex()).encode())
         header.write_bytes(b'header_up Authorization "Basic ' + token + b'"\n')
@@ -865,6 +870,20 @@ application_weekly_import
     header.write_bytes(original + b'header_up Host other\n')
     verify('node-a', 1)
     header.unlink()
+    verify('node-a', 1)
+    verify('node-a', 1, 'application-trial-resume')
+    header.write_bytes(original)
+    header.chmod(0o640)
+    shutil.chown(header, group='caddy')
+    extra = private/'monitoring-supervision.users.old'
+    extra.touch()
+    verify('node-a', 1)
+    extra.unlink()
+    verify('node-a', 0)
+    supervisor = private/'monitoring-supervision.users'
+    supervisor.chmod(0o644)
+    verify('node-a', 1)
+    supervisor.unlink()
     verify('node-a', 1)
     verify('node-a', 0, 'application-trial-resume')
     print('Native import access and rejection checks passed')
