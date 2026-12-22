@@ -9,8 +9,8 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment_outer
-readonly transaction_sha256=590697ccf8f5b2e2248d96ece80934eda521ed69ff4446b7412618236c64e548
-readonly operation_sha256=3e08271945fc31b6dd8a6762f29e04a23c6cc95400d97b7d6867b576ff427b19
+readonly transaction_sha256=99434fade0f7c1f2af7e280538a153601804cdafa22af3d88e1ea92b6180bcf9
+readonly operation_sha256=e40504d00db1d288282174e21fe838eb50884dae0259b5f64d20f55bf95d4c0a
 node_a_host=pi@10.1.0.53
 node_b_host=pi@10.1.0.54
 apprise_host=pi@10.1.3.83

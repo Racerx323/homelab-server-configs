@@ -1348,14 +1348,14 @@ case. No approval or production attempt was consumed.
 
 ### Attended selection and limits
 
-Use the local branch `qualification/w062-private-admin` at the reviewed
+Use the local branch `qualification/w062-inventory-fix` at the reviewed
 commit, in a clean temporary linked checkout. Its base is the published
 Caddy qualification change. The normal checkout includes independent work.
 Verify the base against the remote and stop on newer deployment history.
 Recreate the same recorded temporary layout and exclusions, then retire it
 at handoff. Do not switch the user's working tree.
 
-Use the protected Caddy receipt `w062-entry.ktLzr7KJ`. Verify the reviewed
+Use the protected Caddy receipt `w062-live.p57Zj0Va`. Verify the reviewed
 index from that directory and the selected source against the recorded
 pins. Require a fresh, explicit attended decision for this one graph.
 Point `CADDY_ADMIN_PROOF` to the private `bound.proof` subdirectory.
@@ -1386,3 +1386,24 @@ requires manual reconciliation. Recovery restores the previous local
 configuration exposure and cannot count as acceptance. No repository
 release of the selected operation, terminal archive, credential staging,
 test notifications, DNS writes or sender changes are part of this window.
+
+### Attended admission stop
+
+December 22. Read-only admission rejected the primary inventory.
+The publisher opens its lock in prepared, while the predicate looked in
+outbound. The receipt combined the lock and nine outbound revisions
+without marking the directory. The nine records matched exactly.
+Standby passed and has no prepared directory. No live invocation,
+transfer or change occurred. Preserve the first graph and stop its use.
+Check the lock and its parent explicitly, reject residue in both locations,
+repeat the actual predicate on both hosts and requalify the corrected
+operation before approval.
+
+The corrected check passed read-only on both production hosts.
+The primary lock was a single empty root-owned mode 0600 file in prepared.
+All nine historical revisions passed full integrity and the combined
+receipt matched the original byte for byte. Reject misplaced locks,
+unexpected prepared children and unexpected standby outbound entries.
+At final readback require the primary outbound child to match the
+serving manifest. The approved first graph was never launched.
+Do not use the earlier digest. Keep the attended limits and holds.

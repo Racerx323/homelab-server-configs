@@ -2840,6 +2840,17 @@ private_admin_recover_drained() {
 # operation, and the boot ID from the corresponding admission observation.
 private_admin_inventory() {
     local admin_member=$1 extra=$2 file item owner entry
+    local prepared=/var/lib/caddy-sync/prepared
+    if [[ "$admin_member" = node-a ]]; then
+        [[ -d "$prepared" && ! -L "$prepared" ]] || return 1
+        file=$prepared/.publisher.lock
+        regular_file "$file" && [[ "$(stat -c %U:%G:%a:%h:%s "$file")" = root:root:600:1:0 ]] || return 1
+        entry=$(find "$prepared" -mindepth 1 ! -path "$file" -print -quit) || return 1
+        [[ -z "$entry" ]] || return 1
+        printf '.publisher.lock f root:root:600\n'
+    else
+        [[ "$admin_member" = node-b ]] && path_absent "$prepared" || return 1
+    fi
     local -a paths=()
     for file in /var/lib/caddy-sync/{incoming/node-a,incoming/node-b,quarantine}; do
         if [[ -d "$file" && ! -L "$file" ]]; then
@@ -2850,20 +2861,21 @@ private_admin_inventory() {
         fi
     done
     [[ -d "$outgoing_root" && ! -L "$outgoing_root" ]] || return 1
+    if [[ "$admin_member" = node-a && "$extra" != - ]]; then
+        release_identifier "$extra" && [[ -d "$outgoing_root/$extra" && ! -L "$outgoing_root/$extra" ]] || return 1
+    fi
     entry=$(find "$outgoing_root" -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort) || return 1
     if [[ -n "$entry" ]]; then mapfile -t paths <<<"$entry"; fi
     for item in "${paths[@]}"; do
-        [[ "$item" != "$extra" ]] || continue
         [[ "$admin_member" = node-a ]] || return 1
         file=$outgoing_root/$item
-        if [[ "$item" = .publisher.lock ]]; then
-            regular_file "$file" && [[ "$(stat -c %U:%G:%a "$file")" = root:root:600 ]] || return 1
-            printf '%s f root:root:600\n' "$item"
-        else
-            release_identifier "$item" && certificate_release_integrity "$file" || return 1
-            owner=$(stat -c %U:%G:%a "$file") || return 1
-            printf 'outbound %s %s %s\n' "$item" "$owner" "$(sha256sum "$file/manifest.sha256" | cut -d' ' -f1)"
+        release_identifier "$item" && certificate_release_integrity "$file" || return 1
+        if [[ "$extra" != - && "$item" = "$extra" ]]; then
+            cmp -s "$file/manifest.sha256" /etc/caddy/current/manifest.sha256 || return 1
+            continue
         fi
+        owner=$(stat -c %U:%G:%a "$file") || return 1
+        printf 'outbound %s %s %s\n' "$item" "$owner" "$(sha256sum "$file/manifest.sha256" | cut -d' ' -f1)"
     done
 }
 

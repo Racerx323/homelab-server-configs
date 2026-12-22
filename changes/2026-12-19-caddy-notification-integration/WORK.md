@@ -18,7 +18,7 @@ Both certificate warnings were 30-day threshold events. Aaron approved revision 
 
 ## Next action
 
-W-062. [Paired and interrupted recovery passed offline](RESULT.md#paired-integration-result). Keep execution held until all [selected checks](RESULT.md#attended-selection-and-limits) pass and Aaron authorizes this exact operation. See the [review package](RESULT.md#w-062-operational-package).
+W-062. [Paired and interrupted recovery passed offline](RESULT.md#paired-integration-result). The [admission stop](RESULT.md#attended-admission-stop) supersedes the earlier request. Require approval of the corrected binding after qualification. See the [review package](RESULT.md#w-062-operational-package).
 
 W-030. Resolve W-062 and verify the protected source references with
 Notification and W-060 before proposing a successor. No replay. The
