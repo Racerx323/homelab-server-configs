@@ -127,7 +127,7 @@ external provider access. A later healthy check does not prove receipt.
    Basic authentication for this node's worker. Treat it as a password.
    Restore from approved custody on a rebuild. Never put either value in
    a release, journal, queue record, process argument or test receipt.
-3. Follow the [backend identity contract](../../../homelab-notification/apprise-api/docs/CONFIGURATION.md#candidate-ha-authentication)
+3. Follow the [backend identity contract](https://github.com/Racerx323/homelab-notification/blob/main/apprise-api/docs/CONFIGURATION.md#candidate-ha-authentication)
    for the separate edge credential. Verify one trusted header import per
    node before activation. Confirm the credential for the other node fails.
    Require negative tests and downstream header stripping before cutover.

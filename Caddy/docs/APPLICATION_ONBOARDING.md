@@ -847,7 +847,7 @@ and repeat qualification whenever either changes. Keep sibling files
 unchanged. Never replay the archived addition or credential operation.
 
 Before admission and on selection, verify one protected weekly verifier
-and one matching node-local edge header. Use the [credential contract](../../../homelab-notification/apprise-api/docs/CONFIGURATION.md#candidate-ha-authentication).
+and one matching node-local edge header. Use the [credential contract](https://github.com/Racerx323/homelab-notification/blob/main/apprise-api/docs/CONFIGURATION.md#candidate-ha-authentication).
 An empty wildcard in restricted validation cannot establish serving access.
 Both nodes and the VIP must deny the unauthenticated GET over IPv4 and IPv6
 before and after restoration. Confirm upstream authentication separately.

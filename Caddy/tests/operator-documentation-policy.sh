@@ -403,6 +403,9 @@ run_self_test() {
     cp "$default_repository_root/../homelab-dns/Unbound/docs/host-record-deployment.md" \
         "$self_test_workspace/homelab-dns/Unbound/docs/"
     mkdir -p "$self_test_root/Webmin/docs"
+    mkdir -p "$self_test_root/msmtp/docs"
+    cp "$default_repository_root/msmtp/docs/PIHOLE.md" \
+        "$self_test_root/msmtp/docs/"
     cp "$default_repository_root/Webmin/docs/CADDY_ONBOARDING.md" \
         "$self_test_root/Webmin/docs/"
     mkdir -p "$self_test_root/changes/2026-12-10-caddy-cleanup"
