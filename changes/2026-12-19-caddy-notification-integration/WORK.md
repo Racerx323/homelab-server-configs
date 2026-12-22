@@ -2,6 +2,12 @@
 
 ## Terminal archive
 
+[W-065 pairing passed](RESULT.md#w-065-inactive-pairing-accepted).
+The consumed operation installed inactive supervision credentials only.
+Do not replay. Activation, dispatch and incident qualification remain held.
+
+## Previous W-030 archive
+
 [W-030 revision 3 passed](RESULT.md#revision-3-live-results) on both
 proxies and svmf. This snapshot preserves the consumed definition.
 No further execution is authorized. Weekly cutover and listener

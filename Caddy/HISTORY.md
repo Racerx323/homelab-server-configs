@@ -3,11 +3,19 @@
 Each entry records a terminal outcome. Follow the listed tag for published
 archives. Reconciled failures may retain their executed inputs privately.
 
+## December 22 inactive supervision pairing
+
+Action: `20261222-supervision-pair`
+Status: terminal-pending; result: accepted.
+Tag: `caddy-supervision-pair-terminal-2026-12-22` (planned).
+
+[Pairing verified](../changes/2026-12-19-caddy-notification-integration/RESULT.md#w-065-inactive-pairing-accepted). Route activation remains separate. Do not replay.
+
 ## December 22 authenticated notification delivery
 
 Action: `20261221-apprise-upstream-auth`
-Status: terminal-pending; result: accepted.
-Tag: `caddy-apprise-upstream-auth-terminal-2026-12-22` (planned).
+Status: archived; result: accepted.
+Tag: `caddy-apprise-upstream-auth-terminal-2026-12-22`.
 
 [Both workers and svmf passed](../changes/2026-12-19-caddy-notification-integration/RESULT.md#revision-3-live-results).
 The shell reported 1 despite recorded runner success. All four sends

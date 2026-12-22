@@ -1,2 +1,2 @@
 schema_version	status	action	operation_spec	transaction	outer_runner	state_contract	state_sha256	coverage	regression
-2	none	-	-	-	-	Caddy/manifests/current-live-state.tsv	bc81840565379e683e974c16d4eaeae1b3d203675c2b387813b6e3701253ea8a	Caddy/manifests/deployable-successor-coverage.tsv	-
+2	none	-	-	-	-	Caddy/manifests/current-live-state.tsv	473dad4d4dbd78cef8d3883115c644c88ed5be39028bca92f0e4bb6cf1d6801e	Caddy/manifests/deployable-successor-coverage.tsv	-

@@ -1368,3 +1368,19 @@ Aaron accepted the proxy-outage exception for the Caddy handoff.
 The two dormant legacy paths were retired on both nodes. No listener
 restriction or weekly cutover was approved. Private evidence remains
 with Caddy. Do not replay the archived selection.
+
+## W-065 inactive pairing accepted
+
+On December 22 the approved supervision pairing ran once. Both proxies
+admitted the same accepted release before the sender generated its
+password. The controller used separate pipes for the verifier and its
+reference. Both proxies installed and verified the inactive account.
+The weekly verifier remained separate. The dispatcher source was
+root-only and inaccessible to the service user. No operation was armed.
+
+The transaction, paired handoff and current serving health checks passed.
+Both upload dispositions succeeded. The runner returned zero. The release
+and service state were unchanged. No reload, test send or recovery ran.
+The private operation record retains the sender inputs and receipts.
+The archive contains the executed Caddy definition and terminal result.
+It grants no authority to activate the route or repeat the pairing.

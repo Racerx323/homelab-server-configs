@@ -1,16 +1,12 @@
 {
   "schema_version": 1,
-  "action": "20261221-apprise-upstream-auth",
+  "action": "20261222-supervision-pair",
   "result": "accepted",
-  "outer_sha256": "fcc552728d30f7b521ffe7cee7a641fedeb4b7413f6a789ddabf52e43a8b9162",
-  "transaction_sha256": "00d8d809649b35439c544f301ed3b61882d6abc22ee9d785479e2e30b579ed5b",
-  "operation_sha256": "fda65734f880e60cb5a88b1c0edbddf0b2329a1320f5fd3d19c2a11ffd973ba0",
+  "outer_sha256": "f6961831e6ac8e329e6a4ef77de30c52e53a4fec220ca86a8d9f449e1f627c3a",
+  "transaction_sha256": "68404e8b7b2204430f28553df07021ae66b67a4b0ed2bb1830f91b0fb9351529",
+  "operation_sha256": "9dabd6489e449c6694f66124aa91a65c9e17468468a0e14f34864a2f0cd229d0",
   "runner_exit": 0,
-  "enclosing_shell_exit": 1,
-  "revision": "20261222T190250Z-934b495f-0c30-4238-9506-f5f201069722",
-  "manifest_sha256": "319931d3ceade872a44310ce6656c3378908d4aa5d316058e3bcc8ceda6c36bb",
-  "controlled_events": 4,
-  "confirmed_events": 4,
-  "restoration": false,
-  "weekly_cutover": false
+  "verified_imports": 2,
+  "activated": false,
+  "controlled_events": 0
 }

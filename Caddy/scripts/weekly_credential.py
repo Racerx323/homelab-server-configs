@@ -293,3 +293,43 @@ def receive_backend(stream):
     finally:
         os.close(parent)
     return b'installed\n'
+
+def supervision_phase(parent, group, phase, stream):
+    """Stage a single separate verifier alongside the accepted weekly identity."""
+    _require(phase in ("supervision-preflight", "supervision-stage", "supervision-verify"))
+    name = "monitoring-supervision.users"
+    directory = os.open("private", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
+    try:
+        _check_directory(directory, group)
+        entries = os.listdir(directory)
+        _require([x for x in entries if x.startswith("apprise-weekly") and x.endswith(".users")]
+                 == ["apprise-weekly.users"] and "kuma-weekly.users" not in entries)
+
+        def read_account(filename):
+            fd = os.open(filename, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+            try:
+                info = os.fstat(fd)
+                _require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+                         and info.st_uid == os.geteuid() and info.st_gid == group
+                         and stat.S_IMODE(info.st_mode) == 0o640
+                         and "system.posix_acl_access" not in os.listxattr(fd))
+                return os.read(fd, 128)
+            finally:
+                os.close(fd)
+
+        weekly = read_account("apprise-weekly.users")
+        _validate_line(weekly, weekly)
+        if phase == "supervision-preflight":
+            _require(name not in entries)
+            return
+        data = stream.read(2 * 84 + 1)
+        line = data[:84]
+        _require(len(data) == 168 and secrets.compare_digest(line, data[84:]))
+        _require(re.fullmatch(rb"monitoring-supervision \$2b\$12\$[./A-Za-z0-9]{53}\n", line))
+        _require(line.split()[1] != weekly.split()[1])
+        if phase == "supervision-stage":
+            _install(directory, group, name, line)
+        _require(secrets.compare_digest(read_account(name), line))
+        _require(secrets.compare_digest(read_account("apprise-weekly.users"), weekly))
+    finally:
+        os.close(directory)

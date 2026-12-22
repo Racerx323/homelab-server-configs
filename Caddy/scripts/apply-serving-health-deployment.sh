@@ -8,7 +8,7 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment
-readonly certificate_inputs_sha256=9fd89b936a567feaf0edd8917af50bfbe7bdb361aa727b80a2c9c1853316cb64
+readonly certificate_inputs_sha256=d2d42c281848486edec936e59571294ee1a5049d90d852586698de928b937edc
 readonly node_a_revision=20260811T180754Z-d7816a72-48c7-461c-a86f-451027f5de04
 readonly serving_revision=20260817T160328Z-472d68b9-2bfb-40f1-8563-0754067182ca
 readonly serving_parent=$node_a_revision
@@ -49,10 +49,10 @@ readonly web_health_timer=caddy-pihole-web-health.timer
 readonly web_health_service=caddy-pihole-web-health.service
 readonly web_health_observation_attempts=${CADDY_SERVING_HEALTH_WEB_OBSERVATION_ATTEMPTS:-45}
 readonly web_health_observation_delay=${CADDY_SERVING_HEALTH_WEB_OBSERVATION_DELAY:-1}
-readonly notification_enqueue_deployed_sha256=5abad15885a9d35405f060e956828dfcca6406f447273259155b0daf23b851bf
-readonly notification_enqueue_candidate_sha256=5abad15885a9d35405f060e956828dfcca6406f447273259155b0daf23b851bf
-readonly notification_worker_deployed_sha256=0fbf8133e0f4ea16098c58cea424f1d4cdf475f991ec245dc3e7e5fa332fcddc
-readonly notification_worker_candidate_sha256=0fbf8133e0f4ea16098c58cea424f1d4cdf475f991ec245dc3e7e5fa332fcddc
+readonly notification_enqueue_deployed_sha256=f1f45d092e28332649f68d428c9c9e4ff314a8c26d48ae55ffed3ef7d685a16a
+readonly notification_enqueue_candidate_sha256=f1f45d092e28332649f68d428c9c9e4ff314a8c26d48ae55ffed3ef7d685a16a
+readonly notification_worker_deployed_sha256=696171b501f6f9dc8006c2a6aaa3eb2caadd5c15d149bce01061c87215c019fd
+readonly notification_worker_candidate_sha256=696171b501f6f9dc8006c2a6aaa3eb2caadd5c15d149bce01061c87215c019fd
 readonly notification_notifier_deployed_sha256=81d3ebb308e9b326282f60a0887376c4eb50af9cd7ac29180c5278b14abfcdc9
 readonly notification_notifier_candidate_sha256=81d3ebb308e9b326282f60a0887376c4eb50af9cd7ac29180c5278b14abfcdc9
 readonly notification_tmpfiles_deployed_sha256=0a6fa67671acb390e8faff5a22c44eb673767351e65d72035917470c31f550f3
@@ -6095,7 +6095,7 @@ production_path_test() {
         expiry_transaction_test
         return
     fi
-    if [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]] || grep -Fxq 'scope: weekly-credential-only' "$serving_health_repo_root/Caddy/manifests/serving-health-operation.yaml"; then
+    if [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]] || grep -Eq '^scope: (weekly|supervision)-credential-only$' "$serving_health_repo_root/Caddy/manifests/serving-health-operation.yaml"; then
         weekly_transaction_test
         return
     fi
@@ -7261,7 +7261,7 @@ weekly_transaction() {
     [[ "$weekly_node" = node-a || "$weekly_node" = node-b ]]
     [[ "$weekly_revision" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$ && "$weekly_manifest" =~ ^[0-9a-f]{64}$ ]]
     regular_file "$weekly_root/weekly_credential.py"
-    [[ "$(sha256sum "$weekly_root/weekly_credential.py" | cut -d' ' -f1)" = 6a642f851b459cfb9e6799d6fae35271e481f2de55dd02332bb76b873c500b4a ]]
+    [[ "$(sha256sum "$weekly_root/weekly_credential.py" | cut -d' ' -f1)" = f2a7b72f9ecab5026ed9fa06b1b5bc4aab72c695be0489ceedb47e5e120056ec ]]
     if [[ "${CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST:-0}" = 1 ]]; then
         [[ "$weekly_root" = /tmp/caddy-serving-health-* && "$(realpath -e "$weekly_root")" = "$weekly_root" ]]
         weekly_parent=$weekly_root/isolated
@@ -7291,7 +7291,7 @@ weekly_transaction() {
         [[ "$(grep -Ec '^[0-9a-f]{32}$' <<<"$weekly_before")" = 2 ]]
     fi
     weekly_identity=$(printf '%s' "$weekly_before" | sha256sum | cut -d' ' -f1)
-    if [[ "$weekly_phase" = weekly-preflight ]]; then
+    if [[ "$weekly_phase" = *-preflight ]]; then
         [[ "$weekly_boot" = admit ]]
     else
         [[ "$weekly_identity" = "$weekly_boot" ]]
@@ -7300,17 +7300,20 @@ weekly_transaction() {
 import os,runpy,sys
 module, parent, group, phase = sys.argv[1:]
 fd = os.open(parent, os.O_DIRECTORY | os.O_NOFOLLOW)
-runpy.run_path(module)["edge_phase"](fd, int(group), phase, sys.stdin.buffer)
+runpy.run_path(module)["supervision_phase" if phase.startswith("supervision-") else "edge_phase"](fd, int(group), phase, sys.stdin.buffer)
 ' "$weekly_root/weekly_credential.py" "$weekly_parent" "$weekly_group" "$weekly_phase"
-    if [[ "$weekly_parent" = /etc/caddy && "$weekly_phase" != weekly-preflight ]]; then
+    if [[ "$weekly_parent" = /etc/caddy && "$weekly_phase" != *-preflight ]]; then
         runuser -u caddy -- test -r /etc/caddy/private/apprise-weekly.users
+        if [[ "$weekly_phase" = supervision-* ]]; then
+            runuser -u caddy -- test -r /etc/caddy/private/monitoring-supervision.users
+        fi
     fi
     weekly_after=$(weekly_snapshot)
     [[ "$weekly_before" = "$weekly_after" ]]
     printf '%s %s %s\n' "$weekly_node" "$weekly_phase" "$weekly_identity"
 }
 
-if [[ "${1:-}" =~ ^weekly-(preflight|stage|verify)$ ]]; then
+if [[ "${1:-}" =~ ^(weekly|supervision)-(preflight|stage|verify)$ ]]; then
     [[ $# = 6 ]]
     weekly_transaction "$@"
     exit 0
@@ -7345,6 +7348,18 @@ weekly_transaction_test() {
     printf '%s\n%s\n' "$wk_line" "$wk_line" | /bin/bash "$0" weekly-stage "${wk_args[@]}" >"$wk_raw"
     cmp -s <(printf '%s\n' "$wk_line") "$wk_root/isolated/private/apprise-weekly.users"
     write_decision weekly-accept accept 0 640 "$(stat -c %a "$wk_root/isolated/private/apprise-weekly.users")" "$wk_raw" "$wk_decision"
+    local supervisor_line
+    # shellcheck disable=SC2016
+    supervisor_line=$(printf 'monitoring-supervision $2b$12$%053d' 1)
+    /bin/bash "$0" supervision-preflight node-a "$wk_root" "$wk_rev" "$wk_digest" admit >/dev/null
+    if printf '%s\n%s\n' "$supervisor_line" "$wk_line" | /bin/bash "$0" supervision-stage "${wk_args[@]}" >"$wk_root/mismatch" 2>&1; then
+        return 1
+    fi
+    grep -Fxq "PermissionError: weekly credential staging conflict" "$wk_root/mismatch"
+    [[ ! -e "$wk_root/isolated/private/monitoring-supervision.users" ]]
+    printf '%s\n%s\n' "$supervisor_line" "$supervisor_line" | /bin/bash "$0" supervision-stage "${wk_args[@]}" >/dev/null
+    printf '%s\n%s\n' "$supervisor_line" "$supervisor_line" | /bin/bash "$0" supervision-verify "${wk_args[@]}" >/dev/null
+    cmp -s <(printf '%s\n' "$wk_line") "$wk_root/isolated/private/apprise-weekly.users"
     rm -rf -- "$wk_root"
 }
 

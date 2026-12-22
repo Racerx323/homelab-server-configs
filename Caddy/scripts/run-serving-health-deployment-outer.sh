@@ -9,8 +9,8 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment_outer
-readonly transaction_sha256=00d8d809649b35439c544f301ed3b61882d6abc22ee9d785479e2e30b579ed5b
-readonly operation_sha256=fda65734f880e60cb5a88b1c0edbddf0b2329a1320f5fd3d19c2a11ffd973ba0
+readonly transaction_sha256=68404e8b7b2204430f28553df07021ae66b67a4b0ed2bb1830f91b0fb9351529
+readonly operation_sha256=9dabd6489e449c6694f66124aa91a65c9e17468468a0e14f34864a2f0cd229d0
 node_a_host=pi@10.1.0.53
 node_b_host=pi@10.1.0.54
 apprise_host=pi@10.1.3.83
@@ -133,7 +133,7 @@ build_payload() {
         sha256sum "$payload_archive" >"$workstation_evidence/payload.sha256"
         return
     fi
-    if [[ "${operation_scope:-}" = weekly-credential-only ]]; then
+    if [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = supervision-credential-only ]]; then
         regular_file "$repository_root/Caddy/scripts/weekly_credential.py"
         install -m 0600 "$transaction" "$payload_stage/transaction.sh"
         install -m 0600 "$repository_root/Caddy/scripts/weekly_credential.py" "$payload_stage/weekly_credential.py"
@@ -389,7 +389,7 @@ ssh_stream() {
     if [[ "$operation_scope" = expiry-monitoring-only ]]; then
         timeout -k 5 60 "$ssh_command" "${weekly_options[@]}" "$serving_health_host" \
             "cd / && sudo -n /usr/bin/timeout -k 5 50 /bin/bash -s --$(printf ' %q' "$@")" <"$serving_health_program"
-    elif [[ "${operation_scope:-}" = weekly-credential-only ]]; then
+    elif [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = supervision-credential-only ]]; then
         timeout 45 "$ssh_command" "${weekly_options[@]}" "$serving_health_host" \
             "cd / && sudo -n /bin/bash -s --$(printf ' %q' "$@")" <"$serving_health_program"
     elif [[ -n "${application_forward_deadline:-}" ]]; then
@@ -427,7 +427,7 @@ upload_payload() {
     serving_health_hash=$(sha256sum "$serving_health_upload_archive" | awk '{ print $1 }')
     capture "$serving_health_role-upload-prepare" ssh_stream "$serving_health_host" \
         "$prepare_program" "$serving_health_remote_root" "$serving_health_remote_archive" || return 1
-    if [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = expiry-monitoring-only ]]; then
+    if [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = supervision-credential-only || "$operation_scope" = expiry-monitoring-only ]]; then
         capture "$serving_health_role-upload-copy" timeout 45 "$scp_command" "${weekly_options[@]}" -p -- \
             "$serving_health_upload_archive" "$serving_health_host:$serving_health_remote_archive" || return 1
     elif release_operation || [[ "$operation_scope" = private-administration ]]; then
@@ -1642,10 +1642,15 @@ weekly_call() {
 
 weekly_pair() {
     local weekly_input='' weekly_a weekly_b weekly_result
+    local pair_kind=weekly pair_size=154
+    if [[ "$operation_scope" = supervision-credential-only ]]; then
+        pair_kind=supervision
+        pair_size=168
+    fi
     export -n weekly_input
     ulimit -c 0
-    weekly_a=$(weekly_call "$node_a_host" node-a "$node_a_payload" weekly-preflight admit) || return 1
-    weekly_b=$(weekly_call "$node_b_host" node-b "$node_b_payload" weekly-preflight admit) || return 1
+    weekly_a=$(weekly_call "$node_a_host" node-a "$node_a_payload" "$pair_kind-preflight" admit) || return 1
+    weekly_b=$(weekly_call "$node_b_host" node-b "$node_b_payload" "$pair_kind-preflight" admit) || return 1
     printf 'both admitted\n'
     if [[ "$invocation_mode" = live || "${1:-}" = coordinated ]]; then
         # Signal only after both nonmutating admissions. No verifier is read yet.
@@ -1654,22 +1659,24 @@ weekly_pair() {
         IFS= read -r -t 60 weekly_release <&6 || return 1
         [[ "$weekly_release" = release ]] || return 1
         local weekly_again
-        weekly_again=$(weekly_call "$node_a_host" node-a "$node_a_payload" weekly-preflight admit) || return 1
+        weekly_again=$(weekly_call "$node_a_host" node-a "$node_a_payload" "$pair_kind-preflight" admit) || return 1
         [[ "$weekly_again" = "$weekly_a" ]] || return 1
-        weekly_again=$(weekly_call "$node_b_host" node-b "$node_b_payload" weekly-preflight admit) || return 1
+        weekly_again=$(weekly_call "$node_b_host" node-b "$node_b_payload" "$pair_kind-preflight" admit) || return 1
         [[ "$weekly_again" = "$weekly_b" ]] || return 1
     fi
     # shellcheck disable=SC2016 # Python owns the verifier format.
     weekly_input=$(timeout 10 /usr/bin/python3 -IB -c '
 import os, re, secrets, sys
-a, b = (os.fdopen(n,"rb").read(78) for n in (3,4))
-if not secrets.compare_digest(a,b) or not re.fullmatch(rb"nautobot-weekly \$2b\$12\$[./A-Za-z0-9]{53}\n", a):
+size = int(sys.argv[1]) // 2
+account = b"monitoring-supervision" if size == 84 else b"nautobot-weekly"
+a, b = (os.fdopen(n,"rb").read(size + 1) for n in (3,4))
+if not secrets.compare_digest(a,b) or not re.fullmatch(account + rb" \$2b\$12\$[./A-Za-z0-9]{53}\n", a):
     sys.exit(1)
 sys.stdout.buffer.write(a+b)
-') || return 1
+' "$pair_size") || return 1
     weekly_input+=$'\n'
-    [[ "${#weekly_input}" = 154 ]] || return 1
-    for weekly_result in weekly-stage weekly-verify; do
+    [[ "${#weekly_input}" = "$pair_size" ]] || return 1
+    for weekly_result in "$pair_kind-stage" "$pair_kind-verify"; do
         weekly_call "$node_a_host" node-a "$node_a_payload" "$weekly_result" "$weekly_a" >/dev/null || return 125
         printf '%s node-a passed\n' "$weekly_result"
         weekly_call "$node_b_host" node-b "$node_b_payload" "$weekly_result" "$weekly_b" >/dev/null || return 125
@@ -1748,6 +1755,7 @@ expiry_pair() {
 
 isolated_pair_test() {
     local wk_dir wk_role wk_rev wk_raw wk_decision wk_test_line wk_status
+    local wk_filename=apprise-weekly.users wk_phase=weekly
     wk_dir=$(mktemp -d /tmp/caddy-serving-health-weekly.XXXXXX)
     wk_rev=${weekly_revision:-}
     node_a_payload=$wk_dir/node-a
@@ -1797,23 +1805,34 @@ EOF
     weekly_manifest=$(sha256sum "$node_a_payload/isolated/current/manifest.sha256" | cut -d' ' -f1)
     # shellcheck disable=SC2016 # Literal bcrypt delimiters.
     wk_test_line=$(printf 'nautobot-weekly $2b$12$%053d' 0)
+    if [[ "$operation_scope" = supervision-credential-only ]]; then
+        wk_filename=monitoring-supervision.users
+        wk_phase=supervision
+        for wk_role in node-a node-b; do
+            install -d -m 0750 "$wk_dir/$wk_role/isolated/private"
+            printf '%s\n' "$wk_test_line" >"$wk_dir/$wk_role/isolated/private/apprise-weekly.users"
+            chmod 0640 "$wk_dir/$wk_role/isolated/private/apprise-weekly.users"
+        done
+        # shellcheck disable=SC2016
+        wk_test_line=$(printf 'monitoring-supervision $2b$12$%053d' 1)
+    fi
     wk_raw=$serving_health_test_root/raw/weekly-preflight.txt
     wk_decision=$serving_health_test_root/decisions/weekly-preflight.tsv
     # Closed controller pipe after admission must stop before consuming valid inputs.
     if weekly_pair coordinated 3<<<"$wk_test_line" 4<<<"$wk_test_line" 5>/dev/null 6</dev/null >"$wk_raw"; then
         return 1
     fi
-    [[ ! -e "$node_a_payload/isolated/private" && ! -e "$node_b_payload/isolated/private" ]]
+    [[ ! -e "$node_a_payload/isolated/private/$wk_filename" && ! -e "$node_b_payload/isolated/private/$wk_filename" ]]
     wk_status=0
-    weekly_pair 3<<<"$wk_test_line" 4<<<"${wk_test_line%?}1" >"$wk_raw" || wk_status=$?
-    [[ $wk_status -ne 0 && ! -e "$node_a_payload/isolated/private" && ! -e "$node_b_payload/isolated/private" ]]
+    weekly_pair 3<<<"$wk_test_line" 4<<<"${wk_test_line%?}9" >"$wk_raw" || wk_status=$?
+    [[ $wk_status -ne 0 && ! -e "$node_a_payload/isolated/private/$wk_filename" && ! -e "$node_b_payload/isolated/private/$wk_filename" ]]
     grep -Fxq 'both admitted' "$wk_raw"
     write_decision weekly-preflight reach 0 'both admitted' "$(cat "$wk_raw")" "$wk_raw" "$wk_decision"
     wk_raw=$serving_health_test_root/raw/weekly-pair.txt
     wk_decision=$serving_health_test_root/decisions/weekly-pair.tsv
     if [[ "${CADDY_WEEKLY_TEST_HANDOFF:-0}" = 1 ]]; then
         weekly_pair coordinated >"$wk_raw"
-        cmp -s "$node_a_payload/isolated/private/apprise-weekly.users" "$node_b_payload/isolated/private/apprise-weekly.users"
+        cmp -s "$node_a_payload/isolated/private/$wk_filename" "$node_b_payload/isolated/private/$wk_filename"
     else
         weekly_pair 3<<<"$wk_test_line" 4<<<"$wk_test_line" >"$wk_raw"
     fi
@@ -1822,14 +1841,14 @@ EOF
     fi
     for wk_role in node-a node-b; do
         if [[ "${CADDY_WEEKLY_TEST_HANDOFF:-0}" != 1 ]]; then
-            cmp -s <(printf '%s\n' "$wk_test_line") "$wk_dir/$wk_role/isolated/private/apprise-weekly.users"
+            cmp -s <(printf '%s\n' "$wk_test_line") "$wk_dir/$wk_role/isolated/private/$wk_filename"
         fi
         wk_host=$node_a_host
         [[ "$wk_role" = node-a ]] || wk_host=$node_b_host
         cleanup_remote "$wk_role" "$wk_host" "$wk_dir/$wk_role" "$wk_dir/$wk_role.tar"
         [[ ! -e "$wk_dir/$wk_role" ]]
     done
-    write_decision weekly-pair accept 0 2 "$(grep -c '^weekly-verify .* passed$' "$wk_raw")" "$wk_raw" "$wk_decision"
+    write_decision weekly-pair accept 0 2 "$(grep -c "^$wk_phase-verify .* passed$" "$wk_raw")" "$wk_raw" "$wk_decision"
     rm -rf -- "$wk_dir"
 }
 
@@ -1844,7 +1863,7 @@ run_live() {
         expiry_pair
         return
     fi
-    if [[ "${operation_scope:-}" = weekly-credential-only ]]; then
+    if [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = supervision-credential-only ]]; then
         run_weekly_pair
         return
     fi
@@ -3277,7 +3296,7 @@ production_path_test() {
     [[ "$serving_health_test_root" = /tmp/* && -d "$serving_health_test_root" && ! -L "$serving_health_test_root" ]]
     chmod 0700 "$serving_health_test_root"
     install -d -m 0700 "$serving_health_test_root/raw" "$serving_health_test_root/decisions"
-    if [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = expiry-monitoring-only ]]; then
+    if [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = supervision-credential-only || "$operation_scope" = expiry-monitoring-only ]]; then
         isolated_pair_test
         rm -rf -- "$workstation_evidence"
         return
@@ -3753,8 +3772,11 @@ if [[ "$operation_scope" = private-administration ]]; then
     [[ "$admin_parent" = baseline && "$admin_baseline" =~ ^[a-f0-9]{64}$ ]] || exit 64
 elif [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]]; then
     [[ "$invocation_mode" = --production-path-test ]]
-    grep -Fxq 'status: inactive' "$operation_spec"
+    grep -Eq '^status: (inactive|defined-unexecuted)$' "$operation_spec"
     operation_scope=weekly-credential-only
+    if [[ "${CADDY_SUPERVISION_OFFLINE_CHECK:-0}" = 1 ]]; then
+        operation_scope=supervision-credential-only
+    fi
     weekly_revision=20000101T000000Z-00000000-0000-0000-0000-000000000000
 elif [[ "$operation_scope" = expiry-monitoring-only ]]; then
     grep -Fxq 'status: defined-unexecuted' "$operation_spec"
@@ -3765,7 +3787,7 @@ elif [[ "$operation_scope" = expiry-monitoring-only ]]; then
     expiry_manifest=$(sed -n 's/^expiry_manifest_sha256: //p' "$operation_spec")
     expiry_inventory=$(sed -n 's/^expiry_inventory_sha256: //p' "$operation_spec")
     [[ "$expiry_revision" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$ && "$expiry_manifest" =~ ^[0-9a-f]{64}$ && "$expiry_inventory" =~ ^[0-9a-f]{64}$ ]]
-elif [[ "${operation_scope:-}" = weekly-credential-only ]]; then
+elif [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = supervision-credential-only ]]; then
     grep -Fxq 'status: defined-unexecuted' "$operation_spec"
     if [[ "$invocation_mode" = live ]]; then
         "$repository_root/Caddy/tests/deployable-successor-policy.sh" --authorization-ready 3<&- 4<&- 5>&- 6<&-
@@ -3778,7 +3800,7 @@ readonly operation_scope
 if release_operation && [[ "$invocation_mode" = live ]]; then
     grep -Fxq 'status: defined-unexecuted' "$operation_spec"
 fi
-[[ "$operation_scope" =~ ^(pihole-web-health-unit-only|notification-standardization-only|external-notification-attribution-read-only|controlled-serving-failure-exercise|full-serving-health|certificate-release-repair|application-onboarding|weekly-credential-only|expiry-monitoring-only|private-administration)$ ]]
+[[ "$operation_scope" =~ ^(pihole-web-health-unit-only|notification-standardization-only|external-notification-attribution-read-only|controlled-serving-failure-exercise|full-serving-health|certificate-release-repair|application-onboarding|weekly-credential-only|supervision-credential-only|expiry-monitoring-only|private-administration)$ ]]
 
 if [[ "$invocation_mode" = --production-path-test ]]; then
     if [[ "$operation_scope" = private-administration ]]; then

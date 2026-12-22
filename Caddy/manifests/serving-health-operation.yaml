@@ -1,33 +1,13 @@
 schema_version: 2
-action: 20261221-apprise-upstream-auth
+action: 20261222-supervision-pair
 status: defined-unexecuted
-scope: application-onboarding
-qualification_profile: paired-replacement
 transaction: Caddy/scripts/apply-serving-health-deployment.sh
-transaction_sha256: 00d8d809649b35439c544f301ed3b61882d6abc22ee9d785479e2e30b579ed5b
+transaction_sha256: 68404e8b7b2204430f28553df07021ae66b67a4b0ed2bb1830f91b0fb9351529
 outer_runner: Caddy/scripts/run-serving-health-deployment-outer.sh
 state_contract: Caddy/manifests/current-live-state.tsv
-state_contract_sha256: bc81840565379e683e974c16d4eaeae1b3d203675c2b387813b6e3701253ea8a
+state_contract_sha256: 473dad4d4dbd78cef8d3883115c644c88ed5be39028bca92f0e4bb6cf1d6801e
 production_contract: Caddy/manifests/serving-health-production.tsv
-production_contract_sha256: 3a22e0a6d27ce5649b8d1a4568a96a5650ed2a0bf1fa5c8ef6226ad315930b8f
-certificate_inputs: Caddy/manifests/certificate-release-inputs.tsv
-certificate_inputs_sha256: 9fd89b936a567feaf0edd8917af50bfbe7bdb361aa727b80a2c9c1853316cb64
-coverage_sha256: a745526dd88377234692b87981340f2562d4d5826109245690960a24b15e7d9d
-regression_sha256: c7ce9405cdeaf2c23cf4cd4c9cf6d0e7dc3d0619dd9f0e617ff1c12920f277dd
-fixture_sha256: 91370000adfa2f2187f2f5a8ba64e0a0522f849cc1f97ac4e48526c1ea2f83b2
-qualification_launcher_sha256: c38321b84dfbe1d0dc9c82a0000671240c8c2cc0785914337d5c3ce6248982f5
-authorization_policy_sha256: 37e23dde3a1c0c2d220f04c5254812613d9d548e3f56e28bde7c22c6524d9475
-targets:
-- pi@10.1.0.53
-- pi@10.1.0.54
-sequence:
-- Admit both W-062 peers and verify protected imports.
-- Prepare the authenticated replacement and verify primary dual-stack denial.
-- Expose once and verify the same child on standby and both VIP families.
-recovery:
-- Restore the accepted parent on primary failure before exposure.
-- Contain paired failure and verify both restored selections and monitors.
-- Hold on ambiguous effects or recovery. Never replay.
-excluded:
-- Credential staging, sidecar and worker changes are outside this edge runner.
-- No DNS, certificate changes, failover, weekly POST or listener restriction.
+production_contract_sha256: e22f83b314db0dd9646347db14f3615f1064ff1283c4a10cb6e10acf80d14a35
+scope: supervision-credential-only
+weekly_revision: 20261222T190250Z-934b495f-0c30-4238-9506-f5f201069722
+weekly_manifest_sha256: 319931d3ceade872a44310ce6656c3378908d4aa5d316058e3bcc8ceda6c36bb
