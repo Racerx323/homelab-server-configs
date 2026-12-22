@@ -123,6 +123,10 @@ These inputs are deliberately absent from Git:
 - TLS certificate, chain, and private key material supplied from Doppler.
 - The `caddy-sync` SSH private keys, peer public keys, and `known_hosts` trust.
   The repository contains the forced-command template, not key material.
+- A separate [weekly verifier](APPLICATION_ONBOARDING.md#apprise-weekly-sender)
+  on each proxy. Restore it from approved custody before loading the edge.
+  If unavailable, stop for coordinated credential recovery. Release replication
+  and rollback cannot restore this file.
 - Apprise API configuration and credentials owned by `homelab-notification`.
 - Network and firewall configuration owned by `homelab-network`.
 

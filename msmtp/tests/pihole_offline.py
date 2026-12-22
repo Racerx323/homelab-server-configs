@@ -1,4 +1,4 @@
-"""Destructive only inside a disposable, networkless Podman root. See Pi-hole guide."""
+"""Destructive only in a disposable networkless Podman root. See PIHOLE.md and PI4.md."""
 import contextlib
 import io
 import os
@@ -93,14 +93,14 @@ def refuse(host, files, **options):
     raise AssertionError("unexpected admission")
 
 
-def check_routes(apt):
+def check_routes(apt, webmin):
     failure = b"notify.failure@mailrise.xyz"
     mail = "/usr/sbin/sendmail"
     assert Path(mail).resolve() == Path("/usr/bin/msmtp")
     assert Path(p.CRON).read_bytes().count(b"30 5 * * * root ") == 1 and not Path(p.OLD).exists()
     assert b"MAILTO=" + failure in Path(p.CRON).read_bytes()
     assert b"RECIPIENT=" + p.REPORT in Path(p.CRON).read_bytes()
-    assert b"sched_action=2\nsched_email=" + p.REPORT + b"\n" == Path(p.WEBMIN).read_bytes()
+    assert Path(p.WEBMIN).read_bytes() == webmin.replace(b"legacy@example.invalid", p.REPORT)
     assert Path(p.APT).read_bytes() == apt.replace(b"email_address=root", b"email_address=" + p.REPORT)
     implicit = run(mail, "--pretend", "user@example.invalid")
     assert b"host = mailrise.local.theama.co" in implicit.stdout
@@ -156,19 +156,19 @@ def check_routes(apt):
     assert not messages
 
 
-def standby(before, changes):
+def exercise_transaction(host, before, changes):
     boot = deploy.BOOT.read_text().strip()
     for name in before:
         gid, mode = deploy.metadata(name)
         if gid:
             os.chown(name, 0, gid)
         Path(name).chmod(mode)
-    original = {name: deploy.read(name) for name in deploy.FILES}
+    original = {name: deploy.read(name) for name in (*deploy.order(host), p.SMART)}
     missing = [d for d in deploy.DIRS if not d.exists()]
 
     def deny(phase, *args):
         try:
-            deploy.transaction(phase, *args)
+            deploy.transaction(phase, *args, host=host)
         except (ValueError, FileExistsError):
             return
         raise AssertionError(phase)
@@ -176,6 +176,8 @@ def standby(before, changes):
     def cli(phase, *args):
         output = io.StringIO()
         argv = ["standby_mail.py", phase, boot, *args, "--pair-and-window-checked"]
+        if host == p.PREFERRED:
+            argv.append("--preferred-after-standby-acceptance")
         with patch.object(sys, "argv", argv), contextlib.redirect_stdout(output):
             deploy.main()
         return output.getvalue().strip()
@@ -189,26 +191,44 @@ def standby(before, changes):
         Path(p.WEBMIN).chmod(0o644)
         deny("prepare", boot)
         Path(p.WEBMIN).chmod(0o600)
-        Path(p.OLD).symlink_to("missing")
+        other = p.PREFERRED if host == p.STANDBY else p.STANDBY
+        try:
+            deploy.transaction("prepare", boot, host=other)
+        except ValueError as exc:
+            assert "identity" in str(exc)
+        else:
+            raise AssertionError("wrong target accepted")
+        conflict = Path(p.CRON if host == p.PREFERRED else p.OLD)
+        conflict.symlink_to("missing")
         deny("prepare", boot)
-        Path(p.OLD).unlink()
+        conflict.unlink()
+        if host == p.PREFERRED:
+            Path("/usr/lib/sendmail").symlink_to("/usr/bin/msmtp")
+            deny("prepare", boot)
+            Path("/usr/lib/sendmail").unlink()
         for stop in range(len(changes) + 1):
             receipt = cli("prepare")
             assert deploy.STATE.stat().st_mode & 0o777 == 0o700
             assert deploy.BACKUP.stat().st_mode & 0o777 == 0o600
             deny("apply", boot, "wrong")
             deny("apply", boot + "x", receipt)
+            if host == p.PREFERRED and stop == 0:
+                Path(p.CRON).write_bytes(b"concurrent")
+                deny("apply", boot, receipt)
+                assert Path(p.OLD).read_bytes() == before[p.OLD]
+                Path(p.CRON).unlink()
             real = deploy.replace
 
             def interrupt(name, old, new):
-                if name == deploy.FILES[stop]:
+                if name == deploy.order(host)[stop]:
                     raise InterruptedError
                 real(name, old, new)
+                assert not (Path(p.OLD).exists() and Path(p.CRON).exists())
 
             if stop < len(changes):
                 with patch.object(deploy, "replace", interrupt):
                     try:
-                        deploy.transaction("apply", boot, receipt)
+                        deploy.transaction("apply", boot, receipt, host=host)
                     except InterruptedError:
                         pass
                     else:
@@ -217,18 +237,20 @@ def standby(before, changes):
             else:
                 cli("apply", receipt)
                 cli("verify", receipt)
-                check_routes(before[p.APT])
+                check_routes(before[p.APT], before[p.WEBMIN])
                 Path(p.WEBMIN).write_bytes(b"concurrent")
                 deny("recover", boot, receipt)
                 assert Path(p.WEBMIN).read_bytes() == b"concurrent"
                 Path(p.WEBMIN).write_bytes(changes[p.WEBMIN][0])
+            if host == p.PREFERRED and stop == len(changes) - 1:
+                assert not Path(p.OLD).exists() and not Path(p.CRON).exists()
             cli("recover", receipt)
             deny("apply", boot, receipt)
             deny("recover", boot, receipt)
             assert all(deploy.read(n) == v for n, v in original.items())
             assert all(not d.exists() for d in missing)
             shutil.rmtree(deploy.STATE)
-    print("standby transaction, 9 recovery boundaries, drift and replay checks passed")
+    print(host, "transaction, drift, replay and recovery passed at", len(changes) + 1, "boundaries")
 
 
 def exercise(host):
@@ -241,14 +263,14 @@ def exercise(host):
         p.ACCOUNT: conf.replace(b"account default: apprise", b"").replace(
             b"account apprise", b"account default: mailgun\naccount apprise"),
         p.ALIASES: b"root: notify@mailrise.xyz\ndefault: legacy@example.invalid\n",
-        p.APT: b"[apt]\nfrontend=pager\nemail_address=root\nemail_format=text\n",
+        p.APT: (b"[apt]\nfrontend=pager\nwhich=news\nemail_address=root\nemail_format=text\n"
+                b"confirm=false\nheaders=false\nreverse=false\nsave_seen=/var/lib/apt/listchanges.db\n"),
         p.WEBMIN: b"sched_action=2\nsched_email=legacy@example.invalid\n",
         p.REPORTER: b"#!/bin/bash\nRECIPIENT=legacy@example.invalid\n/usr/sbin/sendmail -t\n",
         p.SMART: (p.ROOT / "smartmontools/scripts/mailrise-smartd").read_bytes(),
     }
-    if host == p.STANDBY:
-        before[p.APT] = (b"[apt]\nfrontend=pager\nwhich=news\nemail_address=root\nemail_format=text\n"
-                         b"confirm=false\nheaders=false\nreverse=false\nsave_seen=/var/lib/apt/listchanges.db\n")
+    if host == p.PREFERRED:
+        before[p.WEBMIN] = b"sched_email=legacy@example.invalid\nsched_action=2\n"
     for name in (p.CRON, p.OLD, p.GUARD, p.POLICY):
         install(name, None)
     for name, value in before.items():
@@ -266,24 +288,89 @@ def exercise(host):
     refuse(host, before | {"/etc/needrestart/conf.d/zzz-fleet-rpi-v8.conf": b""}, **options)
     changes = p.profile(host, before, **options)
     assert p.SMART not in changes
-    if host == p.STANDBY:
-        standby(before, changes)
-        return
-    baseline = {name: snapshot(name) for name in changes}
-    for count in range(1, len(changes) + 1):
-        applied = list(changes)[:count]
-        for name in applied:
-            install(name, changes[name])
-        if count == len(changes):
-            check_routes(before[p.APT])
-        for name in reversed(applied):
-            install(name, baseline[name])
-        assert all(snapshot(name) == value for name, value in baseline.items())
-        assert Path(p.SMART).read_bytes() == before[p.SMART]
-    print(host, "routes, rejection and recovery passed", len(changes), "boundaries")
+    exercise_transaction(host, before, changes)
+
+
+def check_pi4():
+    """Compare cron output and alias effects independently of Pi-hole deployment."""
+    import fcntl
+
+    assert Path("/usr/sbin/sendmail").resolve() == Path("/usr/bin/msmtp")
+    failure = b"notify.failure@mailrise.xyz"
+    legacy = b"legacy@example.invalid"
+    install(p.ACCOUNT, ((p.ROOT / "msmtp/configs/msmtprc").read_bytes(), 0o644))
+    original = (b"default: " + legacy + b"\n", 0o644)
+    install(p.ALIASES, original)
+    install(p.REPORTER, (run("python3", "-IB", str(
+        p.ROOT / "Needrestart/scripts/render-mailrise-reporter.py")).stdout, 0o755))
+    schedule = (p.ROOT / "Needrestart/scripts/needrestart_check").read_text()
+    settings = [line for line in schedule.splitlines() if line and not line.startswith("#")]
+    assert settings[:-1] == ["SHELL=/bin/bash", "MAILTO=" + failure.decode(),
+                             "RECIPIENT=" + p.REPORT.decode()]
+    prefix = "30 5 * * * root "
+    assert settings[-1].startswith(prefix)
+    # Cron consumes the escape before percent signs, then runs the configured shell.
+    command = settings[-1][len(prefix):].replace(r"\%", "%")
+    assert "%" not in settings[-1].replace(r"\%", "")
+
+    def cron_mail(dest, output, expected):
+        assert output
+        run("/usr/sbin/sendmail", "-i", "-FCronDaemon", dest,
+            data=b"Subject: cron\n\n" + output)
+        expect(expected)
+
+    def scan(body):
+        install("/usr/sbin/needrestart", (b"#!/bin/sh\n" + body + b"\n", 0o755))
+
+    def job(status):
+        result = run("env", *settings[:3], "/bin/bash", "-c", command, status=status)
+        return result.stdout + result.stderr
+
+    scan(b"echo NEEDRESTART-KSTA: 1")
+    cron_mail("root", run(p.REPORTER).stdout, legacy)
+    assert not job(0) and not messages
+    scan(b"exit 7")
+    output = job(7)
+    expect(failure)
+    cron_mail(failure.decode(), output, failure)
+    scan(b"echo NEEDRESTART-KSTA: 1")
+    install(p.ALIASES, ((p.ROOT / "msmtp/configs/msmtp_aliases").read_bytes(), 0o644))
+    cron_mail("root", b"failure", failure)
+    cron_mail("daemon", b"report", p.REPORT)
+    assert not job(0) and not messages
+    scan(b"echo NEEDRESTART-KSTA: 3")
+    assert not job(0)
+    expect(p.REPORT)
+    scan(b"exit 7")
+    output = job(7)
+    expect(failure)
+    cron_mail(failure.decode(), output, failure)
+    with open("/run/lock/needrestart-check.lock", "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        output = job(1)
+        assert b"lock" in output and not messages
+
+    # External mail must retain explicit provider selection. Only use a dummy lookup here.
+    install("/etc/msmtp/secrets/mailgun-password", (b"fixture-only\n", 0o600))
+    external = run("/usr/bin/msmtp", "--pretend", "--account=mailgun", "user@example.invalid")
+    assert b"host = smtp.mailgun.org" in external.stdout and b"tls = on" in external.stdout
+    # Explicit destinations must survive both alias selections.
+    for aliases in (snapshot(p.ALIASES), original):
+        install(p.ALIASES, aliases)
+        for subject in (b"Webmin", b"APT", b"SMART"):
+            run("sendmail", "-t", data=b"To: " + p.REPORT + b"\nSubject: " + subject + b"\n\nreport\n")
+            expect(p.REPORT)
+        cron_mail("root", b"root", legacy if aliases == original else failure)
+        cron_mail("daemon", b"ordinary", legacy if aliases == original else p.REPORT)
+        cron_mail("external@example.invalid", b"external", b"external@example.invalid")
+    assert snapshot(p.ALIASES) == original and not messages
+    print("Pi 4 cron, aliases, explicit reports, failure, overlap and alias restoration passed")
 
 
 with socketserver.TCPServer(("127.0.0.1", 8025), Sink) as server:
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    exercise(socket.gethostname())
+    if socket.gethostname() == "j2-svpi4mf":
+        check_pi4()
+    else:
+        exercise(socket.gethostname())
     server.shutdown()

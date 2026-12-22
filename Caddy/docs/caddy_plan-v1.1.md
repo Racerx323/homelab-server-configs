@@ -170,7 +170,7 @@ delivery worker. The worker retries with bounded backoff, records a local
 receipt after acceptance, and moves an exhausted record to dead letter.
 
 Delivery failure cannot change DNS, Caddy, Keepalived, lsyncd, or
-reconciliation results. The delivery contract is at least once because a
+reconciliation results. The installed worker may deliver more than once because a
 crash can occur after the remote endpoint accepts a request and before the
 worker commits its receipt.
 
@@ -209,8 +209,11 @@ oversized streams, malformed identities, and ambiguous state.
 ## Deployment transaction rules
 
 The repository keeps one neutral transaction and one neutral outer runner. A
-small operation specification supplies the versioned intent. The deployment
-stream registry identifies whether that specification is inactive or defined.
+small operation specification supplies the selected intent. Independent
+[registrations](DEPLOYMENT_LIFECYCLE.md#parallel-registration-and-selection)
+may coexist with a held definition. The stream registry records execution
+state per checkout. Serialize changes to the HA pair and refresh affected
+candidates against each newly accepted baseline.
 
 Platform installation, certificate repair and HA maintenance follow this order:
 
@@ -299,9 +302,9 @@ The clean stream must reject `--authorization-ready`.
    script behavior, daemon-owned results, and bounded journals instead.
 2. Proxy VIPs remain under `virtual_ipaddress_excluded` so ownership follows
    the coupled sync group without placing those addresses in VRRP adverts.
-3. Apprise delivery remains at least once. The worker sends a stable
-   `Idempotency-Key`, but the remote endpoint does not promise duplicate
-   suppression.
+3. The installed worker can repeat a POST despite its stable event ID.
+   The [offline candidate](APPRISE_DELIVERY.md#w-059-offline-candidate)
+   holds ambiguous submissions for review. Deployment remains separate.
 4. A generic durable notification framework is a separate planned project in
    `homelab-notification`. No Caddy/DNS adoption or migration is approved.
    Future planning must decide source ownership, version pinning, migration,
@@ -322,8 +325,9 @@ recovery notification without VIP movement; and equivalent standby-node
 failures do not take ownership from a healthy preferred node. Every scenario
 restored services, release state, ownership, queues, and temporary paths.
 
-`Caddy/HISTORY.md` records each terminal result and annotated tag. Git history
-holds the full executed definitions. Consumed Action 35 operations must not be
+`Caddy/HISTORY.md` records terminal outcomes and available archive tags.
+Use the [deployment lifecycle](DEPLOYMENT_LIFECYCLE.md#close-an-operation)
+for retention requirements. Consumed Action 35 operations must not be
 restored or rerun. Action 35 has no pending deployment successor.
 
 ## Authentication availability contract

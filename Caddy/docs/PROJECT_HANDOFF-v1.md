@@ -65,7 +65,7 @@ Use this prompt with the approved objective and the owning change record.
 >
 > Check [Caddy/manifests/deployment-streams.tsv](../manifests/deployment-streams.tsv) for the operation state. Read the [accepted release on each node](../manifests/current-live-state.tsv), [release sources](../manifests/caddy-release-source.tsv), and [source-to-installed tool identities](../manifests/production-artifacts.tsv). Match each receipt to its revision before using it.
 >
-> For a routine route, use the [primary-first sequence](APPLICATION_ONBOARDING.md#routine-release-sequence). For platform maintenance, use the [standby-first procedure](OPERATIONS.md#standby-first-maintenance). For a consumed operation, use its [terminal history and tag](../HISTORY.md).
+> For a routine route, use the [primary-first sequence](APPLICATION_ONBOARDING.md#routine-release-sequence). For platform maintenance, use the [standby-first procedure](OPERATIONS.md#standby-first-maintenance). For a consumed operation, use its [terminal history](../HISTORY.md).
 >
 > Record the unresolved checks and the authorization granted for this objective before contacting a node or changing production.
 

@@ -11,6 +11,32 @@ Its `10mail` hook requires an executable `/usr/bin/mail`. Installing `msmtp-mta`
 provides a sendmail-compatible interface but does not alone provide this mail
 frontend. Verify the actual installed hook before selecting a repair.
 
+## Pi 4 pilot exception
+
+On j2-svpi4mf keep the Debian runner, DEVICESCAN and the original
+recipient. The local 10mail conffile skips SelfTest mail only when
+the host, recipient and device fingerprint all match the retired pilot.
+An actual self-test failure can produce that same warning. Check the
+smartd journal for these events. Health failures, error counts, failed
+log reads and other devices still use the original hook.
+
+For a rebuild or package conffile review, use the [pilot procedure](../operations/pilot-mail/retire.py).
+Identify the drive independently from the report and current smartd
+state. Derive the SHA-256 of the exact model and serial text before
+the firmware separator in SMARTD_DEVICEINFO privately, without a newline.
+Supply the fingerprint and current boot ID after `check` and then
+`apply` under the applicable authority. The procedure requires the
+reviewed stock hook and policy, tests routing without sending mail and
+retains the original at `/var/backups/smartd-pilot-10mail`.
+Requalify any changed frontend, message format, device or recipient.
+Never transfer the exception to replacement media automatically.
+
+For authorized reversal verify the current hook matches the installed
+receipt and the backup matches the original. Restore the original
+atomically as root with mode 0755. Verify shell syntax, run-parts
+selection and daemon continuity. No smartd reload is needed.
+See [Notification W-041](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-041-pilot-mail-retirement).
+
 ## Pi-hole native NVMe alerts
 
 Both Pi-hole hosts have a native NVMe drive, an msmtp `apprise` account and

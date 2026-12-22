@@ -7,7 +7,7 @@ found unattended Webmin upgrades in preferred-node-first order.
 [Recovery planning](RESULT.md#w-004-deployment-and-recovery-plan) complete.
 [W-012](RESULT.md#w-012-isolated-package-qualification) rejected a hold alone.
 W-013 owns the W-008 payload defects. [W-014](RESULT.md#w-014-arm64-package-qualification) passed in emulation. Native evidence remains open.
-No implementation authorized. W-015 remains defined, unexecuted and held.
+[Independent registration qualified](RESULT.md#w-006-independent-registration). Other implementation remains held. W-015 passed and awaits terminal archive.
 Keep [its owner](../2026-12-19-caddy-notification-integration/WORK.md)
 responsible for live decisions. W-042 belongs to Nautobot.
 
@@ -25,7 +25,7 @@ W-005 remains independent. W-002 still needs comparable registry counts.
 | W-003 | AC-003 | Blocked | Caddy. Requires W-002 disposition and removal authority. Preserve consumed records and W-015. |
 | W-004 | AC-004 | Resolved | Caddy. [Offline design](RESULT.md#w-004-deployment-and-recovery-plan) complete. W-013 owns implementation and verification. |
 | W-005 | AC-005 | Open | Caddy. Carry W-009 holds through selector rejection and retained recovery checks. Map each coverage case to a caller, risk and affected profile before consolidation. |
-| W-006 | AC-006 | Open | Caddy and operator. Rehearse authorization, supervision, rebuild and archive closeout. |
+| W-006 | AC-006 | Open | Caddy and operator. Registration passed. Rehearse authorization, supervision, rebuild and archive closeout. |
 | W-007 | AC-007 | Blocked | Caddy. Requires accepted procedure, genuine operational need and separate authority. |
 | W-008 | AC-004 | Resolved | [Offline trace](RESULT.md#w-008-payload-ownership) complete. W-013 owns repair and proof. |
 | W-009 | AC-005 | Resolved | [Retirement decisions](RESULT.md#w-009-mode-decisions) recorded. W-005 owns qualification and W-003 owns authorized removal. |
@@ -48,7 +48,7 @@ W-005 remains independent. W-002 still needs comparable registry counts.
   "blocked_by": [
     "W-003 removal requires final checks and separate authority",
     "W-007 live pilot outside assessment scope",
-    "W-013 requires implementation authority and clearance of the W-015 graph"
+    "W-013 requires implementation authority and isolation from the consumed W-015 graph"
   ],
   "decisions": [],
   "reviews": []

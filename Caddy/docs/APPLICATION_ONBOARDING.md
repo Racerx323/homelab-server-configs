@@ -17,7 +17,15 @@ Check the [implementation boundary](#implementation-boundary) for accepted route
 1. **Prepare one candidate.** Start from the accepted release and add the reviewed
    application fragment. Preserve unrelated routes and TLS material. Validate
    the complete configuration, certificate coverage, changed inputs and exact
-   parent/revision/manifest. Keep the candidate outside transport-visible outbound
+   parent/revision/manifest. Before requesting approval and again at
+   admission, check the selected leaf on each node with
+   `openssl x509 -in /etc/caddy/current/tls/leaf.pem -checkend 86400 -noout`.
+   Require more than one day of remaining validity. Check the selected
+   publisher and transaction implement this rule before relying on it.
+   Older pinned operations retain their original checks and need fresh
+   qualification. Stop before upload on a failing check. Keep renewal
+   alerts and certificate trust checks independent of this minimum.
+   Keep the candidate outside transport-visible outbound
    state. Record the previous release for recovery.
    Validation provisions modules and can send immediate active-health probes;
    the configured interval does not bound startup probes across validation
@@ -110,6 +118,9 @@ The current production fragment inventory is:
 | --- | --- |
 | `00-health.caddy` | Local and shared Proxy-VIP health endpoints |
 | `10-pihole-admin.caddy` | Pi-hole administration proxy and node health |
+| `20-apprise.caddy` | Weekly notification edge with a node-local account |
+| `20-nautobot.caddy` | Nautobot proxy |
+| `20-netdata.caddy` | Netdata proxy |
 | `20-uptime-kuma.caddy` | Accepted Uptime Kuma dashboard proxy |
 | `90-default-deny.caddy` | Default HTTP and HTTPS `421` response |
 | `91-exact-listener-default-deny.caddy` | Exact node, Proxy-VIP, and loopback HTTPS `421` response |
@@ -739,11 +750,9 @@ For the single-node Webmin diagnostic, use the [owner procedure](../../Webmin/do
 
 ## Apprise weekly sender
 
-The [weekly route proposal](../proposals/20-apprise.caddy) is future source
-only. Before publication confirm the actual source addresses against its
-two host entries. Verify the edge certificate and private upstream on both
-nodes. Qualify the status contract before enabling active checks. Do not
-publish if either identity or health response differs.
+The [accepted weekly route](../configs/caddy/conf.d/20-apprise.caddy)
+is part of every rebuild. The original addition is consumed. Use a reviewed
+replacement for changes. Sender cutover remains separate.
 
 On each node provision `/etc/caddy/private/apprise-weekly.users` outside
 the replicated release. Require a root-owned directory and regular file
@@ -755,6 +764,12 @@ bind the reviewed identity privately on both nodes. Never import a
 sender-controlled file. Keep adapted configuration and administrative
 API output private. Revalidate and reload through the approved HA
 procedure on verifier rotation. Preserve the dependency through recovery.
+
+Require `root:caddy` with directory mode `0750` and file mode `0640`.
+Check for a single link and exactly one 77-byte account line with a
+cost-12 bcrypt verifier. Deny the sync user access. Restore from approved
+custody and compare privately before activation. Never recreate a password
+on a replacement proxy.
 
 ### Stage the inactive weekly verifier
 
@@ -824,10 +839,20 @@ and EOF. Reconcile partial sender state before any continuation.
 
 ### Qualify the weekly route
 
-Use the [numbered proposal](../proposals/20-apprise.caddy) as the single
-source. Keep it outside the accepted configuration until commissioning.
-Set the application recipe fields below and bind the fragment digest
-and the installed validator identity from the reviewed sources.
+Use the accepted W-015 route for rebuilds. The [proposal](../proposals/20-apprise.caddy)
+now replaces that route to support [backend authentication](APPRISE_DELIVERY.md#candidate-routing).
+Select only the paired replacement profile with previous and candidate
+hashes. The transaction binds both reviewed files. Reassess those pins
+and repeat qualification whenever either changes. Keep sibling files
+unchanged. Never replay the archived addition or credential operation.
+
+Before admission and on selection, verify one protected weekly verifier
+and one matching node-local edge header. Use the [credential contract](../../../homelab-notification/apprise-api/docs/CONFIGURATION.md#candidate-ha-authentication).
+An empty wildcard in restricted validation cannot establish serving access.
+Both nodes and the VIP must deny the unauthenticated GET over IPv4 and IPv6
+before and after restoration. Confirm upstream authentication separately.
+Restore compatible backend policy before returning to the weekly baseline.
+The restored route requires only its weekly verifier.
 
 | Field | Value |
 | --- | --- |
@@ -851,10 +876,28 @@ Stop on an extra match, missing account or service-side import warning.
 Repeat the single-file and access checks after rotation or a fresh install.
 A successful structural check alone cannot establish sender authentication.
 
-Use the [primary-first sequence](#routine-release-sequence). Verify the
-private import on each node and the backend TLS identity and GET
-`/status` response (200) independently. Check the selected fragment and
-successful load. The edge probe sends a credential-free GET on both
+Before invoking the permanent addition runner, the attending operator
+must verify both nodes. The runner uploads before checking the second
+import. Its later secondary check protects replication only.
+
+1. Verify trusted SSH host keys and hostnames. Record fresh boot IDs,
+   the accepted release and manifest, service health, sync queues and
+   coupled VIP ownership. Apply the [leaf check](#routine-release-sequence)
+   before requesting approval and again at admission.
+2. Check the single private import and permissions above on each node.
+   Review the paired staging receipt. The independent reference travels
+   through a pipe during staging. Compare the two installed imports
+   privately and check for later rotations or replacements. Stop on
+   disagreement or uncertain custody. Peer equality alone cannot prove
+   sender authentication. Never log the account line.
+3. From each proxy require verified TLS and HTTP 200 from
+   `https://apprise-backend.local.theama.co:8443/status` at `10.1.3.83`.
+   Use a bounded GET without credentials, redirects or a proxy.
+4. Stop before upload on any discrepancy. Follow the
+   [primary-first sequence](#routine-release-sequence). Compare boot IDs
+   through final readback and reconcile any interruption before proceeding.
+
+Check the selected fragment and successful load. The edge probe sends a credential-free GET on both
 address families to each node and the shared VIP. Require verified TLS,
 a successful transfer and exactly 403. A denial alone cannot establish
 which rule answered, authenticated forwarding or delivery. Never substitute

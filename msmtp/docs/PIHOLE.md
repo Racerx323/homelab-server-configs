@@ -2,8 +2,23 @@
 
 Use the [fleet mail standard](msmtp-secrets-configuration.md) and the
 [W-040 inventory and acceptance record](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-pi-hole-enrollment-assessment).
-This is an offline candidate. The installed paths and account details
-need a fresh comparison before live use.
+Check the [current enrollment ledger](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md) before resuming. Compare installed paths and account details before live use.
+
+## Fleet target
+
+Both nodes converge on the same fleet account, aliases, guarded
+`/etc/cron.d/needrestart_check`, reporter, 2712 policy, guard and SMART
+hook. Compare those files by content. Check the Webmin and APT report
+recipients separately. Preserve unrelated settings and staggered maintenance.
+The original filename and link checks below protect migration and recovery.
+Do not reproduce the old cron name or local links as host profiles.
+
+Use the [fleet installation procedure](msmtp-secrets-configuration.md)
+for package-owned sendmail on both rebuilds. For existing local links,
+[Foundation W-005](../../changes/2026-12-20-pihole-foundation/WORK.md)
+owns convergence. Review package effects and recovery before replacement.
+Verify both link chains, sudo, Munin and the named external account after
+any package change. Do not add a compatibility link by hand.
 
 ## Installation decision
 
@@ -14,7 +29,7 @@ secret migration or service restart is part of this profile.
 | Check | Required evidence before use |
 | --- | --- |
 | Executable and ownership | Verify installed package, architecture and version, integrity of the package-owned binary, both link chains and owners, alternatives, diversions and actual PATH under each sender. Require sbin sendmail to resolve to /usr/bin/msmtp. Review the standby lib link and preferred absence separately, especially the effective sudo mailer. No bad-password test. |
-| Fleet difference | Both sbin links are locally managed. Record each target and metadata. On rebuild use the foundation package-owned frontend where selected. Otherwise explicitly restore and check the host's approved link after installing the client. Never overlay an existing MTA. If ownership must change, review package simulation, conflicts, maintainer scripts, automatic service starts and recovery separately. Verify msmtpd absent or disabled and no incoming listener. |
+| Fleet difference | Both sbin links are locally managed. Record each target and metadata. Use the package-owned frontend on rebuild. Preserve local links only during migration. Never overlay an existing MTA. If ownership must change, review package simulation, conflicts, maintainer scripts, automatic service starts and recovery separately. Verify msmtpd absent or disabled and no incoming listener. |
 | Credentials | Compare effective directives locally without printing them. Verify the lookup, all ancestor permissions, secret owner/group, allowed readers, ACLs, overrides and service confinement. Keep the existing protected file, reader set and named Mailgun TLS account. Do not invoke either account helper. Even pretend mode can execute passwordeval. Never run an unreviewed lookup or use the real Mailgun credential to test selection. |
 | Consumers | Check root and user configuration precedence, environment, forwarding, alias maps, package hook overrides, cron and Webmin PATH. Resolve external callers first. An external address alone still uses the default route. Require explicit Mailgun selection for unrelated email. Check sender overrides as well as recipient arguments. |
 | Producer | Verify the existing list-only policy, cgroup and transient-unit support, Python, timeout, flock, guard paths and permissions, cron, single daily job and sufficient headroom for the [fleet guard](../../foundation/scripts/observe-needrestart.py). Do not change restart policy or enable the optional session mail hook. |
@@ -86,8 +101,12 @@ before enrollment.
    can generate both a direct failure and a cron diagnostic. Preserve
    both signals, reconcile them as one incident and never retry an
    uncertain delivery. Quiet successful scans need no message.
-4. Hold j1-svpihole0 until standby delivery, DNS, HA and recovery readiness
-   are accepted. Repeat all checks with its own baseline. On failure stop
+4. After standby delivery and [preferred guard acceptance](../../changes/2026-12-20-pihole-foundation/RESULT.md#w-011-preferred-guard-acceptance),
+   use the [preferred profile](#preferred-transaction) for j1-svpihole0. Verify recovery inputs, stable paired
+   ownership, sync, services, direct and shared DNS and trusted HTTPS on
+   both families. Require separate deployment authority. If any step can
+   interrupt service or move VIPs, stop for W-016 continuity review.
+   Repeat all checks with the preferred baseline. On failure stop
    progression. Within recovery authority restore only unchanged applied
    paths in reverse order, including the original job name, metadata and
    prior absence. Remove a newly created helper directory only if still
@@ -95,14 +114,43 @@ before enrollment.
    peer health and DNS again. Never restart DNS or force a role change
    to test mail.
 
+## Preferred transaction
+
+[W-040 qualification](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-preferred-qualification)
+covers the existing preferred installation. Use the same
+[transaction](../scripts/standby_mail.py) and gates below. The default
+target remains standby. On preferred only, append
+`--preferred-after-standby-acceptance` to each prepare, apply, verify
+and conditional recover command. This attests to standby acceptance.
+It does not approve deployment. Use the original reviewed bundle for
+any earlier standby receipt.
+
+| Admission or effect | Standby | Preferred |
+| --- | --- | --- |
+| Host | j1-svpihole00 | j1-svpihole0 |
+| Original cron file under /etc/cron.d | needrestart_check | needrestart only |
+| Sendmail | Preserve both links | Preserve sbin link and absence of /usr/lib/sendmail |
+| Webmin package job, Chicago time | 07:51 | 03:57 |
+| Changed paths | Eight | Nine including removal of the legacy filename |
+
+On preferred, check the root alias used by Munin cron and sudo. Their
+local diagnostics will follow the fleet failure route. Preserve the
+named Mailgun account for explicit external senders and the named
+SMART route. Stop on a new external caller relying on the old default.
+
+The last two preferred changes remove the matched old job and install
+the canonical guarded job. During this short gap neither entry is active.
+Stay clear of the 05:30 run. If interrupted there, restore the old entry
+under the recovery procedure. If both entries appear, stop for review.
+Verify exactly one job at completion or after recovery.
+
 ## W-040 standby transaction
 
-Only j1-svpihole00 may use [standby_mail.py](../scripts/standby_mail.py).
-One attended approval covers admission, protected staging, one apply,
-verification, ordinary scheduled reporting and conditional recovery in
-that window. Obtain it before host contact. Test messages, deliberate
-failures, restarts, package operations, changes to access or credentials
-and preferred-host writes remain excluded.
+Apply these steps to one reviewed host at a time. A deployment requires
+separate attended authority for that host, including recovery. Read-only
+checks and required test sends follow the standing methodology. No
+package operation, service restart, credential change or HA transition
+is part of mail enrollment.
 
 1. **Admit the pair.** Use pinned SSH and verify hostnames. Record both
    current boot IDs privately and check continuity throughout. Confirm
@@ -119,7 +167,7 @@ and preferred-host writes remain excluded.
    headers, reverse order and seen database. Require only the recipient
    to change. A filtered inventory cannot establish file equivalence. Review changes
    locally without disclosing recipient values. Confirm the one 05:30
-   Chicago job, 07:51 Webmin action 2, package timers, SMART and sudo.
+   Chicago job, host-specific Webmin action 2 schedule, package timers, SMART and sudo.
    Leave at least 30 minutes clear of scheduled writers. Verify no package,
    mail, scan or configuration work in progress. Defer on contention.
 3. **Bind the candidate.** Verify the retained review identity, seal,
@@ -133,15 +181,15 @@ and preferred-host writes remain excluded.
    environment in the staged root. The flag attests to external checks.
    The helper cannot observe DNS ownership, sender activity or other
    writers. Do not pass the flag on assumption.
-4. **Prepare.** Run the first invocation below with the admitted standby
+4. **Prepare.** Run the first invocation below with the admitted target
    boot ID. Save its receipt privately off-host. The root-only JSON in
    /var/lib/pihole-w040 retains the original bytes, candidate digests and
    missing directories. The helper requires absent policy and guard and
    fixed file ownership and modes. Keep the backup on the host. Verify
-   its receipt and expected eight changes before applying. No passwords
+   its receipt and expected host-specific changes before applying. No passwords
    or password lookups are needed.
 5. **Apply and verify.** Recheck the pair and quiet window. Run apply
-   once, then verify. Each replacement is atomic. The group of eight
+   once, then verify. Each replacement is atomic. The complete set of
    changes is not atomic. Verify the [ordered profile](../scripts/pihole_profile.py)
    including unchanged SMART, root and fallback aliases, named Mailgun,
    Webmin action and APT hooks. Confirm cron reads one guarded entry
@@ -181,7 +229,10 @@ disposition. At deployment verify journal and delivery retention, then
 arrange a waking review after both scheduled jobs, normally 08:15 Chicago.
 Use the authorized Discord reader for uniquely matching posts. Record
 other destinations separately. Explicitly track unobserved event types
-under W-040. A quiet job proves no delivery. Keep W-011 on hold.
+under W-040. A quiet job proves no delivery. When direct delivery proof is required,
+use the [installed reporter test](../../Needrestart/README.md) to verify
+direct delivery without a scan under the [standing test authorization](../../../personal-codex-skills/templates/engineering-methodology.md#required-test-sends). Correlate submission, relay and destination
+separately. It does not test cron failure handling or Webmin. Track cold startup independently under W-016.
 
 ### December 20 preparation stop
 
@@ -193,3 +244,24 @@ or ownership drift. With explicit approval use rmdir only on that
 empty directory, then stage the corrected runtime at a new
 /var/lib/w040-source-b. Stop on any mismatch. Never reuse the first
 source tree or replay an attempted apply.
+
+## Webmin mail transport check
+
+Use **Webmin Configuration → Sending Email → Send Test Email** when
+available. Verify the existing mail configuration and intended fleet
+report address first. Use a minimal labeled test without saving changed
+settings. Match the GUI result with relay and destination evidence.
+This exercises Webmin mail transport. It does not establish that the
+package updater selected its scheduled recipient or generated a report.
+Never run the updater for a test. Track both outcomes under W-040.
+
+## Caddy certificate email candidate
+
+The [HA worker](../../Caddy/docs/APPRISE_DELIVERY.md#candidate-routing)
+uses the protected named Mailgun account for certificate failures only.
+Confirm the existing host trust store and authenticated STARTTLS account,
+effective service identity, hardened unit access and exact external envelope
+before activation. Keep the default and aliases unchanged. Never use a
+production password for an offline check. The [isolated test](../tests/caddy_certificate_offline.py)
+uses a disposable system account configuration and a local TLS receiver.
+It cannot establish external delivery.

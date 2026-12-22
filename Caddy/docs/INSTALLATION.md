@@ -27,6 +27,28 @@ Use the [rebuild inventory](REPRODUCIBILITY.md) to identify the source, owner, a
 
 The input inventories are [dependencies.yaml](../manifests/dependencies.yaml) and [reproducibility-production.yaml](../manifests/reproducibility-production.yaml).
 
+## Weekly edge prerequisite
+
+The [release inventory](../manifests/caddy-release-source.tsv) includes
+`20-apprise.caddy`. Bootstrap copies the route. It cannot supply the
+[private verifier](APPLICATION_ONBOARDING.md#apprise-weekly-sender).
+Before validating or activating the release on a replacement, restore the
+verifier from approved custody and check the exact match, permissions and
+peer equality. A wildcard import can parse without loading an account.
+Stop if the serving process cannot read the sole approved file.
+
+Repeat [backend and edge checks](APPLICATION_ONBOARDING.md#qualify-the-weekly-route)
+on both proxies and the VIP. Preserve the verifier during recovery. A denial
+does not establish sender authentication or authorize sender cutover.
+
+## HA alert restoration
+
+Use the [accepted script pins](REPRODUCIBILITY.md#restore-accepted-script-versions)
+for both node roles. The working notifier, enqueue helper and worker are
+an offline candidate. Check [route inputs and queue compatibility](APPRISE_DELIVERY.md#candidate-routing)
+before any proposed transition. The generic installer cannot restore private
+credentials or qualify delivery.
+
 ## Partial repository tools
 
 `Caddy/scripts/install-caddy-ha.sh` installs part of the repository-owned
@@ -56,7 +78,7 @@ Routine production changes use the neutral transaction and outer runner:
 - `Caddy/scripts/apply-serving-health-deployment.sh`
 - `Caddy/scripts/run-serving-health-deployment-outer.sh`
 
-They become usable only when one reviewed operation specification is registered
+They become usable only when the reviewed execution specification is selected
 and production-path validation passes. The clean stream has no authorized
 operation. Caddy configuration moves through the immutable protocol-v2
 publisher, receiver, finalizer, and reconciler. See

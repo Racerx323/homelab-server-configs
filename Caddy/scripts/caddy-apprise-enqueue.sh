@@ -156,7 +156,7 @@ safe_text() {
         'BEGIN [A-Z ]*PRIVATE KEY|Authorization:[[:space:]]*Bearer|WEBPASSWORD|(^|[^[:alnum:]_])(password|passwd|token|secret|api[_-]?key)[[:space:]]*[:=]'
 }
 
-[[ "$source_name" =~ ^(caddy-sync|keepalived|pihole-web)$ ]] || exit 65
+[[ "$source_name" =~ ^(caddy-sync|caddy-certificate|keepalived|pihole-web)$ ]] || exit 65
 [[ "$severity" =~ ^(info|success|warning|failure)$ ]] || exit 65
 [[ "$event_key" =~ $event_key_pattern ]] || exit 65
 [[ -z "$stable_id" || "$stable_id" =~ $stable_id_pattern ]] || exit 65

@@ -1,4 +1,4 @@
-"""One attended standby transaction. Pair and sender admission are operator gates."""
+"""One attended Pi-hole transaction. Standby by default. Pair and sender admission are operator gates."""
 import argparse
 import base64
 import fcntl
@@ -18,9 +18,17 @@ import pihole_profile as p
 STATE = Path("/var/lib/pihole-w040")
 BACKUP = STATE / "originals.json"
 BOOT = Path("/proc/sys/kernel/random/boot_id")
-FILES = (p.POLICY, p.GUARD, p.REPORTER, p.WEBMIN, p.APT, p.ALIASES, p.ACCOUNT, p.CRON)
+COMMON = (p.POLICY, p.GUARD, p.REPORTER, p.WEBMIN, p.APT, p.ALIASES, p.ACCOUNT)
 DIRS = (Path(p.GUARD).parent.parent, Path(p.GUARD).parent)
-ABSENT = (p.OLD, "/etc/needrestart/conf.d/zzz-fleet-rpi-v8.conf")
+V8 = "/etc/needrestart/conf.d/zzz-fleet-rpi-v8.conf"
+
+
+def order(host):
+    return COMMON + ((p.OLD, p.CRON) if host == p.PREFERRED else (p.CRON,))
+
+
+def digest(data):
+    return None if data is None else hashlib.sha256(data).hexdigest()
 
 
 def require(ok, reason):
@@ -96,38 +104,53 @@ def replace(name, old, new):
     require(read(name) == new, f"readback {name}")
 
 
-def render(before):
+def render(before, host):
     expected = [b"[apt]", b"frontend=pager", b"which=news", b"email_address=root",
                 b"email_format=text", b"confirm=false", b"headers=false", b"reverse=false",
                 b"save_seen=/var/lib/apt/listchanges.db"]
     require(p.active(before[p.APT]) == expected, "APT drift")
     require([v for v in p.active(before[p.WEBMIN]) if v.startswith(b"sched_action")]
             == [b"sched_action=2"], "Webmin action drift")
-    changes = p.profile(socket.gethostname(), before, healthy_pair=True, kernel=platform.release())
-    require(tuple(changes) == FILES and all(mode in (None, metadata(n)[1])
-            for n, (_, mode) in changes.items()), "profile order or mode changed")
-    return {n: data for n, (data, _) in changes.items()}
+    changes = p.profile(host, before, healthy_pair=True, kernel=platform.release(),
+                        standby_accepted=host == p.PREFERRED)
+    require(tuple(changes) == order(host), "profile order changed")
+    for name, item in changes.items():
+        if name == p.OLD:
+            require(item is None, "old schedule must be retired")
+        else:
+            require(item and item[0] and item[1] in (None, metadata(name)[1]), "profile data or mode")
+    return {n: None if item is None else item[0] for n, item in changes.items()}
 
 
-def identity(boot):
-    require(os.geteuid() == 0 and socket.gethostname() == p.STANDBY
+def identity(boot, host):
+    require(host in (p.STANDBY, p.PREFERRED) and os.geteuid() == 0 and socket.gethostname() == host
             and BOOT.read_text().strip() == boot, "identity or boot mismatch")
+    require(not os.path.lexists(V8), "conflicting policy")
+    if host == p.STANDBY:
+        require(not os.path.lexists(p.OLD), "conflicting schedule")
+    else:
+        mail = Path("/usr/sbin/sendmail")
+        require(mail.is_symlink() and mail.lstat().st_uid == 0 and
+                mail.resolve(strict=True) == Path("/usr/bin/msmtp") and
+                not os.path.lexists("/usr/lib/sendmail"), "preferred sendmail drift")
 
 
-def transaction(phase, boot, receipt=None):
-    identity(boot)
-    require(all(not os.path.lexists(n) for n in ABSENT), "conflicting schedule or policy")
+def transaction(phase, boot, receipt=None, *, host=p.STANDBY):
+    identity(boot, host)
+    files = order(host)
+    job = p.OLD if host == p.PREFERRED else p.CRON
     kernel = platform.release()
     if phase == "prepare":
-        require(not receipt and all(read(n) is None for n in FILES[:2]), "unexpected baseline")
-        before = {n: read(n) for n in (*FILES[2:], p.SMART)}
+        absent = (p.POLICY, p.GUARD, p.CRON) if host == p.PREFERRED else (p.POLICY, p.GUARD)
+        require(not receipt and all(read(n) is None for n in absent), "unexpected baseline")
+        before = {n: read(n) for n in (*COMMON[2:], job, p.SMART)}
         require(all(before.values()), "missing original")
-        after = render(before)
-        require(all(before.get(n) != after[n] for n in FILES), "partial baseline")
-        data = json.dumps(dict(boot=boot, kernel=kernel,
+        after = render(before, host)
+        require(all(before.get(n) != after[n] for n in files), "partial baseline")
+        data = json.dumps(dict(host=host, boot=boot, kernel=kernel,
                                missing=[str(d) for d in DIRS if not d.exists()],
                                files={n: base64.b64encode(v).decode() for n, v in before.items()},
-                               candidate={n: hashlib.sha256(v).hexdigest() for n, v in after.items()}),
+                               candidate={n: digest(v) for n, v in after.items()}),
                           sort_keys=True).encode()
         record(BACKUP, data)
         require(BACKUP.read_bytes() == data, "backup readback")
@@ -136,18 +159,17 @@ def transaction(phase, boot, receipt=None):
     data = BACKUP.read_bytes()
     require(hashlib.sha256(data).hexdigest() == receipt, "backup mismatch")
     saved = json.loads(data)
-    require((boot, kernel) == (saved["boot"], saved["kernel"]), "continuity lost")
+    require((host, boot, kernel) == (saved["host"], saved["boot"], saved["kernel"]), "continuity lost")
     before = {n: base64.b64decode(v) for n, v in saved["files"].items()}
-    after = render(before)
-    require(saved["candidate"] == {n: hashlib.sha256(v).hexdigest() for n, v in after.items()},
+    after = render(before, host)
+    require(saved["candidate"] == {n: digest(v) for n, v in after.items()},
             "candidate changed")
     attempted = STATE / "attempted"
     recovering = STATE / "recovering"
 
     def check(count):
-        identity(boot)
-        require(all(not os.path.lexists(n) for n in ABSENT), "conflicting schedule or policy")
-        for i, name in enumerate(FILES):
+        identity(boot, host)
+        for i, name in enumerate(files):
             require(read(name) == (after[name] if i < count else before.get(name)), f"drift {name}")
         require(read(p.SMART) == before[p.SMART], "SMART drift")
 
@@ -160,23 +182,23 @@ def transaction(phase, boot, receipt=None):
             d.mkdir()
             d.chmod(0o755)
             record(STATE / d.name, str(d.stat().st_ino).encode())
-        for i, name in enumerate(FILES):
+        for i, name in enumerate(files):
             check(i)
             record(STATE / str(i), b"")
             replace(name, before.get(name), after[name])
-        check(len(FILES))
+        check(len(files))
     elif phase == "verify":
         require(attempted.exists() and not recovering.exists(), "no active deployment")
-        check(len(FILES))
+        check(len(files))
     elif phase == "recover":
         require(attempted.exists(), "no attempt")
-        count = sum(read(n) == after[n] for n in FILES)
+        count = sum(read(n) == after[n] for n in files)
         check(count)
         require(all((STATE / str(i)).exists() for i in range(count)), "unowned change")
         record(recovering, b"")
         for i in reversed(range(count)):
             check(i + 1)
-            name = FILES[i]
+            name = files[i]
             replace(name, after[name], before.get(name))
         check(0)
         for d in reversed(list(map(Path, saved["missing"]))):
@@ -194,8 +216,10 @@ def main():
     parser.add_argument("boot")
     parser.add_argument("receipt", nargs="?")
     parser.add_argument("--pair-and-window-checked", required=True, action="store_true")
+    parser.add_argument("--preferred-after-standby-acceptance", action="store_true")
     args = parser.parse_args()
-    identity(args.boot)
+    host = p.PREFERRED if args.preferred_after_standby_acceptance else p.STANDBY
+    identity(args.boot, host)
     os.umask(0o077)
     parents(STATE)
     if args.phase == "prepare":
@@ -207,7 +231,7 @@ def main():
     fd = os.open(STATE, os.O_DIRECTORY | os.O_RDONLY)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        print(transaction(args.phase, args.boot, args.receipt) or args.phase + " checked")
+        print(transaction(args.phase, args.boot, args.receipt, host=host) or args.phase + " checked")
     finally:
         os.close(fd)
 

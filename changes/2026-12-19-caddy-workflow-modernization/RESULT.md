@@ -838,3 +838,18 @@ per-run logs, statuses and timing observations. Earlier failed checks are
 preserved. No executable change was made to the deployment source.
 
 Workspace verification covered WORK and RESULT with no additional tests. Scoped hooks, links, whitespace, portfolio and deployment policy checks passed. Caddy matched HEAD.
+
+## W-006 independent registration
+
+December 21. Aaron requested concurrent registration after the held
+W-015 definition blocked [Foundation W-016](../2026-12-20-pihole-foundation/RESULT.md#w-016-independent-registration).
+The [candidate registry](../../Caddy/manifests/deployment-candidates.tsv)
+allows independent preparation. Keep one selected graph per checkout
+and serialize live execution on the pair. Revalidate the accepted parent
+after any release. W-015 remains held with its original execution inputs.
+
+Host and Debian policies passed. Regression checks covered two proposals
+alongside a selected operation, isolated preparation, duplicate and
+unknown actions, source drift and stale parents. Registration gives no
+execution authority. Caddy retains the private registry and isolation
+receipts with the December 21 W-011 review through W-016 disposition.

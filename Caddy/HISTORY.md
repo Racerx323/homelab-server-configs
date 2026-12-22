@@ -1,8 +1,20 @@
 # Caddy deployment history
 
-The current branch contains accepted production state and neutral reusable
-tools. Annotated Git tags preserve consumed operation definitions, hashes, and
-terminal provenance. Inspect a tag when you need the full record.
+Each entry records a terminal outcome. Follow the listed tag for published
+archives. Reconciled failures may retain their executed inputs privately.
+
+## December 21 weekly Apprise edge
+
+Action: `20261219-apprise-weekly-edge-v4`
+Status: archived; result: accepted.
+Tag: `caddy-apprise-weekly-edge-terminal-2026-12-21`.
+
+Both nodes selected the same child of the five-second Pi-hole release.
+Verified TLS GET denial on both nodes and the shared VIP over IPv4 and
+IPv6. Aaron accepted only the three repeated HTTP listener warnings.
+The [terminal record](https://github.com/Racerx323/homelab-server-configs/blob/caddy-apprise-weekly-edge-terminal-2026-12-21/Caddy/manifests/serving-health-terminal-result.yaml)
+distinguishes runner and enclosing session status. No replay, DNS change,
+POST, client switch or authenticated delivery test.
 
 ## December 17 inactive weekly credential
 

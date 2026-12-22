@@ -150,24 +150,71 @@ for tls_name in leaf.pem intermediates.pem fullchain.pem privkey.pem certificate
     [[ ! -s "$negative_dir/tls-out" ]]
     mv "$negative_dir/held" "$negative_dir/source/tls/$tls_name"
 done
+# A newly issued one-day leaf falls below the release minimum as time advances.
+issue_leaf() {
+    openssl req -x509 -newkey rsa:2048 -nodes -days "$1" \
+        -subj '/CN=fixture.local' -keyout "$negative_dir/source/tls/privkey.pem" \
+        -out "$negative_dir/source/tls/fullchain.pem" >/dev/null 2>&1
+    cp "$negative_dir/source/tls/fullchain.pem" "$negative_dir/source/tls/leaf.pem"
+    cp "$negative_dir/source/tls/fullchain.pem" "$negative_dir/source/tls/intermediates.pem"
+}
+issue_leaf 1
+mkdir -p "$negative_dir/short/tls"
+cp "$negative_dir/source/tls/leaf.pem" "$negative_dir/short/tls/"
+sleep 1
+if /bin/bash "$publisher" --source "$negative_dir/source" --node-role node-a \
+    >"$negative_dir/short-out" 2>"$negative_dir/short-err"; then
+    exit 1
+fi
+grep -Fq 'source_monitored_certificate_lifetime=false' "$negative_dir/short-err"
+grep -Fq -- '-checkend 86400' "$negative_dir/short-err"
+# Exercise the exact release checks with real leaves without publishing on the host.
+issue_leaf 2
+python3 -IB - "$publisher" "$caddy_root/scripts/apply-serving-health-deployment.sh" "$negative_dir/source" <<'PYTHON'
+from pathlib import Path
+import subprocess
+import sys
+
+publisher, transaction, root = map(Path, sys.argv[1:])
+checks = [line.strip() for path in (publisher, transaction) for line in path.read_text().splitlines()
+          if 'openssl x509 ' in line and '-checkend ' in line]
+assert len(checks) == 3
+for check in checks:
+    assert '-checkend 86400 -noout' in check
+    command = 'source_dir=$1; cert_old=$1; releases_root=$1; certificate_setting() { echo .; }; ' + check
+    for tree, expected in [(root, 0), (root.parent / 'short', 1)]:
+        result = subprocess.run(['bash', '-euc', command, 'lifetime', str(tree)],
+                                capture_output=True, timeout=5)
+        assert result.returncode == expected, (check, result.stderr)
+PYTHON
+printf 'certificate_lifetime_checks_passed=true\n'
 if [[ "${CADDY_VALIDATION_CONTAINER:-}" = 1 ]]; then
     [[ "$(id -u)" = 0 && ! -e /etc/caddy/current && ! -L /etc/caddy/current ]]
     getent group caddy-sync >/dev/null || groupadd --system caddy-sync
     id caddy-sync >/dev/null 2>&1 || useradd --system --gid caddy-sync caddy-sync
     printf ':18080 {\n respond "fixture"\n}\n' >"$negative_dir/source/Caddyfile"
-    openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
-        -subj '/CN=fixture.local' -keyout "$negative_dir/source/tls/privkey.pem" \
-        -out "$negative_dir/source/tls/fullchain.pem" >/dev/null 2>&1
-    cp "$negative_dir/source/tls/fullchain.pem" "$negative_dir/source/tls/leaf.pem"
-    cp "$negative_dir/source/tls/fullchain.pem" "$negative_dir/source/tls/intermediates.pem"
     printf '{}\n' >"$negative_dir/source/tls/certificate-manifest.json"
+    [[ -f /run/.containerenv ]]
+    validator=/usr/local/libexec/validate-caddy-isolated.sh
+    if [[ ! -e "$validator" && ! -L "$validator" ]]; then
+        install -D -m 0755 "$caddy_root/scripts/validate-caddy-isolated.sh" "$validator"
+        trap 'rm -f -- "$validator"; rm -rf -- "$negative_dir"' EXIT
+    fi
+    cmp "$caddy_root/scripts/validate-caddy-isolated.sh" "$validator"
     /bin/bash "$publisher" --source "$negative_dir/source" --node-role node-a \
-        >"$negative_dir/published" 2>"$negative_dir/published-err"
+        >"$negative_dir/published" 2>"$negative_dir/published-err" || {
+        tail -c 2048 "$negative_dir/published-err" >&2
+        exit 1
+    }
     published_revision=$(sed -n 's/^Published protocol-v2 release \([^ ]*\) for receiver validation\.$/\1/p' "$negative_dir/published")
     [[ "$published_revision" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]
     mkdir -p /etc/caddy
     ln -s "/var/lib/caddy-sync/outbound/$published_revision" /etc/caddy/current
-    /bin/bash "$caddy_root/scripts/check-certificate-expiry.sh" >"$negative_dir/checker-out"
+    # Publication is allowed while the separate expiry monitor still warns.
+    if /bin/bash "$caddy_root/scripts/check-certificate-expiry.sh" >"$negative_dir/checker-out" 2>&1; then
+        exit 1
+    fi
+    grep -Fq 'expires within 7 days' "$negative_dir/checker-out"
     mv "/var/lib/caddy-sync/outbound/$published_revision/tls/leaf.pem" "$negative_dir/held-leaf"
     if /bin/bash "$caddy_root/scripts/check-certificate-expiry.sh" \
         >"$negative_dir/missing-out" 2>"$negative_dir/missing-err"; then
@@ -176,7 +223,10 @@ if [[ "${CADDY_VALIDATION_CONTAINER:-}" = 1 ]]; then
     fi
     grep -Fxq 'Caddy certificate is unavailable: /etc/caddy/current/tls/leaf.pem' "$negative_dir/missing-err"
     mv "$negative_dir/held-leaf" "/var/lib/caddy-sync/outbound/$published_revision/tls/leaf.pem"
-    /bin/bash "$caddy_root/scripts/check-certificate-expiry.sh" >"$negative_dir/restored-out"
+    if /bin/bash "$caddy_root/scripts/check-certificate-expiry.sh" >"$negative_dir/restored-out" 2>&1; then
+        exit 1
+    fi
+    cmp "$negative_dir/checker-out" "$negative_dir/restored-out"
     rm /etc/caddy/current
     rm -rf -- "/var/lib/caddy-sync/outbound/$published_revision"
 fi

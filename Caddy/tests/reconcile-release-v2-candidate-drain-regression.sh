@@ -17,7 +17,7 @@ if [[ "${CADDY_VALIDATION_CONTAINER:-}" != 1 ]]; then
     exit 0
 fi
 
-[[ "$(id -u)" -eq 0 ]]
+[[ "$(id -u)" -eq 0 && -f /run/.containerenv ]]
 getent group caddy-tls >/dev/null || groupadd --system caddy-tls
 rm -rf -- /etc/caddy/current /etc/caddy/releases \
     /var/lib/caddy-sync/incoming /var/lib/caddy-sync/quarantine
@@ -30,10 +30,17 @@ printf 'NODE_FQDN=fixture.local\nNODE_IPV4=192.0.2.1\nNODE_IPV6=2001:db8::1\n' \
 fake_state=/tmp/reconcile-release-v2-candidate-drain-systemctl
 readonly fake_state
 printf '0\n' >"$fake_state"
-cat >/usr/bin/caddy <<'EOF'
+# This queue test uses synthetic Caddyfiles. Check the validator call at
+# the installed boundary without replacing the image's Caddy binary.
+validator=/usr/local/libexec/validate-caddy-isolated.sh
+[[ ! -e "$validator" && ! -L "$validator" ]]
+install -d /usr/local/libexec
+trap 'rm -f -- "$validator"' EXIT
+cat >"$validator" <<'EOF'
 #!/usr/bin/env bash
 set -Eeuo pipefail
-[[ "$1" = validate ]]
+[[ $# = 1 && "$1" = "$CADDY_CONFIG_ROOT/Caddyfile" && -f "$1" ]]
+[[ "$CADDY_CONFIG_ROOT" =~ ^/var/lib/caddy-sync/incoming/node-a/(base|child|retained-old)$ ]]
 EOF
 cat >/usr/bin/systemctl <<'EOF'
 #!/usr/bin/env bash
@@ -42,7 +49,7 @@ set -Eeuo pipefail
 count=$(<"$CANDIDATE_DRAIN_SYSTEMCTL_STATE")
 printf '%s\n' "$((count + 1))" >"$CANDIDATE_DRAIN_SYSTEMCTL_STATE"
 EOF
-chmod 0755 /usr/bin/caddy /usr/bin/systemctl
+chmod 0755 "$validator" /usr/bin/systemctl
 export CANDIDATE_DRAIN_SYSTEMCTL_STATE=$fake_state
 
 make_release() {

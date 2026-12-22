@@ -9,8 +9,8 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment_outer
-readonly transaction_sha256=8ad94b854f1cfafbe4b4530953ff05616e95f245b5947ee7f5bce605d40b4b4f
-readonly operation_sha256=72d45352a976073f33ed1ff038e86b8e6f7afca9342ea22f6988e4b433dcb2a9
+readonly transaction_sha256=8c751905c91763a17f7e3f9db7f28de8bc9478ca31e9d2eac753c200d06d5bf7
+readonly operation_sha256=8f41ea4202dbd6b3d4719e8ff0165b8700a1c4ae9cccb53f714718ddeab27cbd
 node_a_host=pi@10.1.0.53
 node_b_host=pi@10.1.0.54
 apprise_host=pi@10.1.3.83
@@ -65,8 +65,15 @@ application_payload_fragment() {
     app_source=$(awk -F '\t' '$1 == "application_fragment_source" {print $2; n++} END {if (n != 1) exit 1}' "$app_input") || return 1
     app_name=$(awk -F '\t' '$1 == "application_fragment_name" {print $2; n++} END {if (n != 1) exit 1}' "$app_input") || return 1
     app_hash=$(awk -F '\t' '$1 == "application_fragment_sha256" {print $2; n++} END {if (n != 1) exit 1}' "$app_input") || return 1
-    [[ "$app_source" =~ ^homelab-[a-z0-9-]+/([A-Za-z0-9_-]+/)+[2-7][0-9]-[a-z0-9-]+\.caddy$ ]] || return 1
-    [[ "$app_name" =~ ^[2-7][0-9]-[a-z0-9-]+\.caddy$ && "${app_source##*/}" = "$app_name" ]] || return 1
+    if grep -q $'^application_action\t' "$app_input"; then
+        [[ "$(awk -F '\t' '$1=="application_action"{print $2}' "$app_input")" = replace &&
+        ("$app_name" = 10-pihole-admin.caddy || "$app_name" = 20-apprise.caddy) &&
+        "$app_source" = "homelab-server-configs/Caddy/proposals/$app_name" ]] || return 1
+    else
+        [[ "$app_name" != 20-apprise.caddy ]] || return 1
+        [[ "$app_source" =~ ^homelab-[a-z0-9-]+/([A-Za-z0-9_-]+/)+[2-7][0-9]-[a-z0-9-]+\.caddy$ ]] || return 1
+        [[ "$app_name" =~ ^[2-7][0-9]-[a-z0-9-]+\.caddy$ && "${app_source##*/}" = "$app_name" ]] || return 1
+    fi
     [[ "$app_hash" =~ ^[0-9a-f]{64}$ ]] || return 1
     app_path=$workspace_root/$app_source
     regular_file "$app_path" || return 1
@@ -1133,9 +1140,9 @@ application_trial_recover_pair() {
 run_application_onboarding_live() {
     local app_outer_status=0 app_target app_role app_readback_status=0
     local app_target_file=$workstation_evidence/application-target.tsv
-    local app_is_trial=false app_diagnostic_scope=paired app_withdraw=false
-    if grep -Fxq $'application_action\twithdraw' "$payload_stage/manifests/certificate-release-inputs.tsv"; then
-        app_withdraw=true
+    local app_is_trial=false app_diagnostic_scope=paired app_paired_change=false
+    if grep -Exq $'application_action\t(withdraw|replace)' "$payload_stage/manifests/certificate-release-inputs.tsv"; then
+        app_paired_change=true
     fi
     if grep -q '^application_trial_seconds' "$payload_stage/manifests/certificate-release-inputs.tsv"; then
         [[ "$(awk -F '\t' '$1 == "application_trial_seconds" {print $2; n++} END {if (n != 1) exit 1}' "$payload_stage/manifests/certificate-release-inputs.tsv")" = 660 ]] || return 1
@@ -1159,7 +1166,7 @@ run_application_onboarding_live() {
     if [[ "$app_diagnostic_scope" != primary-ipv4 ]]; then
         upload_payload node-b "$node_b_host" "$node_b_payload" "$node_b_archive" || return 1
     fi
-    if [[ "$app_is_trial" = true || "$app_withdraw" = true ]]; then
+    if [[ "$app_is_trial" = true || "$app_paired_change" = true ]]; then
         remote_transaction application-admit-a "$node_a_host" application-trial-admit node-a "$node_a_payload" "$node_a_evidence" || return 1
         if [[ "$app_diagnostic_scope" != primary-ipv4 ]]; then
             remote_transaction application-admit-b "$node_b_host" application-trial-admit node-b "$node_b_payload" "$node_b_evidence" || return 1
@@ -1173,7 +1180,7 @@ run_application_onboarding_live() {
         printf 'application_stage=primary expected=0 observed=%s readback=%s result=stopped\n' "$app_outer_status" "$app_readback_status" >&2
         # No exposure command was issued. Retain evidence and prepared state;
         # a lost SSH response cannot establish whether local recovery finished.
-        if [[ "$app_is_trial" = true || "$app_withdraw" = true ]]; then
+        if [[ "$app_is_trial" = true || "$app_paired_change" = true ]]; then
             # Recover only an independently read exact child, even after a lost reply.
             [[ "$app_readback_status" = 0 ]] || return 125
             extract_readback_file "$workstation_evidence/application-primary-a-readback.stdout" application-target.tsv "$app_target_file" || return 125
@@ -1236,13 +1243,13 @@ run_application_onboarding_live() {
     [[ "$app_outer_status" = 0 ]] || application_budget_phase=recovery
     readback application-result-a "$node_a_host" "$node_a_evidence" || app_readback_status=$?
     readback application-result-b "$node_b_host" "$node_b_evidence" || app_readback_status=$?
-    if [[ "$app_withdraw" = true ]]; then
+    if [[ "$app_paired_change" = true ]]; then
         if [[ "$app_outer_status" = 0 && "$app_readback_status" = 0 ]]; then
             for app_role in a b; do
                 extract_readback_file "$workstation_evidence/application-result-$app_role-readback.stdout" \
-                    application-manifest.tsv "$workstation_evidence/withdraw-manifest-$app_role.tsv" || app_outer_status=1
+                    application-manifest.tsv "$workstation_evidence/paired-manifest-$app_role.tsv" || app_outer_status=1
             done
-            cmp -s "$workstation_evidence/withdraw-manifest-a.tsv" "$workstation_evidence/withdraw-manifest-b.tsv" || app_outer_status=1
+            cmp -s "$workstation_evidence/paired-manifest-a.tsv" "$workstation_evidence/paired-manifest-b.tsv" || app_outer_status=1
         fi
         if [[ "$app_outer_status" != 0 || "$app_readback_status" != 0 ]]; then
             application_trial_recover_pair "$app_target" || return 125
@@ -1250,7 +1257,9 @@ run_application_onboarding_live() {
         fi
         cleanup_remote node-a "$node_a_host" "$node_a_payload" "$node_a_archive" || return 125
         cleanup_remote node-b "$node_b_host" "$node_b_payload" "$node_b_archive" || return 125
-        printf 'withdrawal_revision=%s result=%s\n' "$app_target" "$app_outer_status"
+        local app_kind=withdrawal
+        if grep -Fxq $'application_action\treplace' "$payload_stage/manifests/certificate-release-inputs.tsv"; then app_kind=replacement; fi
+        printf '%s_revision=%s result=%s\n' "$app_kind" "$app_target" "$app_outer_status"
         return "$app_outer_status"
     fi
     if [[ "$app_is_trial" = true ]]; then

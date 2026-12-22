@@ -185,7 +185,7 @@ done
 printf '%s_keepalived_contract=true\n' "$prefix"
 
 grep -Fq $'\t\t\thealth_uri /admin/' "$proxy_route"
-grep -Fq $'\t\t\thealth_interval 30s' "$proxy_route"
+grep -Fxq $'\t\t\thealth_interval 5s' "$proxy_route"
 grep -Fq $'\t\t\thealth_timeout 3s' "$proxy_route"
 grep -Fq $'\t\t\thealth_status 200' "$proxy_route"
 grep -Fq $'\t\t\thealth_follow_redirects' "$proxy_route"
@@ -314,6 +314,14 @@ while IFS=$'\t' read -r health_repository health_source health_target \
         # Source may advance before deployment; accepted identities stay pinned.
         health_source_hash=$(awk -F '\t' '$1 == "node_a_pihole_web_health_helper" { print $6 }' "$caddy_root/manifests/production-artifacts.tsv")
         health_deployed_hash=$(awk -F '\t' '$1 == "node_a_pihole_web_health_helper" { print $7 }' "$caddy_root/manifests/production-artifacts.tsv")
+        [[ "$health_deployed_hash" = "$health_hash" ]]
+    elif [[ "$health_source" = Caddy/scripts/caddy-apprise-enqueue.sh ]]; then
+        health_source_hash=$(awk -F '\t' '$1 == "node_a_apprise_enqueue" { print $6 }' "$caddy_root/manifests/production-artifacts.tsv")
+        health_deployed_hash=$(awk -F '\t' '$1 == "node_a_apprise_enqueue" { print $7 }' "$caddy_root/manifests/production-artifacts.tsv")
+        [[ "$health_deployed_hash" = "$health_hash" ]]
+    elif [[ "$health_source" = Caddy/scripts/caddy-apprise-delivery-worker.sh ]]; then
+        health_source_hash=$(awk -F '\t' '$1 == "node_a_apprise_delivery_worker" { print $6 }' "$caddy_root/manifests/production-artifacts.tsv")
+        health_deployed_hash=$(awk -F '\t' '$1 == "node_a_apprise_delivery_worker" { print $7 }' "$caddy_root/manifests/production-artifacts.tsv")
         [[ "$health_deployed_hash" = "$health_hash" ]]
     elif [[ "$health_source" = Caddy/scripts/lsyncd-sync-failure-notify.sh ]]; then
         health_source_hash=$(awk -F '\t' '$1 == "node_a_sync_failure_notifier" { print $6 }' "$caddy_root/manifests/production-artifacts.tsv")

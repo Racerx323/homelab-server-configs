@@ -103,9 +103,10 @@ before asking for operational authority.
 6. **Preferred host last.** Require accepted standby for the corresponding
    change, stable redundancy and a separately reviewed continuity plan.
    A preferred reboot requires verified capacity and an approved HA
-   transition with DNS and proxy checks throughout. No implicit failover,
-   simultaneous work or automatic failback. Reapply the same checks to
-   the preferred host's own baseline. Pause on any single failure.
+   transition with DNS and proxy checks throughout. Use the [current W-011 criteria](#w-016-startup-readiness)
+   only within an approved window. Never change both peers together.
+   Reapply the same checks to
+   the preferred host's own baseline. Pause to assess any failure.
    Hold final closure for both hosts and all remaining exceptions.
 
 ### W-002 qualification boundary
@@ -229,3 +230,142 @@ and update policy, dual-stack trust, refusal on drift and verified recovery.
 Use the shared wildcard on all six direct endpoints. Apply the
 [trusted LAN and discovery policy](../../Webmin/docs/WEBMIN_ARCHITECTURE.md#direct-fleet-https).
 Keep the provider review and production authorization independent.
+
+## W-011 preferred continuity review
+
+**Consumed December 21.** [The correction passed and continuity failed](RESULT.md#w-011-attended-operation).
+The following is the historical operation boundary. Do not replay it.
+[W-016](RESULT.md#w-016-preferred-proxy-readiness) owns readiness before
+another transition. [Separate guard verification passed](RESULT.md#w-011-preferred-guard-acceptance).
+W-040 may qualify non-disruptive enrollment under the [mail procedure](../../msmtp/docs/PIHOLE.md).
+
+On December 21 Aaron selected one attended native
+takeover and automatic return for the [preferred memory correction](RESULT.md#w-011-preferred-continuity-findings).
+This supersedes the earlier manual return restriction for this plan.
+[Standby routing passed](RESULT.md#w-011-standby-routing-return).
+No further service stop, staging, reboot, recovery or enrollment is authorized.
+
+Use the existing [Keepalived handoff](../../Keepalived/docs/keepalived-dual-stack-runbook.md#phase-9-controlled-service-stop-failover)
+with the [four-VIP acceptance criteria](../../Caddy/docs/ARCHITECTURE.md#coupled-failover).
+The older runbook checks only the DNS pair. Include both proxy addresses.
+Preserve startup enablement, priorities, tracking and preemption delay.
+No temporary overrides, forced addresses or separate failover rehearsal.
+
+| Phase | DNS .55 and ::55, proxy .56 and ::56 | Proposed action and required proof |
+| --- | --- | --- |
+| Admission | Preferred owns all four | Refresh paired baseline, sync, workload, certificates and direct access. Verify both services through the VIPs. |
+| Takeover | Standby acquires all four | Stop only preferred Keepalived once. Confirm preferred has none. Require 60 seconds of healthy standby service under real demand before staging. |
+| Correction | Standby retains all four | Stage and verify only the preferred memory argument. Recheck standby load and shared paths before one reboot. |
+| Return | Preferred reclaims all four | Enabled Keepalived starts at boot. Observe native preemption without a manual start. Confirm standby has none and require 60 seconds of stable service. |
+
+1. Refresh the [verified live baseline](RESULT.md#w-011-live-observer-baseline)
+   at admission. Run the [qualified observer](../../foundation/scripts/observe-pihole-ha.py)
+   as a separate workstation process throughout. Check its live output
+   even while SSH is unavailable. Record all streams in private storage.
+   Codex observes from outside the pair using fixed addresses and pinned
+   identity. Dispatch the eight shared DNS and two trusted proxy login
+   checks in parallel on absolute one-second ticks. Propose 750 ms per
+   client with no retry. Require every expected answer and HTTP 200.
+   Record dispatch, completion and owner changes. Stop on a missed tick,
+   an unfinished round at the next tick or a failed shared check.
+   Require at least 60 elapsed seconds and 61 complete successful rounds
+   per stable window after confirming ownership. Never average away loss.
+   Check direct paths, standby load and management separately without
+   delaying shared probes. Correlate both journals after reconnect.
+   Preemption can precede SSH. The delay sets no outage allowance.
+2. Aaron confirmed console access and a bootable Debian 13 microSD.
+   Verify the card is suitable for this Pi 5, local login is available
+   and the [verified original](RESULT.md#preferred-recovery-access) is
+   reachable independently of preferred DNS and SSH at admission.
+   Keep the card out during the planned reboot.
+   Aaron attends through recovery. Foundation must revalidate the original,
+   partition identities and exact candidate before any write.
+   Recheck the tested helper and inputs. Repeat affected rehearsal on
+   drift. Never substitute the offline reconstruction for a backup.
+   Stop progression on loss of observation, service regression, drift,
+   partial or duplicate ownership. Preserve the serving peer. If aborted
+   before reboot, reconcile boot bytes first. Include one conditional
+   preferred Keepalived start in the approval only for a known healthy
+   preferred host with verified original bytes and unambiguous ownership.
+   Observe the same native return. Otherwise escalate to Aaron. Never
+   force a return or repeat a transition to obtain missing evidence.
+3. Propose one preferred reboot with five minutes to reconnect and ten
+   more to verify services. Require the expected new boot, kernel,
+   storage, watchdog, sync, management access and native guard checks.
+   On failed staging do not reboot. Restore only an identified candidate
+   from its verified original within explicit recovery authority.
+   On boot failure use the console first. If no shell is available,
+   use rescue media only under explicit recovery authority. Identify the
+   NVMe FAT partition by its retained identity, verify the owned candidate,
+   restore only the original command line and verify readback. Remove the
+   card before an authorized normal boot. Hold on mismatch. No automatic
+   retry, second reboot or peer repair. Escalate uncertain state to Aaron.
+4. Return guard and continuity evidence to W-005 and Notification W-040.
+   Keep preferred mail installation separate until authorized and verified.
+
+### W-011 attended operation boundary
+
+One proposed 45-minute attended window. Start only after explicit
+approval and fresh checks, during waking hours with Aaron at the console.
+Codex monitors the shared service from outside the pair and checks both
+nodes separately. Allow normal HA alerts. No suppression, mail enrollment,
+producer runs, package changes, watchdog changes or standby edits.
+
+- Require verified archive and source identities, synchronized clocks,
+  healthy peer and replica comparisons, unchanged roles, boot selection,
+  sufficient space and no maintenance conflict. Only the documented
+  certificate warning may persist with current trusted endpoints.
+- Begin observation before the stop. Require a full healthy baseline.
+  Check both owners every five seconds while reachable and immediately
+  at handoffs. Allow at most 15 seconds to confirm exclusive standby
+  ownership. This gives no grace for a failed shared probe. Require
+  stable service before staging. Recheck through native return and
+  recovery. Start no reboot after minute 15.
+- Stop on the first failed check. Keep observing and protect the serving
+  peer. Distinguish expected preferred absence from shared service loss.
+  Block advancement on partial, split, duplicate or unknown ownership.
+  If a transition fails, use only the approved return or recovery branch.
+  Preserve failures even if service returns. Escalate unresolved loss to
+  Aaron immediately. No unattended wait or automatic retry.
+- After reboot verify both native resource admissions and one guarded
+  non-producing scan. Record boot and service acceptance separately.
+  Missing guard evidence with healthy service holds enrollment without
+  another reboot. Retain protected originals and receipts. Remove only
+  verified inactive temporary inputs after reconciliation.
+
+## W-016 startup readiness
+
+Caddy owns the [proposed Pi-hole route](../../Caddy/proposals/10-pihole-admin.caddy).
+Only the active health interval changes. Preserve the listener-only
+Keepalived check and the notification-only backend monitor. A longer
+preemption delay would also slow normal returns without proving recovery.
+Making lighttpd a VRRP prerequisite could move DNS on an isolated web fault.
+
+1. Compare the accepted route and the proposal with the same refused
+   startup and delayed local listener. Require working dual-stack login
+   before the observed 21-second return, separate listener health, active
+   exclusion and recovery, failed-password retry and no POST replay.
+2. [Both peers now use five seconds](RESULT.md#w-016-attended-release).
+   Preserve the accepted release and the [W-015 hold](../2026-12-19-caddy-notification-integration/WORK.md).
+   Rebase held definitions on this release before requalification.
+3. [Keepalived failover is accepted](RESULT.md#w-011-failover-acceptance).
+   Require exclusive ownership of all four VIPs and stable service after
+   convergence. Record client failures separately. Aaron retired the
+   requirement for zero interruption during transfer. A failed probe
+   still warrants checking service and ownership before advancing.
+
+### W-011 cold return after W-016
+
+The attended attempt ended before reboot. Its approval is consumed.
+Do not repeat takeover solely to obtain a perfect probe record.
+
+W-016 still owns the cold-start question. At the next separately approved
+preferred reboot, compare the time Caddy can serve the real login page
+over both families with the time preferred reclaims the VIPs. Use existing
+service logs and client observations. Check for recurring HTTP 503s after
+return. Preserve any failures and report missing evidence. A warm restart
+cannot settle this question.
+
+Hold on uncertain or split ownership, ongoing service loss or an unsafe
+peer. Confirm recovery before advancing. Follow the approved operation’s
+safety limits and recovery branches. No new transition is authorized.

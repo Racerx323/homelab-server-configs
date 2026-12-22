@@ -49,17 +49,22 @@ including changes requested by application or host onboarding.
 
 - Keep the main branch limited to current production artifacts, reusable
   automation, neutral validation, and approved future definitions.
-- Keep at most one active live operation per component deployment stream.
-  Do not create a second pending operation while one is defined or awaiting
-  terminal archival.
+- Allow independent operations to be registered, prepared and qualified
+  in parallel. Serialize live changes to shared targets. Keep one selected
+  execution graph per checkout and preserve terminal evidence until archive.
+  An unexecuted definition or hold on another outcome does not reserve
+  the targets. Revalidate affected baselines after any intervening change.
+  Follow the component's selection, authorization and archive procedure.
 - Fix reusable automation, unexecuted definitions, tests, and fixtures in
   place. Do not copy them into action-numbered or attempt-numbered successors.
 - Store an operation identifier only in operation state, component history,
   commits, and tags. Do not put individual operation identifiers or outcomes
   in a governing architecture document.
-- Preserve the exact terminal operation definition and sanitized evidence
-  manifest in an annotated, pushed Git tag before removing consumed operation
-  data from the main branch. Record that boundary in the component's history.
+- Follow Caddy’s deployment lifecycle for a failed-consumed Caddy operation.
+  Its local failure record and verified private evidence suffice for closeout.
+  For other terminal outcomes, preserve the exact definition and sanitized
+  evidence manifest in a pushed annotated Git tag before removing consumed
+  operation data from the main branch. Record the disposition in component history.
 - Keep raw or sensitive evidence outside Git. A committed evidence manifest
   may contain sanitized decisions and required integrity references. Keep
   generated execution hashes private unless required by the history contract.

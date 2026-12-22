@@ -49,9 +49,9 @@ or recovery.
 | Queue schema and enqueue helper | Caddy | `/usr/local/libexec/caddy-apprise-enqueue` |
 | Delivery worker | Caddy | `/usr/local/libexec/caddy-apprise-delivery-worker` |
 | Persistent queue | Caddy systemd subsystem, runtime user `pi` | `/var/lib/caddy-apprise-queue` |
-| Runtime lock and bounded response capture | Caddy systemd subsystem | `/run/caddy-apprise` |
+| Runtime lock and eligibility list | Caddy systemd subsystem | `/run/caddy-apprise` |
 | Keepalived transition producer | `homelab-server-configs/Keepalived` | `/usr/local/bin/keepalived-notify.sh` |
-| Endpoint | Operator infrastructure | `http://10.1.3.83:8000/notify/apprise` |
+| Installed endpoint | Operator infrastructure | `http://10.1.3.83:8000/notify/apprise` |
 
 The endpoint remains an IP literal so delivery does not depend on DNS. Queue
 directories are `pi:pi:0700`; records are regular, non-symlink files with mode
@@ -83,19 +83,95 @@ bounded Apprise payload. Producers reject malformed UTF-8, control characters,
 oversized values, secret-like content, unsafe keys, unsafe paths, and schema
 drift before an atomic same-filesystem link publishes a pending record.
 
-The worker holds an exclusive runtime lock, processes the oldest eligible
-record first, and is activated by both a path and persistent timer. Failures
-use bounded exponential backoff with deterministic jitter. The eighth failed
-attempt moves the complete record to the protected dead-letter directory.
-Every transition is summarized in journald without response bodies or secrets.
+Both worker versions serialize delivery and process eligible records oldest
+first. The path unit and timer drive the queue. A local receipt does not
+prove provider delivery or human acknowledgement.
 
-Delivery is at least once. A record interrupted before a request remains
-pending. A record interrupted during a request is requeued after reboot. A
-durable receipt prevents another request after local acknowledgement. A crash
-after Apprise accepted the request but before the receipt was committed is an
-unavoidable distributed-systems ambiguity: the worker retries with the same
-`Idempotency-Key`, but duplicate suppression at that boundary depends on the
-endpoint honoring that key.
+### Installed baseline
+
+The accepted worker retries interrupted requests and treats a successful
+curl exit as delivery. This can duplicate a partially delivered event or
+record a redirect as success. Do not restart it as a diagnostic step with
+unresolved work. The event ID alone provides no server deduplication guarantee.
+
+### Candidate routing
+
+Offline only. Production still uses the [installed baseline](#installed-baseline).
+For a replacement host use the accepted script pins until a coordinated
+cutover is approved. Never install only one of the notifier, enqueue helper
+and worker. The new source value is incompatible with the earlier worker.
+
+| Event source | Sole submission route | Acceptance |
+| --- | --- | --- |
+| `caddy-certificate` | Named Mailgun account via authenticated SMTP with mandatory verified STARTTLS | msmtp reports success |
+| `keepalived`, `pihole-web`, `caddy-sync` | Verified HTTPS to the backend hostname pinned to 10.1.3.83 on 8443 | Completed transfer and HTTP 200 |
+
+The certificate failure hook selects the source from the exact service unit
+before formatting. Even an unreadable result or a failure of both certificates
+uses direct email. An SMTP error or timeout goes to review. No second route
+is tried. The remaining alerts bypass the VIP and both serving processes.
+Both routes share local storage and the worker. Mail also needs DNS and
+external provider access. A later healthy check does not prove receipt.
+
+#### Candidate installation inputs
+
+1. Keep the [Pi-hole mail profile](../../msmtp/docs/PIHOLE.md), explicit
+   Mailgun selection and protected secret lookup. Verify DNS, time, trust,
+   outbound SMTP 587 and the worker's effective access as `pi` under its
+   existing unit restrictions. Confirm the system account points to the
+   approved Mailgun host. Do not change default mail, aliases or group access.
+2. Provision `/etc/caddy-alerts` as root:pi 0750 and two regular root:pi
+   0640 files without symlinks, extra links, ACL grants or writable parents.
+   `certificate.to` contains one approved external mailbox, with no display
+   name or alias. `backend.header` contains one Authorization header using
+   Basic authentication for this node's worker. Treat it as a password.
+   Restore from approved custody on a rebuild. Never put either value in
+   a release, journal, queue record, process argument or test receipt.
+3. Follow the [backend identity contract](../../../homelab-notification/apprise-api/docs/CONFIGURATION.md#candidate-ha-authentication)
+   for the separate edge credential. Verify one trusted header import per
+   node before activation. Confirm the credential for the other node fails.
+   Require negative tests and downstream header stripping before cutover.
+4. Check [the registered proposal](../proposals/20-apprise.caddy), effective
+   worker, both notifier and enqueue identities, network policy and queue
+   state against the reviewed change. Keep the installed HTTP route available
+   until acceptance. No automatic downgrade or replay.
+
+### W-059 offline candidate
+
+The [worker](../scripts/caddy-apprise-delivery-worker.sh) flushes the claim
+before transmission and commits a local receipt before removing the claim.
+Verify coreutils `sync` on the queue files and directories as the service
+identity. Journal entries distinguish relay or API acceptance from receipt
+commit. Neither establishes provider delivery.
+
+| Observation | Decision |
+| --- | --- |
+| Direct HTTPS connection failed, curl 7 and HTTP 000 | Retry with the same event ID and bounded backoff. Dead-letter the eighth failed connection. |
+| Redirect, rejection, partial response, timeout, SMTP failure or other uncertainty | Hold the complete event in dead letter for review. |
+| Interrupted inflight event | Reconcile a matching receipt. Hold if absent. Stop on conflicting evidence. |
+
+Compare event ID and time with submission, provider and destination evidence.
+Never retry an entire route to fill a missing destination. Keep new events
+distinct. Monitor worker and dead-letter health independently.
+
+### Upgrade and recovery
+
+Before any approved change, verify the installed version on each node.
+Quiesce the old worker and both activation paths within the approved
+window. Inventory all four directories and producer pending state.
+Old pending records may already have been submitted, even with attempt
+zero after crash recovery. Require an empty pending and inflight set at
+handoff or stop for an individually reviewed migration. Do not drain by
+sending, delete evidence or mix worker versions on the same queue.
+Preserve existing receipts and dead letters. Check disk space, ownership,
+writable paths and the direct network route before enabling the candidate.
+
+Use [accepted script recovery](REPRODUCIBILITY.md#restore-accepted-script-versions)
+for a production rebuild until acceptance. Default source includes the
+candidate. Before rollback, reconcile every new claim with activation
+stopped. Never let the old worker auto-requeue an ambiguous event.
+Verify path and timer health, queue counts and independent alert coverage
+after a change. Escalate unresolved holds outside this queue.
 
 The worker accepts only schema `caddy-apprise-queue/v1`. An upgrade that changes
 record fields, path layout, service identity, or retry semantics requires an
@@ -117,17 +193,14 @@ source service's health result.
 
 ```bash
 systemctl status caddy-apprise-worker.path caddy-apprise-worker.timer
-systemctl start caddy-apprise-worker.service
 journalctl -t caddy-apprise-queue -t caddy-apprise-worker --since today
 find /var/lib/caddy-apprise-queue -maxdepth 2 -type f -printf '%M %u:%g %p\n'
 df -h /var/lib/caddy-apprise-queue
 ```
 
-Do not edit queued JSON in place. Resolve the delivery cause, then start the
-worker. Dead-letter replay is an explicit operator disposition: validate the
-record against the current schema, reset retry state through a separately
-reviewed tool or transaction, and atomically return it to `pending`. Never
-delete a failed record merely to clear an alert.
+Do not edit queued JSON in place. Preserve failed records and obtain a
+reviewed recovery decision before any replay. Starting the worker can send
+real notifications.
 
 Uninstallation removes programs and units but preserves
 `/var/lib/caddy-apprise-queue` by default so undelivered evidence is not lost.

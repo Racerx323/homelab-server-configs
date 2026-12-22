@@ -681,3 +681,680 @@ No production contact, credential retrieval, notification or publication.
 Webmin retains private set `webmin-w015.XbGCBK12` through fleet acceptance
 and recovery review for lab outcomes, failure diagnosis and reviewed source
 identities. Keep earlier evidence intact.
+
+## W-011 standby delivery decision
+
+December 21, 2026. **Hold preferred enrollment.** The
+[Notification W-040 review](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-december-21-review)
+confirmed both scheduled launches and current paired DNS answers.
+Neither report has attributable end-to-end delivery evidence. Reminder
+delivery is separate. W-008 remains accepted. Notification owns the next
+natural report review with Server Configs. Foundation can prepare the HA
+continuity and recovery plan independently. Require both returns, the
+preferred baseline and separate authorization before any transition.
+
+## W-011 controlled report return
+
+December 21. [W-040 verified the standby Needrestart test](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-controlled-needrestart-report).
+Accept this direct path separately. Webmin and cron failure delivery
+remain unverified. The recurring rejection points to a separate Pi 4
+cron route under W-034. Keep preferred enrollment blocked pending the
+remaining W-040 evidence, HA review and separate approval.
+
+## W-011 standby access hold
+
+December 21, 2026. [W-040 could not reach the standby or relay](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-standby-access-hold).
+Neither new test ran. Retain the earlier direct Needrestart result.
+Notification owns the missing Webmin and cron evidence. Foundation
+retains the independent HA review. Preferred enrollment remains blocked.
+No preferred-host access or change occurred.
+
+## W-011 standby routing return
+
+December 21. [W-040 satisfied the standby routing prerequisite](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-standby-routing-decision)
+with separate Needrestart, Webmin and cron-route evidence. Earlier
+access limitations are resolved. Notification retains natural-event
+follow-up. DNS and VIP checks passed with the preferred node serving.
+They do not demonstrate standby capacity under failover. Foundation
+retains the [HA review](PLAN.md#w-011-preferred-continuity-review),
+preferred baseline, recovery and separate authorization requirements.
+No preferred configuration changed.
+
+## W-011 preferred continuity findings
+
+December 21, 2026, 11:44–11:47 CST. **Partial. Hold preferred enrollment.**
+Foundation verified the boot dependency and steady-state headroom.
+No transfer, reboot, recovery, notification or configuration change occurred.
+
+### Preferred boot and HA behavior
+
+Pinned SSH, hostnames and boot continuity passed for the pair and the
+Munin master. Both kernels support MEMCG. Firmware kernel and initramfs
+copies matched the running 6.12.119+rpt-rpi-2712 release on each node.
+Neither reported a pending reboot marker. Standby has effective memory
+accounting. Preferred has the disable argument, no memory controller at
+root or system.slice and no slice counter. Its single firmware command
+line has no override or trailing newline. The existing guard requires
+the [memory correction](../../foundation/docs/MEMORY-CONTROLLER.md)
+and a preferred reboot. Preserve the line ending and recheck boot selection
+at admission. No W-008 input or authority carries over.
+
+Both enabled Keepalived configurations matched the maintained
+[preferred](../../Keepalived/configs/keepalived-pihole0.conf) and
+[standby](../../Keepalived/configs/keepalived-pihole00.conf) files.
+Priorities 150 and 100 with a ten-second preemption delay permit
+[automatic return](../../Caddy/docs/ARCHITECTURE.md#coupled-failover)
+before the operator completes recovery checks. The delay provides no
+manual hold. December 9 standby logs show both instances entering MASTER
+but lack correlated service proof for the current release and boot.
+
+### Capacity and continuity
+
+Munin supplied 216 complete five-minute averages per series per host
+over 18 hours ending 11:35 CST. On four cores per host the sum of both
+nodes' worst non-idle estimates was under 37 of 400 CPU ticks per second.
+Peak load averages were below 0.70 each. Standby free memory stayed
+above 5.9 GiB in those averages. Preferred application memory peaked
+below 0.5 GiB. Both showed zero swap use, gigabit links, over 7 GiB
+available at inspection and no throttle flags. This supports an attended
+trial at comparable demand. Five-minute means can hide bursts and do
+not prove service while standby carries both workloads.
+
+- Both snapshots showed all four VIPs on preferred and six active
+  services per node. All 24 direct and shared DNS checks returned the
+  expected proxy A and AAAA answers over UDP and TCP on IPv4 and IPv6.
+  All ten trusted HTTPS checks passed across both families, covering
+  node health, Webmin entry pages and shared administration login.
+  Authenticated recovery and offline console access remain unverified.
+- Gravity Sync, Caddy sync health and web health last succeeded on both.
+  Gravity database bytes differed. Logical comparisons matched for list,
+  domain, client and group policy and assignments, all 308,706 gravity
+  rows and the custom list. Caddy release, Caddyfile and leaf matched.
+- The only failed unit on each node was caddy-cert-expiry.service.
+  Exit 41 accompanied both proxy and Apprise backend 30-day warnings
+  for January 19, 2027 at 17:59:59 CST. Preserve the alerts. Caddy and
+  Notification own [renewal checks](../../Caddy/docs/OPERATIONS.md#check-the-proxy-certificates)
+  alongside [W-010](WORK.md#tasks-and-findings). Recheck both endpoints
+  at admission and after renewal. Hold on changed failures or trust loss.
+
+Foundation retains private W-011 review receipts from December 21
+through paired acceptance and recovery review. The first reads stopped
+at an absent v1 memory entry and unavailable pressure files. Effective
+v2 controllers, counters and retained Munin series resolved the review
+questions. No pressure data assumed. See the
+[transition plan and remaining proof](PLAN.md#w-011-preferred-continuity-review).
+
+## W-011 return policy
+
+December 21, 2026. Aaron selected the existing production behavior for
+[W-011 planning](PLAN.md#w-011-preferred-continuity-review). One attended
+handoff lets standby demonstrate service before preferred maintenance.
+Normal startup then permits automatic return without changing HA policy.
+The planning decision is closed. Live capacity, transition timing,
+recovery and preferred guard enforcement remain unverified. No host
+contact or operational authorization accompanied this decision.
+
+## W-011 offline timing and recovery
+
+December 21. **Offline checks passed. Preferred enrollment remains
+blocked.** No production contact, service action or boot-volume write.
+
+### Timing
+
+The earlier snapshots lacked per-round timestamps. Disposable loopback
+listeners exercised ten parallel clients per one-second monotonic tick.
+Eight dig requests checked A and AAAA over UDP and TCP on IPv4 and IPv6.
+Two curl requests used fixed loopback addresses, certificate verification
+and HTTP 200 on the login path. The local success window ran 60.088 seconds
+from first dispatch to final completion. All 610 checks passed across
+61 rounds. Maximum dispatch delay was 7.1 ms rounded up and the last
+client finished within 104 ms of its scheduled tick in every good round.
+The longest same-client start interval was 1.004 seconds rounded up.
+
+In a separate fault round both UDP listeners withheld replies. The
+750 ms subprocess limit caught all four timeouts, with the other six
+checks still passing. The round ended within 761 ms of its tick. The
+sandbox denied socket creation, so the test used loopback outside it.
+No failed round counts toward a healthy window. Sampling can miss a
+short outage. These timings cover client overhead and timeout handling
+only. Live latency, full observer load and native transitions remain open.
+
+### Recovery
+
+The retained preferred records contain file identity and partition
+metadata. For this rehearsal only, Foundation reconstructed the boot
+line from the paired layout and preferred partition identity. Exactly
+one reconstruction matched the preferred digests from baseline,
+admission and both subsequent reads. The standby original did not match.
+Never use reconstructed bytes for production restoration.
+
+The maintained [boot helper](../../foundation/scripts/boot-file.py)
+ran through its CLI in a rootless user namespace using local host and
+boot admission on disposable files. Staging appended only the memory
+enable argument with no final newline. Backup bytes and private modes
+matched. Restoration returned the original bytes and mode. A repeated
+restore, altered backup, unexpected target and wrong boot were refused
+without overwriting the target. Both existing boot unit tests passed.
+
+Foundation retains the private December 21 W-011 offline timing trace,
+helper identity and recovery outcomes through paired acceptance and
+recovery review. Receipts were read back and scratch files removed.
+The earlier broad filename search could not traverse unrelated mapped
+fixture paths. Only verified Pi-hole records informed this rehearsal.
+Native FAT persistence, actual recovery access and boot success require
+the [preferred operation](PLAN.md#w-011-preferred-continuity-review).
+
+## W-011 live observer baseline
+
+December 21, 12:18–12:20 CST. **Normal-load observation passed.**
+Read-only checks left preferred serving all four VIPs. No service
+transition, boot edit, reboot or enrollment occurred.
+
+- The external observer completed 61 rounds across 60.137 seconds.
+  All 610 shared checks passed. Eight DNS checks per round verified
+  proxy A and AAAA over UDP and TCP on both families. Both trusted
+  proxy login requests returned 200. Maximum dispatch delay was under
+  32 ms. Every shared round completed within 141 ms of its scheduled
+  tick with a 750 ms client limit and no retries. The largest interval
+  between consecutive starts of the same check was under 1.028 seconds.
+- Every five seconds, the observer also checked both peers. All 312
+  direct DNS, health and Webmin checks passed across 13 rounds. Each
+  host retained its pinned identity, boot, six active services and
+  expected VIP set in all 13 SSH samples. Both hosts retained over
+  7 GiB available memory. No Keepalived role transition appeared in
+  either journal. Sync and web checks last succeeded. The previously
+  assessed certificate warning remained the sole failed unit per host.
+- The direct checks ran concurrently with shared probes but the baseline
+  collector waited for SSH between ticks. During an interruption, keep
+  unavailable-peer checks off the shared timing path. Expected preferred
+  SSH loss must never pause shared observation. This baseline cannot
+  establish continuity between samples or standby takeover capacity.
+
+### Preferred recovery access
+
+Aaron confirmed independent console access. Preferred reported an active
+local login service. Foundation retrieved the actual single-line firmware
+command file using pinned SSH and verified the owner-private off-host
+copy against both live reads and the historical preferred identity used
+in the rehearsal. Both partition identities matched. The root selector
+points to the NVMe ext4 root. The boot partition is FAT. Use only a
+freshly revalidated preferred original for recovery.
+
+The observed EEPROM order 0xf461 tries microSD before NVMe under the
+[Raspberry Pi boot order definition](https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/eeprom-bootloader.adoc#boot_order).
+A separate Pi 5 Linux card can provide access if startup fails before
+a shell is available. No change to the boot order or disk-removal drill
+is needed. Aaron confirmed a spare microSD and reader are available.
+Card preparation remains open. No recovery boot or media test occurred.
+
+Foundation retains the private December 21 W-011 baseline trace,
+paired observations, partition identities and verified original through
+paired acceptance and recovery disposition. Recheck the off-host copy,
+current boot selection and recovery access at admission.
+
+## W-011 independent observation
+
+December 21, 12:28–12:30 CST. **Observer passed. Live operation pending.**
+The [workstation observer](../../foundation/scripts/observe-pihole-ha.py)
+ran independently of the SSH client. A local OpenSSH transport withheld
+its banner for seven seconds. No production connection was disrupted.
+All 620 shared probes passed over 62 consecutive ticks, including seven
+full rounds during the timeout. The slowest round finished within 275 ms.
+Both independent direct observers passed all 264 checks combined.
+The window tested sampling continuity during SSH loss. It did not
+exercise a reboot, workstation failure or VIP transition.
+
+Pinned SSH before and after confirmed stable boots, six active services
+per node, preferred ownership of all four addresses and no logged role
+change. The known certificate warning remained. Preferred kernel and
+initramfs matched the running release. The memory controller was absent.
+The backup and measured boot inputs remain subject to fresh admission.
+
+Aaron reports a bootable Debian 13 microSD. This resolves preparation
+of media. Confirm Pi 5 compatibility, local credentials and independent
+access to the saved file at the window. No recovery boot was attempted.
+Foundation retains private W-011 preparation evidence and review identity
+through paired acceptance and recovery disposition. The
+[attended proposal](PLAN.md#w-011-attended-operation-boundary) requires
+separate authorization. No eligibility for preferred enrollment yet.
+
+### W-011 package disposition
+
+The private preferred package passed Foundation provenance checks on
+the 20-member manifest before sealing, after sealing and on extraction
+from the retained archive. Use the private December 21 W-011 preparation
+review identity with the matching archive and owner map. The archive
+includes pre-seal ledger snapshots. These checks establish file binding.
+They cannot grant approval or establish native recovery. The two new
+observer files were staged for provenance. No deployment or publication.
+
+## W-011 attended operation
+
+**Partial, December 21, 2026 CST. Preferred memory accounting is active.
+HA continuity failed during automatic return. Service recovered.**
+Aaron approved one attended operation with conditional recovery and
+confirmed console attendance, Pi 5 rescue media, local access and card
+removal. The verified 20-member package and single-use authority are
+consumed. No standby edits, mail enrollment or second reboot occurred.
+
+| Time | Observation |
+| --- | --- |
+| 12:32–12:34 | Verified the retained approval identity and archive, fresh pinned admissions, replicas, protected inputs, timings and recovery access. Only the known certificate warning was present. |
+| 12:34:35 | Both standby instances became MASTER after the preferred Keepalived stop. All four VIPs moved. Direct checks and over 60 seconds of shared service passed before staging. |
+| 12:35–12:36 | Added only the memory enable argument. Verified the protected backup against the off-host original, FAT readback, kernel, initramfs, firmware configuration and remaining service checks. |
+| 12:36:24 | Requested one preferred reboot. Pinned SSH observed a new preferred boot within 30 seconds. Standby retained its admitted boot. |
+| 12:37:12–12:37:20 | Both VIP families returned together. The administration login failed nine consecutive one-second samples on both families. Caddy confirmed HTTP 503 for all 18 matching requests. No sampled DNS failure. |
+| 12:37:21 onward | Caddy marked its local backend up. Both shared paths recovered without intervention. All 160 remaining rounds passed. Aaron confirmed authenticated Pi-hole and preferred Webmin access. |
+
+The independent observer recorded 389 consecutive rounds, including
+3,112 successful DNS checks and 760 of 778 successful HTTPS checks.
+These are sample counts. The exact client outage duration is unknown.
+The observer retained its failure flag through recovery. It was stopped
+intentionally after terminal checks. Direct paths passed on both hosts.
+
+Preferred retained the reviewed kernel and partitions. The boot journal
+and root and system.slice controls confirm effective memory accounting
+and a readable slice counter. Both nodes returned healthy core services,
+watchdog, time sync, replica data and current sync checks. Transient
+startup checks failed before reaching BACKUP. The two priority error
+entries were a lighttpd startup line and a closed SSH handshake.
+The known certificate warning remains tracked. No boot rollback was
+indicated. The fault was in the proxy return path.
+
+The shared failure stopped progression before both DynamicUser admission
+checks and the guarded non-producing Needrestart diagnostic. These remain
+unattempted. W-011 holds [Notification W-040](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md#next-action)
+and W-005 pending controller enforcement and HA acceptance.
+
+The process-name filter emitted a length warning. A direct process list
+and unit checks confirmed no conflict before reboot. A comparison first
+grouped two unlabeled digest lines. Separate partition and release
+comparisons passed. Use distinct labels and bounded process checks in
+future reviews. Neither issue explains the HTTP responses.
+
+Foundation retains the private December 21 W-011 live receipts, sealed
+package, original, backup and phase records through paired acceptance
+and explicit recovery disposition. Removed only verified inactive host
+helpers and transfer inputs. Verified the archive and removed workstation
+scratch. No restoration, rescue boot or remaining automatic authority.
+
+## W-016 preferred proxy readiness
+
+Caddy's first active check of the Pi-hole backend on loopback port 8080
+was refused at 12:36:51. Both tracking scripts succeeded at 12:37:00.
+VRRP returned ownership at 12:37:12 while Caddy still had no available
+upstream. The next active check succeeded at 12:37:21, matching the
+[30-second interval](../../Caddy/configs/caddy/conf.d/10-pihole-admin.caddy).
+The [listener check](../../Caddy/docs/ARCHITECTURE.md) can pass while
+the application route cannot serve. Confirm that distinction before
+any further preferred maintenance.
+
+Caddy and Keepalived own the return to W-011. Compare native readiness
+options against this timeline offline. Preserve the existing treatment
+of isolated backend failure and coupled VIP ownership. Verify both
+families can serve the actual login route at return, without hiding
+failed probes or assuming a fixed delay solves readiness. No live
+change or repeat transition authorized.
+
+## W-016 offline interval comparison
+
+December 21. **Five seconds passed the observed startup case. Native
+continuity remains open.** The [proposed fragment](../../Caddy/proposals/10-pihole-admin.caddy)
+differs from the pinned release only in the active health interval.
+No HA node contact, deployment, hold release or production pin change.
+
+The [authentication integration](../../Caddy/tests/authentication-resilience-integration.py)
+reserved the local backend port without listening. Caddy marked the
+backend down. Both login paths returned 503 while both listener checks
+returned 204. The test then opened the listener after nine seconds.
+This models a delayed backend. W-011 did not measure its exact ready time.
+
+| Measured from first observed exclusion | Accepted 30 s | Proposed 5 s |
+| --- | ---: | ---: |
+| Listener opened | 9.07 s | 9.06 s |
+| Both login pages verified | 30.25 s | 10.15 s |
+| Time excluded after listener opened | 21.18 s | 1.09 s |
+
+Both network-disabled runs used the retained ARM64 Caddy 2.11.9 executable
+matched to the production inventory under QEMU. The proposal overlaid
+only the route in the disposable test container. Both full node configs
+adapted and validated. Loopback TLS, authentication, immediate retry,
+no POST replay, backend exclusion and recovery passed. The workload
+used the real proxy and a local HTTP test backend. It did not simulate
+VIP movement, ARM hardware, real credentials or native service load.
+
+The observed return occurred about 21 seconds after Caddy started.
+The proposal cleared that reference in this trial. A five-second check
+does not guarantee readiness or cap all outages at five seconds. It
+raises active probes per handler from two to twelve per minute, with
+redirects adding backend requests. Check the extra traffic and log volume
+during release acceptance. No changes to VRRP, monitoring or login retries.
+
+Foundation retains private December 21 W-016 comparison logs and
+candidate identities through live disposition. Initial launches failed
+before the test because an output file limit also restricted Podman
+database writes. Local runtime checks passed and bounded log capture
+replaced that limit. See the [remaining release and HA checks](PLAN.md#w-016-startup-readiness).
+
+Host and Debian authentication profiles, eight lifecycle and release
+policies, Markdown checks, portfolio audit and six portfolio tests passed.
+Workspace verification covered the six Markdown and Python paths and
+reported no parse errors. It omitted the proposed Caddy fragment. Direct
+byte comparison and both native Caddy configuration validations covered
+that file. The developer test image uses a different Caddy build. The
+measured comparison above used the verified ARM64 binary in both runs.
+
+## W-011 preferred guard acceptance
+
+December 21, 2026. Aaron approved a separate guard check on j1-svpihole0.
+The preliminary check looked for a counter at the cgroup root. Before
+staging, Foundation verified memory controller availability and the
+actual system.slice counter. Both native admissions exited successfully
+with DynamicUser, 1 GiB memory, 50% CPU and task limits of 128 then 64.
+
+One guarded, list-only Needrestart diagnostic passed on the 2712 kernel.
+Peak memory was 39,649,280 bytes with zero swap. Running and expected
+kernels matched. Transient units and staging were gone after verification.
+Both peers retained their boot identities, healthy services and sync.
+Preferred held all four VIPs and standby held none. All 34 direct and
+shared probes passed before and after. The existing standby certificate
+expiry warning remains. No reboot, takeover, mail change or send occurred.
+
+[Notification W-040](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-preferred-handoff)
+can qualify preferred mail independently because its transaction requires
+no service interruption or role change. Repeat health and recovery checks
+at admission. W-005 still needs W-016 for cold return acceptance.
+Foundation retains private W-011 guard receipts through paired acceptance.
+
+## W-016 independent registration
+
+December 21. [Caddy registration](../2026-12-19-caddy-workflow-modernization/RESULT.md#w-006-independent-registration)
+prepared the five-second route against the accepted release without
+including the held Apprise change. The isolated Debian Caddy 2.11.4
+test passed both configurations, authentication, recovery and POST
+protection. Login recovered in 10.03 seconds. Keep the earlier ARM64
+comparison separate. Neither run proves live continuity.
+
+The serving-health deployment scripts accept additions and withdrawals
+of numbered routes starting at 20. The existing 10-pihole-admin route
+requires a replacement. Qualify that exact replacement and restoration
+against the pinned parent before reviewing a runner. Preserve all other
+routes and TLS. No live release or transition occurred.
+
+## W-016 replacement qualification
+
+December 21, 2026. Caddy qualified the five-second Pi-hole check in the
+separate branch `w016-route-replacement`. Resume in the workspace checkout
+`.local-workspaces/w016/homelab-server-configs`. Preserve its working changes and adjacent
+read-only test inputs through integration or withdrawal. Caddy owns their
+retirement. The main checkout retains the unexecuted W-015 definition.
+Do not merge competing execution selections.
+
+The existing addition tests could not establish safe replacement.
+The paired application suite ran the real outer runner and transaction
+with isolated Caddy, simulated transport and service control. It checked
+the old and new route identities, exact interval delta, unchanged TLS and
+other payload records, parentage and matching child manifests. The
+primary passed before exposure. Both nodes and the shared name returned
+HTTP 200 on the login path over IPv4 and IPv6.
+
+A secondary 503 also affected the immediate local recovery probe. The
+outer runner contained replication and verified both original selections,
+login routes and resumed monitors. The failed release stayed failed.
+No production system was contacted. Authenticated sessions, target
+capacity, production timing and cold return remain unproved by this suite.
+
+### Reassessment and evidence
+
+Admission initially rejected the proposal path as a scalar. After that
+correction the verifier detected the fixture using the staged publisher
+as the installed version. The fixture now retrieves the accepted historical
+publisher and verifies it against the installed inventory. The first
+readback tried to read the inactive directory while the node was mounted.
+Both copies matched after teardown. The verifier now checks the returned
+files alongside the retained command, phase and recovery records.
+
+Both paths passed on the final graph. The evidence mutation tests and
+authorization readiness check passed, including readback from private
+storage. Caddy retains the December 21 W-016 replacement receipts and
+runner identity through release disposition and archive. Shell checks,
+serving-health regression and repository policies passed.
+
+Before asking Aaron for release approval, confirm the current parent,
+both peer identities, tools, stable roles, service and recovery readiness
+and absence of competing operations. Repeat the readiness check against
+the retained evidence. Preserve the accepted source until deployment.
+After live acceptance, update rebuild inputs and the interval assertion.
+Require separate authority and observation through a cold return before
+closing W-011 continuity. W-040 remains independent.
+
+## W-016 release attempt
+
+December 21, 2026, 13:27 CST. Aaron authorized one attended release
+and conditional recovery. The registered runner was consumed. Both
+peers matched the pinned parent, route, installed publishers, finalizers
+and reconcilers. Only A requires the isolated validator. Its identity and
+native validation passed. The initial B helper check assumed symmetry.
+The installed B callers were verified independent of that helper.
+
+The readiness review missed the [publisher lifetime requirement](../../Caddy/scripts/publish-release-v2.sh).
+The wildcard expires January 19 at 17:59:59 CST. Both leaves failed
+the 30-day check. Primary preparation exited 1 before revision creation.
+Without a target receipt the outer runner stopped with status 125.
+No activation, reload, replication, restoration or HA transition occurred.
+
+Independent readback confirmed unchanged boot identities, releases,
+manifests, interval, sync inventories, services and four preferred VIPs.
+All ten shared observation samples passed. Direct and shared dual-stack
+DNS and HTTPS checks passed after cleanup. The verified disposition
+program removed both temporary uploads. No recovery or replay is due.
+
+Caddy retains private December 21 paired readiness, execution and cleanup
+receipts through terminal archive and review. Preserve the executed graph
+in the w016-route-replacement worktree pending the terminal commit and
+annotated tag. The main checkout no longer offers the consumed candidate.
+The separate W-015 publication and sender hold remains unchanged.
+
+Aaron owns [W-025 provider coordination](../../../homelab-docs/docs/ssls-wildcard-renewal-review.md#caddy-reissue-handoff).
+The [one-day decision](#w-016-certificate-lifetime) supersedes the renewal prerequisite.
+Cold return still requires separate authority. W-040 remains independent.
+
+## W-016 certificate lifetime
+
+December 21. Aaron changed the release minimum to one day (86,400
+seconds). The previous 30-day rejection remains a failed, consumed
+operation. W-025 owns automation review. Manual renewal and expiry
+alerts continue independently. The observed January 19 expiry cleared
+the new threshold on December 21. Verify the actual leaf again at admission.
+
+Caddy owns the neutral source in the caddy-one-day-lifetime branch
+under `.local-workspaces/caddy-policy/homelab-server-configs` in the workspace. Keep its
+test inputs through integration or withdrawal. The publisher, paired
+admission and certificate repair preflight check the same interval.
+The two deployment worktrees retain their original pins. No host
+configuration, accepted deployed identity or authorization changed.
+
+The 365-day test leaf could not distinguish either policy. Short-lived
+OpenSSL certificates exercised the three checks with less than one day
+and two days remaining. The publisher rejected the short input. Host
+synchronization, certificate and repository policy profiles passed after
+updating the source-only inventory and supplying the linked DNS guide.
+A separate network-disabled Debian run passed the lifetime checks.
+The full Debian profile could not resolve the linked worktree Git metadata.
+The base image lacks Python and the alternate image cannot create the
+validator network namespace. Full publication remains unverified.
+Caddy retains private policy logs through successor qualification.
+The [successor review](#w-016-one-day-qualification) follows.
+
+## W-016 one-day qualification
+
+December 21, 2026. Caddy published and verified only the
+[annotated archive](https://github.com/Racerx323/homelab-server-configs/releases/tag/caddy-pihole-readiness-terminal-2026-12-21).
+The remote main branch stayed unchanged. The archived operation,
+transaction and runner matched their terminal record. Repository checks
+and the configured secret scan passed. Five default scanner matches
+were existing historical runner hashes. The missing DNS guide was
+supplied to the local validation workspace.
+
+Resume in the w016-route-replacement worktree. Its uncommitted successor
+uses the one-day publisher and paired admission checks. The initial
+fixture selected a different finalizer and the neutral lifecycle row
+still described an inactive definition. After matching the installed
+tool pins and correcting the row, the isolated application suite passed
+replacement and recovery after secondary failure. Mapped-owner access
+allowed verification of protected test files. Eleven evidence mutations
+were rejected. The retained graph passed authorization readiness, host
+profiles and serving-health regression. The earlier general Debian
+profile limitation remains separate. Caddy retains the December 21
+successor receipts and runner identity privately through disposition
+and archive. Temporary test directories were compared and retired.
+
+Both peers selected the expected parent. Manifest checks, tool and
+route identities, service state, incoming queues and preferred ownership
+passed. Both leaves expire January 19, 2027 at 17:59:59 CST and passed
+the one-day check. No competing runner was observed. A direct probe
+using the VIP hostname returned 421. Matching each hostname to its
+listener returned 200 on both nodes and the VIP over both families.
+Both DNS endpoints returned the expected A and AAAA records.
+
+Aaron owns the attended release decision. Recheck the parent, leaves,
+roles, queues and reviewed identity before upload. No live change or
+failover occurred. Preserve W-015. After release, reconcile rebuild
+sources and return separately authorized cold-return evidence to W-011.
+
+### Failed release closeout
+
+Aaron removed mandatory publication for reconciled Caddy failures.
+The [closeout procedure](../../Caddy/docs/DEPLOYMENT_LIFECYCLE.md#failed-and-reconciled)
+now permits local disposition with a history entry and verified private
+evidence. The existing tag stands. No replay or release authority changed.
+The registry regression previously covered only planned tags. It now
+accepts an untagged failure and rejects conflicting tags, missing tags
+for other outcomes and mismatched history. The W-016 runner identity
+and retained authorization readiness still pass.
+
+## W-016 attended release
+
+December 21, 2026, 14:32–14:33 CST. Aaron authorized one attended
+release and conditional recovery. Preflight matched both hosts, the
+approved runner, parent, tools, one-day certificate threshold and VIP
+ownership. Caddy activated the five-second Pi-hole backend check on
+the preferred node and replicated it to standby. The runner exited
+zero. All 20 phase statuses passed, including both monitor completions,
+shared verification, evidence readback and cleanup. No recovery ran.
+
+Independent SSH readback verified the same child and manifest on both
+nodes, full manifest integrity, the exact route, unchanged boot identities,
+active services, empty incoming queues and four preferred VIPs. All six
+direct and shared IPv4 and IPv6 login GETs returned 200. Both DNS VIPs
+returned the expected A and AAAA records. No cold return, credential
+test, DNS change or W-015 action occurred. Foundation W-011 still needs
+separate authorization and observed continuity through native return.
+
+The executed definition remains in w016-route-replacement with the
+successor cleared. Caddy retains the December 21 attended v2 receipts
+privately through archive and review. The accepted terminal tag requires
+publication authority. Current rebuild files, inventory and the five-second
+assertion are in caddy-one-day-lifetime pending integration. Preserve
+the held main checkout. [W-015](../2026-12-19-caddy-notification-integration/WORK.md)
+must rebase and requalify before any execution.
+
+### W-016 accepted archive verification
+
+December 21. Aaron authorized publication and verification of the accepted
+archive only. The [annotated terminal tag](https://github.com/Racerx323/homelab-server-configs/tree/caddy-pihole-readiness-v2-terminal-2026-12-21)
+and [commit](https://github.com/Racerx323/homelab-server-configs/commit/1915c074a936ccbb547db9131e9fa5b030811daa)
+matched remote readback. Main and the failed-attempt tag stayed unchanged.
+No push workflow ran for the tag. The ten-file tree passed terminal checks,
+the staged secret scan and commit hooks. The execution inputs matched
+the retained qualification except for the two registries cleared at
+closeout. All 20 phase statuses and both independent readbacks agreed.
+
+Caddy retains the private publication receipts under `w016-tag.H0uEl0Gu`
+through archive review and staging retirement. Twelve outstanding edits
+remain unchanged in the replacement checkout. Preserve both worktrees.
+No live action, W-015 release or cold-return acceptance followed.
+
+### W-011 cold return preparation
+
+The three offline observer tests passed. No live transition occurred.
+The [revised plan](PLAN.md#w-011-cold-return-after-w-016) isolates the
+remaining cold startup question from the completed memory correction.
+
+### W-016 local worktree ownership
+
+Caddy owns two linked checkouts under the workspace root. Both parents
+also contain six supporting DNS and monitoring files each, compared
+with the source repositories. Neither checkout had staged changes at
+review. Keep raw receipts in private evidence storage.
+
+- `.local-workspaces/w016/homelab-server-configs` holds the consumed release and terminal
+  record. Retire the worktree after verifying the accepted archive and
+  preserving all remaining changes.
+- `.local-workspaces/caddy-policy/homelab-server-configs` holds the accepted rebuild inputs.
+  Retire after integration and verification of the current source and
+  any remaining branch changes.
+
+Use the owning Git repository to retire each worktree. Remove only
+verified inactive support copies and empty parents.
+
+December 21. Git moved both checkouts and the supporting files to the
+[registered destinations](WORK.md#w-016-staging). Both old directories
+are gone. The branch, HEAD, index, status, working files and support
+copies matched across each move. Both Caddy policy checks and current
+artifact checks passed. Follow the [worktree procedure](../../../personal-codex-skills/docs/engineering-methodology.md#temporary-engineering-worktrees)
+at retirement.
+
+## W-011 December 21 takeover and recovery
+
+At 14:56 CST the preferred Keepalived stop transferred all four VIPs
+to standby. Both standby instances logged MASTER about 0.31 seconds
+after preferred began stopping. The existing external observer recorded
+218 consecutive one-second rounds. One round began about 51 ms before
+standby logged MASTER. Four DNS probes timed out and both login probes
+failed. The next round passed. This does not establish an outage length,
+a Caddy failure or a failure to transfer ownership.
+
+The zero-loss criterion stopped advancement before reboot. After over
+60 seconds of healthy standby service Aaron authorized a single preferred
+Keepalived start for recovery. Both families returned to preferred.
+Boot identities stayed unchanged. Direct checks and over 60 seconds
+of shared service passed. Aaron confirmed both authenticated dashboards.
+Both workstation observers stopped intentionally. No monitoring or
+configuration was installed. Foundation retains private December 21
+return receipts through continuity review.
+
+Keepalived takeover and warm return passed. Uninterrupted client access
+did not pass. Cold startup with the five-second interval remains untested.
+Foundation owns the service tolerance review with Aaron. Use these results
+before proposing any repeat. No further transition is authorized.
+
+## W-011 failover acceptance
+
+Aaron accepted Keepalived takeover and warm return on December 21 and
+retired the zero-interruption criterion for this handoff. The
+[original observation](#w-011-december-21-takeover-and-recovery)
+stands. One sampling round included four DNS timeouts and two failed
+HTTPS checks. The roughly 310 ms measures the interval between service
+stop initiation and standby MASTER journal entries. It does not measure
+client outage duration or establish a future tolerance.
+
+Exclusive ownership and stable recovery establish the failover outcome.
+The earlier cold-start HTTP 503s remain a separate W-016 question.
+Caddy will check readiness during the next separately authorized preferred
+reboot. No dedicated repeat is needed for Keepalived acceptance.
+
+## W-016 retirement
+
+December 21. The W-016 tag resolves to the consumed checkout's commit.
+The [weekly rebase](../2026-12-19-caddy-notification-integration/RESULT.md#w-015-december-21-rebase)
+already incorporated the five-second Pi-hole baseline. The current source
+includes later deployment, validation and alert changes. Do not overwrite
+it with the older manifests or regressions.
+
+The [private retirement record](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#ac-020-worktree-retirement)
+covers the 12 W-016 and 36 policy changes, verified against the original
+bases, and six matching sibling inputs per task. Git removed the linked
+checkouts and both staging directories are gone. Both branch references
+remain. This supersedes the earlier retention instruction. The separate
+cold-return observation remains open.

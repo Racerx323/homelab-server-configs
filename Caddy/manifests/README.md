@@ -1,9 +1,9 @@
 # Caddy production manifests
 
-Read the current window state and archive tag from `deployment-streams.tsv`.
-For a terminal-pending operation, retain its exact definition and terminal
-receipt until the annotated archive is verified. Current production inventories
-can advance independently of the inputs pinned by that operation.
+Read the window state from `deployment-streams.tsv`. For a failed-consumed
+operation, `archive_tag` may be `-`. Keep the definition and receipt until
+[closeout](../docs/DEPLOYMENT_LIFECYCLE.md#close-an-operation) is complete.
+Production inventories can advance independently of pinned inputs.
 
 | File | Purpose |
 | --- | --- |
@@ -21,16 +21,17 @@ can advance independently of the inputs pinned by that operation.
 | `synchronization-protocol-v2.yaml` | Release transport and reconciliation |
 | `durable-apprise-production.tsv` | Notification queue installation contract |
 | `serving-health-production.tsv` | Current accepted serving-health artifacts |
-| `deployable-successor.tsv` | Single live successor registry |
+| `deployment-candidates.tsv` | Parallel, independently pinned offline fragment registrations |
+| `deployable-successor.tsv` | Selected execution graph in this checkout |
 | `deployable-successor-coverage.tsv` | File-backed causal evidence contract for the outer runner and transaction |
-| `serving-health-operation.yaml` | Inactive operation specification; no live operation defined |
-| `certificate-release-inputs.tsv` | Empty recipe schema; future operations must bind fresh inputs |
+| `serving-health-operation.yaml` | Selected versioned intent or inactive definition |
+| `certificate-release-inputs.tsv` | Selected release recipe, bound to reviewed inputs |
 | `serving-health-quarantine-baseline.tsv` | Canonical empty quarantine inventory; historical trees are retained only in tagged history |
 | `dependencies.yaml` | Package, command, cross-repository, external-input, and rebuild-gap contract |
 
 Lifecycle registries classify the complete configurations, manifests, scripts,
-systemd units, and templates. The main branch contains no action-numbered implementations; exact
-consumed definitions are retained by the annotated tags in `Caddy/HISTORY.md`.
+systemd units, and templates. See [history](../HISTORY.md) for terminal
+dispositions and available archives.
 
 Pi-hole and Unbound paths use the `homelab-dns` repository
 identity. Keepalived and Caddy paths use `homelab-server-configs`.
@@ -48,5 +49,5 @@ Caddy/tests/deployment-lifecycle-policy.sh --check
 Caddy/tests/deployable-successor-policy.sh --check
 ```
 
-Use `--authorization-ready` only after one successor is registered as
+Use `--authorization-ready` only after the selected successor is
 `defined`; it must fail while the stream is clean.

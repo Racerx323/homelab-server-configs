@@ -95,9 +95,10 @@ def main():
             run("caddy", "validate", "--adapter", "caddyfile", "--config", str(prepared / "Caddyfile"), env=env)
         print("production_adapt_validate=both-nodes", flush=True)
         candidate = (prepared / "conf.d/10-pihole-admin.caddy").read_text().split("\npihole-admin.local.theama.co {")[0]
-        server = http.server.ThreadingHTTPServer(("127.0.0.1", 8080), Backend)
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 8080), Backend, bind_and_activate=False)
         server.daemon_threads = True
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+        server.server_bind()  # Reserve the port without accepting connections.
+        worker = threading.Thread(target=server.serve_forever, daemon=True)
         context = ssl.create_default_context(cafile=str(tls / "fullchain.pem"))
 
         def request(family, method="GET", path="/admin/login.php", body=None, cookie=None):
@@ -139,7 +140,23 @@ def main():
                 with (work / "caddy.log").open("w") as log:
                     proc = subprocess.Popen(["caddy", "run", "--config", str(config), "--adapter", "caddyfile"], stdout=log, stderr=log)
                     try:
-                        wait_status(200, 8)
+                        # A refused initial active check must not suppress /healthz.
+                        wait_status(503, 8)
+                        excluded = time.monotonic()
+                        for family in (4, 6):
+                            assert request(family, path="/healthz")[0] == 204
+                            assert request(family)[0] == 503
+                        time.sleep(9)
+                        server.server_activate()
+                        worker.start()
+                        ready = time.monotonic()
+                        wait_status(200)
+                        for family in (4, 6):
+                            assert request(family)[:2] == (200, b'<form id="loginform">Login</form>')
+                        recovered = time.monotonic()
+                        print(json.dumps({"cold_start_seconds": recovered - excluded,
+                                          "listener_delay": ready - excluded,
+                                          "excluded_after_listen": recovered - ready}), flush=True)
                         before = Backend.dropped
                         assert request(4, "POST", "/admin/connection-fault", b"fault=1")[0] == 502
                         assert Backend.dropped == before + 1, "POST was replayed"
@@ -197,7 +214,8 @@ def main():
                             proc.kill()
                             proc.wait()
         finally:
-            server.shutdown()
+            if worker.is_alive():
+                server.shutdown()
             server.server_close()
     print("authentication_resilience_integration_complete=true", flush=True)
 

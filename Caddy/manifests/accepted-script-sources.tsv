@@ -2,3 +2,6 @@
 Caddy/scripts/finalize-incoming-release-v2.sh	d048013f9db88afa29e633e4bde0e477eefd574e
 Caddy/scripts/publish-release-v2.sh	0613b898de88961c270185534c2e087206bd9173
 Caddy/scripts/reconcile-release-v2.sh	d131b9da63ad92abaa7c9901d2f76998ca6f2508
+Caddy/scripts/caddy-apprise-delivery-worker.sh	fb717527cf86fb9786ed92b70416de719fc15c11
+Caddy/scripts/caddy-apprise-enqueue.sh	c85ff6fda63558258d83da0c990b639816ca9dd9
+Caddy/scripts/lsyncd-sync-failure-notify.sh	c85ff6fda63558258d83da0c990b639816ca9dd9

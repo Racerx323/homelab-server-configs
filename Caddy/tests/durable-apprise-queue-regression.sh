@@ -39,11 +39,18 @@ printf '%s\n' "$*" >>"$CADDY_APPRISE_CALL_FILE"
 state=$(sed -n '1p' "$CADDY_APPRISE_MOCK_STATE")
 sed '1d' "$CADDY_APPRISE_MOCK_STATE" >"$CADDY_APPRISE_MOCK_STATE.next"
 mv "$CADDY_APPRISE_MOCK_STATE.next" "$CADDY_APPRISE_MOCK_STATE"
-if [ "$state" = fail ]; then
-    printf 'bounded failure\n' >&2
-    exit 28
-fi
-printf 'accepted\n'
+[[ "$1" == --disable && "$*" == *"--noproxy *"* && "$*" == *"--write-out %{http_code}"* ]] || exit 99
+case "$state" in
+    success) printf 200 ;;
+    fail) printf 000; exit 7 ;;
+    timeout) printf 000; exit 28 ;;
+    truncated) printf 200; exit 18 ;;
+    receipt-failure)
+        mv "$CADDY_APPRISE_QUEUE_ROOT/delivered" "$CADDY_APPRISE_QUEUE_ROOT/offline"
+        printf 200
+        ;;
+    *) printf '%s' "$state" ;;
+esac
 MOCK
 chmod 0755 "$mock_curl"
 
@@ -86,6 +93,17 @@ export CADDY_APPRISE_TEST_MODE=1
 export CADDY_APPRISE_QUEUE_ROOT=$queue_root
 export CADDY_APPRISE_RUNTIME_ROOT=$runtime_root
 export CADDY_APPRISE_LOG_FILE=$log_file
+export CADDY_APPRISE_ROUTES=$fixture_root
+printf 'Authorization: Basic Zml4dHVyZTpvbmx5\n' >"$fixture_root/backend.header"
+export CADDY_APPRISE_MSMTP=$fixture_root/msmtp
+cat >"$CADDY_APPRISE_MSMTP" <<'MAIL'
+#!/usr/bin/env bash
+set -eu
+printf '%s\n' "$*" >>"$CADDY_APPRISE_ROUTES/mail.calls"
+cat >"$CADDY_APPRISE_ROUTES/message"
+exit "${MAIL_RESULT:-0}"
+MAIL
+chmod 0700 "$CADDY_APPRISE_MSMTP"
 export CADDY_APPRISE_CURL=$mock_curl
 export CADDY_APPRISE_CALL_FILE=$call_file
 export CADDY_APPRISE_MOCK_STATE=$mock_state
@@ -222,6 +240,20 @@ calls_before_receipt=$(wc -l <"$call_file")
 [[ ! -e "$receipt_duplicate" ]] || fail receipt_reconciliation
 [[ "$(wc -l <"$call_file")" -eq "$calls_before_receipt" ]] || fail receipt_duplicate_delivery
 
+# A receipt for a different event must never discard this inflight event.
+enqueue_record wrong-receipt
+unconfirmed=$(find "$queue_root/pending" -name '*.json' -print -quit)
+unconfirmed_name=${unconfirmed##*/}
+mv "$unconfirmed" "$queue_root/inflight/$unconfirmed_name"
+cp "$queue_root/delivered/$first_id" "$queue_root/delivered/$unconfirmed_name"
+receipt_status=0
+"$worker" || receipt_status=$?
+[[ "$receipt_status" = 75 && -f "$queue_root/inflight/$unconfirmed_name" ]] || fail wrong_receipt
+mv "$queue_root/delivered/$unconfirmed_name" "$fixture_root/mismatched"
+"$worker"
+[[ -f "$queue_root/dead-letter/$unconfirmed_name" ]] || fail missing_receipt_hold
+[[ "$(wc -l <"$call_file")" -eq "$calls_before_receipt" ]] || fail wrong_receipt_replay
+
 enqueue_record retry-case
 printf 'fail\n' >"$mock_state"
 retry_started=$(date +%s)
@@ -260,9 +292,57 @@ printf 'success\n' >"$mock_state"
 enqueue_record reboot-case
 reboot_record=$(find "$queue_root/pending" -maxdepth 1 -type f -name '*.json' -print -quit)
 mv "$reboot_record" "$queue_root/inflight/${reboot_record##*/}"
-printf 'success\n' >"$mock_state"
+before_restart=$(wc -l <"$call_file")
 "$worker"
-grep -Fq 'event=crash-requeued' "$log_file" || fail reboot_requeue
+[[ -f "$queue_root/dead-letter/${reboot_record##*/}" ]] || fail interrupted_hold
+[[ "$(wc -l <"$call_file")" -eq "$before_restart" ]] || fail interrupted_replay
+
+for outcome in 302 401 403 424 500 timeout truncated invalid receipt-failure; do
+    CADDY_APPRISE_NOW_EPOCH=300 enqueue_record "uncertain-$outcome"
+    uncertain=$(find "$queue_root/pending" -name '*.json' -print -quit)
+    uncertain_name=${uncertain##*/}
+    before_attempt=$(wc -l <"$call_file")
+    printf '%s\n' "$outcome" >"$mock_state"
+    if [[ "$outcome" = receipt-failure ]]; then
+        if "$worker" 2>"$fixture_root/receipt-error"; then
+            fail receipt_write_succeeded
+        fi
+        mv "$queue_root/offline" "$queue_root/delivered"
+        [[ -f "$queue_root/inflight/$uncertain_name" ]] || fail lost_inflight
+    else
+        "$worker"
+    fi
+    "$worker"
+    CADDY_APPRISE_NOW_EPOCH=300 enqueue_record "uncertain-$outcome"
+    "$worker"
+    [[ -f "$queue_root/dead-letter/$uncertain_name" && ! -e "$uncertain" &&
+        ! -e "$queue_root/delivered/$uncertain_name" ]] || fail "hold-$outcome"
+    [[ "$(wc -l <"$call_file")" -eq $((before_attempt + 1)) ]] || fail "replay-$outcome"
+done
+grep -Fq 'http_status=424' "$log_file" || fail partial_evidence
+grep -Fq 'curl_status=28' "$log_file" || fail timeout_evidence
+
+# A failed backend handshake must not select the endpoint it monitors.
+printf 'operator@example.invalid\n' >"$fixture_root/certificate.to"
+before_mail=$(wc -l <"$call_file")
+for mail_result in 75 0; do
+    NOTIFIER_TEST_PAIR=25 CADDY_APPRISE_NOW_EPOCH=$((50000 + mail_result * 1000)) \
+        CADDY_SYNC_FAILURE_ENQUEUE_COMMAND=$enqueue \
+        CADDY_SYNC_FAILURE_SYSTEMCTL_COMMAND=$mock_systemctl \
+        CADDY_SYNC_FAILURE_LOGGER_COMMAND=$mock_logger \
+        /bin/bash "$replication_producer" 'systemd unit failed: caddy-cert-expiry.service'
+    cert_record=$(find "$queue_root/pending" -name '*.json' -print -quit)
+    jq -e '.source == "caddy-certificate"' "$cert_record" >/dev/null || fail certificate_source
+    MAIL_RESULT=$mail_result "$worker"
+    "$worker"
+    disposition=delivered
+    if ((mail_result)); then disposition=dead-letter; fi
+    [[ -f "$queue_root/$disposition/${cert_record##*/}" ]] || fail certificate_disposition
+done
+[[ "$(wc -l <"$call_file")" = "$before_mail" && "$(wc -l <"$fixture_root/mail.calls")" = 2 ]] || fail certificate_replay
+grep -Fxq 'To: operator@example.invalid' "$fixture_root/message" || fail certificate_to
+grep -Fq 'Apprise backend :8443: TLS failed' "$fixture_root/message" || fail certificate_reason
+grep -Fq -- '--account=mailgun --auth=on --tls=on --tls-starttls=on --tls-certcheck=on' "$fixture_root/mail.calls" || fail certificate_tls
 
 malformed=$queue_root/pending/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json
 printf '{}\n' >"$malformed"
@@ -299,7 +379,7 @@ flock -u 8
 exec 8>&-
 "$worker"
 
-grep -Fq "readonly endpoint='http://10.1.3.83:8000/notify/apprise'" "$worker" || fail endpoint_ip
+grep -Fq -- '--resolve apprise-backend.local.theama.co:8443:10.1.3.83' "$worker" || fail endpoint_ip
 grep -Fq 'flock -n 9' "$worker" || fail worker_lock
 grep -Fq 'Idempotency-Key:' "$worker" || fail idempotency_contract
 grep -Fq 'CADDY_APPRISE_EVENT_ALLOWLIST' "$worker" || fail controlled_allowlist_contract
@@ -415,6 +495,16 @@ printf 'BACKUP\tFAULT\t%s\t2026-08-18T23:00:00Z\n' \
     >"$crash_state_root/PIHOLE_DUALSTACK.pending"
 chmod 0600 "$crash_state_root"/*
 records_before_pending_retry=$(count_records "$queue_root/pending")
+CADDY_APPRISE_NOW_EPOCH=1700 \
+    KEEPALIVED_NOTIFY_ENQUEUE_COMMAND=/usr/bin/false \
+    KEEPALIVED_NOTIFY_LOGGER_COMMAND=$mock_logger \
+    KEEPALIVED_NOTIFY_HOSTNAME_COMMAND=$mock_hostname \
+    KEEPALIVED_NOTIFY_IP_COMMAND=$mock_ip \
+    KEEPALIVED_NOTIFY_JOURNALCTL_COMMAND=$mock_journalctl \
+    KEEPALIVED_NOTIFY_STATE_ROOT=$crash_state_root \
+    /bin/bash "$keepalived_producer" INSTANCE PIHOLE_DUALSTACK FAULT
+[[ "$(<"$crash_state_root/PIHOLE_DUALSTACK.state")" = BACKUP &&
+-f "$crash_state_root/PIHOLE_DUALSTACK.pending" ]] || fail keepalived_failed_enqueue_lost
 CADDY_APPRISE_NOW_EPOCH=1700 \
     KEEPALIVED_NOTIFY_ENQUEUE_COMMAND=$enqueue \
     KEEPALIVED_NOTIFY_LOGGER_COMMAND=$mock_logger \

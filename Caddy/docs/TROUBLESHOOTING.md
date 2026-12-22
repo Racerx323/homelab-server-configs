@@ -58,6 +58,17 @@ The Pi-hole web monitor is notification-only. Its failure must not change VRRP
 ownership. Check both Caddy and lighttpd when the monitor reports a Proxy
 backend failure.
 
+### Login returns 503 after preferred startup
+
+Compare the first local backend check, the VRRP return and the next
+successful check in the same boot. A refused first connection can leave
+Caddy reporting no available upstream even after lighttpd starts listening.
+A 204 from `/healthz` confirms only the proxy listener. Verify the actual
+login page over IPv4 and IPv6 using the [shared checks](QUICK_START.md).
+Record the first failure and recovery separately. Preserve the failed
+continuity result even if the next active check restores service.
+Do not restart services or move VIPs to reproduce it.
+
 ## Keepalived and ownership
 
 ```bash

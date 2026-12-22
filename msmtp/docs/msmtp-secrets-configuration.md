@@ -19,6 +19,9 @@ does not encrypt the password at rest. Root can still read the secret.
 
 ## Fleet default route
 
+For j2-svpi4mf see the [Pi 4 consumer checks](PI4.md) before changing
+the fallback alias or cron schedule.
+
 The owner template selects `account default: apprise`, the Mailrise account at
 `mailrise.local.theama.co:8025`. The fleet sender is `%H@local.theama.co`, expanded by msmtp on each host.
 Send reports to `notify@mailrise.xyz` and failures to `notify.failure@mailrise.xyz`.

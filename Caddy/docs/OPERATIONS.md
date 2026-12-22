@@ -34,7 +34,8 @@ BACKUP with none during normal operation.
 
 For platform installation, certificate repair or HA maintenance, before mutation:
 
-1. require a clean synchronized repository and clean Caddy deployment stream;
+1. select the [independently registered operation](DEPLOYMENT_LIFECYCLE.md#parallel-registration-and-selection)
+   in a clean synchronized checkout and exclude concurrent live work on the pair;
 2. record the accepted-live and semantic baseline;
 3. define one small operation specification against the neutral transaction;
 4. run the exact production-path coverage and repository checks;
@@ -242,9 +243,11 @@ source. Each service owns its transfer, permissions and activation.
 
    ```sh
    openssl verify -purpose sslserver -verify_hostname "$name" -untrusted intermediates.pem leaf.pem
-   openssl x509 -in leaf.pem -checkend 2592000 -noout
+   openssl x509 -in leaf.pem -checkend 86400 -noout
    ```
 
+   The release minimum is one day. The 30, 14 and 7 day warnings still
+   apply. A release check does not clear a renewal warning.
    Review any failure before key retrieval. Record the failing step,
    certificate position and sanitized result. Keep fingerprints private.
 5. With separate key authority, verify the service key matches the leaf

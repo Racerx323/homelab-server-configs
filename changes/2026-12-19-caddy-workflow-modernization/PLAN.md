@@ -2,7 +2,8 @@
 
 Make routine changes predictable, reduce maintained code and keep the
 HA pair recoverable. Server Configs owns this project. The approved
-scope ends at offline assessment, portfolio registration and planning.
+scope covers assessment and planning. On December 21 Aaron also requested
+[parallel registration](RESULT.md#w-006-independent-registration) under W-006.
 [Findings](RESULT.md) support the [work queue](WORK.md).
 
 Keep the [architecture](../../Caddy/docs/caddy_plan-v1.1.md), accepted

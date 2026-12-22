@@ -2,6 +2,9 @@
 
 Status: waiting for a suitable Debian package, approved October 14, 2026.
 Retain production unchanged and preserve existing monitoring and alerts.
+Preserve the [Pi 4 mail exception](ALERT_DELIVERY.md#pi-4-pilot-exception)
+during any later package transition. Recheck the conffile and warning
+format before accepting an upgrade.
 Custom-package preparation is not selected. The separately authorized read-only
 baseline and package-source review are complete; see the
 [findings and package decision](PRODUCTION_BASELINE_REVIEW.md).

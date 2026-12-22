@@ -12,6 +12,7 @@ readonly date_command=${CADDY_SYNC_FAILURE_DATE_COMMAND:-/usr/bin/date}
 event=${1:-lsyncd synchronization failure}
 unit_name=$(sed -n 's/^systemd unit failed: //p' <<<"$event")
 [[ "$unit_name" =~ ^[A-Za-z0-9@_.-]{1,128}\.service$ ]] || unit_name=unknown.service
+alert_source=caddy-sync
 application=Replication
 component=replication-worker
 check_name=systemd-unit
@@ -31,6 +32,7 @@ case "$unit_name" in
         impact='replication health validation failed; serving traffic unaffected'
         ;;
     caddy-cert-expiry.service)
+        alert_source=caddy-certificate
         application=Proxy
         component='Caddy certificate'
         check_name=certificate-expiry
@@ -67,7 +69,7 @@ esac
 observed_at=$("$date_command" -u +%Y-%m-%dT%H:%M:%SZ)
 correlation_value="${unit_name%.service}-$("$date_command" -u +%Y%m%dT%H%M)"
 
-if "$enqueue" --source caddy-sync --severity failure \
+if "$enqueue" --source "$alert_source" --severity failure \
     --event-key "lsyncd:$event" \
     --application "$application" \
     --component "$component" \

@@ -23,6 +23,10 @@ packages:
       - rsync
       - openssh-client
       - openssh-server
+  alert_delivery:
+    source: debian_bookworm
+    names:
+      - msmtp
   validation:
     source: debian_bookworm
     names:
@@ -82,6 +86,7 @@ commands:
     - lighttpd
     - logger
     - lsyncd
+    - msmtp
     - openssl
     - python3
     - rsync
@@ -92,8 +97,10 @@ commands:
     - ss
     - ssh
     - stat
+    - sync
     - systemd-tmpfiles
     - systemctl
+    - timeout
     - unbound-checkconf
     - unshare
     - useradd
@@ -141,6 +148,20 @@ external_inputs:
   synchronization_ssh:
     template: Caddy/templates/authorized-key-receiver-finalized-v2.in
     repository_policy: private keys and host trust material are not committed
+  apprise_weekly_verifier:
+    source: approved Nautobot weekly credential custody
+    contract: Caddy/docs/APPLICATION_ONBOARDING.md#apprise-weekly-sender
+    path: /etc/caddy/private/apprise-weekly.users
+    nodes: [node-a, node-b]
+    repository_policy: external only, excluded from release replication
+  ha_alert_routes:
+    source: Caddy and Notification
+    contract: Caddy/docs/APPRISE_DELIVERY.md#candidate-routing
+    directory: /etc/caddy-alerts
+    files: [backend.header, certificate.to]
+    account: mailgun
+    nodes: [node-a, node-b]
+    repository_policy: candidate only, no secrets or recipients in Git
   apprise_api:
     source_repository: homelab-notification
     endpoint_contract: Caddy/manifests/deployment.yaml

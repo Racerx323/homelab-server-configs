@@ -1,8 +1,8 @@
 # Caddy current-production validation
 
 This directory contains neutral tests and policies for the current production
-tree. Published archive tags retain historical tests. A terminal-pending runner
-retains the code pinned by its receipt until archival.
+tree. Keep pinned code through [closeout](../docs/DEPLOYMENT_LIFECYCLE.md#close-an-operation).
+Published tags retain historical tests where available.
 
 `focused-validation.yaml` maps current paths to host tests, Debian-sensitive
 tests, and named policies.

@@ -22,10 +22,11 @@ Audit and plan standardization of the fleet's msmtp configuration using
   hook and notification-verification requirements.
 
 First prepare a repository-based candidate inventory and audit plan. Identify
-the exact hosts and read-only probes before requesting live audit authorization,
-unless that scope has already been explicitly granted in this session. Fleet
-deployment, secret migration, account/default changes, package installation,
-service lifecycle changes and test notifications are separate execution scopes.
+the exact hosts and read-only probes. Apply [standing inspection authority](../../../personal-codex-skills/templates/engineering-methodology.md#operational-authorization)
+within the requested scope. A local first step does not require another
+approval to inspect those hosts. Keep deployment, account changes, secret
+migration, package installation and service changes separately scoped.
+Apply standing test-send permission only when delivery proof is required.
 Do not run either migration helper merely to inspect a host.
 
 This is an independent workstream. Do not resume the Nautobot storage investigation,
@@ -89,6 +90,9 @@ Do not infer live audit authorization from the earlier single-host repair.
    per-host recovery and terminal evidence. A working pilot is not fleet acceptance.
 
 ### Handoff from the smartd repair
+
+Keep the [Pi 4 hook exception](../../smartmontools/docs/ALERT_DELIVERY.md#pi-4-pilot-exception)
+when auditing this route. Preserve all other disk alerts.
 
 The storage pilot's alert path was repaired by installing the missing mail
 frontend and changing only smartd's recipient to the confirmed Mailrise notify

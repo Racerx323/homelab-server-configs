@@ -9,11 +9,10 @@ deliberately stricter than the repository defaults.
 
 - `docs/caddy_plan-v1.1.md` owns the current Caddy architecture and authorized
   deviations. `HISTORY.md` indexes terminal operations and annotated tags.
-- Preserve executed operation specifications, authorization hashes, and
-  sanitized evidence manifests in an annotated, pushed Git tag before removing
-  them from the main branch.
-- Do not copy archived action files back into current tests or production
-  inventories. Inspect the tag when historical reconstruction is requested.
+- Follow `docs/DEPLOYMENT_LIFECYCLE.md` for closeout. Reconciled failures
+  require a history entry and verified private evidence. No dedicated commit,
+  tag or push is required for `failed-consumed`.
+- Keep archived files out of current tests and production inventories.
 - A live behavior change to an executed artifact requires a separately
   authorized successor. Repository cleanup and current-contract maintenance do
   not create deployment actions.
@@ -22,24 +21,23 @@ deliberately stricter than the repository defaults.
 
 - Read `docs/DEPLOYMENT_LIFECYCLE.md` completely before defining, validating,
   executing, closing, or changing the Caddy deployment stream.
-- `manifests/deployment-streams.tsv` is the deployment-window registry for this
-  component. The Caddy stream may be `clean`, have exactly one `defined`
-  operation, or be `terminal-pending` while an accepted or failed-consumed
-  operation awaits its archive tag.
-- Keep one neutral reusable transaction, one neutral outer runner, one
-  production artifact manifest, and at most one small versioned operation
-  specification. Never copy the transaction or runner to create a successor.
-- A terminal-result commit retains the operation specification, records the
-  planned annotated tag in `HISTORY.md`, clears the deployable-successor
-  registry, and sets the stream to `terminal-pending`.
-- Create and push the annotated tag for that exact terminal-result commit. The
-  next repository commit removes consumed operation data, operation coverage,
-  and retained repository evidence and returns the stream to `clean`, or
-  atomically registers one already validated replacement operation.
-  Do not require an otherwise empty intermediate cleanup commit.
+- Register independent changes concurrently. Use
+  `manifests/deployment-candidates.tsv` for offline fragment operations.
+  `manifests/deployment-streams.tsv` records the execution selection in
+  this checkout. A held definition does not block other registrations,
+  qualification or selection in a separate operation worktree.
+- Keep one neutral transaction, one outer runner and one production
+  manifest. Serialize live work across checkouts for this HA pair.
+  Preserve held definitions, explicit holds and terminal archives.
+  Never copy the transaction or runner to create a successor.
+- Clear the deployable successor and coverage after execution. Keep the
+  exact definition until the applicable closeout checks pass. A reconciled
+  failure can transition directly to clean or a qualified successor.
+  Preserve the published archive requirement for other terminal outcomes.
 - Action-numbered implementation, manifest, regression, and fixture filenames
   are prohibited on the current branch. The operation ID belongs only in the
-  operation specification, stream registry, history, commit, and tag.
+  candidate registry, operation specification, stream registry, history,
+  commit, and tag.
 - `tests/deployment-window-policy.sh --check` enforces the Caddy stream. Do not
   use its Caddy-specific successor or coverage schema for another component.
 
@@ -92,7 +90,7 @@ deliberately stricter than the repository defaults.
 - `systemd/` contains installable current units only.
 - `templates/` contains current templates plus approved future examples.
 - `manifests/` contains current contracts, accepted identities, the production
-  manifest, and at most one operation specification.
+  manifest, parallel registrations and the selected execution specification.
 - `tests/` contains neutral current-production validation only.
 - Keepalived sources live in `homelab-server-configs/Keepalived`. Pi-hole and Unbound sources belong to `homelab-dns`. Network
   controller artifacts belong to `homelab-network`.
@@ -113,7 +111,7 @@ deliberately stricter than the repository defaults.
 - Keep all current files classified in the relevant lifecycle registry. Keep
   the complete `configs/` tree classified in `config-lifecycle.tsv` and pin the
   accepted immutable release sources in `caddy-release-source.tsv`.
-- Register only the next deployable operation in
+- Bind the selected execution graph in
   `manifests/deployable-successor.tsv`. Populate
   `deployable-successor-coverage.tsv` before reporting an outer-runner hash.
 - Every proportional coverage row names a decision record and its raw evidence.

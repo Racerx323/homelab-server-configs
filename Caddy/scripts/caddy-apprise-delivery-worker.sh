@@ -7,7 +7,7 @@ export PATH
 readonly PATH
 
 readonly schema='caddy-apprise-queue/v1'
-readonly endpoint='http://10.1.3.83:8000/notify/apprise'
+readonly endpoint='https://apprise-backend.local.theama.co:8443/notify/apprise'
 queue_root='/var/lib/caddy-apprise-queue'
 runtime_root='/run/caddy-apprise'
 if [[ "${CADDY_APPRISE_TEST_MODE:-}" = 1 ]]; then
@@ -20,13 +20,16 @@ readonly maximum_attempts=8
 readonly maximum_backoff_seconds=3600
 
 curl_binary=/usr/bin/curl
+mail_binary=/usr/bin/msmtp
+route_directory=/etc/caddy-alerts
 event_allowlist=
 if [[ "${CADDY_APPRISE_TEST_MODE:-}" = 1 ]]; then
     curl_binary=${CADDY_APPRISE_CURL:-$curl_binary}
+    mail_binary=${CADDY_APPRISE_MSMTP:-$mail_binary}
+    route_directory=${CADDY_APPRISE_ROUTES:-$route_directory}
     event_allowlist=${CADDY_APPRISE_EVENT_ALLOWLIST:-}
 fi
 readonly event_allowlist
-[[ "$curl_binary" = /* && -f "$curl_binary" && ! -L "$curl_binary" && -x "$curl_binary" ]] || exit 70
 if [[ -n "$event_allowlist" ]]; then
     [[ "$event_allowlist" = /* && -f "$event_allowlist" && ! -L "$event_allowlist" ]] || exit 70
     [[ "$(stat -c '%a' "$event_allowlist")" = 600 ]] || exit 70
@@ -42,6 +45,24 @@ log_transition() {
     fi
 }
 
+# One fixed external mailbox. Never derive an address from queue content.
+send_certificate() {
+    local mail_record=$1 mail_to
+    local -a addresses
+    mapfile -t addresses <"$route_directory/certificate.to" || return 1
+    [[ ${#addresses[@]} = 1 ]] || return 1
+    mail_to=${addresses[0]}
+    [[ "$mail_to" =~ ^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}$ &&
+        "${mail_to,,}" != *@mailrise.xyz ]] || return 1
+    {
+        printf 'To: %s\nSubject: Caddy certificate alert on %s\n' "$mail_to" "$(jq -r .host "$mail_record")"
+        printf 'Content-Type: text/plain; charset=UTF-8\n\n'
+        jq -r '.payload.body' "$mail_record"
+    } | HOME=/nonexistent XDG_CONFIG_HOME=/nonexistent timeout -k 2s 30s "$mail_binary" \
+        --account=mailgun --auth=on --tls=on --tls-starttls=on --tls-certcheck=on \
+        --aliases=/dev/null --timeout=10 --read-recipients
+}
+
 valid_record() {
     local worker_record=$1
     local worker_basename=${worker_record##*/}
@@ -55,7 +76,7 @@ valid_record() {
     jq -e --arg schema "$schema" --arg id "${worker_basename%.json}" '
       type == "object" and keys == ["created_at","created_epoch","event_id","host","payload","retry","schema","severity","source"] and
       .schema == $schema and .event_id == $id and
-      (.source | test("^(caddy-sync|keepalived|pihole-web)$")) and
+      (.source | test("^(caddy-sync|caddy-certificate|keepalived|pihole-web)$")) and
       (.host | type == "string" and test("^[A-Za-z0-9.-]{1,253}$")) and
       (.severity | test("^(info|success|warning|failure)$")) and
       (.created_at | type == "string" and test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")) and
@@ -101,28 +122,44 @@ done
 exec 9>"$runtime_root/worker.lock"
 flock -n 9 || exit 0
 
-# Any inflight record predates this lock holder. Requeue it. A crash after the
-# HTTP peer accepted a request but before the receipt was committed can cause
-# one retry; the stable event ID is also sent as Idempotency-Key.
+# An interrupted POST may have reached any subset of the providers.
+# Preserve the original event under the same name so enqueue dedupes it.
+hold_record() {
+    local held_path=$1 held_reason=$2 held_name
+    held_name=${held_path##*/}
+    [[ ! -e "$queue_root/dead-letter/$held_name" && ! -L "$queue_root/dead-letter/$held_name" ]] || exit 75
+    mv -T -- "$held_path" "$queue_root/dead-letter/$held_name"
+    sync "$queue_root/dead-letter" "$queue_root/inflight"
+    log_transition "event=dead-lettered event_id=${held_name%.json} reason=$held_reason"
+}
+
+has_receipt() {
+    local receipt_name=$1 receipt_path=$queue_root/delivered/$1
+    [[ -e "$receipt_path" || -L "$receipt_path" ]] || return 1
+    [[ -f "$receipt_path" && ! -L "$receipt_path" && "$(stat -c '%a' "$receipt_path")" = 600 ]] &&
+        jq -se --arg id "${receipt_name%.json}" 'length == 1 and
+            (.[0] | .event_id == $id and (.delivered_at | type == "string" and length > 0))' \
+            "$receipt_path" >/dev/null 2>&1 || exit 75
+}
+
 shopt -s nullglob
 for inflight_record in "$queue_root/inflight/"*.json; do
     inflight_name=${inflight_record##*/}
-    inflight_name_sha256=$(printf '%s' "$inflight_name" | sha256sum | awk '{ print $1 }')
-    if [[ -f "$queue_root/delivered/$inflight_name" ]]; then
+    if [[ -n "$event_allowlist" ]] && ! grep -Fxq -- "$inflight_name" "$event_allowlist"; then
+        continue
+    fi
+    [[ "$inflight_name" =~ ^[0-9a-f]{64}\.json$ && -f "$inflight_record" && ! -L "$inflight_record" ]] || exit 75
+    if has_receipt "$inflight_name"; then
         rm -f -- "$inflight_record"
         log_transition "event=receipt-reconciled event_id=${inflight_name%.json}"
-    elif valid_record "$inflight_record"; then
-        mv -f -- "$inflight_record" "$queue_root/pending/$inflight_name"
-        log_transition "event=crash-requeued event_id=${inflight_name%.json}"
     else
-        rm -f -- "$inflight_record"
-        log_transition "event=unsafe-inflight-discarded record_name_sha256=$inflight_name_sha256"
+        hold_record "$inflight_record" interrupted
     fi
 done
 
 now=$(date +%s)
 inventory=$runtime_root/eligible.$$
-trap 'rm -f -- "$inventory" "$runtime_root/response.$$"' EXIT
+trap 'rm -f -- "$inventory"' EXIT
 : >"$inventory"
 chmod 0600 "$inventory"
 for pending_record in "$queue_root/pending/"*.json; do
@@ -131,8 +168,8 @@ for pending_record in "$queue_root/pending/"*.json; do
     if [[ -n "$event_allowlist" ]] && ! grep -Fxq -- "$pending_name" "$event_allowlist"; then
         continue
     fi
-    if [[ -e "$queue_root/delivered/$pending_name" || -L "$queue_root/delivered/$pending_name" ]]; then
-        [[ -f "$queue_root/delivered/$pending_name" && ! -L "$queue_root/delivered/$pending_name" ]] || exit 75
+    [[ ! -e "$queue_root/dead-letter/$pending_name" && ! -L "$queue_root/dead-letter/$pending_name" ]] || exit 75
+    if has_receipt "$pending_name"; then
         rm -f -- "$pending_record"
         log_transition "event=receipt-reconciled event_id=${pending_name%.json}"
         continue
@@ -160,38 +197,65 @@ while IFS=$'\t' read -r _ pending_record; do
     pending_name=${pending_record##*/}
     event_id=${pending_name%.json}
     inflight_record=$queue_root/inflight/$pending_name
-    [[ ! -e "$inflight_record" ]] || exit 74
+    [[ ! -e "$inflight_record" && ! -L "$inflight_record" ]] || exit 74
     mv -- "$pending_record" "$inflight_record"
     payload=$(jq -c '.payload' "$inflight_record") || exit 1
     attempt=$(jq -r '.retry.attempt' "$inflight_record") || exit 1
-    response_path=$runtime_root/response.$$
-    : >"$response_path"
-    chmod 0600 "$response_path"
+    if ((attempt >= maximum_attempts)); then
+        hold_record "$inflight_record" max-attempts
+        continue
+    fi
+    # Persist the claim before sending, including both sides of the rename.
+    sync "$inflight_record" "$queue_root/inflight" "$queue_root/pending"
     log_transition "event=attempt event_id=$event_id attempt=$((attempt + 1))"
-    curl_status=0
-    "$curl_binary" --silent --show-error --fail-with-body \
-        --connect-timeout 2 --max-time 5 --max-filesize "$maximum_record_bytes" --request POST \
-        --header 'Content-Type: application/json' \
-        --header "Idempotency-Key: $event_id" \
-        --data "$payload" "$endpoint" \
-        >"$response_path" 2>&1 || curl_status=$?
-    response_bytes=$(wc -c <"$response_path")
-    if [[ "$curl_status" -eq 0 ]]; then
+    route=https
+    event_source=$(jq -er .source "$inflight_record")
+    if [[ "$event_source" = caddy-certificate ]]; then
+        route=mailgun
+        if ! send_certificate "$inflight_record" >/dev/null 2>&1; then
+            hold_record "$inflight_record" "review-required route=mailgun"
+            continue
+        fi
+    else
+        header_file=$route_directory/backend.header
+        if [[ ! -f "$header_file" || -L "$header_file" ]] ||
+            ! awk 'NR != 1 || !/^Authorization: Basic [A-Za-z0-9+\/]+=*$/ {bad=1} END {exit (bad || NR != 1)}' "$header_file"; then
+            hold_record "$inflight_record" missing-credential
+            continue
+        fi
+        curl_status=0
+        http_status=$("$curl_binary" --disable --noproxy '*' --silent --proto '=https' \
+            --resolve apprise-backend.local.theama.co:8443:10.1.3.83 \
+            --connect-timeout 3 --max-time 15 --max-filesize "$maximum_record_bytes" --request POST \
+            --header "@$header_file" --header 'Content-Type: application/json' \
+            --header "Idempotency-Key: $event_id" \
+            --output /dev/null --write-out '%{http_code}' \
+            --data "$payload" "$endpoint") || curl_status=$?
+        [[ "$http_status" =~ ^[0-9]{3}$ ]] || http_status=unknown
+        if [[ "$curl_status" = 7 && "$http_status" = 000 ]]; then
+            route=connection-failure
+        elif [[ "$curl_status" != 0 || "$http_status" != 200 ]]; then
+            hold_record "$inflight_record" "review-required curl_status=$curl_status http_status=$http_status"
+            continue
+        fi
+    fi
+    if [[ "$route" != connection-failure ]]; then
+        log_transition "event=submission-accepted event_id=$event_id attempt=$((attempt + 1)) route=$route"
         receipt_temporary=$(mktemp "$queue_root/delivered/.receipt.XXXXXX") || exit 1
         chmod 0600 "$receipt_temporary" || exit 1
         jq -n --arg event_id "$event_id" --arg delivered_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             '{event_id: $event_id, delivered_at: $delivered_at}' >"$receipt_temporary" || exit 1
-        mv -f -- "$receipt_temporary" "$queue_root/delivered/$pending_name"
+        mv -T -- "$receipt_temporary" "$queue_root/delivered/$pending_name"
+        sync "$queue_root/delivered/$pending_name" "$queue_root/delivered"
         rm -f -- "$inflight_record"
-        log_transition "event=delivered event_id=$event_id attempt=$((attempt + 1)) response_class=accepted response_bytes=$response_bytes"
+        log_transition "event=receipt-committed event_id=$event_id"
         continue
     fi
 
     attempt=$((attempt + 1))
     if ((attempt >= maximum_attempts)); then
         atomic_rewrite_retry "$inflight_record" "$attempt" "$now" || exit 1
-        mv -f -- "$inflight_record" "$queue_root/dead-letter/$pending_name"
-        log_transition "event=dead-lettered event_id=$event_id reason=max-attempts attempts=$attempt response_class=transport-failure response_bytes=$response_bytes"
+        hold_record "$inflight_record" "max-attempts attempts=$attempt response_class=connection-failure"
         continue
     fi
     backoff=$((15 * (1 << (attempt - 1))))
@@ -200,7 +264,7 @@ while IFS=$'\t' read -r _ pending_record; do
     next_attempt=$((now + backoff + jitter))
     atomic_rewrite_retry "$inflight_record" "$attempt" "$next_attempt" || exit 1
     mv -f -- "$inflight_record" "$queue_root/pending/$pending_name"
-    log_transition "event=retry-scheduled event_id=$event_id attempt=$attempt next_attempt_epoch=$next_attempt response_class=transport-failure response_bytes=$response_bytes"
+    log_transition "event=retry-scheduled event_id=$event_id attempt=$attempt next_attempt_epoch=$next_attempt response_class=connection-failure"
 done <"$inventory"
 
 exit 0
