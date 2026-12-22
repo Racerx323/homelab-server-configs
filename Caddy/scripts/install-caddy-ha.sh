@@ -330,6 +330,22 @@ selected() {
     [[ "$component" == all || "$component" == "$1" ]]
 }
 
+# A unit-only refresh cannot transition an existing TCP admin listener.
+if [[ "$component" == systemd ]]; then
+    current_link=$(root_path /etc/caddy/current)
+    if [[ -L "$current_link" || -e "$current_link" ]]; then
+        if [[ "$root_prefix" != / && -L "$current_link" ]]; then
+            selected_release=$(readlink "$current_link")
+            [[ "$selected_release" =~ ^/etc/caddy/releases/[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]] || exit 1
+            current_link=$(root_path "$selected_release")
+        fi
+        grep -Fxq $'\tadmin unix//run/caddy-admin/admin.sock' "$current_link/Caddyfile" || {
+            echo 'Existing Caddy release requires a coordinated private admin transition.' >&2
+            exit 1
+        }
+    fi
+fi
+
 if selected identities; then
     if [[ "$dry_run" == true || "$root_prefix" != / ]]; then
         record 'IDENTITY ensure groups caddy-tls/caddy-sync and users caddy-sync/keepalived_script'

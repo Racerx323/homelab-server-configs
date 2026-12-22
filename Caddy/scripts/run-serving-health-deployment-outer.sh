@@ -9,8 +9,8 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment_outer
-readonly transaction_sha256=d46cfc7e908cb3a26c9388638faa7f5703e3c90806f213919c238e3a49e35d72
-readonly operation_sha256=aebc2548a2714e6883d7bba03fc97664b01ba4ef555002ba9d976aa5c0f5ef69
+readonly transaction_sha256=00d8d809649b35439c544f301ed3b61882d6abc22ee9d785479e2e30b579ed5b
+readonly operation_sha256=fda65734f880e60cb5a88b1c0edbddf0b2329a1320f5fd3d19c2a11ffd973ba0
 node_a_host=pi@10.1.0.53
 node_b_host=pi@10.1.0.54
 apprise_host=pi@10.1.3.83
@@ -114,7 +114,7 @@ build_payload() {
     install -d -m 0700 "$payload_stage/manifests" "$payload_stage/repositories"
     if [[ "$operation_scope" = private-administration ]]; then
         local admin_input
-        for admin_input in Caddy/proposals/private-admin.conf Caddy/scripts/publish-release-v2.sh; do
+        for admin_input in Caddy/systemd/caddy.service.d/private-admin.conf Caddy/scripts/publish-release-v2.sh; do
             regular_file "$repository_root/$admin_input" || return 1
             install -D -m 0600 "$repository_root/$admin_input" "$payload_stage/repositories/homelab-server-configs/$admin_input" || return 1
         done
@@ -890,9 +890,11 @@ private_admin_remote() {
 }
 
 private_admin_both() {
-    local label=$1 phase=$2 parent=$3 baseline=$4 selection=$5
-    private_admin_remote "$label-b" "$node_b_host" "$phase" node-b "$node_b_payload" "$node_b_evidence" "$parent" "$baseline" "$selection" || return 1
-    private_admin_remote "$label-a" "$node_a_host" "$phase" node-a "$node_a_payload" "$node_a_evidence" "$parent" "$baseline" "$selection"
+    local label=$1 phase=$2 parent=$3 baseline=$4 selection=$5 pair_rc=0
+    private_admin_remote "$label-b" "$node_b_host" "$phase" node-b "$node_b_payload" "$node_b_evidence" "$parent" "$baseline" "$selection" || pair_rc=1
+    if ((pair_rc)) && [[ "$phase" != admin-finish ]]; then return 1; fi
+    private_admin_remote "$label-a" "$node_a_host" "$phase" node-a "$node_a_payload" "$node_a_evidence" "$parent" "$baseline" "$selection" || pair_rc=1
+    return "$pair_rc"
 }
 
 private_admin_execute() {
@@ -925,9 +927,15 @@ private_admin_execute() {
             private_admin_recover_pair_member node-b node-a "$parent" "$baseline" "$revision" "$manifest" || return 125
         fi
     fi
-    private_admin_both finish admin-finish "$parent" "$baseline" - || return 125
-    readback node-a "$node_a_host" "$node_a_evidence" || return 125
-    readback node-b "$node_b_host" "$node_b_evidence" || return 125
+    local finish_status=0 finish_selection=-
+    if [[ "$outcome" = accepted ]]; then
+        IFS=$'\t' read -r revision manifest <"$workstation_evidence/publish-a.stdout" || return 125
+        finish_selection="$revision:$manifest"
+    fi
+    private_admin_both finish admin-finish "$parent" "$baseline" "$finish_selection" || finish_status=125
+    readback node-a "$node_a_host" "$node_a_evidence" || finish_status=125
+    readback node-b "$node_b_host" "$node_b_evidence" || finish_status=125
+    ((finish_status == 0)) || return 125
     correlate_controlled_exercise_continuity || return 125
     printf '%s\t%s\n' "$outcome" "$rc" >"$workstation_evidence/admin-result.tsv"
     if [[ "$invocation_mode" = --production-path-test ]]; then

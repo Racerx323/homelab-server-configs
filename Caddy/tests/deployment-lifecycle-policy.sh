@@ -259,6 +259,7 @@ readonly -a expected_installable_systemd=(
     caddy-sync-reconcile.path
     caddy-sync-reconcile.service
     caddy.service.d/override.conf
+    caddy.service.d/private-admin.conf
     lighttpd.service.d/caddy-ha.conf
 )
 for lifecycle_systemd_relative in "${expected_installable_systemd[@]}"; do

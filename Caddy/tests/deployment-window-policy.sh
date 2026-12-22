@@ -154,10 +154,10 @@ deployment_window_stream_valid() {
     esac
 
     deployment_window_action_files_valid "$deployment_window_component_root" || return 1
-    ! jq -e '
+    jq -e '
         [.profiles[].host_tests[], .profiles[].debian_tests[],
          .profiles[].shell_files[]] |
-        any(test("(^|/)[^/]*action[0-9]"))
+        any(test("(^|/)[^/]*action[0-9]")) | not
     ' "$deployment_window_component_root/tests/focused-validation.yaml" >/dev/null || return 1
     printf '%s_stream_%s=true\n' "$deployment_window_prefix" "$deployment_window_component"
 }

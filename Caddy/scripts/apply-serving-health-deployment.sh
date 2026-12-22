@@ -8,7 +8,7 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment
-readonly certificate_inputs_sha256=d2d42c281848486edec936e59571294ee1a5049d90d852586698de928b937edc
+readonly certificate_inputs_sha256=9fd89b936a567feaf0edd8917af50bfbe7bdb361aa727b80a2c9c1853316cb64
 readonly node_a_revision=20260811T180754Z-d7816a72-48c7-461c-a86f-451027f5de04
 readonly serving_revision=20260817T160328Z-472d68b9-2bfb-40f1-8563-0754067182ca
 readonly serving_parent=$node_a_revision
@@ -2454,7 +2454,7 @@ validate_notification_state_contract() {
     case "$notification_inventory" in
         PIHOLE_DUALSTACK.state) notification_inventory_state=state ;;
         $'PIHOLE_DUALSTACK.lock\nPIHOLE_DUALSTACK.state')
-            notification_inventory_state=state-lock
+            notification_inventory_state="state-lock"
             ;;
     esac
     printf '%s_expected_notification_state_inventory=state-or-state-lock\n' "$prefix"
@@ -2853,6 +2853,112 @@ private_admin_watch_ready() {
         grep -q '^node-' "$evidence_root/availability.tsv"
 }
 
+private_admin_inventory() {
+    local admin_member=$1 extra=$2 file item owner entry
+    local prepared=/var/lib/caddy-sync/prepared
+    if [[ "$admin_member" = node-a ]]; then
+        [[ -d "$prepared" && ! -L "$prepared" ]] || return 1
+        file=$prepared/.publisher.lock
+        regular_file "$file" && [[ "$(stat -c %U:%G:%a:%h:%s "$file")" = root:root:600:1:0 ]] || return 1
+        entry=$(find "$prepared" -mindepth 1 ! -path "$file" -print -quit) || return 1
+        [[ -z "$entry" ]] || return 1
+        printf '.publisher.lock f root:root:600\n'
+    else
+        [[ "$admin_member" = node-b ]] && path_absent "$prepared" || return 1
+    fi
+    local -a paths=()
+    for file in "$incoming_root/node-a" "$incoming_root/node-b" "$quarantine_root"; do
+        if [[ -d "$file" && ! -L "$file" ]]; then
+            entry=$(find "$file" -mindepth 1 -print -quit) || return 1
+            [[ -z "$entry" ]] || return 1
+        else
+            path_absent "$file" || return 1
+        fi
+    done
+    [[ -d "$outgoing_root" && ! -L "$outgoing_root" ]] || return 1
+    if [[ "$admin_member" = node-a && "$extra" != - ]]; then
+        release_identifier "$extra" && [[ -d "$outgoing_root/$extra" && ! -L "$outgoing_root/$extra" ]] || return 1
+    fi
+    entry=$(find "$outgoing_root" -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort) || return 1
+    if [[ -n "$entry" ]]; then mapfile -t paths <<<"$entry"; fi
+    for item in "${paths[@]}"; do
+        [[ "$admin_member" = node-a ]] || return 1
+        file=$outgoing_root/$item
+        release_identifier "$item" && certificate_release_integrity "$file" || return 1
+        if [[ "$extra" != - && "$item" = "$extra" ]]; then
+            cmp -s "$file/manifest.sha256" /etc/caddy/current/manifest.sha256 || return 1
+            continue
+        fi
+        owner=$(stat -c %U:%G:%a "$file") || return 1
+        printf 'outbound %s %s %s\n' "$item" "$owner" "$(sha256sum "$file/manifest.sha256" | cut -d' ' -f1)"
+    done
+}
+
+# The receiver may still be discarding historical replays after sender restart.
+# Never clean a queue here. Only the installed reconciler may discard a replay.
+private_admin_settle_receiver() {
+    local expected=$1 fingerprint=$2 state entry item pending quiet=0 deadline=$((SECONDS + 30))
+    while ((SECONDS < deadline)); do
+        [[ "$(current_revision)" = "$expected" ]] || {
+            echo 'admin finish: selected revision changed' >&2
+            return 1
+        }
+        for item in "$quarantine_root" "$incoming_root/node-b"; do
+            path_absent "$item" && continue
+            [[ -d "$item" && ! -L "$item" ]] || return 1
+            entry=$(find "$item" -mindepth 1 -print -quit) || return 1
+            [[ -z "$entry" ]] || {
+                echo "admin finish: unexpected residue in $item" >&2
+                return 1
+            }
+        done
+        [[ -d "$incoming_root/node-a" && ! -L "$incoming_root/node-a" ]] || return 1
+        pending=$(find "$incoming_root/node-a" -mindepth 1 -maxdepth 1 -printf '%f\n') || return 1
+        state=$("$systemctl_command" show caddy-sync-reconcile.service -p ActiveState --value) || return 1
+        printf 'admin finish: receiver=%s incoming=%s expected=inactive,empty\n' "$state" "$([[ -n "$pending" ]] && echo present || echo empty)" >&2
+        case "$state" in
+            activating | active | deactivating | inactive) ;;
+            *) return 1 ;;
+        esac
+        if [[ -n "$pending" ]]; then
+            while IFS= read -r item; do
+                if ! release_identifier "$item" || [[ ! -d "$releases_root/$item" || -L "$releases_root/$item" ]]; then
+                    echo 'admin finish: unknown incoming revision' >&2
+                    return 1
+                fi
+                entry=$incoming_root/node-a/$item
+                path_absent "$entry" && continue
+                if ! { certificate_release_integrity "$entry" && cmp -s "$entry/manifest.sha256" "$releases_root/$item/manifest.sha256"; }; then
+                    path_absent "$entry" || {
+                        echo 'admin finish: changed or incomplete replay' >&2
+                        return 1
+                    }
+                fi
+            done <<<"$pending"
+        fi
+        if [[ "$state" = inactive && -z "$pending" ]]; then
+            quiet=$((quiet + 1))
+            if ((quiet >= 2)); then
+                if [[ "$("$systemctl_command" show caddy-sync-reconcile.service -p Result --value)" != success ]]; then
+                    echo 'admin finish: unsuccessful reconciliation result' >&2
+                    return 1
+                fi
+                if [[ "$(sha256sum "$releases_root/$expected/manifest.sha256" | cut -d' ' -f1)" != "$fingerprint" ]] ||
+                    ! certificate_release_integrity "$releases_root/$expected"; then
+                    echo 'admin finish: selected release integrity' >&2
+                    return 1
+                fi
+                return 0
+            fi
+        else
+            quiet=0
+        fi
+        "$sleep_command" 1 || return 1
+    done
+    echo 'admin finish: receiver did not settle within 30 seconds' >&2
+    return 1
+}
+
 private_admin_phase() {
     local parent=$1 baseline=$2 boot=$3 peer=node-a name=j1-svpihole00 attempt
     local child=${target_revision_argument%%:*} manifest=${target_revision_argument#*:}
@@ -2862,6 +2968,7 @@ private_admin_phase() {
     case "$mode" in
         admin-watch)
             [[ "$(current_revision)" = "$parent" ]] || return 1
+            private_admin_inventory "$node_role" - >"$evidence_root/admin-inventory.before" || return 1
             capture_journal_cursor
             start_sampler
             sleep 2
@@ -2875,9 +2982,25 @@ private_admin_phase() {
             ;;
         admin-finish)
             private_admin_watch_ready || return 125
+            local finish_rc=0 extra=-
+            if [[ "$target_revision_argument" = - ]]; then
+                child=$parent manifest=$baseline
+            else
+                release_identifier "$child" && sha256_value "$manifest" || return 125
+                extra=$child
+            fi
+            if [[ "$node_role" = node-b ]]; then
+                private_admin_settle_receiver "$child" "$manifest" || finish_rc=125
+            fi
+            if ! private_admin_inventory "$node_role" "$extra" >"$evidence_root/admin-inventory.after" ||
+                ! cmp -s "$evidence_root/admin-inventory.before" "$evidence_root/admin-inventory.after"; then
+                echo 'admin finish: transport inventory differs from admission' >&2
+                finish_rc=125
+            fi
             stop_sampler
             capture_post_journal
-            return
+            capture_command journal_admin_events "$journalctl_command" --no-pager -o short-iso-precise --after-cursor "$(<"$evidence_root/journal.cursor")" -u caddy.service -u keepalived.service -u caddy-lsyncd.service -u caddy-sync-reconcile.service
+            return "$finish_rc"
             ;;
     esac
     private_admin_watch_ready || return 125
@@ -2940,7 +3063,7 @@ private_admin_phase() {
             local transient=/run/systemd/system/caddy.service.d/zz-private-admin-transition.conf
             [[ "$(current_revision)" = "$parent" && ! -e /run/caddy-admin/admin.sock ]] &&
                 cmp -s "$evidence_root/admin-first.conf" "$transient" &&
-                cmp -s "$(candidate_file homelab-server-configs Caddy/proposals/private-admin.conf)" "$persistent" &&
+                cmp -s "$(candidate_file homelab-server-configs Caddy/systemd/caddy.service.d/private-admin.conf)" "$persistent" &&
                 [[ "$(<"$(backup_path "$persistent").state")" = absent && "$(<"$(backup_path "$transient").state")" = absent ]] || return 125
             restore_target "$transient" && restore_target "$persistent" &&
                 "$systemctl_command" daemon-reload && rmdir /run/caddy-admin && certificate_serving_check || return 125
@@ -2975,7 +3098,7 @@ private_admin_prepare() {
     local admin_unit=/etc/systemd/system/caddy.service.d/private-admin.conf
     local admin_once=/run/systemd/system/caddy.service.d/zz-private-admin-transition.conf
     local admin_source admin_runtime
-    admin_source=$(candidate_file homelab-server-configs Caddy/proposals/private-admin.conf) || return 1
+    admin_source=$(candidate_file homelab-server-configs Caddy/systemd/caddy.service.d/private-admin.conf) || return 1
     admin_runtime=$(effective_path /run/caddy-admin) || return 1
     regular_file "$admin_source" && path_absent "$admin_runtime" &&
         path_absent "$(effective_path "$admin_unit")" &&
@@ -3008,7 +3131,7 @@ private_admin_restore_unit() {
     local admin_unit=/etc/systemd/system/caddy.service.d/private-admin.conf
     local admin_once=/run/systemd/system/caddy.service.d/zz-private-admin-transition.conf
     local admin_source admin_backup
-    admin_source=$(candidate_file homelab-server-configs Caddy/proposals/private-admin.conf) || return 1
+    admin_source=$(candidate_file homelab-server-configs Caddy/systemd/caddy.service.d/private-admin.conf) || return 1
     [[ "$("$systemctl_command" show caddy.service -p ActiveState --value)" = inactive &&
     "$("$systemctl_command" show caddy.service -p MainPID --value)" = 0 ]] || return 1
     path_absent "$(effective_path /etc/caddy/private/apprise-edge.header)" &&
@@ -7138,7 +7261,7 @@ weekly_transaction() {
     [[ "$weekly_node" = node-a || "$weekly_node" = node-b ]]
     [[ "$weekly_revision" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$ && "$weekly_manifest" =~ ^[0-9a-f]{64}$ ]]
     regular_file "$weekly_root/weekly_credential.py"
-    [[ "$(sha256sum "$weekly_root/weekly_credential.py" | cut -d' ' -f1)" = 0c1b92af2570cea8bb29c15287d4df21613c453193a7443495175b39f3b55538 ]]
+    [[ "$(sha256sum "$weekly_root/weekly_credential.py" | cut -d' ' -f1)" = 6a642f851b459cfb9e6799d6fae35271e481f2de55dd02332bb76b873c500b4a ]]
     if [[ "${CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST:-0}" = 1 ]]; then
         [[ "$weekly_root" = /tmp/caddy-serving-health-* && "$(realpath -e "$weekly_root")" = "$weekly_root" ]]
         weekly_parent=$weekly_root/isolated
@@ -7237,13 +7360,13 @@ if [[ "${1:-}" =~ ^admin-(watch|settle|transfer|finish|unprepare|prepare|publish
     safe_root "$payload_root"
     safe_root "$evidence_root"
     admin_tree=$payload_root/repositories/homelab-server-configs
-    regular_file "$admin_tree/Caddy/proposals/private-admin.conf"
+    regular_file "$admin_tree/Caddy/systemd/caddy.service.d/private-admin.conf"
     regular_file "$admin_tree/Caddy/scripts/publish-release-v2.sh"
     admin_observed=$(
         cd "$admin_tree" || exit 1
         {
             printf '%s\t%s\n' "$admin_parent" "$admin_baseline"
-            sha256sum Caddy/proposals/private-admin.conf Caddy/scripts/publish-release-v2.sh
+            sha256sum Caddy/systemd/caddy.service.d/private-admin.conf Caddy/scripts/publish-release-v2.sh
         } | sha256sum | cut -d' ' -f1
     )
     [[ "$admin_observed" = "$admin_binding" ]]

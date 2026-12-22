@@ -3,6 +3,27 @@
 Each entry records a terminal outcome. Follow the listed tag for published
 archives. Reconciled failures may retain their executed inputs privately.
 
+## December 22 authenticated notification delivery
+
+Action: `20261221-apprise-upstream-auth`
+Status: terminal-pending; result: accepted.
+Tag: `caddy-apprise-upstream-auth-terminal-2026-12-22` (planned).
+
+[Both workers and svmf passed](../changes/2026-12-19-caddy-notification-integration/RESULT.md#revision-3-live-results).
+The shell reported 1 despite recorded runner success. All four sends
+were confirmed. No replay, outage injection or listener restriction.
+
+## December 22 private administration
+
+Action: `20261222-private-administration`
+Status: archived; result: accepted.
+Tag: `caddy-private-administration-terminal-2026-12-22`.
+
+Aaron accepted both proxies after independent checks confirmed the same
+release, restricted socket, nine discarded exact replays and 108 successful
+requests. Standby verification returned 125 before reconciliation finished.
+No transfer, restoration or sender change occurred.
+
 ## December 21 weekly Apprise edge
 
 Action: `20261219-apprise-weekly-edge-v4`

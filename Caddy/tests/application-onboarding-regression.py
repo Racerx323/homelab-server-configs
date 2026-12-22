@@ -6,6 +6,7 @@ requests. Network identities and systemd/lsyncd scheduling are isolated substitu
 real publishers, finalizers and accepted reconciler produce all release effects.
 """
 import hashlib
+from contextlib import contextmanager
 import importlib.util
 import json
 import os
@@ -442,11 +443,12 @@ cleanup_remote() { record cleanup "$@"; }
         run=subprocess.run(['bash','-c',setup+'\n'+functions+'\nrun_application_onboarding_live','test',str(root)],capture_output=True,text=True)
         assert run.returncode != 0 and not calls.exists()
     # Execute the actual bottom-level dispatch; substitute only payload and live work.
-    start=outer.index('if [[ "$invocation_mode" = --production-path-test ]]; then\n    workstation_evidence=')
+    start=outer.rindex('\nif [[ "$invocation_mode" = --production-path-test ]]; then', 0, outer.index('readonly workstation_evidence'))
     for status in (0, 28, 125):
         preamble=f'''set -Eeuo pipefail
 umask 077
 invocation_mode=live
+operation_scope=application-onboarding
 build_payload() {{ :; }}
 write_remote_programs() {{ :; }}
 run_live() {{ return {status}; }}
@@ -642,6 +644,57 @@ application_expose
             if case == 'zero-pid': assert 'observed_handoff_sender_pid=0' in run.stdout
 
 
+def admin_finish_tests():
+    source = (REPO/'Caddy/scripts/apply-serving-health-deployment.sh').read_text()
+    source += (REPO/'Caddy/scripts/run-serving-health-deployment-outer.sh').read_text()
+    functions = '\n'.join(re.search(r'^'+name+r'\(\) \{\n.*?^\}', source, re.M|re.S)[0]
+                          for name in ('regular_file', 'path_absent', 'release_identifier',
+                                       'certificate_release_integrity', 'private_admin_settle_receiver',
+                                       'private_admin_both'))
+    script = r"""
+set -eu -o pipefail
+incoming_root=in quarantine_root=quarantine releases_root=releases
+systemctl_command=ctl sleep_command=tick
+current_revision(){ echo known; }
+ctl(){
+    if [[ $4 == Result ]]; then echo success
+    elif [[ $1 == show && $scenario == failed ]]; then echo failed
+    elif [[ -e in/node-a/known ]]; then echo activating
+    else echo inactive; fi
+}
+tick(){
+    if [[ $scenario == stuck ]]; then SECONDS=$((SECONDS+31))
+    elif [[ -d in/node-a/known ]]; then mv in/node-a/known discarded; fi
+}
+mkdir -p in/node-a releases/known quarantine
+echo baseline >releases/known/file
+(cd releases/known && sha256sum ./file >manifest.sha256)
+cp -r releases/known in/node-a/
+scenario=$1
+case "$scenario" in
+    changed) echo drift >in/node-a/known/file ;;
+    quarantine) touch quarantine/rejected ;;
+esac
+private_admin_settle_receiver known "$(sha256sum releases/known/manifest.sha256 | cut -d' ' -f1)"
+test -d discarded
+node_a_host=a node_b_host=b node_a_payload=x node_b_payload=y node_a_evidence=x node_b_evidence=y
+private_admin_remote(){ echo "$4" >>calls; [[ $4 == node-a ]]; }
+if private_admin_both finish admin-finish parent digest -; then exit 1; fi
+[[ $(cat calls) == $'node-b\nnode-a' ]]
+if private_admin_both watch admin-watch parent digest -; then exit 1; fi
+[[ $(tail -1 calls) == node-b ]]
+"""
+    for scenario, expected in [('exact', ''), ('changed', 'changed or incomplete'),
+                               ('quarantine', 'unexpected residue'), ('failed', 'receiver=failed'),
+                               ('stuck', 'did not settle')]:
+        with tempfile.TemporaryDirectory() as root:
+            run = subprocess.run(['bash', '-c', functions + script, 'finish', scenario],
+                                 cwd=root, text=True, capture_output=True, timeout=6)
+            assert (run.returncode == 0) == (scenario == 'exact'), run.stderr
+            assert expected in run.stderr, run.stderr
+    print('admin_finish_contract=true')
+
+
 def monitor_contract_tests():
     """Exercise the actual observer and pair coordinator without live commands."""
     source = (REPO/'Caddy/scripts/apply-serving-health-deployment.sh').read_text()
@@ -741,12 +794,48 @@ def provision_imports(private, role, replacement):
         shutil.chown(header, group='caddy')
 
 
+@contextmanager
+def private_listener():
+    """Disposable container only. Substitute systemd lookup with the native child PID."""
+    release.require_container()
+    runtime = Path('/run/caddy-admin')
+    runtime.mkdir(mode=0o700)
+    shutil.chown(runtime, 'caddy', 'caddy')
+    config = runtime/'Caddyfile'
+    config.write_text('{\n admin unix//run/caddy-admin/admin.sock\n persist_config off\n}\n:18090 {\n respond 204\n}\n')
+    shutil.chown(config, 'caddy')
+    listener = subprocess.Popen(['caddy', 'run', '--config', str(config)], user='caddy', group='caddy',
+                                extra_groups=[], env={'HOME':str(runtime), 'PATH':'/usr/bin:/bin'},
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(50):
+            if (runtime/'admin.sock').is_socket():
+                break
+            time.sleep(.1)
+        assert listener.poll() is None and (runtime/'admin.sock').is_socket()
+        manager = Path('/usr/bin/systemctl')
+        manager.unlink(missing_ok=True)
+        manager.write_text('#!/bin/sh\n[ "$*" = "show caddy.service -p MainPID --value" ] || exit 1\necho '+str(listener.pid)+'\n')
+        manager.chmod(0o755)
+        yield
+    finally:
+        listener.terminate()
+        listener.wait(timeout=15)
+
+
 def native_import_tests():
     release.require_container()
     replacement_tests()
+    with private_listener():
+        check_native_imports()
+
+
+def check_native_imports():
     source = (REPO/'Caddy/scripts/apply-serving-health-deployment.sh').read_text()
     guard = re.search(r'^application_weekly_import\(\) \{\n.*?^\}', source, re.M|re.S)[0]
-    script = guard + """
+    admin = re.search(r'^private_admin_check\(\) \{\n.*?^\}', source, re.M|re.S)[0]
+    script = admin + '\n' + guard + """
+systemctl_command=/usr/bin/systemctl
 certificate_setting() { echo apprise.local.theama.co; }
 application_withdrawal() { return 1; }
 application_replacement() { return 0; }
@@ -759,11 +848,13 @@ application_weekly_import
     if subprocess.run(['id', 'caddy-sync'], capture_output=True).returncode:
         subprocess.run(['useradd', '--system', '--user-group', 'caddy-sync'], check=True)
     private = Path('/etc/caddy/private')
+    private.parent.mkdir(exist_ok=True)
     provision_imports(private, 'node-a', True)
     header = private/'apprise-edge.header'
     def verify(role, expected, mode='application-trial-admit'):
         result = subprocess.run(['bash','-euc',script,'guard',role,mode], capture_output=True, timeout=10)
-        assert result.returncode == expected and not result.stdout and not result.stderr, (role, result.returncode)
+        assert result.returncode == expected and not result.stderr, (role, result.returncode)
+        assert all(line.startswith((b'admin_peer ', b'admin_listener_status ')) for line in result.stdout.splitlines())
     verify('node-a', 0)
     verify('node-b', 1)
     duplicate = private/'apprise-edge-old.header'
@@ -1319,6 +1410,9 @@ def receive_transfer(root, stage, revision):
 
 
 def adapter(name, args):
+    if name == 'systemctl' and args == ['show', 'caddy.service', '-p', 'MainPID', '--value']:
+        print((release.fixture_root()/'native-pid').read_text())
+        return 0
     scenario = os.environ['PRIMARY_CASE']
     if name == 'unshare':
         assert os.environ.get('CADDY_VALIDATION_CONTAINER') == '1' and Path('/run/.containerenv').is_file()
@@ -1481,6 +1575,45 @@ def install_validation_adapter():
     Path('/usr/bin/unshare').chmod(0o755)
 
 
+def admin_probe(role):
+    """Only allow a real proxy-root GET inside this isolated owner's namespace."""
+    import socket
+    release.require_container()
+    assert role in ('node-a','node-b')
+    with socket.socket(socket.AF_UNIX) as server:
+        server.bind('/probes/'+role)
+        server.listen(4)
+        while True:
+            conn, _ = server.accept()
+            with conn:
+                conn.settimeout(4)
+                family = conn.recv(2)
+                if family not in (b'4',b'6'):
+                    continue
+                address = '10.1.0.56' if family == b'4' else '[fd36:5aa8:6971:1::56]'
+                reply = subprocess.run(['/usr/bin/curl','-q','--ipv'+family.decode(),'--noproxy','*',
+                    '-fsS','--max-time','2','--resolve','proxy.local.theama.co:443:'+address,
+                    'https://proxy.local.theama.co/','--output','/dev/null','--write-out',
+                    '%{http_code}\t%{time_connect}\t%{time_appconnect}\t%{time_starttransfer}\t%{time_total}\t%{remote_ip}\t%{local_ip}'],
+                    capture_output=True,timeout=4)
+                conn.sendall(bytes([reply.returncode])+reply.stdout)
+
+
+def admin_request(family):
+    import socket
+    release.require_container()
+    owner = Path('/pair/owner').read_text().strip()
+    assert owner in ('node-a','node-b') and family in ('--ipv4','--ipv6')
+    with socket.socket(socket.AF_UNIX) as client:
+        client.settimeout(5)
+        client.connect('/probes/'+owner)
+        client.sendall(family[-1:].encode())
+        with client.makefile('rb') as stream:
+            response = stream.read(4096)
+        sys.stdout.buffer.write(response[1:])
+        raise SystemExit(response[0])
+
+
 def admin_node(role):
     """Build only inside one of the two network-disabled platform test hosts."""
     release.require_container()
@@ -1507,6 +1640,15 @@ def admin_node(role):
         f'NODE_IPV6=fd36:5aa8:6971:1::{ip}\nCADDY_CONFIG_ROOT=/etc/caddy/current\n')
     base = Path('/etc/caddy/releases/baseline')
     shutil.copytree(REPO/'Caddy/configs/caddy', base)
+    # Only the transition fixture starts on the historical TCP listener.
+    config = base/'Caddyfile'
+    original = config.read_text()
+    assert original.count('admin unix//run/caddy-admin/admin.sock') == 1
+    config.write_text(original.replace('admin unix//run/caddy-admin/admin.sock', 'admin 127.0.0.1:2019'))
+    if role == 'node-a':
+        prepared = Path('/var/lib/caddy-sync/prepared')
+        prepared.mkdir(mode=0o700)
+        (prepared/'.publisher.lock').touch(mode=0o600)
     if (base/'tls').exists():
         (base/'tls').rmdir()  # Permit an empty checkout directory only.
     shutil.copytree('/pair/tls', base/'tls')
@@ -1544,7 +1686,7 @@ def admin_node(role):
     for name, body in {
         'busctl': 'if [[ $(cat /pair/owner) == '+role+' ]]; then echo \'(us) 2 "Master"\'; else echo \'(us) 1 "Backup"\'; fi',
         'sampler-dig': 'echo "${1#@}"',
-        'sampler-curl': 'if [[ "$*" == *time_connect* && $(cat /pair/owner) != '+role+' ]]; then echo 204; else exec /usr/bin/curl "$@"; fi',
+        'sampler-curl': 'if [[ "$*" == *time_connect* ]]; then exec python3 -IB /repo/Caddy/tests/application-onboarding-regression.py --admin-request "$1"; else exec /usr/bin/curl "$@"; fi',
         'ip': 'if [[ "$*" == "-o monitor address dev eth0" ]]; then exec sleep 600; fi; if systemctl is-active --quiet keepalived.service && [[ $(cat /pair/owner) == '+role+' ]]; then echo \'' + json.dumps([dict(ifname='eth0', addr_info=[
             dict(local=prefix+end, prefixlen=bits) for prefix,bits in [('10.1.0.',22), ('fd36:5aa8:6971:1::',128)] for end in ('55','56')])]) + '\'; else echo \'[{"ifname":"eth0","addr_info":[]}]\'; fi',
         'dig': 'case "${!#}" in A) echo 10.1.0.56;; AAAA) echo fd36:5aa8:6971:1::56;; *) exit 1;; esac',
@@ -1580,6 +1722,11 @@ def suite(primary_tools_only=False):
         root.mkdir(mode=0o700)
         os.environ.update(CERT_APPLICATION='1', PRIMARY_CASE=scenario)
         env = release.setup(root)
+        release.run(['usermod', '-aG', 'caddy-tls', 'caddy'])
+        for role in ('node-a', 'node-b'):
+            tree = root/'nodes'/role/'caddy/releases'
+            release.run(['chgrp', '-R', 'caddy-tls', str(tree)])
+            release.run(['chmod', '-R', 'g+rX', str(tree)])
         if scenario in NARROW:
             (root/'bin/mv').touch()
         # Route every substitute through this native-HTTP adapter.
@@ -1684,12 +1831,21 @@ def suite(primary_tools_only=False):
             ports.append('19998')
         children = []
         with (root/'native.log').open('wb') as native_log:
-            children.append(subprocess.Popen(['/usr/bin/caddy', 'run', '--config', '/etc/caddy/current/Caddyfile'], env=native_env, stdout=native_log, stderr=native_log))
+            runtime = Path('/run/caddy-admin')
+            runtime.mkdir(mode=0o700, exist_ok=True)
+            shutil.chown(runtime, 'caddy', 'caddy')
+            runtime.chmod(0o700)
+            native_env.update(HOME=str(runtime), XDG_CONFIG_HOME=str(runtime), XDG_DATA_HOME=str(runtime))
+            children.append(subprocess.Popen(['/usr/bin/setpriv', '--reuid=caddy', '--regid=caddy', '--init-groups',
+                                              '--inh-caps=+net_bind_service', '--ambient-caps=+net_bind_service',
+                                              '/usr/bin/caddy', 'run', '--config', '/etc/caddy/current/Caddyfile'],
+                                             env=native_env, stdout=native_log, stderr=native_log))
+            (root/'native-pid').write_text(str(children[0].pid))
             for port in ports:
                 children.append(subprocess.Popen([sys.executable, str(SOURCE), '--backend', port, str(root)], stdout=native_log, stderr=native_log))
             try:
                 for _ in range(50):
-                    if subprocess.run(['/usr/bin/curl', '--silent', '--fail', 'http://127.0.0.1:2019/config/'], capture_output=True).returncode == 0:
+                    if subprocess.run(['/usr/bin/curl', '--silent', '--fail', '--unix-socket', '/run/caddy-admin/admin.sock', 'http://localhost/config/'], capture_output=True).returncode == 0:
                         break
                     time.sleep(.1)
                 else:
@@ -1745,6 +1901,12 @@ def suite(primary_tools_only=False):
                 for role in ['node-a', 'node-b']:
                     switch(role)
                     selected = Path(os.readlink('/etc/caddy/current')).name
+                    if scenario in REPLACE and weekly_route(owner):
+                        source = (REPO/'Caddy/scripts/apply-serving-health-deployment.sh').read_text()
+                        guard = re.search(r'^private_admin_check\(\) \{\n.*?^\}', source, re.M|re.S)[0]
+                        subprocess.run(['bash', '-euc', guard + '\nsync_user=caddy-sync; '
+                                        'runuser_command=/usr/sbin/runuser; systemctl_command=/usr/bin/systemctl; '
+                                        'private_admin_check'], check=True, timeout=10)
                     expected_selection = 'drift' if role == 'node-b' and scenario == 'secondary-drift' else 'baseline' if scenario in ['primary-reload', 'primary-http', 'recovery-failure', 'exposure-tamper'] or role == 'node-b' and scenario in ['timeout', 'secondary-http', 'exposure-tamper'] else None
                     if scenario in NARROW:
                         expected_selection = 'baseline'
@@ -1796,7 +1958,11 @@ def suite(primary_tools_only=False):
 
 
 if __name__ == '__main__':
-    if sys.argv[1:2] == ['--admin-node']:
+    if sys.argv[1:2] == ['--admin-probe']:
+        admin_probe(sys.argv[2])
+    elif sys.argv[1:2] == ['--admin-request']:
+        admin_request(sys.argv[2])
+    elif sys.argv[1:2] == ['--admin-node']:
         admin_node(sys.argv[2])
     elif sys.argv[1:2] == ['--admin-receive']:
         release.require_container()
@@ -1830,11 +1996,14 @@ if __name__ == '__main__':
         validation_tools_tests()
     elif sys.argv[1:] == ['--native-import-tests']:
         native_import_tests()
+    elif sys.argv[1:] == ['--admin-finish-tests']:
+        admin_finish_tests()
     elif sys.argv[1:] == ['--payload-tests']:
         sender_handoff_tests()
         validation_tools_tests()
         primary_diagnostic_contract_tests()
         probe_diagnostic_tests()
+        admin_finish_tests()
         monitor_contract_tests()
         budget_contract_tests()
         replacement_tests()

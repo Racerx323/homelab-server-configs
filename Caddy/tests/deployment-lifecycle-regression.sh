@@ -203,10 +203,19 @@ for recovery_role in node-a node-b; do
         --manifest "$caddy_root/manifests/deployment.yaml" --accepted-scripts >/dev/null
     "$caddy_root/scripts/validate-caddy-ha.sh" --node "$recovery_role" \
         --root "$recovery_root" --accepted-scripts >/dev/null
+    admin_unit=etc/systemd/system/caddy.service.d/private-admin.conf
+    cmp "$caddy_root/systemd/caddy.service.d/private-admin.conf" "$recovery_root/$admin_unit"
+    grep -Fxq $'\tadmin unix//run/caddy-admin/admin.sock' "$recovery_root/etc/caddy/releases/bootstrap/Caddyfile"
     while IFS=$'\t' read -r source_member release_member release_digest _; do
         [[ "$source_member" != \#* ]] || continue
         printf '%s  %s\n' "$release_digest" "$recovery_root/etc/caddy/releases/bootstrap/$release_member"
     done <"$caddy_root/manifests/caddy-release-source.tsv" | sha256sum --check --status
+    "$caddy_root/scripts/install-caddy-ha.sh" --node "$recovery_role" --root "$recovery_root" --component systemd >/dev/null
+    sed -i 's|unix//run/caddy-admin/admin.sock|127.0.0.1:2019|' "$recovery_root/etc/caddy/releases/bootstrap/Caddyfile"
+    if "$caddy_root/scripts/install-caddy-ha.sh" --node "$recovery_role" --root "$recovery_root" --component systemd >"$work_directory/mismatch" 2>&1; then
+        exit 1
+    fi
+    grep -q 'coordinated private admin transition' "$work_directory/mismatch"
 done
 printf 'externally-owned\n' >"$root/etc/keepalived/conf.d/caddy-ha.conf"
 

@@ -1,5 +1,14 @@
 # Caddy notification integration
 
+## Terminal archive
+
+[W-030 revision 3 passed](RESULT.md#revision-3-live-results) on both
+proxies and svmf. This snapshot preserves the consumed definition.
+No further execution is authorized. Weekly cutover and listener
+restrictions remain held. Follow the primary ledger for later work.
+
+## Earlier record at the parent commit
+
 ## Current position
 
 December 22. [W-062 operational package](RESULT.md#w-062-operational-package) prepared for review. [W-062 paired integration passed in isolation](RESULT.md#paired-integration-result). [VIP baseline](RESULT.md#paired-checkpoint-results) and [native recovery](RESULT.md#native-recovery-result) remain separate evidence. Production remains unchanged. W-024 post-boot warning verified. [Administrative isolation assessment](RESULT.md#administrative-access-qualification) owns the W-030 entry gate.

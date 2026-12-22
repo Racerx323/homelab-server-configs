@@ -1320,3 +1320,51 @@ copy at `.local-workspaces/w062/homelab-dns/Unbound/configs/pihole-local-zone.co
 Include the required operator-guide dependency at
 `.local-workspaces/w062/homelab-dns/Unbound/docs/host-record-deployment.md`.
 Retire both at handoff after comparing the selection and private receipts.
+
+## Revision 3 live results
+
+December 22, 12:53:44 through 13:11:35 CST. The approved change passed
+on both proxies and svmf. The four sends and single operation are spent.
+No recovery, forced failover, listener restriction or weekly send occurred.
+The sealed selection is historical even where it says unexecuted.
+
+- Both proxies generated separate worker and edge credentials. Only
+  verifiers went to svmf. The installed sidecar ran as 65532 with read-only
+  auth and the approved ingress. Both sources returned 200 for status,
+  403 for a disallowed method and 401 for an anonymous submission.
+- B then A returned 43 under isolated network failure. The typed hook
+  queued locally. Separate labeled events exercised the candidate worker
+  through Mailgun. Aaron confirmed direct receipt at 13:00:50 and 13:01:49.
+  These are message times. SMTP success and mailbox receipt establish
+  delivery. No provider console or real backend outage was required.
+- The edge loaded on A and replicated to B. The release manifests agreed,
+  seven sibling routes stayed unchanged, all six denials returned 403 and
+  both private admin sockets matched the serving processes. Only the
+  established port 80 and restricted socket warnings repeated. The enclosing
+  login shell reported 1. The recorded runner and all 20 child statuses
+  were zero. Independent state and monitor readback agreed. No replay.
+  Use the [W-058 procedure](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#ac-025-command-exit-status)
+  for future launches. The exact wrapper cause remains unconfirmed.
+- After svmf validation, only its sidecar restarted. B then A passed idle,
+  backup and queue checks. Replaced enqueue, worker and notifier in order.
+  Both trigger pauses finished within the same clock second. The delivered
+  file digests agreed across each pause. Timers and paths are active and enabled.
+- At 13:09:01 on B and 13:09:30 on A the installed worker committed one
+  receipt each on attempt one through authenticated HTTPS directly to svmf
+  on 8443. Each interval had one API 200 and one successful handoff each to
+  Discord, Pushover and Mailgun. Aaron confirmed all three on B before A
+  migrated and all three again on A. Delivered counts rose from 225 to 226
+  on B and 185 to 186 on A. No pending, inflight or dead-letter records
+  remained. A retained all four VIPs at final checks.
+
+The accepted predecessor is the private administration release. The
+runner's recorded status and independent checks establish the terminal
+outcome. The first provisioning launch stopped before dispatch. The
+corrected launch used protected piped input with explicit approval.
+An isolated setup attempt on a non-executable mount stopped before any
+send. The four confirmed deliveries are the entire test set.
+
+Aaron accepted the proxy-outage exception for the Caddy handoff.
+The two dormant legacy paths were retired on both nodes. No listener
+restriction or weekly cutover was approved. Private evidence remains
+with Caddy. Do not replay the archived selection.

@@ -38,9 +38,13 @@ ports:
   http_tcp: 80
   https_tcp: 443
   http3_udp: 443
-  caddy_admin_loopback_tcp: 2019
   lighttpd_loopback_tcp: 8080
   apprise_tcp: 8000
+
+caddy_admin:
+  socket: /run/caddy-admin/admin.sock
+  runtime_directory_mode: "0700"
+  persist_config: false
 
 secrets:
   provider: doppler

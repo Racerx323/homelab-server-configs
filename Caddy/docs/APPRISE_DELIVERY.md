@@ -115,7 +115,7 @@ external provider access. A later healthy check does not prove receipt.
 
 #### Candidate installation inputs
 
-1. Keep the [Pi-hole mail profile](../../msmtp/docs/PIHOLE.md), explicit
+1. Keep the [Pi-hole mail profile](../../msmtp/docs/PIHOLE.md), [existing local secret](../../msmtp/docs/msmtp-secrets-configuration.md#automated-setup), explicit
    Mailgun selection and protected secret lookup. Verify DNS, time, trust,
    outbound SMTP 587 and the worker's effective access as `pi` under its
    existing unit restrictions. Confirm the system account points to the
@@ -125,7 +125,7 @@ external provider access. A later healthy check does not prove receipt.
    `certificate.to` contains one approved external mailbox, with no display
    name or alias. `backend.header` contains one Authorization header using
    Basic authentication for this node's worker. Treat it as a password.
-   Restore from approved custody on a rebuild. Never put either value in
+   On loss regenerate both roles on the affected proxy and rotate the corresponding backend verifier pair under coordinated approval. Never put either value in
    a release, journal, queue record, process argument or test receipt.
 3. Follow the [backend identity contract](https://github.com/Racerx323/homelab-notification/blob/main/apprise-api/docs/CONFIGURATION.md#candidate-ha-authentication)
    for the separate edge credential. Verify one trusted header import per
@@ -217,9 +217,11 @@ See [Web monitor family results](TROUBLESHOOTING.md#web-monitor-family-results) 
 
 ### Private administration before credential activation
 
-The [platform candidate](../proposals/private-admin.conf) requires the matching [Caddyfile change](../proposals/private-admin.patch). Keep both outside the installed baseline until the approved platform release. Install the drop-in under caddy.service.d and reload systemd. For a fresh installation start with both inputs so systemd creates /run/caddy-admin as caddy:caddy 0700 before Caddy starts. Confirm the socket is private and the old TCP listener is absent.
+W-062 installed the [private admin drop-in](../systemd/caddy.service.d/private-admin.conf) and [Caddyfile](../configs/caddy/Caddyfile) together. Fresh installs need both before first start. Verify that systemd creates /run/caddy-admin as caddy:caddy 0700, authorized reload works and TCP 2019 is closed. Keep the socket through sender upgrades and recovery. Never restore TCP administration with protected workloads staged.
 
-For an existing service use the neutral platform transaction on the healthy non-owner first. A manager reload alone does not create the directory for an already running process. Arrange the protected directory before switching. Use the running listener for the first reload, then the private socket for subsequent reloads. Validate the candidate, test authorized administration and reject access as caddy-sync and nobody. Verify links, synchronization, restart, VIP continuity and client routes before the peer. Stop on drift or loss of service. Keep the private socket during rollback of any credential-bearing configuration. Before restoring any TCP listener, verify the reviewed baseline and obtain explicit disposition of weekly verifier exposure. A reverse hot reload can leave a listening socket that queues connections without answering. Never use a successful connect or a shutdown log as proof of recovery.
+The following transition and its paired test apply only to the historical TCP baseline. For an existing service use the neutral platform transaction on the healthy non-owner first. A manager reload alone does not create the directory for an already running process. Arrange the protected directory before switching. Use the running listener for the first reload, then the private socket for subsequent reloads. Validate the candidate, test authorized administration and reject access as caddy-sync and nobody. Verify links, synchronization, restart, VIP continuity and client routes before the peer. Stop on drift or loss of service. Keep the private socket during rollback of any credential-bearing configuration. Before restoring any TCP listener, verify the reviewed baseline and obtain explicit disposition of weekly verifier exposure. A reverse hot reload can leave a listening socket that queues connections without answering. Never use a successful connect or a shutdown log as proof of recovery.
+
+For direct email use the operator-confirmed Mailgun destination, independent of Apprise. Pass it privately to the worker file during authorized provisioning. On each proxy generate a distinct random password per role and retain only the protected worker and edge inputs. Transfer only the two corresponding bcrypt verifiers through the reviewed private handoff. On loss regenerate and rotate that node's pair with its backend file under coordinated approval. Never recover a password from evidence.
 
 The [platform runner](../scripts/run-serving-health-deployment-outer.sh) keeps deployment inactive until operation selection. Its paired sequence differs from routine route onboarding. A publishes one platform release for B to receive before A promotes that same release locally.
 
@@ -242,3 +244,11 @@ For approved TCP recovery use the following sequence even if interrupted before 
 2. Stop Caddy through systemd. Require inactive state, zero MainPID, removal of the runtime directory, no corresponding kernel socket and no loopback admin listener. Never unlink a live socket.
 3. Restore the reviewed previous release through the owning release procedure while stopped. Verify the release and absence of sensitive upstream credentials before any start. Use private_admin_restore_unit to remove only the matching operation-owned drop-ins and reload the manager. Check the effective unit.
 4. Start the approved predecessor, check its listener and authorized reload, then verify serving routes, replication, peer and VIP state before returning the node. Hold on any mismatch. The helper never starts or stops the service.
+
+For W-030 use [the provisioning module](../scripts/weekly_credential.py) only inside a reviewed operation. Pass the recipient as protected bytes to stage_proxy on the matching node. The attended [SSH controller](../scripts/provision-alerts.py) supplies authenticated, host-bound transports to provision. Process B then A. Send the mailbox through protected stdin. Check the systemd MainPID against the socket peer before writing. Each proxy returns only two role-specific bcrypt records over a private pipe. The controller validates the two pairs, then passes A followed by B to receive_backend on svmf. Require successful exit and the exact installation acknowledgement. Never merge diagnostics into the data stream. Do not print, log or persist transfer data on the controller. Verify effective pi, caddy and sidecar access separately. Stop and reconcile partial installations before rotation or retry. Never replace the existing weekly sender files.
+
+### Protected provisioning verification
+
+Run `python3 -IB Caddy/tests/qualify-protected-provisioning.py` from the server repository for disposable checks. It requires the existing offline Caddy qualification image. Keep the host sidecar parent root-only. Validate access through the read-only auth mount as UID 65532. Recheck the actual service identities and mounted paths during attended staging.
+
+On a lost reply, partial write or failed check, stop before activation. Inventory the exact files and their ownership without reading secrets into evidence. Preserve existing Mailgun and weekly files. Reconcile the affected role pair and backend verifier together before any separately authorized rotation. Restore the W-062 release and keep its private socket during edge recovery. Never use revision 2 for a retry.
