@@ -9,8 +9,8 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment_outer
-readonly transaction_sha256=d46cfc7e908cb3a26c9388638faa7f5703e3c90806f213919c238e3a49e35d72
-readonly operation_sha256=aebc2548a2714e6883d7bba03fc97664b01ba4ef555002ba9d976aa5c0f5ef69
+readonly transaction_sha256=590697ccf8f5b2e2248d96ece80934eda521ed69ff4446b7412618236c64e548
+readonly operation_sha256=3e08271945fc31b6dd8a6762f29e04a23c6cc95400d97b7d6867b576ff427b19
 node_a_host=pi@10.1.0.53
 node_b_host=pi@10.1.0.54
 apprise_host=pi@10.1.3.83
@@ -900,7 +900,15 @@ private_admin_execute() {
     upload_payload node-b "$node_b_host" "$node_b_payload" "$node_b_archive" || return 1
     upload_payload node-a "$node_a_host" "$node_a_payload" "$node_a_archive" || return 1
     private_admin_rollout "$parent" "$baseline" || rc=$?
-    if ((rc != 0)) || [[ "$invocation_mode" = --production-path-test ]]; then
+    if [[ ! -e "$workstation_evidence/prepare-b.status" ]]; then
+        if [[ -e "$workstation_evidence/watch-b.status" ]]; then
+            private_admin_both abort admin-finish "$parent" "$baseline" - || return 1
+        fi
+        cleanup_remote node-b "$node_b_host" "$node_b_payload" "$node_b_archive" || return 1
+        cleanup_remote node-a "$node_a_host" "$node_a_payload" "$node_a_archive" || return 1
+        return 1
+    fi
+    if ((rc != 0)) || [[ "$invocation_mode" = --production-path-test && "${scenario:-}" != accepted ]]; then
         application_budget_phase=recovery
         if [[ ! -e "$workstation_evidence/publish-a.status" ]]; then
             [[ -e "$workstation_evidence/prepare-b.status" ]] || return 1
@@ -925,22 +933,44 @@ private_admin_execute() {
             private_admin_recover_pair_member node-b node-a "$parent" "$baseline" "$revision" "$manifest" || return 125
         fi
     fi
-    private_admin_both finish admin-finish "$parent" "$baseline" - || return 125
+    local extra=-
+    if [[ "$outcome" = accepted ]]; then
+        IFS=$'\t' read -r extra manifest <"$workstation_evidence/publish-a.stdout" || return 125
+    fi
+    private_admin_both finish admin-finish "$parent" "$baseline" "$extra" || return 125
     readback node-a "$node_a_host" "$node_a_evidence" || return 125
     readback node-b "$node_b_host" "$node_b_evidence" || return 125
     correlate_controlled_exercise_continuity || return 125
-    printf '%s\t%s\n' "$outcome" "$rc" >"$workstation_evidence/admin-result.tsv"
     if [[ "$invocation_mode" = --production-path-test ]]; then
+        head -n 1 "$workstation_evidence/node-a-readback.stdout" >"$workstation_evidence/incomplete"
+        if extract_readback_file "$workstation_evidence/incomplete" availability.tsv "$workstation_evidence/invalid"; then return 125; fi
+    fi
+    local member unit
+    for member in node-a node-b; do
+        for unit in journal_cursor_raw journal_keepalived_vrrp journal_post journal_admin_events; do
+            extract_readback_file "$workstation_evidence/$member-readback.stdout" "$unit.status" "$workstation_evidence/$member-$unit.status" || return 125
+            [[ "$(<"$workstation_evidence/$member-$unit.status")" = 0 ]] || return 125
+            extract_readback_file "$workstation_evidence/$member-readback.stdout" "$unit.stdout" "$workstation_evidence/$member-$unit.stdout" || return 125
+        done
+        grep -q '^-- cursor: .' "$workstation_evidence/$member-journal_cursor_raw.stdout" || return 125
+    done
+    printf '%s\t%s\n' "$outcome" "$rc" >"$workstation_evidence/admin-result.tsv"
+    if [[ "$invocation_mode" = --production-path-test || "$outcome" = accepted || "$outcome" = unprepared ]]; then
         cleanup_remote node-b "$node_b_host" "$node_b_payload" "$node_b_archive" || return 125
         cleanup_remote node-a "$node_a_host" "$node_a_payload" "$node_a_archive" || return 125
-        return 0
     fi
+    if [[ "$invocation_mode" = --production-path-test ]]; then return 0; fi
     return "$rc"
 }
 
 private_admin_rollout() {
     local parent=$1 baseline=$2 child manifest
     private_admin_checkpoint admission node-a "$parent" "$baseline" "$parent" "$baseline" || return 1
+    if [[ "$invocation_mode" = --production-path-test ]]; then
+        local rejection=0
+        remote_transaction drift "$node_b_host" admin-watch node-b "$node_b_payload" "$node_b_evidence" - "$parent" "$baseline" 00000000-0000-0000-0000-000000000000 || rejection=$?
+        [[ "$rejection" = 1 ]] || return 1
+    fi
     private_admin_both watch admin-watch "$parent" "$baseline" - || return 1
     private_admin_remote prepare-b "$node_b_host" admin-prepare node-b "$node_b_payload" "$node_b_evidence" "$parent" "$baseline" || return 1
     private_admin_checkpoint prepared node-a "$parent" "$baseline" "$parent" "$baseline" || return 1
@@ -3738,11 +3768,22 @@ else
     operation_scope=$(sed -n 's/^scope: //p' "$operation_spec")
 fi
 if [[ "$operation_scope" = private-administration ]]; then
-    [[ "$invocation_mode" = --production-path-test ]] || exit 64
-    grep -Fxq 'status: isolated-qualification' "$operation_spec"
+    if [[ "$invocation_mode" = live ]]; then
+        grep -Fxq 'status: defined-unexecuted' "$operation_spec"
+        [[ -z "$(git -C "$repository_root" status --porcelain)" ]]
+        [[ "${CADDY_ADMIN_APPROVED_SHA256:-}" = "$(sha256sum "${BASH_SOURCE[0]}" | cut -d' ' -f1)" ]]
+        "$repository_root/Caddy/tests/deployable-successor-policy.sh" --authorization-ready
+    else
+        grep -Fxq 'status: isolated-qualification' "$operation_spec"
+    fi
     admin_parent=$(sed -n 's/^admin_parent: //p' "$operation_spec")
     admin_baseline=$(sed -n 's/^admin_baseline: //p' "$operation_spec")
-    [[ "$admin_parent" = baseline && "$admin_baseline" =~ ^[a-f0-9]{64}$ ]] || exit 64
+    [[ "$admin_baseline" =~ ^[a-f0-9]{64}$ ]] || exit 64
+    if [[ "$invocation_mode" = live ]]; then
+        [[ "$admin_parent" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$ ]] || exit 64
+    else
+        [[ "$admin_parent" = baseline ]] || exit 64
+    fi
 elif [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]]; then
     [[ "$invocation_mode" = --production-path-test ]]
     grep -Fxq 'status: inactive' "$operation_spec"
@@ -3825,11 +3866,22 @@ fi
 build_payload
 write_remote_programs
 if [[ "$operation_scope" = private-administration ]]; then
-    ssh_command=$repository_root/Caddy/tests/admin-ssh
-    scp_command=$repository_root/Caddy/tests/admin-scp
+    if [[ "$invocation_mode" = --production-path-test ]]; then
+        ssh_command=$repository_root/Caddy/tests/admin-ssh
+        scp_command=$repository_root/Caddy/tests/admin-scp
+    else
+        [[ "$(sha256sum "$payload_archive" | cut -d' ' -f1)" = "$(sed -n 's/^admin_payload: //p' "$operation_spec")" ]]
+        mkdir -m 0700 -- "$CADDY_ADMIN_PROOF/attempt"
+    fi
     application_forward_deadline=$(($(awk '{print int($1)}' /proc/uptime) + 1800))
     application_recovery_deadline=$((application_forward_deadline + 900))
-    private_admin_execute "$admin_parent" "$admin_baseline"
+    admin_status=0
+    private_admin_execute "$admin_parent" "$admin_baseline" || admin_status=$?
+    if ((admin_status != 0)); then
+        readback diagnostic-a "$node_a_host" "$node_a_evidence" || :
+        readback diagnostic-b "$node_b_host" "$node_b_evidence" || :
+    fi
+    exit "$admin_status"
 elif [[ "$invocation_mode" = --production-path-test ]] && release_operation; then
     if [[ "${CADDY_CERTIFICATE_FIXTURE_EXECUTE:-0}" = 1 ]]; then
         run_live

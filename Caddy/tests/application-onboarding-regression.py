@@ -1481,6 +1481,45 @@ def install_validation_adapter():
     Path('/usr/bin/unshare').chmod(0o755)
 
 
+def admin_probe(role):
+    """Only allow a real proxy-root GET inside this isolated owner's namespace."""
+    import socket
+    release.require_container()
+    assert role in ('node-a','node-b')
+    with socket.socket(socket.AF_UNIX) as server:
+        server.bind('/probes/'+role)
+        server.listen(4)
+        while True:
+            conn, _ = server.accept()
+            with conn:
+                conn.settimeout(4)
+                family = conn.recv(2)
+                if family not in (b'4',b'6'):
+                    continue
+                address = '10.1.0.56' if family == b'4' else '[fd36:5aa8:6971:1::56]'
+                reply = subprocess.run(['/usr/bin/curl','-q','--ipv'+family.decode(),'--noproxy','*',
+                    '-fsS','--max-time','2','--resolve','proxy.local.theama.co:443:'+address,
+                    'https://proxy.local.theama.co/','--output','/dev/null','--write-out',
+                    '%{http_code}\t%{time_connect}\t%{time_appconnect}\t%{time_starttransfer}\t%{time_total}\t%{remote_ip}\t%{local_ip}'],
+                    capture_output=True,timeout=4)
+                conn.sendall(bytes([reply.returncode])+reply.stdout)
+
+
+def admin_request(family):
+    import socket
+    release.require_container()
+    owner = Path('/pair/owner').read_text().strip()
+    assert owner in ('node-a','node-b') and family in ('--ipv4','--ipv6')
+    with socket.socket(socket.AF_UNIX) as client:
+        client.settimeout(5)
+        client.connect('/probes/'+owner)
+        client.sendall(family[-1:].encode())
+        with client.makefile('rb') as stream:
+            response = stream.read(4096)
+        sys.stdout.buffer.write(response[1:])
+        raise SystemExit(response[0])
+
+
 def admin_node(role):
     """Build only inside one of the two network-disabled platform test hosts."""
     release.require_container()
@@ -1544,7 +1583,7 @@ def admin_node(role):
     for name, body in {
         'busctl': 'if [[ $(cat /pair/owner) == '+role+' ]]; then echo \'(us) 2 "Master"\'; else echo \'(us) 1 "Backup"\'; fi',
         'sampler-dig': 'echo "${1#@}"',
-        'sampler-curl': 'if [[ "$*" == *time_connect* && $(cat /pair/owner) != '+role+' ]]; then echo 204; else exec /usr/bin/curl "$@"; fi',
+        'sampler-curl': 'if [[ "$*" == *time_connect* ]]; then exec python3 -IB /repo/Caddy/tests/application-onboarding-regression.py --admin-request "$1"; else exec /usr/bin/curl "$@"; fi',
         'ip': 'if [[ "$*" == "-o monitor address dev eth0" ]]; then exec sleep 600; fi; if systemctl is-active --quiet keepalived.service && [[ $(cat /pair/owner) == '+role+' ]]; then echo \'' + json.dumps([dict(ifname='eth0', addr_info=[
             dict(local=prefix+end, prefixlen=bits) for prefix,bits in [('10.1.0.',22), ('fd36:5aa8:6971:1::',128)] for end in ('55','56')])]) + '\'; else echo \'[{"ifname":"eth0","addr_info":[]}]\'; fi',
         'dig': 'case "${!#}" in A) echo 10.1.0.56;; AAAA) echo fd36:5aa8:6971:1::56;; *) exit 1;; esac',
@@ -1796,7 +1835,11 @@ def suite(primary_tools_only=False):
 
 
 if __name__ == '__main__':
-    if sys.argv[1:2] == ['--admin-node']:
+    if sys.argv[1:2] == ['--admin-probe']:
+        admin_probe(sys.argv[2])
+    elif sys.argv[1:2] == ['--admin-request']:
+        admin_request(sys.argv[2])
+    elif sys.argv[1:2] == ['--admin-node']:
         admin_node(sys.argv[2])
     elif sys.argv[1:2] == ['--admin-receive']:
         release.require_container()

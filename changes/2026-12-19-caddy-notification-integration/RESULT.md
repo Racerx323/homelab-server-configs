@@ -1320,3 +1320,69 @@ copy at `.local-workspaces/w062/homelab-dns/Unbound/configs/pihole-local-zone.co
 Include the required operator-guide dependency at
 `.local-workspaces/w062/homelab-dns/Unbound/docs/host-record-deployment.md`.
 Retire both at handoff after comparing the selection and private receipts.
+
+### Selected operation reassessment
+
+The neutral launcher passed three cases, including two lost replies, with
+no live changes. The host installation regression selected the unrelated
+full installer once the scope was registered and looked for a Pi-hole FTL
+file outside this payload. Use the dedicated pair as for application
+onboarding. The receipt collector also mapped the undo case to the wrong
+scenario. Confirm by checking the failed artifact before replacing it.
+Keep the first result. Verify publication, acceptance without recovery,
+both interrupted branches, service events after the cursor and cleanup
+under the same selection. Preserve direct controller status and separate
+recovery decisions.
+
+The standby sampler's simulated HTTP status cannot prove peer availability.
+Use the same curl against the actual disposable owner through a local
+Unix socket restricted to the two address families. This checks the serving
+process during peer stops without a routable test network. Synthetic
+address ownership and DNS cannot establish real failover. Stop there.
+
+The selected run completed the paired service transitions and cleanup.
+Decision generation failed on the unprepare label. The first receipt set
+is ineligible. Correct the mapping and repeat on fresh disposable hosts
+with the real owner probe, explicit service journal and separate acceptance
+case. No approval or production attempt was consumed.
+
+### Attended selection and limits
+
+Use the local branch `qualification/w062-private-admin` at the reviewed
+commit, in a clean temporary linked checkout. Its base is the published
+Caddy qualification change. The normal checkout includes independent work.
+Verify the base against the remote and stop on newer deployment history.
+Recreate the same recorded temporary layout and exclusions, then retire it
+at handoff. Do not switch the user's working tree.
+
+Use the protected Caddy receipt `w062-entry.ktLzr7KJ`. Verify the reviewed
+index from that directory and the selected source against the recorded
+pins. Require a fresh, explicit attended decision for this one graph.
+Point `CADDY_ADMIN_PROOF` to the private `bound.proof` subdirectory.
+Run `Caddy/tests/deployable-successor-policy.sh --authorization-ready`.
+Supply `CADDY_ADMIN_APPROVED_SHA256` only from the reviewed identity on
+approval. The command is `/bin/bash Caddy/scripts/run-serving-health-deployment-outer.sh`.
+Preserve the attempt marker and private controller output on any exit.
+Never retry a lost acknowledgement. Reconcile remote residue before cleanup.
+
+Start on approval with Aaron present. The 45 minutes include fresh
+admission, the standby-first rollout, verification and a 15-minute
+recovery reserve. Keep the console available and the evidence under
+continuous observation. Admission includes SSH host key and hostname,
+time agreement, free space, no competing writes, accepted hashes, clear
+incoming and quarantine, current boots and unit health. Confirm B can
+serve both families before any primary drain. Keep normal alerts enabled.
+Inspect cursor-bounded journals, service identities, route results,
+ownership timelines and transport disposition before accepting. Do not
+carry warning exceptions from another operation.
+
+Permit one transfer of the exact child through existing HA transport,
+one controlled transfer of ownership only for verified primary recovery
+and delayed return, with reverse restoration as described above. Limit
+corrections to the prepared undo and recovery paths. Retain any contained
+child privately on its host. Stop on ambiguity, failed evidence, lost
+attendance, changed inputs or insufficient recovery time. Status 125
+requires manual reconciliation. Recovery restores the previous local
+configuration exposure and cannot count as acceptance. No repository
+release of the selected operation, terminal archive, credential staging,
+test notifications, DNS writes or sender changes are part of this window.

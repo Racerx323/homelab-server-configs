@@ -213,6 +213,9 @@ successor_policy_coverage_valid() {
         expiry-monitoring-only)
             successor_policy_required_scenarios='expiry-preflight expiry-rejection expiry-accept expiry-pair'
             ;;
+        private-administration)
+            successor_policy_required_scenarios='admin-admission admin-drift admin-promote admin-unprepare admin-interrupted admin-paired admin-continuity admin-cleanup'
+            ;;
         weekly-credential-only)
             successor_policy_required_scenarios='weekly-preflight weekly-rejection weekly-accept weekly-pair'
             ;;
@@ -353,7 +356,7 @@ successor_policy_defined_valid() {
     successor_policy_scope=$(sed -n 's/^scope: //p' \
         "$successor_policy_repository_root/$successor_policy_operation_spec") || return 1
     case "$successor_policy_scope" in
-        pihole-web-health-unit-only | notification-standardization-only | external-notification-attribution-read-only | controlled-serving-failure-exercise | full-serving-health | certificate-release-repair | application-onboarding | weekly-credential-only | expiry-monitoring-only) : ;;
+        pihole-web-health-unit-only | notification-standardization-only | external-notification-attribution-read-only | controlled-serving-failure-exercise | full-serving-health | certificate-release-repair | application-onboarding | weekly-credential-only | expiry-monitoring-only | private-administration) : ;;
         *) return 1 ;;
     esac
     case "$successor_policy_scope" in
@@ -368,6 +371,10 @@ successor_policy_defined_valid() {
             grep -Eq '^expiry_revision: [0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$' "$successor_policy_repository_root/$successor_policy_operation_spec" || return 1
             grep -Eq '^expiry_inventory_sha256: [a-f0-9]{64}$' "$successor_policy_repository_root/$successor_policy_operation_spec" || return 1
             grep -Eq '^expiry_manifest_sha256: [a-f0-9]{64}$' "$successor_policy_repository_root/$successor_policy_operation_spec" || return 1
+            ;;
+        private-administration)
+            [[ "$successor_policy_regression" = Caddy/tests/application-onboarding-regression.sh ]] || return 1
+            python3 -IB "$successor_policy_repository_root/Caddy/tests/run-application-qualification.py" --admin-definition || return 1
             ;;
         weekly-credential-only)
             grep -Eq '^weekly_revision: [0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$' "$successor_policy_repository_root/$successor_policy_operation_spec" || return 1
@@ -428,6 +435,15 @@ successor_policy_defined_valid() {
     ' "$successor_policy_repository_root/Caddy/manifests/manifest-lifecycle.tsv" || return 1
     grep -Fq -- '--production-path-test' "$successor_policy_repository_root/$successor_policy_transaction" || return 1
     grep -Fq -- '--production-path-test' "$successor_policy_repository_root/$successor_policy_outer" || return 1
+    if [[ "$successor_policy_scope" = private-administration ]]; then
+        if [[ "${successor_policy_require_defined:-0}" = 1 ]]; then
+            [[ -n "${CADDY_ADMIN_PROOF:-}" ]] || return 1
+            python3 -IB "$successor_policy_repository_root/Caddy/tests/run-application-qualification.py" --verify-admin || return 1
+            successor_policy_evidence_valid "$CADDY_ADMIN_PROOF" "$successor_policy_repository_root/$successor_policy_coverage" outer || return 1
+            successor_policy_evidence_valid "$CADDY_ADMIN_PROOF" "$successor_policy_repository_root/$successor_policy_coverage" transaction || return 1
+        fi
+        return 0
+    fi
     if [[ "$successor_policy_scope" = application-onboarding ]]; then
         if [[ "${successor_policy_require_defined:-0}" = 1 ]]; then
             [[ -n "${CADDY_APPLICATION_QUALIFICATION_ROOT:-}" ]] || return 1

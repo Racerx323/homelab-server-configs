@@ -2838,6 +2838,76 @@ private_admin_recover_drained() {
 
 # Internal phase handler. The parent and its digest come from the reviewed
 # operation, and the boot ID from the corresponding admission observation.
+private_admin_inventory() {
+    local admin_member=$1 extra=$2 file item owner entry
+    local -a paths=()
+    for file in /var/lib/caddy-sync/{incoming/node-a,incoming/node-b,quarantine}; do
+        if [[ -d "$file" && ! -L "$file" ]]; then
+            entry=$(find "$file" -mindepth 1 -print -quit) || return 1
+            [[ -z "$entry" ]] || return 1
+        else
+            path_absent "$file" || return 1
+        fi
+    done
+    [[ -d "$outgoing_root" && ! -L "$outgoing_root" ]] || return 1
+    entry=$(find "$outgoing_root" -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort) || return 1
+    if [[ -n "$entry" ]]; then mapfile -t paths <<<"$entry"; fi
+    for item in "${paths[@]}"; do
+        [[ "$item" != "$extra" ]] || continue
+        [[ "$admin_member" = node-a ]] || return 1
+        file=$outgoing_root/$item
+        if [[ "$item" = .publisher.lock ]]; then
+            regular_file "$file" && [[ "$(stat -c %U:%G:%a "$file")" = root:root:600 ]] || return 1
+            printf '%s f root:root:600\n' "$item"
+        else
+            release_identifier "$item" && certificate_release_integrity "$file" || return 1
+            owner=$(stat -c %U:%G:%a "$file") || return 1
+            printf 'outbound %s %s %s\n' "$item" "$owner" "$(sha256sum "$file/manifest.sha256" | cut -d' ' -f1)"
+        fi
+    done
+}
+
+private_admin_platform() {
+    local admin_member=$1 extra=$2 expected inventory service host
+    path_absent /etc/caddy/private/apprise-edge.header || return 1
+    [[ "$("$systemctl_command" show caddy.service -p NeedDaemonReload --value)" = no ]] || return 1
+    for service in caddy.service keepalived.service caddy-lsyncd.service caddy-sync-reconcile.path pihole-FTL.service unbound.service; do
+        "$systemctl_command" is-active --quiet "$service" || return 1
+    done
+    if [[ "$admin_member" = node-a ]]; then
+        expected=f32e9a656f490fdbaf643f3429eeb7b1a68c12427d9602218db1b1822e4248a3
+        sha256sum --check --strict --quiet <<'PRIMARY' || return 1
+762d7763ed8e303d50bf11fb0274627266907ea8c170720d7d9a6fd0b9bf5c65  /usr/bin/caddy
+de67123685edb21cdfaee95eb0497d9ab527c546cf730a5f51506bc293eab92a  /etc/keepalived/keepalived.conf
+276d4a47b59fe1fa4757badfa00a6d2995c830b93835667e5bdc843d12de242d  /etc/systemd/system/caddy.service.d/override.conf
+fcff15db5b4ea971846a798028f40d2dce86db9cc331825d046dd5321d5f33bd  /usr/local/libexec/finalize-incoming-release-v2.sh
+e777c2fe6932090d717b5ac9e50ef706d6b90c753293ad7eec4e396f2f6ea073  /usr/local/libexec/reconcile-release.sh
+1625f5c1c416f2025ba6c9bd05b462a27f1c25e3a77a6ab256f416034e5d74c2  /usr/local/libexec/publish-release-v2.sh
+6b95393d5a07c1dc8086a14fb33ccfe435af9435b13f766847e13846456e410d  /usr/local/libexec/check-caddy.sh
+6932013a928108d2a08cfdc5b6de5d87975c4753474350f13d000f1264ae9004  /usr/local/libexec/validate-caddy-isolated.sh
+a94c7a45531787055da622a0dac180f98e52bd0ba967424a4cf22a4852539d9e  /usr/local/libexec/caddy-sync-release-receiver-v2
+PRIMARY
+    else
+        expected=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+        sha256sum --check --strict --quiet <<'SECONDARY' || return 1
+762d7763ed8e303d50bf11fb0274627266907ea8c170720d7d9a6fd0b9bf5c65  /usr/bin/caddy
+cb4749c6f9e1a247dc481809652470e5b35c5ea3992e87945bada9292f5cbd66  /etc/keepalived/keepalived.conf
+276d4a47b59fe1fa4757badfa00a6d2995c830b93835667e5bdc843d12de242d  /etc/systemd/system/caddy.service.d/override.conf
+fcff15db5b4ea971846a798028f40d2dce86db9cc331825d046dd5321d5f33bd  /usr/local/libexec/finalize-incoming-release-v2.sh
+e777c2fe6932090d717b5ac9e50ef706d6b90c753293ad7eec4e396f2f6ea073  /usr/local/libexec/reconcile-release.sh
+1625f5c1c416f2025ba6c9bd05b462a27f1c25e3a77a6ab256f416034e5d74c2  /usr/local/libexec/publish-release-v2.sh
+6b95393d5a07c1dc8086a14fb33ccfe435af9435b13f766847e13846456e410d  /usr/local/libexec/check-caddy.sh
+a94c7a45531787055da622a0dac180f98e52bd0ba967424a4cf22a4852539d9e  /usr/local/libexec/caddy-sync-release-receiver-v2
+SECONDARY
+    fi
+    inventory=$(private_admin_inventory "$admin_member" "$extra" | sha256sum | cut -d' ' -f1) || return 1
+    [[ "$inventory" = "$expected" ]] || return 1
+    for host in 10.1.0.56 '[fd36:5aa8:6971:1::56]'; do
+        [[ "$(curl -q --noproxy '*' --silent --show-error --max-time 4 --output /dev/null --write-out '%{http_code}' \
+            --resolve "apprise.local.theama.co:443:$host" https://apprise.local.theama.co/notify/apprise)" = 403 ]] || return 1
+    done
+}
+
 private_admin_watch_ready() {
     local file pid expected
     for file in availability vip-address-monitor; do
@@ -2857,11 +2927,21 @@ private_admin_phase() {
     local parent=$1 baseline=$2 boot=$3 peer=node-a name=j1-svpihole00 attempt
     local child=${target_revision_argument%%:*} manifest=${target_revision_argument#*:}
     if [[ "$node_role" = node-a ]]; then peer=node-b name=j1-svpihole0; fi
-    [[ "$(hostname -s)" = "$name" && "$(</proc/sys/kernel/random/boot_id)" = "$boot" ]] || return 1
+    [[ "$(hostname -s)" = "$name" && "$(</proc/sys/kernel/random/boot_id)" = "$boot" ]] || {
+        echo "administration identity or boot changed" >&2
+        return 1
+    }
     release_identifier "$parent" && sha256_value "$baseline" || return 1
     case "$mode" in
         admin-watch)
             [[ "$(current_revision)" = "$parent" ]] || return 1
+            certificate_release_integrity "$releases_root/$parent" &&
+                [[ "$(sha256sum "$releases_root/$parent/manifest.sha256" | cut -d' ' -f1)" = "$baseline" ]] || return 1
+            if [[ "$parent" != baseline ]]; then
+                private_admin_platform "$node_role" - || return 1
+                [[ "$("$systemctl_command" show caddy.service -p DropInPaths --value)" = /etc/systemd/system/caddy.service.d/override.conf ]] || return 1
+                export CADDY_SERVING_HEALTH_SAMPLER_DELAY=5
+            fi
             capture_journal_cursor
             start_sampler
             sleep 2
@@ -2877,6 +2957,10 @@ private_admin_phase() {
             private_admin_watch_ready || return 125
             stop_sampler
             capture_post_journal
+            capture_command journal_admin_events "$journalctl_command" --no-pager -o short-iso-precise --after-cursor "$(<"$evidence_root/journal.cursor")" -u caddy.service -u keepalived.service -u caddy-lsyncd.service -u caddy-sync-reconcile.service
+            if [[ "$parent" != baseline ]]; then
+                private_admin_platform "$node_role" "$target_revision_argument" || return 125
+            fi
             return
             ;;
     esac
@@ -7231,7 +7315,7 @@ if [[ "${1:-}" =~ ^admin-(watch|settle|transfer|finish|unprepare|prepare|publish
     [[ $# = 8 ]] || exit 64
     readonly mode=$1 node_role=$2 payload_root=$3 evidence_root=$4 target_revision_argument=$5
     readonly admin_parent=$6 admin_baseline=$7 admin_boot=$8
-    readonly admin_binding=inactive
+    readonly admin_binding=8d7a37ddbb257c7aa8213b2928b45d06df3e26e784120984b6e453e51efe0b29
     sha256_value "$admin_binding" || exit 64
     [[ "$node_role" =~ ^node-[ab]$ && "$admin_boot" =~ ^[0-9a-f-]{36}$ ]] || exit 64
     safe_root "$payload_root"
@@ -7247,6 +7331,9 @@ if [[ "${1:-}" =~ ^admin-(watch|settle|transfer|finish|unprepare|prepare|publish
         } | sha256sum | cut -d' ' -f1
     )
     [[ "$admin_observed" = "$admin_binding" ]]
+    if [[ "$admin_parent" = baseline ]]; then
+        [[ -f /run/.containerenv && "${CADDY_VALIDATION_CONTAINER:-}" = 1 ]]
+    fi
     private_admin_phase "$admin_parent" "$admin_baseline" "$admin_boot"
     exit 0
 fi
