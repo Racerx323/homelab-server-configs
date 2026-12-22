@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "action": "20261222-private-administration",
+  "result": "accepted",
+  "outer_sha256": "d04396baaa74840b2af097228faccfc5d8ee8b4180ffcb5a999ec9a8a6dc793d",
+  "transaction_sha256": "99434fade0f7c1f2af7e280538a153601804cdafa22af3d88e1ea92b6180bcf9",
+  "operation_sha256": "e40504d00db1d288282174e21fe838eb50884dae0259b5f64d20f55bf95d4c0a",
+  "runner_exit": 125,
+  "standby_finish_exit": 125,
+  "acceptance": "manual after independent verification",
+  "revision": "20261222T180847Z-966a8bb0-039a-4ac3-87f1-232066fe633a",
+  "manifest_sha256": "e5a20eff5f3d355950c006c359857eff1e92c8f398a5904dc54dd74a91f7e0a9",
+  "successful_sampled_requests": 108,
+  "ownership_transfer": false,
+  "restoration": false,
+  "sender_cutover": false
+}

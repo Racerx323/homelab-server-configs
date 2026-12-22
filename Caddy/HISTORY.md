@@ -3,6 +3,17 @@
 Each entry records a terminal outcome. Follow the listed tag for published
 archives. Reconciled failures may retain their executed inputs privately.
 
+## December 22 private administration
+
+Action: `20261222-private-administration`
+Status: terminal-pending; result: accepted.
+Tag: `caddy-private-administration-terminal-2026-12-22` (planned).
+
+[Manual acceptance](../changes/2026-12-19-caddy-notification-integration/RESULT.md#w-062-attended-acceptance)
+followed runner exit 125 during standby final verification. Both proxies
+serve the same child with private administration. No ownership transfer,
+rollback or sender migration occurred. Do not replay.
+
 ## December 21 weekly Apprise edge
 
 Action: `20261219-apprise-weekly-edge-v4`

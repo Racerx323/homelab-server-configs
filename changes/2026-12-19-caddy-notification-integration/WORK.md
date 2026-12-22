@@ -2,7 +2,7 @@
 
 ## Current position
 
-December 22. [W-062 operational package](RESULT.md#w-062-operational-package) prepared for review. [W-062 paired integration passed in isolation](RESULT.md#paired-integration-result). [VIP baseline](RESULT.md#paired-checkpoint-results) and [native recovery](RESULT.md#native-recovery-result) remain separate evidence. Production remains unchanged. W-024 post-boot warning verified. [Administrative isolation assessment](RESULT.md#administrative-access-qualification) owns the W-030 entry gate.
+December 22. [W-062 service accepted manually](RESULT.md#w-062-attended-acceptance). Both proxies now use private administration. Terminal publication held. W-063 and W-064 track verification defects.
 
 December 21. [W-015 accepted](RESULT.md#w-015-attended-edge-acceptance).
 Both nodes and the VIP passed. The attempt is consumed. [Terminal archive verified](RESULT.md#w-015-archive-verification). [Rebuild inventory reconciled](RESULT.md#w-015-rebuild-inventory). Sender cutover remains held.
@@ -18,7 +18,7 @@ Both certificate warnings were 30-day threshold events. Aaron approved revision 
 
 ## Next action
 
-W-062. [Paired and interrupted recovery passed offline](RESULT.md#paired-integration-result). The [admission stop](RESULT.md#attended-admission-stop) supersedes the earlier request. Require approval of the corrected binding after qualification. See the [review package](RESULT.md#w-062-operational-package).
+W-062. Obtain separate terminal archive publication authority. Verify the archive and reconcile fresh installation with the accepted child. Address W-063 before the next affected rollout. Preserve W-030 staging and sender holds.
 
 W-030. Resolve W-062 and verify the protected source references with
 Notification and W-060 before proposing a successor. No replay. The
@@ -41,11 +41,13 @@ Link proof back to each requesting owner for independent acceptance.
 | --- | --- | --- | --- |
 | W-015 | AC-001 | Resolved | [Edge accepted](RESULT.md#w-015-attended-edge-acceptance) and returned to [Notification](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md#tasks-and-findings). Archive and inventory verified. Follow [W-058](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#launch-and-reconciliation) before reuse. No replay. |
 | W-024 | AC-002 | In progress | [Deployment accepted](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-024-attended-deployment). [Renewal guide](../../../homelab-notification/apprise-api/docs/CONFIGURATION.md#replace-the-apprise-sidecar-certificate) updated. [Both served chains matched](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-015-published-archive-and-w-024-public-checks). [Scheduled checks passed](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-024-december-18-timer-results). [Both timers started automatically](RESULT.md#natural-expiry-warnings). B ran after reboot. Check A after its midday reboot and verify successful results on both after renewal. |
-| W-030 | AC-003 | Blocked | High. Caddy owns [transport selection](RESULT.md#w-030-transport-selection). Backend authentication passed offline. [Paired recovery verified offline](RESULT.md#w-030-paired-review). [Revision 2 stopped](#revision-2-admission). Require protected custody and W-062 before staging. Require W-060, W-059, legacy caller disposition and outage delivery before cutover. Return proof to [W-034](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md#tasks-and-findings). |
+| W-030 | AC-003 | Blocked | High. Caddy owns [transport selection](RESULT.md#w-030-transport-selection). Backend authentication passed offline. [Paired recovery verified offline](RESULT.md#w-030-paired-review). [Revision 2 stopped](#revision-2-admission). Require protected custody and a rebase on the accepted W-062 parent before staging. Require W-060, W-059, legacy caller disposition and outage delivery before cutover. Return proof to [W-034](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md#tasks-and-findings). |
 | W-060 | AC-006 | In progress | High. Caddy and msmtp own [certificate coverage](RESULT.md#w-060-certificate-coverage). The monitored TLS endpoint could suppress its own warning. Aaron accepted email alone. The isolated SMTP test passed. Mailgun permission check passed. Confirm the external mailbox reference privately before approval. Verify actual service submission and mailbox receipt under approval. Close on independent receipt from both nodes and verified recovery. |
 | W-059 | AC-005 | In progress | High. Caddy owns [worker outcome handling](RESULT.md#w-059-worker-delivery-risk). Offline checks passed. Verify [handoff, recovery and actual delivery](RESULT.md#remaining-acceptance) before closure. No queue replay. |
 | W-061 | AC-007 | Open | Caddy and Keepalived, medium. Restoring the old include can reactivate direct HTTP. [Recheck and retire the dormant pair](RESULT.md#legacy-retirement) or document a supported exception for Notification W-034. Removal held. |
-| W-062 | AC-003 | Open | Caddy, high. Both local admin APIs expose the HTTP server configuration to unprivileged accounts. [Protect admin access](#revision-2-admission) and prove authorized reload and recovery before introducing a reusable credential. |
+| W-062 | AC-003 | In progress | Caddy, high. [Private administration accepted manually](RESULT.md#w-062-attended-acceptance). Verify the terminal archive and fresh-install equivalence before closeout. No replay. |
+| W-063 | AC-003 | Open | Caddy, high. [Standby finalization returned 125](RESULT.md#w-062-attended-acceptance) during exact replay processing. Before the next affected rollout, distinguish bounded reconciliation from persistent residue, report the failing predicate and finish both observers even on failure. Prove normal settlement and rejection of changed or stuck input. |
+| W-064 | AC-003 | Open | Caddy, medium. [Reconciliation validation warnings](RESULT.md#w-062-attended-acceptance) obscure OCSP cache failures. Check the validator environment and cache ownership before the next validator change. Prove safe validation without extra key access or document a justified exception. |
 | W-057 | AC-004 | Open | Caddy, medium. [Debian root isolation](#w-057-debian-validation) remains unverified in the local test runtime. Independent of W-015. |
 
 ### W-015 qualification

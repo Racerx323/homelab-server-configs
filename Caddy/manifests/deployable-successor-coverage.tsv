@@ -1,9 +1,1 @@
 scenario	phase	entrypoint	expectation	decision-evidence	raw-evidence
-admin-admission	pre-mutation	outer	reach	decisions/admin-admission.tsv	raw/admin-admission.json
-admin-drift	pre-mutation	transaction	reject	decisions/admin-drift.tsv	raw/admin-drift.json
-admin-promote	accepted-path	transaction	accept	decisions/admin-promote.tsv	raw/admin-promote.json
-admin-unprepare	recovery	outer	accept	decisions/admin-unprepare.tsv	raw/admin-unprepare.json
-admin-interrupted	recovery	outer	accept	decisions/admin-interrupted.tsv	raw/admin-interrupted.json
-admin-paired	recovery	outer	accept	decisions/admin-paired.tsv	raw/admin-paired.json
-admin-continuity	convergence	outer	accept	decisions/admin-continuity.tsv	raw/admin-continuity.json
-admin-cleanup	recovery	outer	accept	decisions/admin-cleanup.tsv	raw/admin-cleanup.json

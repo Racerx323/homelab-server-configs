@@ -1407,3 +1407,60 @@ unexpected prepared children and unexpected standby outbound entries.
 At final readback require the primary outbound child to match the
 serving manifest. The approved first graph was never launched.
 Do not use the earlier digest. Keep the attended limits and holds.
+
+## W-062 attended acceptance
+
+December 22, 2026, America/Chicago. Aaron accepted the service state
+manually after the controller stopped at standby final verification.
+**Runner exit 125 remains a failure.** The first approved definition
+never launched. Read-only admission found its misplaced publisher lock.
+The corrected inventory predicate passed on both hosts. Aaron approved
+the corrected local commit `aec5d78` for one attempt in the same window.
+The selected operation passed eight authorization decisions, all three
+host profiles and four isolated cases. The isolated platform used real
+HTTPS with simulated DNS and ownership. Disposable container shutdown
+needed forced removal. No test container remained.
+
+The single child `20261222T180847Z-966a8bb0-039a-4ac3-87f1-232066fe633a`
+replaced the accepted parent through the existing HA transport. B activated
+at 12:08:54 and A at 12:09:03. Both completed the second authorized reload.
+The original boots and MainPIDs remained unchanged. The admin socket
+belonged to the serving process under the caddy-owned mode 0700 directory.
+Both caddy-sync and nobody failed to connect on each host. No TCP 2019
+listener or temporary reload override remained. No new credential was loaded.
+
+Both hosts completed admission, preparation, standby and acceptance
+checkpoints. A retained both families and all four VIPs. The 80 primary
+and 28 standby sampler requests succeeded. The two observation periods
+ended separately because standby finalization stopped the controller.
+The kernel events involved unrelated dynamic IPv6 addresses. The final
+dual-stack probes from each host returned trusted HTTPS 204 for the proxy
+and 403 for anonymous Apprise. No transfer, restoration, controlled send
+or sender change occurred.
+
+The standby finish command returned 125 after sampler shutdown and journal
+capture. The primary sender restart at 12:09:03 started a synchronization
+pass. Standby was processing historical releases when the controller
+checked for an empty incoming path. Nine exact replays were discarded
+and reconciliation finished at 12:09:22. The failed predicate did not
+record the particular entry, so the timing supports a transient inventory
+failure without proving the precise failing subcheck. Both independent
+platform checks then passed. Only the unattempted primary observer finish,
+readbacks and correlation proceeded before manual acceptance. No activation
+was repeated.
+
+Aaron accepted the port 80 protocol warnings and the host-check warning
+on the private Unix socket after ownership and denial checks. HOME and OCSP
+cache warnings came from reconciliation validation. Serving TLS verified
+on both families. Track validation separately. After retaining evidence,
+the exact two uploads were removed using the reviewed disposition helper.
+Both paths and archives were absent on subsequent inspection. Final
+platform checks passed. Preserve Caddy receipt `w062-live.p57Zj0Va` through
+terminal archive verification and authorized retention review.
+
+The local terminal branch is `qualification/w062-inventory-fix`.
+Preserve the executed files. The approved operation is consumed. Archive
+publication needs separate authority. After archive verification reconcile
+the accepted release source, service drop-in, installer, inventory, upgrade
+and recovery instructions. Recheck affected W-030 and weekly candidates
+against this new parent. All credential and sender holds remain in force.
