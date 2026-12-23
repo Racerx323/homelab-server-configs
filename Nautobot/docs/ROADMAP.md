@@ -33,7 +33,7 @@ later accepted sections supersede them only within their stated scope.
 | --- | --- | --- |
 | Host baseline and dual-stack identity | Accepted, with recorded storage and external-IPv6 evidence limitations. | Revalidate scoped readiness at the next authorized admission; old boot IDs are historical. |
 | Application runtime | Private application startup accepted September 23. Pinned Nautobot 3.2.3 / DNS Models 2.3.0 and service artifacts are recorded. | No version upgrade is implied. Public-route/browser acceptance belongs to Caddy onboarding. |
-| Application release notifications | Weekly checker enabled on j2-svpi4mf. The first discovery completed and Apprise accepted the combined alert. | Aaron confirmed receipt on email, Discord and Pushover and opened the release notes and upgrade guide. Keep the installed retry behavior distinct from the revised source until replacement. Before replacing the checker, obtain the notification owner’s HTTPS route and [qualify delivery](OPERATIONS.md#weekly-checker-transport). The earlier receipt covers HTTP only. The compatibility summary passed offline checks. The installed alert still reports availability only. Aaron selects and approves releases. |
+| Application release notifications | Weekly authenticated HTTPS enabled on j2-svpi4mf. [W-015 acceptance](#weekly-sender-readiness) preserved timer and history. | Aaron confirmed email, Discord and Pushover. The next natural check remains distinct from transport acceptance. Aaron selects and approves releases. |
 | Historical synthetic workload | September 25 default profile accepted with controller-evidence limitations. | Does not cover the agreed mixed DNS/IP profile or establish general host capacity. |
 | Logout and reboot persistence | Bounded September 25 stages accepted and archived. | Do not repeat them merely because another workload trial failed. Preserve recorded limitations. |
 | Application restore | September 26 historical snapshot restored with logical equality and directory-only media. | Populated media and restored uWSGI/browser serving remain outside that acceptance. |
@@ -92,8 +92,7 @@ tracks W-015 separately. No release was selected. The
 **Next independent action.** Map the existing image qualification and
 isolated restore entrypoints to one selected upgrade combination.
 Define the missing dependency, migration and recovery checks before
-preparing an operational candidate. Keep the service pilot and W-015
-cutover gates in place.
+preparing an operational candidate. Keep the service pilot gates in place.
 
 ### Component coverage and gaps
 
@@ -141,7 +140,7 @@ Host packages stay under fleet APT maintenance.
    a new decision if the candidate, migration or recovery scope changes.
 4. **Deployment.** The [checker installer](../ansible/playbooks/install-release-check.yaml)
    refuses existing installations and retained delivery state. W-015
-   needs a replacement path preserving timer and reminder history.
+   uses the [two-file replacement](../ansible/playbooks/replace-release-check.yaml) to preserve timer and reminder history.
    Separately, use the existing Ansible and rootless Quadlet lifecycle
    for an application upgrade. Bind writer quiescence, backup schedule
    coordination, database and cache readiness, selected image changes,
@@ -249,3 +248,9 @@ Rotation planning allows a week of lead time. The minute cutoff below rounds the
   }
 ]
 ```
+
+## Weekly sender readiness
+
+December 22. [Notification W-015](https://github.com/Racerx323/homelab-notification/blob/main/changes/2026-12-19-fleet-notification-security/RESULT.md#weekly-sender-dns-return) remains held. On j2-svpi4mf the checker was idle, timer enabled and active, next trigger December 28 at 09:49:51 CST. The loaded service had no drop-ins or pending reload and zero typed credential bindings. The protected password and both edge verifier files already exist. Preserve them. Metadata cannot establish a password match.
+
+The service user initially received NXDOMAIN for apprise.local.theama.co. Both VIPs passed independent TLS 1.3 verification with the intended hostname. After [the approved DNS update](https://github.com/Racerx323/homelab-dns/blob/main/Unbound/docs/host-record-deployment.md#apprise-weekly-sender-readiness), service-user resolution and TLS passed for both VIPs. No DNS override for service use. [Replacement accepted](https://github.com/Racerx323/homelab-notification/blob/main/changes/2026-12-19-fleet-notification-security/RESULT.md#december-22-weekly-acceptance) on December 22 against W-030. The checker and service changed. Timer, manifests and delivery history matched. One controlled check reached all three destinations. The timer resumed. Use the [replacement procedure](OPERATIONS.md#weekly-checker-transport) for later approved changes. Never reuse the consumed record.

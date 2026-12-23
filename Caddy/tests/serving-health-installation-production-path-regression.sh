@@ -67,14 +67,14 @@ if [[ "$operation_scope" = expiry-monitoring-only ]]; then
     printf '%s_expiry_monitoring_only=true\n' "$prefix"
     exit 0
 fi
-if [[ "$operation_scope" = weekly-credential-only ]]; then
+if [[ "$operation_scope" = weekly-credential-only || "$operation_scope" = supervision-credential-only ]]; then
     for decision in weekly-accept weekly-rejection; do
         test -s "$root/transaction/decisions/$decision.tsv"
     done
     for decision in weekly-preflight weekly-pair; do
         test -s "$root/outer/decisions/$decision.tsv"
     done
-    printf '%s_weekly_credential_only=true\n' "$prefix"
+    printf '%s_%s=true\n' "$prefix" "${operation_scope//-/_}"
     exit 0
 fi
 grep -Eq '_production_path_test_complete=true$' "$root/transaction.stdout"

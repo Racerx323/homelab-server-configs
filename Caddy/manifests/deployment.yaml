@@ -38,9 +38,13 @@ ports:
   http_tcp: 80
   https_tcp: 443
   http3_udp: 443
-  caddy_admin_loopback_tcp: 2019
   lighttpd_loopback_tcp: 8080
-  apprise_tcp: 8000
+  apprise_tcp: 8443
+
+caddy_admin:
+  socket: /run/caddy-admin/admin.sock
+  runtime_directory_mode: "0700"
+  persist_config: false
 
 secrets:
   provider: doppler
@@ -52,7 +56,7 @@ secrets:
     - CADDY_TLS_PRIVATE_KEY_PEM
 
 apprise:
-  endpoint: http://10.1.3.83:8000/notify/apprise
+  endpoint: https://apprise-backend.local.theama.co:8443/notify/apprise
 
 unifi:
   controller: https://udmse.local.theama.co
@@ -93,7 +97,7 @@ firewall_intent:
   - source: node_pair
     destination: 10.1.3.83
     protocol: tcp
-    ports: [8000]
+    ports: [8000, 8443]
   - source: 10.1.3.83
     destination: node_pair
     protocol: tcp

@@ -947,7 +947,7 @@ tests. Scoped hooks, whitespace checks and the portfolio audit passed.
 
 ## W-030 final operational decision
 
-**Revision 2, December 21. Awaiting Aaron's single approval.**
+**Historical revision 2, December 21. Consumed before staging. Do not launch.**
 This replaces revision 1's draft reply. One approval covers the
 [window, effects and stops](#proposed-window-and-effects) and
 [conditional recovery](#stop-and-recover) with the limits below.
@@ -1089,9 +1089,49 @@ With the matching DNS and Notification inputs staged the hook passed.
 
 December 22. W-062 needs proof that ordinary users cannot reach the API even when it contains a credential. The paired suite substitutes deployment and has no process permission check. Use the local network-disabled Caddy image with a disposable response, real service UID and unrelated UIDs. Check both listener transitions, authorized reload and restoration. Stop there. Keep systemd lifecycle and HA integration separate.
 
+## December 22 warning
+
+W-024 post-boot pickup confirmed. A fired automatically at 00:21:57 CST. Both proxy and backend leaves expire January 19 at 23:59:59 UTC. Both crossed the 30-day threshold. Exit 41 triggered the failure unit and one correlated queue event reached worker-reported delivery on attempt one at 00:21:59. This establishes warning handling only. Check both timers after renewal for successful results and retain the separate W-060 direct email acceptance. Caddy retains the private portfolio-dec22 scheduled and A journal extracts until renewal review and authorized disposal.
+
+Both live services use the caddy account with a forced config reload and no runtime directory. Both have root:caddy 0640 weekly verifiers. The accepted fragment imports that verifier under the HTTP server tree that unprivileged accounts could read during revision 2 admission. Treat the verifier as potentially readable. There is no evidence of extraction. Do not retrieve it to test exposure. Return the exposure assessment to [Notification W-015](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#weekly-sender-dns-return) before weekly cutover and assess verifier rotation separately.
+
+The [drop-in](../../Caddy/systemd/caddy.service.d/private-admin.conf) and [matching configuration](../../Caddy/configs/caddy/Caddyfile) keep persistence off. Caddy 2.11.4 in an isolated container validated the listener, switched from TCP to the socket, reloaded over the socket and returned to the original listener using the current address. Both unrelated users received permission denial, the caddy account succeeded and TCP was absent in private mode. The first test used a nonexistent nobody group. The corrected check used actual primary groups. No target was changed. Private portfolio-dec22 admin logs remain with Caddy through acceptance and approved retirement.
+
+Installed 2.11.9, systemd lifecycle, HA transfer, full configuration validation and recovery still require the platform transaction. Preserve the accepted parent and existing workers. Never restore TCP while reusable upstream credentials are present. The prior graph remains consumed.
+
+## December 22 custody review
+
+Both proxies have the named Mailgun account on 587 with a protected lookup. Aaron supplied the direct destination privately. It differs from the single Apprise Mailgun target. Use the operator-specified address for W-060 only. Do not infer it from SMTP login, aliases or Apprise. No mailbox, password or verifier was staged. Keep the worker and edge roles independent. Proposed custody is generation on each proxy with verifier-only handoff to svmf, pending acceptance and native access checks. No new store.
+
+## Admission shell reconciliation
+
+W-058 guidance preceded the December 21 18:13 CST stop. The admission wrapper used strict Bash and a bare explicit exit without the final errexit reset. Both SSH records were zero, the outer sessions returned one and the admin check independently required the stop. Apply the [verified procedure](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#december-22-wrapper-review). No retry.
+
+### Mailgun reuse
+
+Both proxies use the [maintained account](../../msmtp/configs/msmtprc). The installed lookup uses cat under the worker PATH and resolves to /usr/bin/cat. The [setup helper](../../msmtp/docs/msmtp-secrets-configuration.md#automated-setup) spells out the binary path. Both select the same root-owned nonempty 0640 file under a 0750 directory without extra access ACLs. pi has read access. nobody and caddy-sync do not. Only metadata was checked. No Doppler import, account change or password rotation is required. Service authentication and receipt still need the controlled window.
+
+### Operator guide qualification
+
+The isolated link check omitted the new Mailgun guide and proposal inputs. Include those exact maintained files in the existing documentation self-test to verify the operator references without skipping missing links. The self-test does not qualify service activation.
+
+The corrected focused repository policy profile, shell format and collision checks passed. The private admin patch applied in check mode and the network-disabled Caddy image passed systemd unit verification with the candidate drop-in. These checks do not prove a running service manager transition.
+
 ## DNS baseline refresh
 
 December 22. Rebound the accepted zone, production inputs and inactive transaction to [the paired DNS change](../../../homelab-dns/Unbound/configs/pihole-local-zone.conf). Both live zones matched the previous source before mutation. The earlier Caddy inventory still listed a December 7 installed digest. Preserve historical evidence. Pin the published DNS revision in CI once available. No Caddy execution authority follows from the DNS release.
+
+## Proxy credential preparation
+
+December 22. Both proxies lack Python bcrypt. The existing weekly generator assumes it on the Nautobot sender. Use installed Caddy bcrypt with a private pipe and cost 12 on each proxy instead. The earlier transport test constructs its own headers and does not verify file installation. Check the actual helper on isolated files for each role, refusal to overwrite and compatibility with the existing backend. Do not stage credentials on live nodes. The current Caddyfile matches maintained source on both proxies. The old /etc/caddy/Caddyfile is not the serving path.
+
+## Private administration and provisioning review
+
+December 22. The DNS attempt is spent. No platform operation is selected. W-062 remains open and blocks W-030 and the requested sender sequence. Both production admin interfaces remain unchanged. No production secret was generated or staged.
+
+The neutral transaction now has preparation, final reload, restore and replacement admission functions. A temporary last-sorting unit override uses the running TCP listener for the transition. The persistent drop-in selects the socket. The application replacement guard requires a protected directory, restricted traversal, a Caddy-owned peer and refused connections on both loopbacks. The inactive runner does not dispatch the new platform hooks. Do not use the older full serving-health installer for this change. It would also replace workers and restart unrelated services.
+
+In the network-disabled image the maintained proxy and backend helpers generated two independent role pairs, matched all four passwords to bcrypt, refused role exchange and repeat installation, and checked file placement. Only synthetic addresses were used. The controller still needs a reviewed private stream binding and native file access checks. Mailgun stays in place. The inner credential test returned zero despite one outer status of one. The subsequent combined test returned zero at both layers. Preserve the wrapper discrepancy with W-058.
 
 ### Recovery reassessment
 
@@ -1320,3 +1360,749 @@ copy at `.local-workspaces/w062/homelab-dns/Unbound/configs/pihole-local-zone.co
 Include the required operator-guide dependency at
 `.local-workspaces/w062/homelab-dns/Unbound/docs/host-record-deployment.md`.
 Retire both at handoff after comparing the selection and private receipts.
+
+### Selected operation reassessment
+
+The neutral launcher passed three cases, including two lost replies, with
+no live changes. The host installation regression selected the unrelated
+full installer once the scope was registered and looked for a Pi-hole FTL
+file outside this payload. Use the dedicated pair as for application
+onboarding. The receipt collector also mapped the undo case to the wrong
+scenario. Confirm by checking the failed artifact before replacing it.
+Keep the first result. Verify publication, acceptance without recovery,
+both interrupted branches, service events after the cursor and cleanup
+under the same selection. Preserve direct controller status and separate
+recovery decisions.
+
+The standby sampler's simulated HTTP status cannot prove peer availability.
+Use the same curl against the actual disposable owner through a local
+Unix socket restricted to the two address families. This checks the serving
+process during peer stops without a routable test network. Synthetic
+address ownership and DNS cannot establish real failover. Stop there.
+
+The selected run completed the paired service transitions and cleanup.
+Decision generation failed on the unprepare label. The first receipt set
+is ineligible. Correct the mapping and repeat on fresh disposable hosts
+with the real owner probe, explicit service journal and separate acceptance
+case. No approval or production attempt was consumed.
+
+### Attended selection and limits
+
+Use the local branch `qualification/w062-private-admin` at the reviewed
+commit, in a clean temporary linked checkout. Its base is the published
+Caddy qualification change. The normal checkout includes independent work.
+Verify the base against the remote and stop on newer deployment history.
+Recreate the same recorded temporary layout and exclusions, then retire it
+at handoff. Do not switch the user's working tree.
+
+Use the protected Caddy receipt `w062-entry.ktLzr7KJ`. Verify the reviewed
+index from that directory and the selected source against the recorded
+pins. Require a fresh, explicit attended decision for this one graph.
+Point `CADDY_ADMIN_PROOF` to the private `bound.proof` subdirectory.
+Run `Caddy/tests/deployable-successor-policy.sh --authorization-ready`.
+Supply `CADDY_ADMIN_APPROVED_SHA256` only from the reviewed identity on
+approval. The command is `/bin/bash Caddy/scripts/run-serving-health-deployment-outer.sh`.
+Preserve the attempt marker and private controller output on any exit.
+Never retry a lost acknowledgement. Reconcile remote residue before cleanup.
+
+Start on approval with Aaron present. The 45 minutes include fresh
+admission, the standby-first rollout, verification and a 15-minute
+recovery reserve. Keep the console available and the evidence under
+continuous observation. Admission includes SSH host key and hostname,
+time agreement, free space, no competing writes, accepted hashes, clear
+incoming and quarantine, current boots and unit health. Confirm B can
+serve both families before any primary drain. Keep normal alerts enabled.
+Inspect cursor-bounded journals, service identities, route results,
+ownership timelines and transport disposition before accepting. Do not
+carry warning exceptions from another operation.
+
+Permit one transfer of the exact child through existing HA transport,
+one controlled transfer of ownership only for verified primary recovery
+and delayed return, with reverse restoration as described above. Limit
+corrections to the prepared undo and recovery paths. Retain any contained
+child privately on its host. Stop on ambiguity, failed evidence, lost
+attendance, changed inputs or insufficient recovery time. Status 125
+requires manual reconciliation. Recovery restores the previous local
+configuration exposure and cannot count as acceptance. No repository
+release of the selected operation, terminal archive, credential staging,
+test notifications, DNS writes or sender changes are part of this window.
+
+## W-062 execution binding
+
+Historical selection. Superseded at [attended admission](#w-062-attended-acceptance). Never launch this graph.
+
+December 22. The [accepted zone](https://github.com/Racerx323/homelab-dns/commit/5fc3714bf9a18f5c02562a45b8e8c6739d2ed21f)
+and [platform prerequisites](https://github.com/Racerx323/homelab-server-configs/commit/b741aea674e0f9b878e56639ade798639821bb4b)
+are on their verified main branches. Both validation and push workflows
+succeeded for each revision. The separate selected graph remains local
+at `qualification/w062-private-admin` commit `f9f4e909cbe0e1d9b12a88303dbc53ada11fc3c3`.
+The [attended limits](#attended-selection-and-limits) govern this request.
+
+Use Caddy's private `w062-entry.ktLzr7KJ/review-index.sha256` to check
+the decision receipts, selected source pins and reviewed runner identity
+before use. Retain through terminal reconciliation and authorized archive
+disposition. The obsolete incomplete set failed authorization. The final
+set passed the selected policy including eight decisions. All three host
+profiles, pre-commit, shell checks, redacted scan and diff checks passed.
+Workspace verification recognized eight of the thirteen selected paths.
+Direct manifest policies covered the remaining files.
+
+Four isolated cases passed. Wrong-boot admission failed before preparation.
+The prepared-only undo, interrupted standby recovery and paired reverse
+restoration returned to the TCP parent. Healthy activation independently
+left both private listeners serving the same child. The peer sampler used
+actual HTTPS through the isolated owner. All 1,052 sampled requests passed
+with synthetic DNS and ownership. No live continuity or production
+acceptance is inferred. Podman escalated container shutdown after ten
+seconds during disposal. No test container, scratch pair, temporary
+checkout, supporting copy or added editor exclusion remained. The service
+transition evidence was collected before teardown.
+
+No live contact during selection, approval consumed, credential staging
+or sender changes. Fresh production admission, journal assessment,
+transport disposition, operative continuity and acceptance remain open.
+
+## W-063 verification scope
+
+The paired adapter schedules reconciliation directly. It cannot reproduce
+the observed nine-replay interval on demand. Exercise the maintained finish
+functions against a temporary release and controlled receiver transitions.
+Require delayed exact discard to settle, changed or stuck residue to stop,
+and both finish calls to run after a standby failure. Keep earlier phases
+fail-fast. This check cannot establish production timing.
+
+## W-062 attended acceptance
+
+December 22, 2026, America/Chicago. Aaron accepted the service state
+manually after the controller stopped at standby final verification.
+**Runner exit 125 remains a failure.** The first approved definition
+never launched. Read-only admission found its misplaced publisher lock.
+The corrected inventory predicate passed on both hosts. Aaron approved
+the corrected local commit `aec5d78` for one attempt in the same window.
+The selected operation passed eight authorization decisions, all three
+host profiles and four isolated cases. The isolated platform used real
+HTTPS with simulated DNS and ownership. Disposable container shutdown
+needed forced removal. No test container remained.
+
+The single child `20261222T180847Z-966a8bb0-039a-4ac3-87f1-232066fe633a`
+replaced the accepted parent through the existing HA transport. B activated
+at 12:08:54 and A at 12:09:03. Both completed the second authorized reload.
+The original boots and MainPIDs remained unchanged. The admin socket
+belonged to the serving process under the caddy-owned mode 0700 directory.
+Both caddy-sync and nobody failed to connect on each host. No TCP 2019
+listener or temporary reload override remained. No new credential was loaded.
+
+Both hosts completed admission, preparation, standby and acceptance
+checkpoints. A retained both families and all four VIPs. The 80 primary
+and 28 standby sampler requests succeeded. The two observation periods
+ended separately because standby finalization stopped the controller.
+The kernel events involved unrelated dynamic IPv6 addresses. The final
+dual-stack probes from each host returned trusted HTTPS 204 for the proxy
+and 403 for anonymous Apprise. No transfer, restoration, controlled send
+or sender change occurred.
+
+The standby finish command returned 125 after sampler shutdown and journal
+capture. The primary sender restart at 12:09:03 started a synchronization
+pass. Standby was processing historical releases when the controller
+checked for an empty incoming path. Nine exact replays were discarded
+and reconciliation finished at 12:09:22. The failed predicate did not
+record the particular entry, so the timing supports a transient inventory
+failure without proving the precise failing subcheck. Both independent
+platform checks then passed. Only the unattempted primary observer finish,
+readbacks and correlation proceeded before manual acceptance. No activation
+was repeated.
+
+Aaron accepted the port 80 protocol warnings and the host-check warning
+on the private Unix socket after ownership and denial checks. HOME and OCSP
+cache warnings came from reconciliation validation. Serving TLS verified
+on both families. Track validation separately. After retaining evidence,
+the exact two uploads were removed using the reviewed disposition helper.
+Both paths and archives were absent on subsequent inspection. Final
+platform checks passed. Preserve Caddy receipt `w062-live.p57Zj0Va` through
+terminal archive verification and authorized retention review.
+
+The local terminal branch `qualification/w062-inventory-fix` preserves the executed files at `c9fe275`. The operation is consumed. The [later archive verification](#w-062-archive-and-replacement) supersedes the publication hold for that tag alone. All credential and sender holds remain in force.
+
+Local closeout verified the executed files against the retained commit
+and read back the private terminal index. The staged secret scan passed.
+The whole-file scan flagged five unchanged historical outer-runner pins.
+The linked checkout, supporting copies, controller scratch and editor
+exclusion were retired. The mapped-owner evidence audit was clear.
+Workspace verification recognized seven of twelve closeout paths.
+The terminal registry, window policies and portfolio tests passed directly.
+
+## W-062 archive and replacement
+
+December 22. Published the [annotated terminal tag](https://github.com/Racerx323/homelab-server-configs/tree/caddy-private-administration-terminal-2026-12-22) after checking the executed inputs and 211 indexed receipts. Remote tag and peeled commit matched the reviewed local objects at `c9fe275`. The tag preserves runner status 125 and Aaron’s manual acceptance. The release remains consumed. No main branch publication or new execution.
+
+The [release sources](../../Caddy/manifests/caddy-release-source.tsv) now identify the accepted child of the weekly edge. The Caddyfile matches the reviewed payload. The original unit override stays intact and the additional drop-in matches the archived input. Both roles include it in the systemd, runtime and accepted inventories. The [replacement guide](../../Caddy/docs/REPRODUCIBILITY.md#private-administration) covers first start, denial, reload, restart and recovery. Both disposable bootstrap roots passed accepted-script installation, readback and payload checks. Unit-only refresh passed on the socket configuration and stopped on the historical TCP configuration. This verifies reconstruction from source. Neither production host was rebuilt or restarted.
+
+The weekly replacement registration now references the new source inventory. The authenticated sender package still needs requalification against this parent, including protected provisioning. The neutral operation remains inactive.
+
+## W-064 validator assessment
+
+December 22. Both installed receiver hashes match the accepted source at `d131b9d`. Its validation command sets the configuration root without providing a home or XDG cache location. Both units run as root with a private temporary directory, home protection and strict filesystem protection. Only the Caddy configuration and sync paths are explicitly writable. With no working directory set, the relative OCSP cache path resolves under the read-only root. The retained validation logs show missing home settings and rejected temporary cache writes. The serving processes did not emit these warnings.
+
+Both direct proxy checks for proxy.local.theama.co passed hostname and chain verification and returned successful OCSP responses with good certificate status through the December 28 next update. This is a point-in-time check. Validation completed, replay processing finished and serving TLS remained healthy. Accept only these validator cache warnings for the installed receiver. Retain every diagnostic. A failed validation, serving-process warning or unsuccessful staple requires separate investigation.
+
+At the next receiver change, check the actual validation environment again. The working source uses an isolated helper. If the warnings persist, qualify disposable, owner-only XDG directories under the unit’s private temporary directory, verify cleanup and confirm unchanged key access and network isolation. Do not share the serving cache or relax the unit. No validator change was deployed.
+
+Caddy retains private `w062-close.KtBc7Jsd` for tag readback, verifier checks, paired tests and TLS observations alongside the original attended receipts through authorized retention review.
+
+## W-063 standby finalization
+
+The W-062 final check ran while the standby was discarding nine exact
+replays. It returned 125 and the pair coordinator skipped primary finish.
+The archived failure stands. The [neutral transaction](../../Caddy/scripts/apply-serving-health-deployment.sh)
+now allows up to 30 seconds for the known receiver backlog, within the
+existing outer deadline. The recorded drain took about 12 seconds.
+Require two consecutive idle, empty observations, a successful unit result,
+the selected manifest, payload integrity and unchanged transport inventory
+apart from the accepted child. The observer never removes an incoming file.
+Wrong direction, quarantine, unexpected input, changed payload, failed
+service or timeout blocks completion. Both finish calls and both readbacks
+are attempted even after standby failure. A failure still withholds cleanup.
+
+The isolated Debian pair passed preparation interruption, standby-only
+interruption and paired recovery. ShellCheck identified two ambiguous
+condition chains and a literal assignment. The final source uses explicit
+branches. Direct tests on that source passed delayed exact replay,
+changed payload, quarantine, failed unit, timeout and both observer calls.
+Updated the payload test to locate the current dispatch and verified exit
+propagation. All three host profiles, shell formatting and collision checks
+passed. No live retry or production timing claim.
+
+Podman escalated shutdown of all six disposable containers after the tests.
+All six were absent on readback. Workspace verification recognized 14 of 29
+paths and flagged no parse or import issues. Direct lifecycle, documentation,
+manifest and payload checks covered files outside the index. The portfolio
+audit and seven portfolio tests passed. The mapped-owner evidence audit
+reported no Git findings or coverage errors. Only the terminal tag was
+published. The neutral changes remain local.
+
+## W-030 private administration rebase
+
+December 22. Revision 2 remains spent. The prior paired harness ran as
+root and generated unverified headers. It cannot establish W-062 peer
+identity or workload access. Reuse the existing replacement and secondary
+TLS rejection cases with a Caddy-owned listener and synthetic credentials.
+Check credential handoff separately with real file permissions and negative
+cases. Stop at offline proof. No production staging, send or release.
+Caddy owns private scratch `/tmp/w030-rebase.cgi6MMWR` for a disposable source
+snapshot without Git metadata. Retire after readback. Keep selected receipts
+in `w030-rebase.LuvehDu9` through acceptance and retention review.
+
+Two isolated launches stopped in setup before Caddy startup. The source
+snapshot included an empty TLS directory, then omitted the two Kuma
+helper inputs hashed by shared setup. No target or receiver changed.
+Reviewed setup, operation checks, transport, native account and recovery
+paths. Use a clean release payload, reject nonempty TLS inputs and include
+the declared helpers. Recheck both transitions and their evidence with
+the same native listener. No new operational successor is being sealed.
+
+### W-030 rebase evidence
+
+December 22. Both live proxies selected the accepted W-062 child and
+manifest. Each exposed only the private administration socket to the
+checked local accounts. The weekly verifier remained readable by Caddy.
+The named Mailgun profile, port, password lookup and pi read permissions
+passed on both hosts. The new alert and edge files and svmf auth directory
+were absent. The sidecar parent was root-owned mode 0700. No password
+was retrieved. These read-only observations expire at admission.
+
+Caddy rebuilt the registered 20-apprise.caddy replacement in private
+scratch against the W-062 release and TLS parent. Both source pins use
+the accepted terminal result. The neutral checkout remains inactive.
+The first two setup stops are recorded above. A third start exposed the
+missing low-port capability under the service account. The final harness
+uses the Caddy account with bind permission, a native socket and its
+real peer PID. The service manager lookup, namespace creation, transport
+and two host views are simulated. The isolated release uses synthetic TLS
+and shorter shutdown timings.
+
+Both paired runs passed. The final 23-input graph includes explicit
+private listener checks after replacement and restoration. Both nodes
+selected the same child. A standby TLS trust failure returned curl 60
+without HTTP, stopped the rollout and restored both parents. Monitoring
+passed and all six IPv4 and IPv6 denial probes returned 403 on both paths.
+The separate backend exercise verified both node identities, credential
+replacement, rejection, header stripping and rotation. The offline mail
+test covered missing STARTTLS, bad trust, rejection, lost replies,
+timeout and acceptance. No live message or mailbox receipt was tested.
+
+The [protected handoff](../../Caddy/docs/APPRISE_DELIVERY.md#protected-provisioning-verification)
+passed with three disposable roles. Both local worker and edge pairs
+matched their cost-12 verifiers. Tests confirmed effective reads and
+denials for pi, caddy, caddy-sync, nobody and UID 65532. The backend
+test moved the auth directory into the container view and validated its
+imports as 65532. It did not exercise a production bind mount. Wrong role,
+wrong peer PID, malformed input, repeat writes and a lost controller
+reply stopped progression. Existing weekly file bytes were preserved.
+
+The first standalone import check used an incorrect repository mount
+name. Corrected it and verified the maintained import guard. Registered
+the provisioning check after the inventory policy identified its omission.
+The container verifier uses the image's deprecated Python crypt module
+only to compare synthetic bcrypt inputs. Revisit at image upgrade.
+
+Caddy retains `w030-rebase.LuvehDu9` through operational acceptance and
+authorized retention review. The recorded review inputs and two final
+case decisions passed independent readback. No executable approval
+exists. Bind the protected controller to reviewed SSH transports, source
+the confirmed direct recipient privately, verify actual mounted access
+and recheck fresh parent, queue and recovery conditions in the next
+package. Keep W-059, W-060 and W-061 acceptance open.
+
+The three focused host profiles passed after registry reconciliation.
+ShellCheck, formatting, collision checks, payload tests, portfolio audit
+and seven portfolio tests passed. Workspace verification recognized 10 of
+12 files. Both identified tests ran directly. Caddy verified the retained
+case evidence against the final source graph and retired all six disposable
+directories. The mapped-owner audit found no Git metadata or coverage gaps.
+The primary checkout remains inactive. No publication or deployment.
+
+## W-030 revision 3 preparation
+
+Use the accepted W-062 source inventory and the final 23-input graph.
+The earlier harness verified role separation but used a local dispatch
+function. Check the real SSH framing and error handling with a private
+transport substitute before staging. Keep synthetic inputs off live hosts.
+Caddy owns `/tmp/w030-r3.HUbfKkQE` for disposable assembly and verification.
+Retire on readback. Retain the private `w030-r3.cc7N4iCx` package and
+checks through operational acceptance and authorized retention review.
+
+### Revision 3 attended procedure
+
+This is one proposed W-030 attempt on j1-svpihole00 (B), j1-svpihole0
+(A) and J1-SVMF. Revision 2 is spent. Use W-062 for the release and TLS
+parent throughout. The earlier W-015 recovery directions are superseded.
+The procedure combines a sealed edge runner with attended service changes.
+No unattended launcher or production fault injection is authorized.
+
+1. **Admission, minutes 0–15.** Aaron attends with console, direct inbox
+   and existing Apprise destinations available. Require a full 90 minutes
+   before midnight America/Chicago. Record consent and consume the attempt
+   once before admission. Verify the private revision 3 manifest against
+   the independent seal, then verify every file and reject extra entries.
+   Recreate the sparse selection in owner-only scratch using the stored
+   execution modes. Keep the neutral checkout inactive. Compare the current
+   stream and relevant inputs against the reviewed sources. Require no
+   concurrent Caddy operation. Run deployment-window-policy.sh --check and
+   deployable-successor-policy.sh --authorization-ready with the retained
+   pair5 qualification. Verify the outer pin before execution.
+2. Verify strict SSH keys, hostnames, fresh boots, tooling, free space,
+   sudo, W-062 release and manifest integrity, private socket peer and
+   denial, closed TCP 2019, healthy services and reconciliation, clear
+   incoming and quarantine, stable four VIPs on A and healthy standby.
+   Require unchanged ingress, sidecar image, service and policy, both
+   verified TLS paths with more than a day remaining and status 200.
+   Check all client inventories, access controls, no new credential paths,
+   current Mailgun account and effective recipient mapping. Recheck pending,
+   inflight, dead-letter and delivered identities, producer activity, legacy
+   hook exclusion and triggers. Reject unresolved claims or unexpected
+   drift. Record current boots in the operation and recheck them across
+   every change and recovery. Do not pin preparation-time boots.
+3. **Stage, minutes 15–25.** In one private operation directory create
+   admission.json with approval W-030-r3, package seal, controller_boot,
+   started_monotonic from the start of admission and boots keyed by a, b
+   and backend. Supply the operator-confirmed direct address from this
+   conversation as raw private stdin without newline, shell arguments or
+   retention. Use package/scripts/provision-alerts.py with that directory
+   and approved seal once. The recipient fingerprint must match before any
+   SSH write. Start by minute 22 to leave the three SSH timeout budgets.
+   B then A generate their own worker and edge passwords. Only four
+   verifiers pass to svmf. Require [protected access](../../Caddy/docs/APPRISE_DELIVERY.md#protected-provisioning-verification)
+   and unchanged weekly bytes. Check sidecar auth files through a read-only
+   mount as 65532. Hold partial or uncertain staging without retry.
+4. **Mail, minutes 25–35.** B then A, follow the W-060 isolation procedure
+   in [bound procedures](#bound-procedures-outside-the-edge-runner).
+   A private-network checker must return backend reason 5 with a normal
+   proxy result for the current expiry band. Use its transient unit status
+   for the hook check, never trigger the production failure unit. Keep hook
+   output separate. Use the candidate enqueue and worker as pi with the
+   service restrictions, isolated queue and runtime, single-record allowlist
+   and real Mailgun. Confirm provider acceptance and Aaron’s direct receipt
+   separately on each node before proceeding.
+5. **Edge by minute 35.** Use the selected outer runner once, no test
+   flags, with fresh CADDY_PAIRED_EVIDENCE_PARENT and the same qualification
+   root. A prepares and serves the change before exposure to B. Verify
+   matching selection, actual protected imports, unchanged seven siblings,
+   private administration, TLS, six denial probes, sync and monitoring.
+   Review journal warnings against W-062. Stop on any new serving or import
+   warning. Denials alone do not establish authenticated delivery.
+6. **svmf by minute 45.** Validate the reviewed candidate with the pinned
+   installed image using validate_sidecar.validate with authenticated=True,
+   staged policy, actual certs and auth mounted read-only and private
+   runtime. Require exited status zero. Preserve metadata and baseline
+   copies. Atomically replace each of the policy and rendered unit, reload
+   systemd and restart only apprise-sidecar. Verify mounts, effective UID,
+   ingress, API, both source status checks and denial without forwarding.
+   Stop on incompatibility. No weekly POST or access restriction.
+7. **Workers by minutes 50 and 55.** B must pass before A. Follow the
+   [worker procedure](#bound-procedures-outside-the-edge-runner) including
+   the two-minute trigger pause, idle and race checks and notifier-last
+   replacement. Preserve historical delivered receipts. Verify one ordinary
+   authenticated event per host using the installed path. Match durable
+   receipt, HTTPS 200, downstream delivery and Aaron’s confirmation before
+   advancing. The direct route bypasses the VIP. No live outage test.
+8. **Four events maximum.** Use info severity, source caddy-certificate
+   then caddy-sync, unique stable IDs W030-r3-mail-b, W030-r3-mail-a,
+   W030-r3-sync-b and W030-r3-sync-a. Title each “TEST W-030” plus its ID.
+   Body is “Controlled certificate delivery check during isolated backend
+   failure” or “Controlled authenticated delivery check” respectively.
+   Use only the confirmed Mailgun inbox and current general alert group.
+   Never duplicate an uncertain submission. Quarantine uncertainty under
+   W-059. The only automatic retry eligible is a proven connection failure
+   before submission under the existing worker policy.
+9. **Recovery and closeout.** Stop new work by minute 60 or earlier for
+   drift, missed phase budget, failed proof, lost attendance or spending
+   the reserve. Preserve 30 minutes for recovery and verification. Do not
+   kill an active transaction at a checkpoint. Remain attended through safe
+   disposition. During edge work use only the runner’s built-in conditional
+   recovery to W-062. After enforcement settle dependent workers in reverse
+   order before restoring svmf. Stop triggers, reconcile every claim and
+   restore the complete accepted client trio only when safe. Never feed a
+   new or uncertain claim to the old worker. If unresolved keep that worker
+   stopped and escalate. Restore both svmf files together, reload systemd,
+   restart only the sidecar and verify both sources. Retain a healthy
+   compatible edge. No second release or manual link change. Recheck both
+   nodes, private listener, queues, denial, HA and service health. Preserve
+   protected inputs and failure evidence. Retire verified temporary uploads
+   only. No publication, other cutover, incident, forced failover, reboot,
+   legacy deletion, listener restriction, supervision or additional sends.
+
+### Revision 3 readback
+
+December 22. Caddy owns the unconsumed `w030-r3.cc7N4iCx` package.
+The separate approved-input and outer pins identify the reviewed bytes
+only. Approval remains outstanding. Restore the 177 manifest entries from
+bound into private scratch with their recorded modes. Verify the manifest
+bytes against the independent seal before restoring, check the exact set
+and each digest, then use Python -IB for the controller. Use selection as
+the workspace and paired as the qualification root. For policy index reads
+use the server repository Git directory and primary worktree explicitly.
+Recheck the complete selection and its outer pin. Keep admission evidence
+outside the restored package.
+
+The initial selection duplicated the active candidate in the registry.
+The disposable selection now removes just that entry. A sparse copy
+omitted focused-validation.yaml and jq reported an error that the negated
+policy check treated as success. The corrected policy requires a successful
+negative match. Missing and malformed profiles both failed regression
+checks. An initial local import generated bytecode and the package verifier
+rejected the extra file. Rebuilt without bytecode. Exact restore, stream
+and authorization checks passed with no diagnostics. The primary stream
+remains inactive.
+
+All nine client identities matched per proxy, including the three restore
+scripts from their accepted Git sources. Live svmf policy, ingress and unit
+matched the restore set. The unit candidate adds the read-only auth mount.
+The initial receipt query named a nonexistent directory. Rechecked
+delivered directly, 185 on A and 225 on B. Pending, inflight and dead-letter
+were empty on both. Recheck before changing triggers. No receipt count
+proves recipient delivery.
+
+The SSH contract test intercepted process execution, checked the ordered
+hosts and private channels, and rejected wrong recipient, changed package
+and repeat staging. The independent offline role tests passed. Live SSH
+checks used read-only commands. No production provisioning, actual mount,
+restart, publication or send occurred. The two affected focused profiles
+and the queue regression passed. The single outstanding decision covers
+the [attended procedure](#revision-3-attended-procedure) only.
+
+All 177 files matched on independent readback before scratch retirement.
+The evidence audit found no Git or coverage issues. Workspace verification
+recognized eight of nine paths. All three identified tests ran directly.
+The portfolio audit and seven portfolio tests passed.
+
+### Revision 3 attended attempt
+
+Aaron approved one 90-minute attempt at 12:53:44 CST December 22.
+Approval consumed before admission. Private receipts under w030-r3.cc7N4iCx
+attended. Caddy owns /tmp/w030-r3.cc7N4iCx-attended for verified reconstruction. Retire after
+evidence readback at handoff. No other holds released.
+
+#### Attended procedural reassessment
+
+The controller rejected direct terminal input before dispatch. All three
+locations remained absent. Aaron approved one corrected pipe invocation.
+The same seal passed, staging completed on B, A and svmf and the controller
+marker is spent. Both proxies passed role and recipient checks. Native
+read-only backend mount validation passed. No credential replay.
+
+B's isolated expiry check returned 43 with no production trigger. The
+first hook launch returned 126 because /run is noexec. Both isolated queues
+were empty and no send occurred. Production clients and policies remain
+unchanged. Both setup failures concern execution context. Keep the checker
+result, use the planned same-filesystem private client prestage for the
+three verified executables, retain queues under /run and leave mount and
+unit protections intact. Verify paths and effective execute access before
+the first actual hook run. Recheck peer equivalence, worker environment,
+receipts and recovery input identities. No successor or sealed file change.
+Keep the original 14:23:44 deadline, 13:28:44 edge cutoff and 30-minute
+reserve. Stop on any uncertainty about sends or remaining authority.
+
+### Revision 3 live results
+
+December 22, 12:53:44 through 13:11:35 CST. The approved change passed
+on both proxies and svmf. The four sends and single operation are spent.
+No recovery, forced failover, listener restriction or weekly send occurred.
+The sealed selection is historical even where it says unexecuted.
+
+- Both proxies generated separate worker and edge credentials. Only
+  verifiers went to svmf. The installed sidecar ran as 65532 with read-only
+  auth and the approved ingress. Both sources returned 200 for status,
+  403 for a disallowed method and 401 for an anonymous submission.
+- B then A returned 43 under isolated network failure. The typed hook
+  queued locally. Separate labeled events exercised the candidate worker
+  through Mailgun. Aaron confirmed direct receipt at 13:00:50 and 13:01:49.
+  These are message times. SMTP success and mailbox receipt establish
+  delivery. No provider console or real backend outage was required.
+- The edge loaded on A and replicated to B. The release manifests agreed,
+  seven sibling routes stayed unchanged, all six denials returned 403 and
+  both private admin sockets matched the serving processes. Only the
+  established port 80 and restricted socket warnings repeated. The enclosing
+  login shell reported 1. The recorded runner and all 20 child statuses
+  were zero. Independent state and monitor readback agreed. No replay.
+  Use the [W-058 procedure](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#ac-025-command-exit-status)
+  for future launches. The exact wrapper cause remains unconfirmed.
+- After svmf validation, only its sidecar restarted. B then A passed idle,
+  backup and queue checks. Replaced enqueue, worker and notifier in order.
+  Both trigger pauses finished within the same clock second. The delivered
+  file digests agreed across each pause. Timers and paths are active and enabled.
+- At 13:09:01 on B and 13:09:30 on A the installed worker committed one
+  receipt each on attempt one through authenticated HTTPS directly to svmf
+  on 8443. Each interval had one API 200 and one successful handoff each to
+  Discord, Pushover and Mailgun. Aaron confirmed all three on B before A
+  migrated and all three again on A. Delivered counts rose from 225 to 226
+  on B and 185 to 186 on A. No pending, inflight or dead-letter records
+  remained. A retained all four VIPs at final checks.
+
+Caddy retained the isolated hook records, mail receipts, approvals and
+execution results under private w030-r3.cc7N4iCx/attended through archive,
+rebuild reconciliation and retention review. Verified rollback copies
+against retained sources. Retired the matched temporary uploads and
+workstation reconstruction. Cleared only the two transient test failures.
+The mapped-owner audit found no Git metadata or coverage errors.
+
+Keep 8000 available. Direct delivery bypassed the VIP while both proxies
+were healthy. Return proxy-loss and recovery evidence or an explicit
+exception to Notification W-034 before restriction. W-061 remains separate.
+Recovery and uncertain-claim handling were qualified offline. No live crash
+or ambiguous claim occurred. Check independent visibility of held records
+before closing W-059. Reconcile the active release, worker pins, sidecar,
+credential inputs and restoration sources before relying on a fresh install.
+Use protected piped input and executable prestaging outside noexec /run.
+
+### December 22 follow-up
+
+Aaron approved archive preparation, replacement reconciliation, visibility,
+outage assessment and dormant caller retirement. Publication and listener
+changes remain held. Use private /tmp/w030-terminal-cc7N4iCx for terminal
+policy checks and retire after readback. Caddy owns retained results under
+the revision 3 evidence reference through archive verification.
+
+The extra Keepalived parser check returned 143 on both nodes. It was
+unnecessary and contrary to the production acceptance guidance. Do not
+repeat it. Service start times and VIP ownership were unchanged. Use
+installed hashes, running arguments and HA observations instead.
+
+W-061. Both main files select the queue hook without includes. No alternate
+daemon configuration, drop-in or active scheduled caller was found. The
+legacy fragment was the only reference to the retired script. Neither file
+was package-owned. Moved the two files on B then A into the root-only
+w061-20261222 recovery directory on each host. Verified their original
+digests there, active hook and configuration hashes, unchanged daemon PIDs,
+six active services or triggers and three ownership samples before and after
+each move. No reload or backup-mail change. Keep these preimages until
+authorized retention review. Restore only after checking current callers
+and authority for legacy HTTP. Exclude the pair from rebuilds.
+
+The worker regression exercises real uncertain holds. For W-059 also check
+that the documented directory inspection distinguishes an empty directory
+from one retained record, without reading content or injecting a live fault.
+Only the directory branch needs this local check. Verify service status on
+both live nodes. No synthetic result establishes an unattended page.
+
+W-059. Both workers reported success with active timers and paths. The
+[independent inspection](../../Caddy/docs/APPRISE_DELIVERY.md#independent-queue-inspection)
+found zero outstanding records on both nodes. Its directory test returned
+zero when empty and two for a retained record. The durable queue regression
+passed interrupted, uncertain and exhausted delivery handling. A failed
+route cannot suppress the local check. This requires an operator. No
+automatic paging or independent supervision was installed.
+
+W-030. The kernel selected each proxy's own address for svmf. The direct
+8443 receipts and isolated Mailgun checks support independence from the
+serving VIP. Aaron accepted an exception for the untested proxy outage and
+recovery. No live outage was induced or observed. Returned the exception,
+queue disposition and dormant caller retirement to Notification W-034.
+Keep 8000 and 8025 unchanged. Other consumer decisions remain open.
+
+The private revision 3 terminal-source.tar holds the pending archive for
+`caddy-apprise-upstream-auth-terminal-2026-12-22`. Caddy owns it through
+remote readback and retention review. All 177 sealed inputs matched.
+The 157-file source snapshot preserves executable and operation bytes.
+Only history, stream, successor, coverage and manifest classification
+changed among the selected inputs. The terminal result preserves both
+exit statuses. Both terminal policies and archive readback passed.
+Five historical digest matches correspond exactly to existing published
+outer runner pins. The sixth scan match belongs to an excluded Webmin
+asset. Do not publish the private tar, sealed inputs or raw receipts.
+Use only the reviewed terminal source delta. No tag or branch was pushed.
+
+Updated the inactive rebuild inventory for the child on both nodes, eleven
+outbound releases on A, none on B, and the three matched client files.
+Lifecycle checks first identified old payload hashes and then redundant
+Git pins. Corrected both and reran the two disposable role installations
+and readback successfully. The authenticated svmf policy and unit rendered
+from maintained sources match the deployed inputs byte for byte. Restore
+protected inputs separately before starting services. No live rebuild.
+
+Retired the terminal scratch directory after a second content comparison.
+Both focused host profiles passed, along with shell formatting and collision
+checks, the portfolio audit and seven portfolio tests. No Debian container
+or new production qualification was claimed.
+
+Workspace verification covered the eleven Markdown and shell files and
+named no other tests. It omitted the route and eleven inventory or YAML
+files. The Caddy policies, matched source checks and dual-role installer
+regression cover those inputs directly. The mapped-owner audit reported
+zero Git findings and zero coverage errors.
+
+### W-030 terminal publication
+
+December 22. Aaron approved only the [annotated archive](https://github.com/Racerx323/homelab-server-configs/tree/caddy-apprise-upstream-auth-terminal-2026-12-22)
+and verification. GitHub returned the expected tag object and
+[commit](https://github.com/Racerx323/homelab-server-configs/commit/dff4d23abf7f5b1c7ca507dc83b6b94254ea1f29).
+Main and the W-062 tag were unchanged. No push workflow ran.
+
+All executed sources matched the sealed selection. The public record
+omits private staging details. The first hooks flagged a missing sibling
+guide in staging and document formatting. Supplied the unchanged guide
+for link validation and corrected formatting without changing terminal
+data. Hooks, policy checks, secret scan, tree comparison and connectivity
+passed. The primary stream remains inactive. The temporary checkout and
+support files are gone. Caddy retains private publication receipts with
+revision 3 through retention review. No execution or other hold release.
+
+## W-065 supervision verifier
+
+December 22. Notification W-022 requires the two-edge credential transaction to preserve a populated weekly namespace. The existing weekly-only check requires that file absent. Use the same bounded transaction and outer runner under a distinct supervision scope. Qualify preflight, mismatched verifier rejection, single installation and both readbacks with an unchanged weekly file. Preserve the old weekly checks. Only the separate route release may expose the new account. This record grants no live action.
+
+Two isolated outer runs stopped before paired execution. The first retained the previous transaction pin and the second retained the operation pin. Both transaction-only runs passed. No live selection or remote change. Reconcile the complete helper, transaction, inactive specification and outer chain before exercising both account paths and the coordinated pipe handoff. Require the actual paired readbacks and rejection results before proposing any selection.
+
+The native route test initially passed an unterminated password to the disposable CLI. Correcting the test input exercised both accepted accounts and seven denials. The cached Caddy binary is 2.11.4 versus the recorded 2.11.9 serving version. The test checks source separation with loopback substitutions, not live TLS or backend delivery. Before exposing the route, repeat with the serving version and the protected real upstream. The first focused profile lacked the new test inventory entry. The next verified both credential entrypoints but classified the new scope as full installation. Register the route test and use the credential decision set for both credential scopes. Keep actual live selection held until qualification is complete.
+
+## W-065 inactive pairing accepted
+
+December 22, 14:52 CST. The scoped approval covered one 15-minute attempt. The reviewed controller and outer identities matched. Both live releases and manifest identities matched W-030. The focused host profile, paired handoff and authorization checks passed after the lifecycle fixes. The expected mismatch rejection is checked inside the isolated transaction. The runner admitted both proxies before generation, checked them again and installed only the dedicated verifier on A then B. Both readbacks passed, both upload dispositions succeeded and no matching temporary upload remained. The process and recorded exit were zero. Caddy and Keepalived stayed active. No reload, release, service change or send.
+
+Both 84-byte imports were single-link root:caddy 0640 and readable by Caddy. Weekly remained separate at 77 bytes. Kuma was absent. All three boots matched admission. The monitored password is root-only and no operation was armed. Retain the private fleet-dec22 supervision-pair-accepted archive, pair receipts and output through terminal publication and verification. Never replay the consumed candidate. The route proposal 20261222-supervision-edge is registered only. Require normal application onboarding, both source families and weekly recovery before cutover.
+
+## W-065 terminal publication
+
+December 22. Aaron authorized only the [inactive pairing archive](https://github.com/Racerx323/homelab-server-configs/tree/caddy-supervision-pair-terminal-2026-12-22) and verification. GitHub returned the expected annotated tag, [commit](https://github.com/Racerx323/homelab-server-configs/commit/4717835d124fbb627d5c6cba2b5614067af20f90) and tree. Main and the prior W-030 and W-062 tags were unchanged. No workflow ran on the archive commit.
+
+The archive extends W-030 and preserves the exact consumed Caddy inputs. Initial isolated hook validation lacked the sibling DNS guide. Supplying that unchanged reference cleared the check. The scoped hooks and secret scan passed. The private fleet-dec22 archive65 receipts remain with Caddy through review. The deployment stream returned to clean. Keep the separate route, dispatcher, live qualification and unrelated operations held. Never replay the pairing.
+
+## Supervision route qualification
+
+December 22. Both production proxies run Caddy 2.11.9. Read-only native adaptation of the literal import failed under caddy-sync and succeeded as caddy. The restricted finalizer would reject replication. A suffix glob anchored on the complete dedicated basename parsed for both users. Preserve isolation and require exactly one matching regular file, owned by root and readable only by root and Caddy. Reject alternate matches and a Kuma import. The existing weekly matcher stays unchanged. Exercise the additional guard in the existing native import and paired replacement tests. Verify the authenticated W-030 parent on restoration, including upstream credentials. Stop after the selected application coverage and source-restricted checks. No activation, POST to a production sender endpoint or timer change.
+
+The first isolated run stopped before publication because the checkout contained an empty, untracked tls directory. The fixture now accepts an empty directory only and still rejects existing material. No target was involved. Retain the failed run alongside qualification until route closeout.
+
+## W-065 edge approval candidate
+
+December 22. Selected `20261222-supervision-edge` against the accepted
+W-030 parent. The weekly block is unchanged. Only Monitoring's two source
+addresses may use the new account on the exact POST path. Strip inbound
+authorization and use each proxy's existing backend header over verified
+TLS with no retries. Keep Kuma excluded.
+
+Both nodes matched the accepted release, manifest and fragment. Caddy
+and Keepalived were active. All four VIPs were on A. The leaf checks passed
+the one-day threshold. Both admin peers matched the service PID. The
+protected import guards passed and both verifier pairs agreed privately.
+Both backend status checks returned 200. Incoming queues and quarantine
+were clear and retained outbound manifests verified. The inventory probe
+also asked B for the primary-only isolated validator and returned nonzero.
+The accepted inventory and application_primary require it only on A,
+where it matched. Both installed finalizers and reconcilers matched.
+
+The isolated route test accepted both intended accounts and denied seven
+other requests using a substitute response. Both installed versions parsed
+the route under both identities. Native import tests covered malformed,
+missing, duplicate and inaccessible inputs. Paired replacement succeeded
+and injected standby failure restored the parent. The ordinary evidence
+copy encountered mapped ownership. All eleven tamper checks passed under
+Podman unshare without changing permissions. Both host profiles and the
+authorization gate passed. No production authentication or delivery claim.
+
+Aaron may authorize one attended 45-minute attempt. Recheck identity,
+boot continuity, ownership, certificate, private imports, release and
+queues before upload. Prepare and reload A before exposing the child once
+to B. Check paired manifests, reloads, existing routes, dual-stack denials,
+monitors and residue. Reserve the last 15 minutes for recovery. Stop on
+drift or unclear effects. Restore and verify the W-030 parent only through
+the defined recovery branches. No forced transfer, credential changes,
+POST, dispatcher, evaluator, incident, DNS change or Git publication.
+
+Caddy retains the private W-065 route review and qualification receipts
+through terminal reconciliation. Recheck all graph identities before use.
+[Installation and recovery](../../Caddy/docs/APPLICATION_ONBOARDING.md#supervision-route-replacement)
+still start from W-030. Return acceptance to Notification W-022 and
+Monitoring W-021 before sender activation.
+
+## W-065 live edge
+
+December 22, 15:14–15:17 CST. Aaron attended and authorized one paired
+replacement. The reviewed graph matched. Both proxies passed fresh
+admission and retained their boot IDs. The primary loaded the new route,
+exposed one child and the standby selected the same manifest. The runner
+and enclosing shell exited zero. All 20 phase statuses including both
+monitor checks, readbacks and dispositions passed. No recovery was needed.
+
+Each proxy returned 403 over verified HTTPS on both families for A, B
+and the shared VIP. Each serving configuration had one weekly and one
+supervision account per applicable server. Both loads completed with the
+known HTTP-only listener and restricted admin socket warnings. No import
+warning or error appeared. The primary retained all four VIPs at readback.
+Both backend status requests returned 200. Incoming queues, quarantine
+and temporary upload checks were clear.
+
+Caddy retains private edge65 admission, verification and final readbacks
+and the edge65-live runner receipts through archive verification. Preserve
+the executed definition and prior baseline for the terminal archive.
+After publication reconcile the new accepted fragment, release inventory,
+private prerequisites and recovery guidance. Never replay this attempt.
+No live POST, dispatcher, evaluator, incident or sender change. Return edge
+acceptance only to [Notification W-022](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md)
+and [Monitoring W-021](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/WORK.md).
+
+## W-065 edge archive verification
+
+December 22. Published only the [annotated route tag](https://github.com/Racerx323/homelab-server-configs/releases/tag/caddy-supervision-edge-terminal-2026-12-22)
+from the verified pairing archive. The remote tag object and peeled commit
+matched the reviewed archive. Main stayed unchanged. The archive passed
+the deployment window, successor and lifecycle checks. Caddy retains the
+private edge65-live publication and readback receipts with the deployment
+evidence. Stream retirement and fresh-install reconciliation remain open.
+No additional operational authority was used.
+
+## W-065 stream retirement
+
+December 22. Verified the archived definition, remote reference and live
+release on both nodes. Both manifests and the Apprise fragment matched.
+A retained twelve outbound releases. Incoming queues and quarantine were
+clear. Retired the consumed recipe and terminal record, retained the tag
+in history and restored the inactive runner and clean deployment registry.
+The installation inventory now selects the accepted dual-account fragment.
+[Restore all private inputs](../../Caddy/docs/INSTALLATION.md#weekly-edge-prerequisite)
+before activation. No fresh host was commissioned.
+
+The onboarding and serving health profiles passed. The isolated documentation
+check lacked the sibling Monitoring checkout. The guide now identifies its
+controller by repository path. The deployment window and lifecycle policies
+passed. Caddy retains the private retire65 readbacks with the archived
+operation. No W-065 authority remains.

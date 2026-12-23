@@ -1,0 +1,283 @@
+---
+- name: Replace the two reviewed weekly sender files without dispatch
+  hosts: all
+  gather_facts: false
+  become: true
+  vars:
+    unit_dir: /var/lib/nautobot/.config/systemd/user
+    checker: /usr/local/libexec/nautobot-release/check-releases.py
+    service: "{{ unit_dir }}/nautobot-release-check.service"
+    timer: "{{ unit_dir }}/nautobot-release-check.timer"
+    state: /var/lib/nautobot/.local/state/nautobot-release-check/last.json
+    sources:
+      - "{{ playbook_dir }}/../scripts/check-releases.py"
+      - "{{ playbook_dir }}/../templates/release-check/nautobot-release-check.service"
+    targets: ["{{ checker }}", "{{ service }}"]
+    runtime:
+      XDG_RUNTIME_DIR: /run/user/999
+      DBUS_SESSION_BUS_ADDRESS: unix:path=/run/user/999/bus
+    manager: runuser -u nautobot -- systemctl --user
+    binding: >-
+      runuser -u nautobot -- busctl --user --json=short get-property org.freedesktop.systemd1
+      /org/freedesktop/systemd1/unit/nautobot_2drelease_2dcheck_2eservice
+      org.freedesktop.systemd1.Service LoadCredential
+    expected:
+      - [apprise-password, /etc/nautobot-release/apprise-password]
+  tasks:
+    - name: Require one reviewed target and independent admission
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == '10.1.2.170'
+          - not ansible_check_mode
+          - weekly_admission | default('') in ['inspect-only', 'approved-replacement']
+          - weekly_before | length == 6
+          - weekly_after | length == 2
+          - weekly_boot is defined
+          - weekly_deadline is defined
+    - name: Check the reviewed candidate pair on the controller
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        checksum_algorithm: sha256
+      loop: "{{ sources }}"
+      loop_control:
+        index_var: pos
+      delegate_to: localhost
+      become: false
+      register: source
+      failed_when: not source.stat.isreg or source.stat.checksum != weekly_after[pos]
+    - name: Verify the protected password metadata without reading it
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        get_checksum: false
+        get_mime: false
+        get_attributes: false
+      loop: [/etc/nautobot-release, /etc/nautobot-release/apprise-password]
+      register: secret
+    - name: Require the existing sender identity
+      ansible.builtin.assert:
+        that:
+          - secret.results[0].stat.isdir and secret.results[0].stat.mode == '0750'
+          - secret.results[1].stat.isreg and secret.results[1].stat.mode == '0640'
+          - secret.results[1].stat.nlink == 1
+          - 24 <= secret.results[1].stat.size <= 73
+          - secret.results | map(attribute='stat.uid') | unique | list == [0]
+          - secret.results | map(attribute='stat.gr_name') | unique | list == ['nautobot']
+    - name: Check target continuity and timer readiness
+      ansible.builtin.command: "{{ item.command }}"
+      environment: "{{ runtime }}"
+      changed_when: false
+      register: observed
+      failed_when: observed.rc != 0 or observed.stdout != item.value
+      loop:
+        - {command: hostname -s, value: j2-svpi4mf}
+        - {command: id -u nautobot, value: "999"}
+        - {command: cat /proc/sys/kernel/random/boot_id, value: "{{ weekly_boot }}"}
+        - {command: "{{ manager }} is-enabled nautobot-release-check.timer", value: enabled}
+        - {command: "{{ manager }} is-active nautobot-release-check.timer", value: active}
+        - {command: "{{ manager }} show nautobot-release-check.service -p ActiveState --value", value: inactive}
+        - {command: "{{ manager }} show nautobot-release-check.service -p DropInPaths --value", value: ""}
+        - {command: "{{ manager }} show nautobot-release-check.service -p NeedDaemonReload --value", value: "no"}
+    - name: Confirm an empty typed credential array
+      ansible.builtin.command: "{{ binding }}"
+      environment: "{{ runtime }}"
+      changed_when: false
+      register: prior_binding
+      no_log: true
+      failed_when: prior_binding.rc != 0 or (prior_binding.stdout | from_json).data != []
+    - name: Compare the entire installed baseline in review order
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        checksum_algorithm: sha256
+        get_mime: false
+      loop: &paths
+        - "{{ checker }}"
+        - "{{ service }}"
+        - "{{ timer }}"
+        - /usr/local/share/nautobot-release/desired-state.yaml
+        - /usr/local/share/nautobot-release/qualified-image.json
+        - "{{ state }}"
+      loop_control:
+        index_var: pos
+      register: prior
+      no_log: true
+      failed_when: >-
+        not prior.stat.isreg or prior.stat.nlink != 1 or prior.stat.checksum != weekly_before[pos]
+        or prior.stat.mode != ('0600' if pos == 5 else '0644')
+        or prior.stat.pw_name != ('nautobot' if pos == 5 else 'root')
+        or (pos != 5 and prior.stat.gid != 0)
+    - name: Check the remaining attended window
+      ansible.builtin.command: date +%s
+      register: clock
+      changed_when: false
+      failed_when: clock.rc != 0 or clock.stdout | int >= weekly_deadline | int
+    - name: Read the actual next timer occurrence
+      ansible.builtin.command: >-
+        runuser -u nautobot -- busctl --user --json=short get-property org.freedesktop.systemd1
+        /org/freedesktop/systemd1/unit/nautobot_2drelease_2dcheck_2etimer
+        org.freedesktop.systemd1.Timer NextElapseUSecRealtime
+      environment: "{{ runtime }}"
+      changed_when: false
+      register: next_run
+      failed_when: >-
+        next_run.rc != 0 or not
+        (weekly_deadline | int * 1000000 < (next_run.stdout | from_json).data | int < 18446744073709551615)
+    - name: End read-only inspection before backup or service changes
+      ansible.builtin.meta: end_play
+      when: weekly_admission == 'inspect-only'
+    - name: Preserve the existing files outside the user directory
+      ansible.builtin.tempfile:
+        state: directory
+        path: /var/backups
+        prefix: nautobot-weekly-
+      register: backup
+    - name: Save both predecessors
+      ansible.builtin.copy:
+        remote_src: true
+        src: "{{ item }}"
+        dest: "{{ backup.path }}/{{ item | basename }}"
+        mode: '0600'
+      loop: "{{ targets }}"
+    - name: Confirm both private backups before changing service state
+      ansible.builtin.stat:
+        path: "{{ backup.path }}/{{ item | basename }}"
+        checksum_algorithm: sha256
+      loop: "{{ targets }}"
+      loop_control:
+        index_var: pos
+      register: saved
+      no_log: true
+      failed_when: >-
+        not saved.stat.isreg or saved.stat.uid != 0 or saved.stat.mode != '0600'
+        or saved.stat.checksum != weekly_before[pos]
+    - name: Pause the timer without disabling it
+      ansible.builtin.command: "{{ manager }} stop nautobot-release-check.timer"
+      environment: "{{ runtime }}"
+    - name: Refuse an overlapping run after pause
+      ansible.builtin.command: "{{ manager }} show nautobot-release-check.service -p ActiveState --value"
+      environment: "{{ runtime }}"
+      register: idle
+      changed_when: false
+      failed_when: idle.rc != 0 or idle.stdout != 'inactive'
+    - name: Recheck timer and state before writing either input
+      ansible.builtin.command: "{{ manager }} show nautobot-release-check.timer -p ActiveState --value"
+      environment: "{{ runtime }}"
+      changed_when: false
+      register: paused
+      failed_when: paused.rc != 0 or paused.stdout != 'inactive'
+    - name: Reject any intervening delivery
+      ansible.builtin.stat:
+        path: "{{ state }}"
+        checksum_algorithm: sha256
+      register: unchanged
+      no_log: true
+      failed_when: unchanged.stat.checksum != weekly_before[5]
+    - name: Recheck boot and remaining time after timer pause
+      ansible.builtin.command: "{{ item }}"
+      loop:
+        - cat /proc/sys/kernel/random/boot_id
+        - date +%s
+      loop_control:
+        index_var: pos
+      register: boundary
+      changed_when: false
+      failed_when: >-
+        boundary.rc != 0 or (pos == 0 and boundary.stdout != weekly_boot)
+        or (pos == 1 and boundary.stdout | int >= weekly_deadline | int)
+    - name: Update only the reviewed files
+      environment: "{{ runtime }}"
+      block:
+        - name: Install the checker and service
+          ansible.builtin.copy:
+            src: "{{ sources[pos] }}"
+            dest: "{{ item }}"
+            owner: root
+            group: root
+            mode: '0644'
+          loop: "{{ targets }}"
+          loop_control:
+            index_var: pos
+        - name: Load the new service without starting it
+          ansible.builtin.command: "{{ manager }} daemon-reload"
+        - name: Verify the sole expected typed credential
+          ansible.builtin.command: "{{ binding }}"
+          changed_when: false
+          no_log: true
+          register: loaded
+          failed_when: loaded.rc != 0 or (loaded.stdout | from_json).data != expected
+        - name: Confirm the installed pair and unchanged timer manifests and state
+          ansible.builtin.stat:
+            path: "{{ item }}"
+            checksum_algorithm: sha256
+          loop: *paths
+          loop_control:
+            index_var: pos
+          register: final
+          no_log: true
+          failed_when: >-
+            not final.stat.isreg or final.stat.nlink != 1
+            or final.stat.checksum != (weekly_after + weekly_before[2:])[pos]
+            or final.stat.uid != prior.results[pos].stat.uid
+            or final.stat.gid != prior.results[pos].stat.gid
+            or final.stat.mode != prior.results[pos].stat.mode
+      rescue:
+        - name: Refuse automatic restoration after reboot or activation
+          ansible.builtin.command: "{{ item.command }}"
+          environment: "{{ runtime }}"
+          changed_when: false
+          register: safety
+          failed_when: safety.rc != 0 or safety.stdout != item.value
+          loop:
+            - {command: cat /proc/sys/kernel/random/boot_id, value: "{{ weekly_boot }}"}
+            - {command: "{{ manager }} show nautobot-release-check.service -p ActiveState --value", value: inactive}
+            - {command: "{{ manager }} show nautobot-release-check.timer -p ActiveState --value", value: inactive}
+        - name: Reject drift or damaged recovery inputs before restoration
+          ansible.builtin.stat:
+            path: "{{ item }}"
+            checksum_algorithm: sha256
+          loop:
+            - "{{ checker }}"
+            - "{{ service }}"
+            - "{{ backup.path }}/check-releases.py"
+            - "{{ backup.path }}/nautobot-release-check.service"
+          loop_control:
+            index_var: pos
+          no_log: true
+          register: recovery
+          failed_when: >-
+            not recovery.stat.isreg or recovery.stat.nlink != 1 or recovery.stat.uid != 0
+            or (pos < 2 and recovery.stat.checksum not in [weekly_after[pos], weekly_before[pos]])
+            or (pos >= 2 and recovery.stat.checksum != weekly_before[pos - 2])
+        - name: Restore only replaced inputs
+          ansible.builtin.copy:
+            remote_src: true
+            src: "{{ backup.path }}/{{ item | basename }}"
+            dest: "{{ item }}"
+            owner: root
+            group: root
+            mode: '0644'
+          loop: "{{ targets }}"
+        - name: Reload the previous unit
+          ansible.builtin.command: "{{ manager }} daemon-reload"
+        - name: Verify restored file contents and ownership
+          ansible.builtin.stat:
+            path: "{{ item }}"
+            checksum_algorithm: sha256
+          loop: "{{ targets }}"
+          loop_control:
+            index_var: pos
+          no_log: true
+          register: recovered
+          failed_when: >-
+            not recovered.stat.isreg or recovered.stat.nlink != 1 or recovered.stat.uid != 0
+            or recovered.stat.gid != 0 or recovered.stat.mode != '0644'
+            or recovered.stat.checksum != weekly_before[pos]
+        - name: Verify previous binding
+          ansible.builtin.command: "{{ binding }}"
+          changed_when: false
+          no_log: true
+          register: restored
+          failed_when: restored.rc != 0 or (restored.stdout | from_json).data != []
+        - name: Retain the failed result and paused timer
+          ansible.builtin.fail:
+            msg: Previous inputs restored. Review dispatch and timer before resumption.

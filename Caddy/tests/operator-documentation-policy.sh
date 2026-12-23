@@ -405,11 +405,11 @@ run_self_test() {
     mkdir -p "$self_test_root/Webmin/docs"
     mkdir -p "$self_test_root/msmtp/docs"
     cp "$default_repository_root/msmtp/docs/PIHOLE.md" \
+        "$default_repository_root/msmtp/docs/msmtp-secrets-configuration.md" \
         "$self_test_root/msmtp/docs/"
-    mkdir -p "$self_test_root/Caddy/proposals"
-    cp "$default_repository_root/Caddy/proposals/private-admin.conf" \
-        "$default_repository_root/Caddy/proposals/private-admin.patch" \
-        "$self_test_root/Caddy/proposals/"
+    for asset in Caddy/systemd/caddy.service.d/private-admin.conf Caddy/configs/caddy/Caddyfile; do
+        install -Dm644 "$default_repository_root/$asset" "$self_test_root/$asset"
+    done
     cp "$default_repository_root/Webmin/docs/CADDY_ONBOARDING.md" \
         "$self_test_root/Webmin/docs/"
     mkdir -p "$self_test_root/changes/2026-12-10-caddy-cleanup"

@@ -83,6 +83,15 @@ deployment_window_regression_write_registry terminal-pending 35 failed-consumed 
 deployment_window_regression_record terminal_pending_accepts \
     deployment_window_regression_policy_accepts || exit 1
 
+profile_file=$deployment_window_regression_root/Caddy/tests/focused-validation.yaml
+mv "$profile_file" "$profile_file.saved"
+deployment_window_regression_record missing_profile_rejected \
+    deployment_window_regression_policy_rejects || exit 1
+printf 'invalid\n' >"$profile_file"
+deployment_window_regression_record malformed_profile_rejected \
+    deployment_window_regression_policy_rejects || exit 1
+mv "$profile_file.saved" "$profile_file"
+
 # Exercise untagged failure closeout without weakening other dispositions.
 deployment_window_regression_write_registry terminal-pending 35 failed-consumed -
 deployment_window_regression_record conflicting_tag_rejected \

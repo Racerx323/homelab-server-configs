@@ -170,9 +170,8 @@ delivery worker. The worker retries with bounded backoff, records a local
 receipt after acceptance, and moves an exhausted record to dead letter.
 
 Delivery failure cannot change DNS, Caddy, Keepalived, lsyncd, or
-reconciliation results. The installed worker may deliver more than once because a
-crash can occur after the remote endpoint accepts a request and before the
-worker commits its receipt.
+reconciliation results. The worker holds interrupted claims without a receipt
+for review. Never replay a claim based on a missing receipt alone.
 
 Current notifications use one multiline plain-text format and the Apprise
 severity icons. Keepalived notifications preserve the prior state. Authorized
@@ -302,9 +301,9 @@ The clean stream must reject `--authorization-ready`.
    script behavior, daemon-owned results, and bounded journals instead.
 2. Proxy VIPs remain under `virtual_ipaddress_excluded` so ownership follows
    the coupled sync group without placing those addresses in VRRP adverts.
-3. The installed worker can repeat a POST despite its stable event ID.
-   The [offline candidate](APPRISE_DELIVERY.md#w-059-offline-candidate)
-   holds ambiguous submissions for review. Deployment remains separate.
+3. The [installed worker](APPRISE_DELIVERY.md#w-059-delivery-handling)
+   holds uncertain submissions for review. Stable event IDs alone cannot
+   prevent duplicates. Certificate warnings use direct Mailgun email.
 4. A generic durable notification framework is a separate planned project in
    `homelab-notification`. No Caddy/DNS adoption or migration is approved.
    Future planning must decide source ownership, version pinning, migration,

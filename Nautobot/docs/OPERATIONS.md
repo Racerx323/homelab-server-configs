@@ -158,6 +158,8 @@ Apprise and destination evidence before any manual rerun. Do not mark
 the alert delivered without evidence. The next scheduled check is
 independent. This change does not affect recurring protection.
 
+For an existing installation compare the script, service, timer and both manifests with the five inputs in the commissioning playbook. Preserve matching files. For the [December baseline](ROADMAP.md#weekly-sender-readiness) the replacement set is the checker and its service only. Revalidate the private baseline and exact candidate before mutation. Stop for unexpected drift, unresolved DNS, or a timer about to fire. Never repeat inactive staging when the credential pair exists.
+
 Before replacement, check the loaded weekly service on the Nautobot
 user manager under approved metadata scope. Inspect the typed
 `org.freedesktop.systemd1.Service` property `LoadCredential` on the
@@ -167,10 +169,14 @@ A nonempty text rendering from `systemctl show` can represent an empty
 array. Stop on any unexplained binding. Verify the new binding again
 after reload. Never read credential contents for this check.
 
+Use the [replacement playbook](../ansible/playbooks/replace-release-check.yaml) against the accepted W-030 edge after separate operation review. Bind weekly_before to the six private SHA-256 values in playbook order (checker, service, timer, desired state, qualified image, last.json), weekly_after to the two reviewed replacements, weekly_boot to the admitted boot and weekly_deadline to the approved Unix deadline. Set weekly_admission to approved-replacement only inside the authorized window after checking the next trigger, DNS, TLS, safe parent directories and backups. Verify the effective systemd unit and no concurrent runs. The play stops the enabled timer and leaves it paused on success or after a failed update. Inspect any interrupted operation before recovery. Require the operator to confirm the installed pair, loaded credential, state and next calendar occurrence before a separately covered controlled run and timer start. Persistent timers can catch up immediately. Confirm the previous hashes and empty binding after recovery. Keep the backup through acceptance.
+
 For replacement, use a separately reviewed maintenance operation. Preserve
 the previous files, timer settings and delivery state. Verify no run is
 active before pausing the timer. Replace only reviewed inputs. Never clear
 state to force a message or rerun the fresh installer over an existing unit.
+After the approved replacement require exactly one matching typed credential binding. Confirm unchanged timer, manifests and reminder state before the controlled run. On failure stop the timer, preserve possible delivery and restore only the saved script and unit under approved recovery. Reload the user manager and verify previous bindings and timer state. Keep dispatch paused if a retry could duplicate a submission or restore an unauthorized route. Never rewind delivery history.
+
 Under separate host and send approvals verify DNS and TLS as the service
 user, then confirm HTTP 200, journal and reminder state, receipt on email,
 Discord and Pushover, and the next enabled timer run. A quiet check does
@@ -178,6 +184,25 @@ not prove delivery. On failure retain the journal, stop promotion and
 correct the route or trust chain. Restore only an approved secure baseline.
 If none exists, keep the affected timer paused under the recovery plan and
 arrange manual release reviews until delivery is verified.
+
+### Attended replacement of the weekly sender
+
+W-030 retained the weekly verifier. Only the admitted source addresses can POST to the exact /notify/apprise path. Caddy strips sender authorization and authenticates separately to the backend. Never use a worker password for Nautobot.
+
+1. From the server repository use `python3 -IB Nautobot/ansible/scripts/weekly-replacement.py "$record" "$reviewed_sha256"` for inspection. Use the private reviewed weekly.json and independent review digest. Verify the launcher against that record before use. The record binds the source revision, working files, controller, six predecessors and two replacements. A successful inspection ends before backups.
+2. Aaron attends one 30-minute attempt on j2-svpi4mf. Record start and deadline at approval. Check both serving routes, guard, user DNS and TLS, expected 403 for denied requests, journal cursor, idle service, effective paths and no timer trigger in the window. Capture the current boot and require continuity. Stop for drift. Invoke the same command once with `--approved-until "$deadline"` in Unix seconds. Preserve the attempt marker even on failure. Reserve the final ten minutes for reconciliation and recovery.
+3. With the timer paused confirm both installed hashes, sole credential binding, original boot and unchanged state. As root use the same user bus as the play. Run once only within the approved stage.
+
+   ```sh
+   XDG_RUNTIME_DIR=/run/user/999 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/999/bus \
+     runuser -u nautobot -- systemd-run --user --wait --pipe --collect \
+     --unit=nautobot-weekly-acceptance -p UMask=0077 -p RuntimeMaxSec=90 \
+     -p LoadCredential=apprise-password:/etc/nautobot-release/apprise-password \
+     /usr/bin/python3 -IB /usr/local/libexec/nautobot-release/check-releases.py --delivery-check
+   ```
+
+4. Correlate the bounded journal and backend response with Aaron's receipt of TEST W-015 on Discord, Pushover and email. Verify no history change or missed trigger. Only then start nautobot-release-check.timer through the same user manager. Verify enabled, active, expected Monday occurrence and idle service. Retain backups and disposition.
+5. Stop on interruption, missing receipt or uncertain submission. Never repeat the test. Inspect boot, both file pairs, delivery state and unit status before intervention. The play restores on protected update failure. For a confirmed bad installation after the play, with unchanged boot, idle units, unchanged history and verified old or new files only, restore the two verified backups with original root ownership and 0644 mode, reload the user manager and check all six predecessors and empty binding. Keep the timer paused after failure. It remains enabled across restart, so reconcile before any reboot. Never resume HTTP automatically. Escalate unknown state to Aaron immediately.
 
 ### Stage the inactive weekly password
 

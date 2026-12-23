@@ -1358,3 +1358,11 @@ bases, and six matching sibling inputs per task. Git removed the linked
 checkouts and both staging directories are gone. Both branch references
 remain. This supersedes the earlier retention instruction. The separate
 cold-return observation remains open.
+
+## December 22 cold return
+
+Aaron authorized both reboots. Initial degraded status was limited to the documented certificate warning. Both nodes passed baseline DNS, HTTPS and backend checks. Standby j1-svpihole00 returned first on a new boot. Its clock converged before preferred reboot. The preferred node j1-svpihole0 then rebooted once. Standby took all four addresses at 14:32:03 CST. The shared observer failed nine of ten probes in round 100, including both login probes. The next round passed. This sample does not measure outage duration. Preserve the failed observer status. All other 210 rounds passed.
+
+Direct preferred login returned 503 during startup through 14:32:35.935. IPv4 and IPv6 both returned 200 by 14:32:36.427 and remained successful through observation. Keepalived logged MASTER for both families at 14:32:51.39. Standby logged BACKUP by 14:32:51.97. Timestamps compare workstation samples and host clocks, so the roughly 15-second lead is approximate. No sampled shared login failure at preferred return. All 79 additional rounds passed on shared, preferred and standby endpoints. The direct node observer checks health and Webmin. Separate real login GETs established W-016 readiness.
+
+Final ownership was exclusive on preferred. Both new boots retained release and Keepalived configuration, synchronized clocks, active certificate timers, healthy DNS, proxy, Webmin and backend checks. No pending, inflight or dead-letter items remained. The root cgroup lacked memory.current. The system slice confirmed accounting with zero swap on both. No new scan, forced ownership transfer or configuration change. Return W-016 through W-011 to W-005. The accepted transition rule permits brief disruption. Preserve the original failed trial. Foundation retains fleet-dec22 HA observations and journals through review.

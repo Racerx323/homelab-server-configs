@@ -13,4 +13,5 @@ Caddy/systemd/caddy-sync-health.timer	production-current	yes	/etc/systemd/system
 Caddy/systemd/caddy-sync-reconcile.path	production-current	yes	/etc/systemd/system/caddy-sync-reconcile.path	0644	Caddy/manifests/production-artifacts.tsv
 Caddy/systemd/caddy-sync-reconcile.service	production-current	yes	/etc/systemd/system/caddy-sync-reconcile.service	0644	Caddy/manifests/production-artifacts.tsv
 Caddy/systemd/caddy.service.d/override.conf	production-current	yes	/etc/systemd/system/caddy.service.d/override.conf	0644	Caddy/manifests/production-artifacts.tsv
+Caddy/systemd/caddy.service.d/private-admin.conf	production-current	yes	/etc/systemd/system/caddy.service.d/private-admin.conf	0644	Caddy/manifests/production-artifacts.tsv
 Caddy/systemd/lighttpd.service.d/caddy-ha.conf	production-current	yes	/etc/systemd/system/lighttpd.service.d/caddy-ha.conf	0644	Caddy/manifests/production-artifacts.tsv

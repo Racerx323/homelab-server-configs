@@ -51,6 +51,12 @@ Default bootstrap uses working-tree scripts and units. For a populated bootstrap
 pass the same `--accepted-scripts` flag to `validate-caddy-ha.sh` for readback.
 An exported tree or shallow clone may lack the required Git objects.
 
+### Private administration
+
+Install the [Caddyfile](../configs/caddy/Caddyfile) and [reload drop-in](../systemd/caddy.service.d/private-admin.conf) together before first start. Reload systemd, start Caddy and check that /run/caddy-admin is owned by caddy:caddy with mode 0700. Confirm the running socket reports the private address, TCP 2019 is absent, caddy can administer and nobody and caddy-sync cannot. Verify a service reload and both address families. Repeat after restart.
+
+For an older TCP release, stop before a unit-only refresh. Follow the [coordinated transition](APPRISE_DELIVERY.md) with the current listener for the first reload. Preserve the private listener and its matching drop-in during later recovery. Keep persistence disabled.
+
 ## Package-owned state
 
 Debian packages own the base Caddy, lighttpd, Keepalived, and Unbound units and
@@ -127,6 +133,8 @@ These inputs are deliberately absent from Git:
   on each proxy. Restore it from approved custody before loading the edge.
   If unavailable, stop for coordinated credential recovery. Release replication
   and rollback cannot restore this file.
+- The [supervision verifier and node-specific edge header](INSTALLATION.md#weekly-edge-prerequisite)
+  on both proxies. Restore them separately from the replicated fragment.
 - Apprise API configuration and credentials owned by `homelab-notification`.
 - Network and firewall configuration owned by `homelab-network`.
 

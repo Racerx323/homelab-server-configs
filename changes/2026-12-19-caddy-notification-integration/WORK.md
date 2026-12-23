@@ -2,30 +2,23 @@
 
 ## Current position
 
-December 22. [W-062 operational package](RESULT.md#w-062-operational-package) prepared for review. [W-062 paired integration passed in isolation](RESULT.md#paired-integration-result). [VIP baseline](RESULT.md#paired-checkpoint-results) and [native recovery](RESULT.md#native-recovery-result) remain separate evidence. Production remains unchanged. W-024 post-boot warning verified. [Administrative isolation assessment](RESULT.md#administrative-access-qualification) owns the W-030 entry gate.
+December 22. [W-065 inactive staging accepted](RESULT.md#w-065-inactive-pairing-accepted). [Terminal archive verified](RESULT.md#w-065-terminal-publication). [Both proxies accepted the route](RESULT.md#w-065-live-edge). [Route archive verified](RESULT.md#w-065-edge-archive-verification).
+
+December 22. [Revision 3 deployed](RESULT.md#revision-3-live-results).
+Both workers and svmf passed. Aaron confirmed all four tests. Approval spent.
+[W-030 archived and verified](RESULT.md#w-030-terminal-publication).
+
+December 22. [W-062 archived and fresh installation reconciled](RESULT.md#w-062-archive-and-replacement). Both proxies use private administration. [W-064 assessed](RESULT.md#w-064-validator-assessment). [W-063 corrected offline](RESULT.md#w-063-standby-finalization).
 
 December 21. [W-015 accepted](RESULT.md#w-015-attended-edge-acceptance).
-Both nodes and the VIP passed. The attempt is consumed. [Terminal archive verified](RESULT.md#w-015-archive-verification). [Rebuild inventory reconciled](RESULT.md#w-015-rebuild-inventory). Sender cutover remains held.
-
-[W-030 selected direct HTTPS and email-only certificate alerts](RESULT.md#w-030-transport-selection).
-[Offline engineering passed](RESULT.md#w-060-and-w-030-offline-engineering).
-Both installed workers remain unchanged. Notification W-034 retains listener ownership.
-
-[Readiness assessed](RESULT.md#w-030-coordinated-readiness).
-[Review package verified](RESULT.md#coordinated-review-package).
-[Paired replacement and recovery passed offline](RESULT.md#w-030-paired-review). Activation remains held.
-Both certificate warnings were 30-day threshold events. Aaron approved revision 2. [Admission stopped before staging](#revision-2-admission).
+Both nodes and the VIP passed. The attempt is consumed. [Terminal archive verified](RESULT.md#w-015-archive-verification). [Rebuild inventory reconciled](RESULT.md#w-015-rebuild-inventory). Weekly cutover remains held.
 
 ## Next action
 
-W-062. [Paired and interrupted recovery passed offline](RESULT.md#paired-integration-result). Qualify the selected platform entry point with continuous observation, controlled recovery and interrupted preparation before sealing a live operation. See the [review package](RESULT.md#w-062-operational-package).
+W-024. Verify both certificate checks after renewal. [W-065 closed](RESULT.md#w-065-stream-retirement). Notification W-022 and Monitoring W-021 own live delivery proof.
 
-W-030. Resolve W-062 and verify the protected source references with
-Notification and W-060 before proposing a successor. No replay. The
-approved attempt ended at admission. Keep publication, migration,
-other sender cutovers and W-061 removal held.
-
-W-024. Review A's next retained scheduled check during waking hours on December 22.
+W-057 remains independent. Check [native isolation](#w-057-debian-validation)
+when a compatible runtime is available. W-024 awaits renewal evidence.
 
 ## Standing limits and handoffs
 
@@ -40,12 +33,15 @@ Link proof back to each requesting owner for independent acceptance.
 | ID | Criterion | State | Owner and closure |
 | --- | --- | --- | --- |
 | W-015 | AC-001 | Resolved | [Edge accepted](RESULT.md#w-015-attended-edge-acceptance) and returned to [Notification](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md#tasks-and-findings). Archive and inventory verified. Follow [W-058](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#launch-and-reconciliation) before reuse. No replay. |
-| W-024 | AC-002 | In progress | [Deployment accepted](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-024-attended-deployment). [Renewal guide](../../../homelab-notification/apprise-api/docs/CONFIGURATION.md#replace-the-apprise-sidecar-certificate) updated. [Both served chains matched](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-015-published-archive-and-w-024-public-checks). [Scheduled checks passed](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-024-december-18-timer-results). [Both timers started automatically](RESULT.md#natural-expiry-warnings). B ran after reboot. Check A after its midday reboot and verify successful results on both after renewal. |
-| W-030 | AC-003 | Blocked | High. Caddy owns [transport selection](RESULT.md#w-030-transport-selection). Backend authentication passed offline. [Paired recovery verified offline](RESULT.md#w-030-paired-review). [Revision 2 stopped](#revision-2-admission). Require protected custody and W-062 before staging. Require W-060, W-059, legacy caller disposition and outage delivery before cutover. Return proof to [W-034](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md#tasks-and-findings). |
-| W-060 | AC-006 | In progress | High. Caddy and msmtp own [certificate coverage](RESULT.md#w-060-certificate-coverage). The monitored TLS endpoint could suppress its own warning. Aaron accepted email alone. The isolated SMTP test passed. Mailgun permission check passed. Confirm the external mailbox reference privately before approval. Verify actual service submission and mailbox receipt under approval. Close on independent receipt from both nodes and verified recovery. |
-| W-059 | AC-005 | In progress | High. Caddy owns [worker outcome handling](RESULT.md#w-059-worker-delivery-risk). Offline checks passed. Verify [handoff, recovery and actual delivery](RESULT.md#remaining-acceptance) before closure. No queue replay. |
-| W-061 | AC-007 | Open | Caddy and Keepalived, medium. Restoring the old include can reactivate direct HTTP. [Recheck and retire the dormant pair](RESULT.md#legacy-retirement) or document a supported exception for Notification W-034. Removal held. |
-| W-062 | AC-003 | Open | Caddy, high. Both local admin APIs expose the HTTP server configuration to unprivileged accounts. [Protect admin access](#revision-2-admission) and prove authorized reload and recovery before introducing a reusable credential. |
+| W-024 | AC-002 | In progress | [Deployment accepted](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-024-attended-deployment). [Renewal guide](../../../homelab-notification/apprise-api/docs/CONFIGURATION.md#replace-the-apprise-sidecar-certificate) updated. [Both served chains matched](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-015-published-archive-and-w-024-public-checks). [Scheduled checks passed](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-024-december-18-timer-results). [Both timers started automatically](RESULT.md#natural-expiry-warnings). B ran after reboot. [A triggered after reboot](RESULT.md#december-22-warning). Verify successful results on both after renewal. |
+| W-030 | AC-003 | Resolved | [Deployment](RESULT.md#revision-3-live-results), [rebuild and exception](RESULT.md#december-22-follow-up) and [archive verification](RESULT.md#w-030-terminal-publication) complete. Notification W-034 retains listener control. |
+| W-060 | AC-006 | Resolved | Caddy and msmtp. [Both independent Mailgun receipts confirmed](RESULT.md#revision-3-live-results). [Recovery qualified offline](RESULT.md#w-030-rebase-evidence). |
+| W-059 | AC-005 | Resolved | Caddy verified [worker outcomes](RESULT.md#revision-3-live-results), [independent inspection](RESULT.md#december-22-follow-up) and offline uncertainty handling. No automatic paging claim. |
+| W-061 | AC-007 | Resolved | [Dormant pair retired on B then A](RESULT.md#december-22-follow-up). Keep recovery files protected and excluded from rebuilds. |
+| W-062 | AC-003 | Resolved | Caddy, high. [Manual acceptance](RESULT.md#w-062-attended-acceptance), [terminal publication and replacement checks](RESULT.md#w-062-archive-and-replacement). Preserve exit 125. No replay. |
+| W-063 | AC-003 | Resolved | Caddy, high. [Bounded standby verification and paired finish](RESULT.md#w-063-standby-finalization) qualified offline. Retain original 125. |
+| W-064 | AC-003 | Resolved | Caddy, medium. [Validator-only exception](RESULT.md#w-064-validator-assessment). Both serving staples verified. Recheck isolated cache handling on the next receiver change. |
+| W-065 | AC-003 | Resolved | High. [Separate supervision verifier](RESULT.md#w-065-supervision-verifier). Caddy owns protected staging and release for Monitoring W-021. Paired readback passed. Archive verified. [Edge accepted](RESULT.md#w-065-live-edge). [Archive verified](RESULT.md#w-065-edge-archive-verification). [Inventory reconciled and stream retired](RESULT.md#w-065-stream-retirement). |
 | W-057 | AC-004 | Open | Caddy, medium. [Debian root isolation](#w-057-debian-validation) remains unverified in the local test runtime. Independent of W-015. |
 
 ### W-015 qualification
@@ -136,12 +132,7 @@ becomes literal server configuration. No production secret disclosure
 was observed or tested. No svmf contact, staging, sends, queue change,
 activation or recovery. The current service remains on its accepted path.
 
-W-062 owns the [admin endpoint](../../Caddy/configs/caddy/Caddyfile).
-Assess existing local access and reload callers. Verify denial to both
-unprivileged identities, authorized administration, validation, reload,
-recovery and equivalent fresh installation. Check current verifier
-exposure separately without retrieving secrets. Do not change the
-administrative interface under revision 2.
+W-062 established the [private admin endpoint](../../Caddy/configs/caddy/Caddyfile). Keep that listener in W-030 admission and recovery. Do not resume revision 2.
 
 Aaron identified a preparation gap. The mail permission check established
 neither the external mailbox reference nor the approved custody path
@@ -164,7 +155,15 @@ identifies the private archive. For the 51 retired paths in the historical
 execution manifest, compare the suffix below `w030-execution/` against
 `w030-execution/bound/` there. The original paths are intentionally absent.
 The sealed proposal stays historical. The approval remains spent.
-Keep W-062, custody and recipient checks open. Never launch that graph.
+Never launch that graph. The [December 22 custody review](RESULT.md#december-22-custody-review) records the later mailbox decision and remaining handoff work.
+
+### W-030 tag publication staging
+
+Caddy used `.local-workspaces/w030-tag/homelab-server-configs` for detached
+commit hooks against the executed sources. Link validation used a verified
+copy of `.local-workspaces/w030-tag/homelab-dns/Unbound/docs/host-record-deployment.md`.
+Both paths were retired after remote readback. Editor settings matched the
+original bytes.
 
 ## Portfolio
 
@@ -175,9 +174,9 @@ Keep W-062, custody and recipient checks open. Never launch that graph.
   "owner": "homelab-server-configs",
   "status": "in-progress",
   "last_reconciled": "2026-12-22",
-  "next_action": "W-062",
+  "next_action": "W-024",
   "blocked_by": [
-    "W-024 retained post-boot check on A and successful certificate checks after renewal"
+    "W-024 successful checks on both proxies after renewal"
   ],
   "decisions": [],
   "reviews": []

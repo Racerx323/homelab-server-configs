@@ -7,7 +7,7 @@ found unattended Webmin upgrades in preferred-node-first order.
 [Recovery planning](RESULT.md#w-004-deployment-and-recovery-plan) complete.
 [W-012](RESULT.md#w-012-isolated-package-qualification) rejected a hold alone.
 W-013 owns the W-008 payload defects. [W-014](RESULT.md#w-014-arm64-package-qualification) passed in emulation. Native evidence remains open.
-[Independent registration qualified](RESULT.md#w-006-independent-registration). Other implementation remains held. W-015 passed and awaits terminal archive.
+[Independent registration qualified](RESULT.md#w-006-independent-registration). Other implementation remains held. December 22. [W-015 and W-030 archived](../../Caddy/HISTORY.md). The primary stream is inactive.
 Keep [its owner](../2026-12-19-caddy-notification-integration/WORK.md)
 responsible for live decisions. W-042 belongs to Nautobot.
 
@@ -22,7 +22,7 @@ W-005 remains independent. W-002 still needs comparable registry counts.
 | --- | --- | --- | --- |
 | W-001 | AC-001 | Resolved | Caddy. [History](RESULT.md#historical-failures) and [review](RESULT.md#workflow-findings) complete within offline limits. |
 | W-002 | AC-002 | In progress | [Removal proposal](RESULT.md#removal-order) ready. Registry owner to supply comparable charged counts at the next available review. No credit assumed. |
-| W-003 | AC-003 | Blocked | Caddy. Requires W-002 disposition and removal authority. Preserve consumed records and W-015. |
+| W-003 | AC-003 | Blocked | Caddy. Requires W-002 disposition and removal authority. Preserve archived records. |
 | W-004 | AC-004 | Resolved | Caddy. [Offline design](RESULT.md#w-004-deployment-and-recovery-plan) complete. W-013 owns implementation and verification. |
 | W-005 | AC-005 | Open | Caddy. Carry W-009 holds through selector rejection and retained recovery checks. Map each coverage case to a caller, risk and affected profile before consolidation. |
 | W-006 | AC-006 | Open | Caddy and operator. Registration passed. Rehearse authorization, supervision, rebuild and archive closeout. |
@@ -32,7 +32,7 @@ W-005 remains independent. W-002 still needs comparable registry counts.
 | W-010 | AC-008 | Resolved | Caddy. [Offline assessment and proposal](RESULT.md#w-010-caddy-package-updates) complete. No updater installed or qualified. |
 | W-011 | AC-008 | Resolved | Caddy. [Read-only inventory](RESULT.md#w-011-paired-inspection) complete. W-012 owns control qualification. |
 | W-012 | AC-008 | Resolved | [Isolated policy tests](RESULT.md#w-012-isolated-package-qualification) complete. Hold persistence failed. Preference passed within fixture limits. |
-| W-013 | AC-004 | Blocked | Caddy. Repair W-008 and implement W-004 under separate authority. Preserve W-015 until archived or explicitly replaced. Close on [paired proof](RESULT.md#qualification-before-implementation-acceptance). |
+| W-013 | AC-004 | Blocked | Caddy. Repair W-008 and implement W-004 under separate authority. Keep archived operations out of the implementation. Close on [paired proof](RESULT.md#qualification-before-implementation-acceptance). |
 | W-014 | AC-008 | In progress | Caddy and Webmin. Real package upgrade and reversal passed under emulation. Native HA and release notification proof remain open. |
 
 ## Portfolio
@@ -48,7 +48,7 @@ W-005 remains independent. W-002 still needs comparable registry counts.
   "blocked_by": [
     "W-003 removal requires final checks and separate authority",
     "W-007 live pilot outside assessment scope",
-    "W-013 requires implementation authority and isolation from the consumed W-015 graph"
+    "W-013 requires implementation authority and paired qualification"
   ],
   "decisions": [],
   "reviews": []

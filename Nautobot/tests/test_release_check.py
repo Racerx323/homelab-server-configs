@@ -37,6 +37,18 @@ class ReleaseCheck(unittest.TestCase):
             info=dict(version=self.plugin["version"], requires_dist=["nautobot>=3.1,<4"]),
             urls=[dict(yanked=False, filename=self.plugin["filename"], digests=dict(sha256=self.plugin["sha256"]))])
 
+    def test_controlled_delivery(self):
+        with patch.object(checker, "deliver") as send, patch.object(checker, "report") as report:
+            checker.delivery_check()
+            send.assert_called_once()
+            self.assertEqual(send.call_args.args[0]["title"], "TEST W-015 Nautobot weekly sender")
+            send.reset_mock()
+            send.side_effect = TimeoutError()
+            with self.assertRaises(TimeoutError):
+                checker.delivery_check()
+            send.assert_called_once()
+            report.assert_not_called()
+
     def test_current_rebuild_and_missing_platform(self):
         self.assertEqual(checker.changes(self.config, self.releases.__getitem__), [])
         images = self.releases["https://hub.docker.com/v2/repositories/library/redis/tags/7.4"]["images"]

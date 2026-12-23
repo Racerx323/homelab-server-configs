@@ -378,12 +378,25 @@ def verify_running(config, qualified):
             raise ValueError(f"running {role} differs from accepted baseline")
 
 
+def delivery_check():
+    """One explicit transport check without release discovery or reminder writes."""
+    deliver(dict(type="info", format="text", title="TEST W-015 Nautobot weekly sender",
+                 body="Controlled authenticated delivery check from j2-svpi4mf."))
+    print("W-015 HTTPS 200")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifests", type=Path)
     parser.add_argument("--check-endpoint", action="store_true", help="validate the configured hostname offline")
     parser.add_argument("--preview", action="store_true", help="compare manifest inputs only; never deliver or write state")
+    parser.add_argument("--delivery-check", action="store_true", help="submit one controlled transport check")
     args = parser.parse_args()
+    if args.delivery_check:
+        if args.preview or args.check_endpoint or args.manifests:
+            parser.error("--delivery-check must be used alone")
+        delivery_check()
+        sys.exit(0)
     if not args.preview or args.check_endpoint:
         notification_url()
     if args.check_endpoint:

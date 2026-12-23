@@ -154,14 +154,26 @@ external_inputs:
     path: /etc/caddy/private/apprise-weekly.users
     nodes: [node-a, node-b]
     repository_policy: external only, excluded from release replication
+  apprise_supervision_verifier:
+    source: approved Monitoring supervision credential custody
+    contract: Caddy/docs/APPLICATION_ONBOARDING.md#supervision-route-replacement
+    path: /etc/caddy/private/monitoring-supervision.users
+    nodes: [node-a, node-b]
+    repository_policy: external only, excluded from release replication
+  apprise_edge_header:
+    source: node-specific authenticated backend provisioning
+    contract: Caddy/docs/APPRISE_DELIVERY.md#installed-routing
+    path: /etc/caddy/private/apprise-edge.header
+    nodes: [node-a, node-b]
+    repository_policy: external only, never copy between nodes
   ha_alert_routes:
     source: Caddy and Notification
-    contract: Caddy/docs/APPRISE_DELIVERY.md#candidate-routing
+    contract: Caddy/docs/APPRISE_DELIVERY.md#installed-routing
     directory: /etc/caddy-alerts
     files: [backend.header, certificate.to]
     account: mailgun
     nodes: [node-a, node-b]
-    repository_policy: candidate only, no secrets or recipients in Git
+    repository_policy: external only, no secrets or recipients in Git
   apprise_api:
     source_repository: homelab-notification
     endpoint_contract: Caddy/manifests/deployment.yaml

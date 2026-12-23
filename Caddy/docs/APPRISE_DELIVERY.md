@@ -21,8 +21,8 @@ health, or certificate-expiry failures.
 With the dual certificate check installed, the failure producer reads
 the checker exit status from systemd. The alert distinguishes the proxy
 leaf from the Apprise backend and reports the expiry band or failure.
-If the status is unavailable, inspect the service journal. Shared
-Apprise outages can delay delivery. Preserve the queue for recovery.
+If the status is unavailable, inspect the service journal. Certificate warnings use direct Mailgun email.
+Apprise outages can delay other alerts. Preserve the queue for recovery.
 
 The notification-delivery worker records retry, dead-letter, and queue health
 events in journald. It does not enqueue an alert about its own delivery failure
@@ -51,9 +51,9 @@ or recovery.
 | Persistent queue | Caddy systemd subsystem, runtime user `pi` | `/var/lib/caddy-apprise-queue` |
 | Runtime lock and eligibility list | Caddy systemd subsystem | `/run/caddy-apprise` |
 | Keepalived transition producer | `homelab-server-configs/Keepalived` | `/usr/local/bin/keepalived-notify.sh` |
-| Installed endpoint | Operator infrastructure | `http://10.1.3.83:8000/notify/apprise` |
+| Installed endpoint | Operator infrastructure | `https://apprise-backend.local.theama.co:8443/notify/apprise` |
 
-The endpoint remains an IP literal so delivery does not depend on DNS. Queue
+The worker pins the backend hostname to 10.1.3.83 and verifies TLS. Queue
 directories are `pi:pi:0700`; records are regular, non-symlink files with mode
 `0600`. Pending, inflight, delivered-receipt, and dead-letter state survives a
 reboot beneath `/var/lib`.
@@ -87,19 +87,11 @@ Both worker versions serialize delivery and process eligible records oldest
 first. The path unit and timer drive the queue. A local receipt does not
 prove provider delivery or human acknowledgement.
 
-### Installed baseline
+### Installed routing
 
-The accepted worker retries interrupted requests and treats a successful
-curl exit as delivery. This can duplicate a partially delivered event or
-record a redirect as success. Do not restart it as a diagnostic step with
-unresolved work. The event ID alone provides no server deduplication guarantee.
-
-### Candidate routing
-
-Offline only. Production still uses the [installed baseline](#installed-baseline).
-For a replacement host use the accepted script pins until a coordinated
-cutover is approved. Never install only one of the notifier, enqueue helper
-and worker. The new source value is incompatible with the earlier worker.
+Restore the notifier, enqueue helper and worker together. The previous HTTP
+worker can misclassify redirects and retry interrupted submissions. Never
+give an unresolved claim to that worker.
 
 | Event source | Sole submission route | Acceptance |
 | --- | --- | --- |
@@ -115,7 +107,7 @@ external provider access. A later healthy check does not prove receipt.
 
 #### Candidate installation inputs
 
-1. Keep the [Pi-hole mail profile](../../msmtp/docs/PIHOLE.md), explicit
+1. Keep the [Pi-hole mail profile](../../msmtp/docs/PIHOLE.md), [existing local secret](../../msmtp/docs/msmtp-secrets-configuration.md#automated-setup), explicit
    Mailgun selection and protected secret lookup. Verify DNS, time, trust,
    outbound SMTP 587 and the worker's effective access as `pi` under its
    existing unit restrictions. Confirm the system account points to the
@@ -125,18 +117,17 @@ external provider access. A later healthy check does not prove receipt.
    `certificate.to` contains one approved external mailbox, with no display
    name or alias. `backend.header` contains one Authorization header using
    Basic authentication for this node's worker. Treat it as a password.
-   Restore from approved custody on a rebuild. Never put either value in
+   On loss regenerate both roles on the affected proxy and rotate the corresponding backend verifier pair under coordinated approval. Never put either value in
    a release, journal, queue record, process argument or test receipt.
 3. Follow the [backend identity contract](https://github.com/Racerx323/homelab-notification/blob/main/apprise-api/docs/CONFIGURATION.md#candidate-ha-authentication)
    for the separate edge credential. Verify one trusted header import per
    node before activation. Confirm the credential for the other node fails.
    Require negative tests and downstream header stripping before cutover.
-4. Check [the registered proposal](../proposals/20-apprise.caddy), effective
+4. Check [the accepted route](../configs/caddy/conf.d/20-apprise.caddy), effective
    worker, both notifier and enqueue identities, network policy and queue
-   state against the reviewed change. Keep the installed HTTP route available
-   until acceptance. No automatic downgrade or replay.
+   state against the reviewed change. Keep port 8000 available pending Notification W-034. No automatic downgrade or replay.
 
-### W-059 offline candidate
+### W-059 delivery handling
 
 The [worker](../scripts/caddy-apprise-delivery-worker.sh) flushes the claim
 before transmission and commits a local receipt before removing the claim.
@@ -154,6 +145,38 @@ Compare event ID and time with submission, provider and destination evidence.
 Never retry an entire route to fill a missing destination. Keep new events
 distinct. Monitor worker and dead-letter health independently.
 
+### Independent queue inspection
+
+From a trusted console or SSH session on each proxy, run this read-only
+check as root during handoff, after worker failure or restart, and whenever
+an expected alert is missing. It works without Apprise or email. A nonzero
+result requires review. A pending or inflight record may still be active.
+Check the worker journal and corresponding receipt before classifying it.
+Report a hold directly to the operator and keep the record intact.
+
+```bash
+set -eu
+queue=/var/lib/caddy-apprise-queue
+for unit in caddy-apprise-worker.path caddy-apprise-worker.timer; do
+    systemctl is-active --quiet "$unit"
+done
+result=$(systemctl show caddy-apprise-worker.service -p Result --value)
+printf 'worker=%s
+' "$result"
+held=0
+for state in dead-letter inflight pending; do
+    test -d "$queue/$state" && test ! -L "$queue/$state" || exit 1
+    entries=$(find "$queue/$state" -mindepth 1 -maxdepth 1 -printf x)
+    printf '%s=%d
+' "$state" "${#entries}"
+    if test -n "$entries"; then held=1; fi
+done
+test "$result" = success
+test "$held" = 0 || exit 2
+```
+
+This is an attended check. It does not page anyone automatically.
+
 ### Upgrade and recovery
 
 Before any approved change, verify the installed version on each node.
@@ -164,11 +187,10 @@ zero after crash recovery. Require an empty pending and inflight set at
 handoff or stop for an individually reviewed migration. Do not drain by
 sending, delete evidence or mix worker versions on the same queue.
 Preserve existing receipts and dead letters. Check disk space, ownership,
-writable paths and the direct network route before enabling the candidate.
+writable paths and the direct network route before enabling the worker.
 
 Use [accepted script recovery](REPRODUCIBILITY.md#restore-accepted-script-versions)
-for a production rebuild until acceptance. Default source includes the
-candidate. Before rollback, reconcile every new claim with activation
+for replacement nodes. Before rollback, reconcile every new claim with activation
 stopped. Never let the old worker auto-requeue an ambiguous event.
 Verify path and timer health, queue counts and independent alert coverage
 after a change. Escalate unresolved holds outside this queue.
@@ -217,9 +239,11 @@ See [Web monitor family results](TROUBLESHOOTING.md#web-monitor-family-results) 
 
 ### Private administration before credential activation
 
-The [platform candidate](../proposals/private-admin.conf) requires the matching [Caddyfile change](../proposals/private-admin.patch). Keep both outside the installed baseline until the approved platform release. Install the drop-in under caddy.service.d and reload systemd. For a fresh installation start with both inputs so systemd creates /run/caddy-admin as caddy:caddy 0700 before Caddy starts. Confirm the socket is private and the old TCP listener is absent.
+W-062 installed the [private admin drop-in](../systemd/caddy.service.d/private-admin.conf) and [Caddyfile](../configs/caddy/Caddyfile) together. Fresh installs need both before first start. Verify that systemd creates /run/caddy-admin as caddy:caddy 0700, authorized reload works and TCP 2019 is closed. Keep the socket through sender upgrades and recovery. Never restore TCP administration with protected workloads staged.
 
-For an existing service use the neutral platform transaction on the healthy non-owner first. A manager reload alone does not create the directory for an already running process. Arrange the protected directory before switching. Use the running listener for the first reload, then the private socket for subsequent reloads. Validate the candidate, test authorized administration and reject access as caddy-sync and nobody. Verify links, synchronization, restart, VIP continuity and client routes before the peer. Stop on drift or loss of service. Keep the private socket during rollback of any credential-bearing configuration. Before restoring any TCP listener, verify the reviewed baseline and obtain explicit disposition of weekly verifier exposure. A reverse hot reload can leave a listening socket that queues connections without answering. Never use a successful connect or a shutdown log as proof of recovery.
+The following transition and its paired test apply only to the historical TCP baseline. For an existing service use the neutral platform transaction on the healthy non-owner first. A manager reload alone does not create the directory for an already running process. Arrange the protected directory before switching. Use the running listener for the first reload, then the private socket for subsequent reloads. Validate the candidate, test authorized administration and reject access as caddy-sync and nobody. Verify links, synchronization, restart, VIP continuity and client routes before the peer. Stop on drift or loss of service. Keep the private socket during rollback of any credential-bearing configuration. Before restoring any TCP listener, verify the reviewed baseline and obtain explicit disposition of weekly verifier exposure. A reverse hot reload can leave a listening socket that queues connections without answering. Never use a successful connect or a shutdown log as proof of recovery.
+
+For direct email use the operator-confirmed Mailgun destination, independent of Apprise. Pass it privately to the worker file during authorized provisioning. On each proxy generate a distinct random password per role and retain only the protected worker and edge inputs. Transfer only the two corresponding bcrypt verifiers through the reviewed private handoff. On loss regenerate and rotate that node's pair with its backend file under coordinated approval. Never recover a password from evidence.
 
 The [platform runner](../scripts/run-serving-health-deployment-outer.sh) keeps deployment inactive until operation selection. Its paired sequence differs from routine route onboarding. A publishes one platform release for B to receive before A promotes that same release locally.
 
@@ -242,3 +266,11 @@ For approved TCP recovery use the following sequence even if interrupted before 
 2. Stop Caddy through systemd. Require inactive state, zero MainPID, removal of the runtime directory, no corresponding kernel socket and no loopback admin listener. Never unlink a live socket.
 3. Restore the reviewed previous release through the owning release procedure while stopped. Verify the release and absence of sensitive upstream credentials before any start. Use private_admin_restore_unit to remove only the matching operation-owned drop-ins and reload the manager. Check the effective unit.
 4. Start the approved predecessor, check its listener and authorized reload, then verify serving routes, replication, peer and VIP state before returning the node. Hold on any mismatch. The helper never starts or stops the service.
+
+For W-030 use [the provisioning module](../scripts/weekly_credential.py) only inside a reviewed operation. Pass the recipient as protected bytes to stage_proxy on the matching node. The attended [SSH controller](../scripts/provision-alerts.py) supplies authenticated, host-bound transports to provision. Process B then A. Send the mailbox through protected stdin. Check the systemd MainPID against the socket peer before writing. Each proxy returns only two role-specific bcrypt records over a private pipe. The controller validates the two pairs, then passes A followed by B to receive_backend on svmf. Require successful exit and the exact installation acknowledgement. Never merge diagnostics into the data stream. Do not print, log or persist transfer data on the controller. Verify effective pi, caddy and sidecar access separately. Stop and reconcile partial installations before rotation or retry. Never replace the existing weekly sender files.
+
+### Protected provisioning verification
+
+Run `python3 -IB Caddy/tests/qualify-protected-provisioning.py` from the server repository for disposable checks. It requires the existing offline Caddy qualification image. Keep the host sidecar parent root-only. Validate access through the read-only auth mount as UID 65532. Recheck the actual service identities and mounted paths during attended staging.
+
+On a lost reply, partial write or failed check, stop before activation. Inventory the exact files and their ownership without reading secrets into evidence. Preserve existing Mailgun and weekly files. Reconcile the affected role pair and backend verifier together before any separately authorized rotation. Restore the W-062 release and keep its private socket during edge recovery. Never use revision 2 for a retry.

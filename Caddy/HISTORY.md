@@ -3,6 +3,43 @@
 Each entry records a terminal outcome. Follow the listed tag for published
 archives. Reconciled failures may retain their executed inputs privately.
 
+## December 22 supervision HTTPS route
+
+Action: `20261222-supervision-edge`
+Status: archived; result: accepted.
+Tag: `caddy-supervision-edge-terminal-2026-12-22`.
+
+[Paired edge accepted](../changes/2026-12-19-caddy-notification-integration/RESULT.md#w-065-live-edge). The attempt is consumed. Dispatcher, evaluator and live sends remain held.
+
+## December 22 inactive supervision pairing
+
+Action: `20261222-supervision-pair`
+Status: archived; result: accepted.
+Tag: `caddy-supervision-pair-terminal-2026-12-22`.
+
+[Pairing verified](../changes/2026-12-19-caddy-notification-integration/RESULT.md#w-065-inactive-pairing-accepted). Route activation remains separate. Do not replay.
+
+## December 22 authenticated notification delivery
+
+Action: `20261221-apprise-upstream-auth`
+Status: archived; result: accepted.
+Tag: `caddy-apprise-upstream-auth-terminal-2026-12-22`.
+
+[Archive verified](../changes/2026-12-19-caddy-notification-integration/RESULT.md#w-030-terminal-publication). The runner succeeded
+despite the enclosing shell status. Four deliveries were confirmed.
+No weekly sender activation or listener restriction. Do not replay.
+
+## December 22 private administration
+
+Action: `20261222-private-administration`
+Status: archived; result: accepted.
+Tag: `caddy-private-administration-terminal-2026-12-22`.
+
+Aaron accepted both proxies after independent checks confirmed the same
+release, restricted socket, nine discarded exact replays and 108 successful
+requests. Standby verification returned 125 before reconciliation finished.
+No transfer, restoration or sender change occurred.
+
 ## December 21 weekly Apprise edge
 
 Action: `20261219-apprise-weekly-edge-v4`

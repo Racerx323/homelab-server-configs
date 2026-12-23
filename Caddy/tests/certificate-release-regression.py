@@ -312,7 +312,10 @@ def setup(root):
                     assert digest(installed) == owner[key]
                 else:
                     (release/'conf.d'/added).unlink(missing_ok=True)
-            shutil.copytree(cert, release / 'tls')
+            tls = release / 'tls'
+            if tls.exists():
+                assert tls.is_dir() and not tls.is_symlink() and not any(tls.iterdir())
+            shutil.copytree(cert, tls, dirs_exist_ok=True)
             if revision == 'baseline' and os.environ.get('CERT_APPLICATION') != '1':
                 for name in ['leaf.pem', 'intermediates.pem', 'certificate-manifest.json']:
                     (release / 'tls' / name).unlink()

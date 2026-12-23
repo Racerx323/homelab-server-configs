@@ -1,2 +1,1 @@
 schema_version	action	owner	change	fragment	source_sha256	baseline_sha256
-1	20261221-apprise-upstream-auth	changes/2026-12-19-caddy-notification-integration/WORK.md	replace	20-apprise.caddy	11e583fe19eced555c430b9aaf7d8c85952e7830aba2fb606637001cb92d7138	b316dfb337d57a49e15e0198d3ebedb1ef4f01ab0944214cddab1b16d479bed0

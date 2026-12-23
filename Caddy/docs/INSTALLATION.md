@@ -30,24 +30,35 @@ The input inventories are [dependencies.yaml](../manifests/dependencies.yaml) an
 ## Weekly edge prerequisite
 
 The [release inventory](../manifests/caddy-release-source.tsv) includes
-`20-apprise.caddy`. Bootstrap copies the route. It cannot supply the
-[private verifier](APPLICATION_ONBOARDING.md#apprise-weekly-sender).
-Before validating or activating the release on a replacement, restore the
-verifier from approved custody and check the exact match, permissions and
-peer equality. A wildcard import can parse without loading an account.
-Stop if the serving process cannot read the sole approved file.
+both weekly and supervision routes in `20-apprise.caddy`. Bootstrap copies
+the fragment. It cannot supply the [external inputs](../manifests/dependencies.yaml).
 
-Repeat [backend and edge checks](APPLICATION_ONBOARDING.md#qualify-the-weekly-route)
-on both proxies and the VIP. Preserve the verifier during recovery. A denial
-does not establish sender authentication or authorize sender cutover.
+Before validation or activation restore `apprise-weekly.users`,
+`monitoring-supervision.users` and the node-specific `apprise-edge.header`
+under `/etc/caddy/private` (root:caddy, directory 0750, files 0640).
+Check each verifier against its peer and its approved custody record.
+Never copy the other proxy's header or generate a replacement password
+for an existing pair. If custody is unavailable, stop for coordinated
+recovery. Keep all three inputs outside release replication and backups
+outside the import patterns.
+
+Follow the [supervision checks](APPLICATION_ONBOARDING.md#supervision-route-replacement)
+and [backend checks](APPLICATION_ONBOARDING.md#qualify-the-weekly-route).
+Confirm private administration before loading secrets. Require both
+accounts on each applicable server. A successful parse or a 403 alone
+cannot establish authentication. Preserve all three inputs during recovery.
 
 ## HA alert restoration
 
 Use the [accepted script pins](REPRODUCIBILITY.md#restore-accepted-script-versions)
-for both node roles. The working notifier, enqueue helper and worker are
-an offline candidate. Check [route inputs and queue compatibility](APPRISE_DELIVERY.md#candidate-routing)
-before any proposed transition. The generic installer cannot restore private
-credentials or qualify delivery.
+for both node roles. Install the three matched client scripts. Provision
+[the protected route inputs](APPRISE_DELIVERY.md#candidate-installation-inputs)
+before starting Caddy or the worker. The weekly verifier must match across
+peers. Edge and worker credentials differ on each proxy. Verify the backend
+auth mount, private administration, Mailgun profile, queue access and
+[delivery](APPRISE_DELIVERY.md#installed-routing) before acceptance. Never
+restore the legacy Keepalived conf.d/caddy-ha.conf or lsyncd-ha-failover-notify.sh.
+Preserve the main configuration and /usr/local/bin/keepalived-notify.sh.
 
 ## Partial repository tools
 

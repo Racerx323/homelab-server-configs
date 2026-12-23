@@ -99,6 +99,7 @@ def admin_suite():
         with tempfile.TemporaryDirectory(prefix='admin-pair-') as temp:
             root = Path(temp)
             (root/'owner').write_text('node-a\n')
+            (root/'probes').mkdir(mode=0o700)
             (root/'tls').mkdir()
             cert = root/'tls/fullchain.pem'
             subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes',
@@ -119,7 +120,7 @@ def admin_suite():
                     node = subprocess.check_output([
                         'podman','run','-d','--pull=never','--network=none','--cap-add=NET_ADMIN',
                         '--systemd=always','--hostname',host,'--entrypoint','/lib/systemd/systemd',
-                        '-v',str(REPO/'Caddy')+':/repo/Caddy:ro','-v',temp+':/pair:ro',
+                        '-v',str(REPO/'Caddy')+':/repo/Caddy:ro','-v',temp+':/pair:ro','-v',temp+'/probes:/probes:rw',
                         '-e','CADDY_VALIDATION_CONTAINER=1','-e','PRIMARY_CASE=admin',
                         '-e','CADDY_ACCEPTED_RECONCILER_FIXTURE=/pair/reconciler',
                         '-e','CADDY_ACCEPTED_FINALIZER_FIXTURE=/pair/finalizer',
@@ -129,13 +130,14 @@ def admin_suite():
                     baseline = subprocess.check_output(['podman','exec',node,'python3','-IB',test,'--admin-node',role],
                                                        text=True,timeout=40).splitlines()[-1]
                     assert re.fullmatch('[0-9a-f]{64}',baseline) and env.get('baseline',baseline)==baseline
+                    subprocess.run(['podman','exec','-d',node,'python3','-IB',test,'--admin-probe',role],check=True)
                     env['baseline'] = baseline
                     env['fixture_'+role.replace('-','_')] = node
                 # Bind only the disposable copy. No selectable operation is created.
                 repo = root/'repo'
-                for folder in ('scripts', 'tests', 'manifests', 'proposals'):
+                for folder in ('scripts', 'tests', 'manifests', 'systemd/caddy.service.d'):
                     (repo/'Caddy'/folder).mkdir(parents=True, exist_ok=True)
-                inputs = ['Caddy/proposals/private-admin.conf', 'Caddy/scripts/publish-release-v2.sh']
+                inputs = ['Caddy/systemd/caddy.service.d/private-admin.conf', 'Caddy/scripts/publish-release-v2.sh']
                 for name in inputs:
                     shutil.copyfile(REPO/name, repo/name)
                 records = subprocess.check_output(['sha256sum',*inputs],cwd=repo)

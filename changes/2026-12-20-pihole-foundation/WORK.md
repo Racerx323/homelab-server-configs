@@ -2,6 +2,8 @@
 
 ## Current position
 
+December 22. W-005 received the preferred scheduled review. [Cold startup passed](RESULT.md#december-22-cold-return). Natural mail attribution remains open.
+
 December 21, 2026 CST. [W-008 accepted on pihole00](RESULT.md#w-008-standby-acceptance).
 Both single-use boot operations are consumed.
 Notification [deployed W-040 on standby](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-standby-deployment).
@@ -28,7 +30,7 @@ installations across eight hosts. All six have offline HTTPS candidates.
 The renewal wave includes both NTP nodes and the self-signed service.
 
 The W-016 runner is consumed. Both [worktrees were retired](RESULT.md#w-016-retirement). [Archive verified](RESULT.md#w-016-accepted-archive-verification). The [Caddy W-015 rebase](../2026-12-19-caddy-notification-integration/RESULT.md#w-015-december-21-rebase)
-integrated the five-second rebuild inputs locally. The [weekly edge](../2026-12-19-caddy-notification-integration/RESULT.md#w-015-attended-edge-acceptance) now supersedes the W-016 parent on both proxies. Cold return still needs separate evidence.
+integrated the five-second rebuild inputs locally. The [weekly edge](../2026-12-19-caddy-notification-integration/RESULT.md#w-015-attended-edge-acceptance) now supersedes the W-016 parent on both proxies. [Cold return verified](RESULT.md#december-22-cold-return).
 
 ## Mail frontend convergence
 
@@ -50,11 +52,10 @@ W-015. [Offline serial qualification passed](RESULT.md#w-015-serial-qualificatio
 Aaron selected the shared wildcard for all six hosts, home LAN only and
 no discovery. At reissue bind the actual operation owner, issued leaf,
 host safeguards and recovery scope before seeking live approval.
-W-010 independently needs a manual renewal
+Return both proxy timer results after renewal to [Caddy W-024](../2026-12-19-caddy-notification-integration/WORK.md). W-010 independently needs a manual renewal
 review by January 4, 2027 or at reissue if earlier.
 W-011. [Failover accepted](RESULT.md#w-011-failover-acceptance).
-W-016. Caddy to check login readiness at the next separately approved
-preferred reboot and return the result to Foundation.
+W-005. Reconcile the mail frontends and next attributable natural report after [cold return](RESULT.md#december-22-cold-return).
 Caddy verified the accepted archive and retains responsibility for integration. Aaron retains the independent
 [W-025 automation decision](../../../homelab-docs/docs/ssls-wildcard-renewal-review.md).
 
@@ -80,18 +81,18 @@ No review date or reminder until an observation has a defined trigger.
 | W-002 | High, Foundation and Needrestart | Resolved | AC-002 [offline qualification](RESULT.md#w-002-offline-qualification) complete. W-008 proved standby enforcement. W-011 retains preferred verification. W-005 retains paired acceptance. |
 | W-003 | High, Webmin | Resolved | AC-002 [assessment](RESULT.md#w-003-webmin-access-assessment) complete. W-009 assessed direct access. |
 | W-004 | High, Foundation and watchdog | Open | AC-002. Review 15-second daemon ownership, load thresholds and recovery. Record host-specific adoption or qualify a correction before relying on reset coverage. |
-| W-005 | High, Foundation | Blocked | AC-003. Both mail enrollments passed controlled checks. Await December 22 W-040 scheduled review, independent cold-start evidence and reproducible installation guidance. [Converge both mail frontends](#mail-frontend-convergence) before closing fleet parity. |
+| W-005 | High, Foundation | Blocked | AC-003. Both mail enrollments passed controlled checks. [December 22 review](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#december-22-scheduled-review) confirmed scheduled launches. Cold return passed. Await natural report attribution and reproducible installation guidance. [Converge both mail frontends](#mail-frontend-convergence) before closing fleet parity. |
 | W-006 | High, Foundation | Open | AC-001 and AC-002. Verify effective package trust, security update history and reboot controls. Preserve unrelated automation and return Caddy dependencies to its updater owner. |
 | W-007 | Medium, Monitoring | Open | AC-001 and AC-002. Verify Munin master polling and explicit plugin assignment before replacing any reader. Keep Netdata expansion held. SMART delivery remains with W-040. |
 | W-008 | High, Foundation | Resolved | AC-002 [standby accepted](RESULT.md#w-008-standby-acceptance). Retain recovery material until disposition. No replay. |
 | W-009 | High, Webmin | Resolved | AC-002 [offline assessment](RESULT.md#w-009-trusted-lan-assessment) complete. W-012 owns the direct HTTPS profile, qualification and remaining native evidence. |
 | W-010 | High, Webmin | In progress | [Ownership verified](RESULT.md#w-010-and-w-012-paired-review). Aaron owns provider coordination under W-025. Webmin owns serial installation and dual-stack proof with manual contingency before January 19 expiry. Check the reissue plan January 4 regardless of W-015. No automatic renewal assumed. |
-| W-011 | High, Foundation | Blocked | AC-002. [Accounting active, initial cold return failed](RESULT.md#w-011-attended-operation). [Guard passed](RESULT.md#w-011-preferred-guard-acceptance). [Failover accepted](RESULT.md#w-011-failover-acceptance). Return W-016 cold-start evidence to W-005. W-040 remains independent. |
+| W-011 | High, Foundation | Resolved | AC-002. [Accounting active, initial cold return failed](RESULT.md#w-011-attended-operation). [Guard passed](RESULT.md#w-011-preferred-guard-acceptance). [Failover accepted](RESULT.md#w-011-failover-acceptance). [Dual-stack cold return passed](RESULT.md#december-22-cold-return). Evidence returned to W-005. W-040 remains independent. |
 | W-012 | High, Webmin | In progress | AC-002 and AC-003. [Inspection](RESULT.md#w-010-and-w-012-paired-review) found no fixed-address or TLS startup gate. Use the qualified W-014 guard, confirm network boundaries and require serial native acceptance. No deployment authority. |
 | W-013 | Medium, Webmin | Resolved | AC-002 [Bookworm trust qualification](RESULT.md#w-013-bookworm-trust-qualification) passed. W-012 retains ARM64 and production acceptance. |
 | W-014 | High, Webmin and Foundation | In progress | AC-002 and AC-003. [Offline qualification](RESULT.md#fleet-webmin-qualification) returned to W-012. Verify effective guards, recovery and rebuild on each target during approved enrollment. |
 | W-015 | High, Webmin | In progress | AC-002. [All six installations](RESULT.md#fleet-webmin-qualification) target the next renewal. Offline staging and guarded recovery passed. Bind live callbacks and return per-host acceptance to W-010 and W-025. No permanent HTTP exception. |
-| W-016 | High, Caddy and Keepalived | Blocked | AC-002. [Startup exclusion reproduced and shorter interval qualified](RESULT.md#w-016-offline-interval-comparison). [Replacement and restoration passed offline](RESULT.md#w-016-replacement-qualification). [Consumed before activation](RESULT.md#w-016-release-attempt). [Release passed](RESULT.md#w-016-attended-release). Check dual-stack login readiness on the next approved cold return. Return evidence to W-011. |
+| W-016 | High, Caddy and Keepalived | Resolved | AC-002. [Startup exclusion reproduced and shorter interval qualified](RESULT.md#w-016-offline-interval-comparison). [Replacement and restoration passed offline](RESULT.md#w-016-replacement-qualification). [Consumed before activation](RESULT.md#w-016-release-attempt). [Release passed](RESULT.md#w-016-attended-release). [Dual-stack cold return passed](RESULT.md#december-22-cold-return). Evidence returned to W-005. |
 
 ## Execution record
 
@@ -150,9 +151,10 @@ package. Stop at actual TLS, denial and restoration results. No shared
 trust store modification, external requests or production credentials.
 
 December 20. Read-only checks completed on both hosts. No target
-changes or sends. Aaron to review W-010 manually before expiry.
-January 4 provides fifteen days of lead time. No reminder created
-under the no-notifications instruction. If missed, review immediately.
+changes or sends. December 22. Aaron approved the January 4 W-010 check-in.
+[Creation and occurrence verified](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#svmf-reboot-and-recovery).
+Resume at 09:00 CST or on reissue. If missed, review immediately.
+Retire the definition after review through W-028.
 
 ### W-015 offline scope
 
@@ -174,20 +176,24 @@ offline gap. Live callbacks and acceptance remain with Webmin.
   "project": "pihole-foundation",
   "owner": "homelab-server-configs",
   "status": "in-progress",
-  "last_reconciled": "2026-12-21",
-  "next_action": "W-016",
-  "blocked_by": ["W-005 requires W-016 live return proof via W-011"],
-  "decisions": ["W-025 Aaron owns the independent renewal automation decision. Failover accepted. Cold startup remains unverified. The accepted archive was verified."],
+  "last_reconciled": "2026-12-22",
+  "next_action": "W-005",
+  "blocked_by": [
+    "W-005 awaits natural mail attribution and frontend convergence"
+  ],
+  "decisions": [
+    "W-025 Aaron owns the independent renewal automation decision. Failover accepted. Cold startup passed. The accepted archive was verified."
+  ],
   "reviews": [
     {
       "task": "W-010",
       "due": "2027-01-04",
       "kind": "review",
       "resume": "2027-01-04T09:00-06:00",
-      "reminder": "manual",
+      "reminder": "verified",
       "owner": "Aaron",
-      "step": "Review wildcard reissue readiness or check sooner on reissue. No console needed for planning.",
-      "evidence": "Provider status and serial plan for all six Webmin installations. Review immediately if missed.",
+      "step": "Review wildcard readiness and Caddy W-024 on reissue or January 4. No console needed for planning.",
+      "evidence": "Provider status, six Webmin installations and both proxy timer results after renewal. Review promptly if missed.",
       "deadline": "2027-01-19T17:59-06:00"
     }
   ]

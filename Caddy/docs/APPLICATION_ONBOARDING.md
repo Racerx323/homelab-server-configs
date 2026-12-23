@@ -839,12 +839,11 @@ and EOF. Reconcile partial sender state before any continuation.
 
 ### Qualify the weekly route
 
-Use the accepted W-015 route for rebuilds. The [proposal](../proposals/20-apprise.caddy)
-now replaces that route to support [backend authentication](APPRISE_DELIVERY.md#candidate-routing).
-Select only the paired replacement profile with previous and candidate
-hashes. The transaction binds both reviewed files. Reassess those pins
-and repeat qualification whenever either changes. Keep sibling files
-unchanged. Never replay the archived addition or credential operation.
+Restore the [accepted authenticated route](../configs/caddy/conf.d/20-apprise.caddy)
+and [worker inputs](APPRISE_DELIVERY.md#installed-routing). Include the
+[supervision prerequisites](#supervision-route-replacement) for the current release.
+The W-015 route lacks upstream authentication. Do not replay either
+operation. Keep weekly sender cutover separate.
 
 Before admission and on selection, verify one protected weekly verifier
 and one matching node-local edge header. Use the [credential contract](https://github.com/Racerx323/homelab-notification/blob/main/apprise-api/docs/CONFIGURATION.md#candidate-ha-authentication).
@@ -852,7 +851,9 @@ An empty wildcard in restricted validation cannot establish serving access.
 Both nodes and the VIP must deny the unauthenticated GET over IPv4 and IPv6
 before and after restoration. Confirm upstream authentication separately.
 Restore compatible backend policy before returning to the weekly baseline.
-The restored route requires only its weekly verifier.
+Only if restoring the earlier W-030 route, require both its weekly verifier and its node-local
+edge header. Confirm the private admin socket before reload. Restoring that weekly-only
+parent does not depend on the supervision verifier.
 
 | Field | Value |
 | --- | --- |
@@ -884,7 +885,7 @@ import. Its later secondary check protects replication only.
    the accepted release and manifest, service health, sync queues and
    coupled VIP ownership. Apply the [leaf check](#routine-release-sequence)
    before requesting approval and again at admission.
-2. Check the single private import and permissions above on each node.
+2. Check each required private import and its permissions on both nodes.
    Review the paired staging receipt. The independent reference travels
    through a pipe during staging. Compare the two installed imports
    privately and check for later rotations or replacements. Stop on
@@ -910,3 +911,31 @@ Check that the allowed source with absent or wrong credentials gets 401,
 the wrong source or method gets 403, and only the intended authorized
 POST reaches the backend with credentials stripped. Check both address
 families. Failed authentication must not mark the upstream unhealthy.
+
+## Supervision credential stage
+
+The supervision-credential-only scope uses the same paired preflight, transaction and protected pipes as weekly staging. Preserve the existing weekly verifier. Use Monitoring's controller under `homelab-monitoring-observability/supervision/` as described in its README under “Inactive supervision pairing” to send two matching 84-byte references for monitoring-supervision. The new file is monitoring-supervision.users with the same root and caddy ownership and 0640 permissions. Verify both copies, preserve any partial state and stop on drift. Never add this account to the weekly wildcard. The credential stage changes no route.
+
+For the separate replacement of 20-apprise.caddy keep each source pair in its own handle. Recheck the raw URI, upstream protection, denial matrix, both identity bindings and continued weekly access before and after replication. Restore the accepted predecessor on the authorized recovery branch. Do not remove a verifier in use. Keep Kuma separate.
+
+### Supervision route replacement
+
+The accepted fragment serves both weekly and supervision accounts.
+Restore [all three protected inputs](INSTALLATION.md#weekly-edge-prerequisite)
+before selecting it. For an existing pair use approved custody. Never
+repeat the original pairing or put verifiers in a release.
+
+The restricted finalizer cannot open a literal private import. Reserve
+`/etc/caddy/private/monitoring-supervision.users*` for exactly one file
+named `monitoring-supervision.users`. Keep backup files elsewhere. Apply
+the same checks on rotation. Reject extra matches, links, wrong ownership,
+mode or account, unexpected access and serving-side import warnings.
+Check both verifiers privately across peers. Require the serving account
+to load both accounts and the correct local header. Preserve sync isolation.
+
+Use the paired replacement sequence. Keep the weekly path unchanged.
+Verify both selected manifests and both IP families on each node and
+the VIP. A GET must return 403. On failure use only the runner's applicable
+recovery branch and verify the authenticated parent and monitor recovery.
+Stop on uncertain effects. Keep dispatcher deployment and live POST tests
+separate from edge acceptance.
