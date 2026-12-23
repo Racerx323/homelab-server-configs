@@ -1411,7 +1411,8 @@ def transfer():
     switch('node-b')
     if os.environ['PRIMARY_CASE'] == 'secondary-drift':
         base = Path('/etc/caddy/releases/baseline')
-        shutil.copytree(base, base.with_name('drift'))
+        # Preserve the baseline service group on the restricted TLS key.
+        subprocess.run(['cp', '-aT', str(base), str(base.with_name('drift'))], check=True)
         release.manifest(base.with_name('drift'), 'drift', 'baseline')
         Path('/etc/caddy/current').unlink()
         Path('/etc/caddy/current').symlink_to('/etc/caddy/releases/drift')

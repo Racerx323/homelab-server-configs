@@ -2106,3 +2106,20 @@ check lacked the sibling Monitoring checkout. The guide now identifies its
 controller by repository path. The deployment window and lifecycle policies
 passed. Caddy retains the private retire65 readbacks with the archived
 operation. No W-065 authority remains.
+
+## December 22 repository closeout
+
+The isolated secondary drift case lost TLS key group ownership when
+copying the baseline. Preserving metadata let the service reload the
+divergent release and exercise the intended quarantine. All 19 paired
+application cases passed. Host policy checks, protected provisioning
+and the two-account route test passed. No deployed script changed
+for this correction.
+
+[W-057](WORK.md#w-057-debian-validation) remains open. The separate
+Debian certificate repair control failed at publication. The same
+image denied network namespace creation in an isolated check. This
+does not establish a production failure or a unique cause. Recheck
+publication and recovery on a compatible runtime before qualifying
+certificate repair. Caddy retains the private December 22 layout
+qualification receipts through that review. No live action authorized.
