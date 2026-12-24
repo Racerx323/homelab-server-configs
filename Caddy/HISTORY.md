@@ -3,11 +3,20 @@
 Each entry records a terminal outcome. Follow the listed tag for published
 archives. Reconciled failures may retain their executed inputs privately.
 
+## December 24 inactive alerts pairing
+
+Action: `20261224-alerts-pair`
+Status: terminal-pending; result: accepted.
+Tag: `caddy-alerts-pair-terminal-2026-12-24` (planned).
+
+Both peers retained the accepted release. The new verifier matched on
+both nodes and the sync user could not read it. No route activation.
+
 ## December 24 Kuma weekly HTTPS route
 
 Action: `20261224-kuma-edge`
-Status: terminal-pending; result: accepted.
-Tag: `caddy-kuma-edge-terminal-2026-12-24` (planned).
+Status: archived; result: accepted.
+Tag: `caddy-kuma-edge-terminal-2026-12-24`.
 
 [W-066 paired acceptance](../changes/2026-12-19-caddy-notification-integration/RESULT.md#w-066-live-edge)
 covers the edge. W-035 owns checker activation and delivery.

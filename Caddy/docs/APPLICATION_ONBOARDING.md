@@ -938,8 +938,9 @@ authorization, denial and recovery evidence to Notification W-035.
 
 ### Supervision route replacement
 
-The accepted fragment serves both weekly and supervision accounts.
-Restore [all three protected inputs](INSTALLATION.md#weekly-edge-prerequisite)
+The accepted fragment serves Nautobot weekly, supervision and Kuma weekly.
+Restore the [Kuma verifier](#kuma-credential-stage) on both peers.
+Restore [all four protected inputs](INSTALLATION.md#weekly-edge-prerequisite)
 before selecting it. For an existing pair use approved custody. Never
 repeat the original pairing or put verifiers in a release.
 
@@ -948,8 +949,8 @@ The restricted finalizer cannot open a literal private import. Reserve
 named `monitoring-supervision.users`. Keep backup files elsewhere. Apply
 the same checks on rotation. Reject extra matches, links, wrong ownership,
 mode or account, unexpected access and serving-side import warnings.
-Check both verifiers privately across peers. Require the serving account
-to load both accounts and the correct local header. Preserve sync isolation.
+Check all three verifiers privately across peers. Require the serving account
+to load all three accounts and the correct local header. Preserve sync isolation.
 
 Use the paired replacement sequence. Keep the weekly path unchanged.
 Verify both selected manifests and both IP families on each node and
@@ -957,3 +958,18 @@ the VIP. A GET must return 403. On failure use only the runner's applicable
 recovery branch and verify the authenticated parent and monitor recovery.
 Stop on uncertain effects. Keep dispatcher deployment and live POST tests
 separate from edge acceptance.
+
+### Proposed dashboard and repository sync credentials
+
+Use one reviewed scope at a time. The alerts-credential-only scope stages
+kuma-alerts.users. The reposync-credential-only scope stages
+windows-reposync.users. Keep all earlier users and the other new identity
+if present. Both scopes require matching protected reference pipes and
+admission on each peer. Neither activates the proposed fragment. Stop
+on duplicate imports, uncertain writes or failed verification.
+
+The fleet proposal requires all five readable verifiers with restricted
+sync access. Recovery requires the three accepted users including
+kuma-weekly. Reconcile the [sender checks](../../../homelab-notification/apprise-api/docs/FLEET_SENDERS.md#shared-monitoring-host)
+and select only a separately authorized operation. Keep private material
+out of the publication. The current release continues to use three accounts.

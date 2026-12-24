@@ -297,8 +297,10 @@ def receive_backend(stream):
 def supervision_phase(parent, group, phase, stream):
     """Stage a single separate verifier alongside the accepted weekly identity."""
     scope, action = phase.split("-", 1)
-    _require(scope in ("supervision", "kuma") and action in ("preflight", "stage", "verify"))
-    account = "kuma-weekly" if scope == "kuma" else "monitoring-supervision"
+    accounts = {"supervision": "monitoring-supervision", "kuma": "kuma-weekly",
+                "alerts": "kuma-alerts", "reposync": "windows-reposync"}
+    _require(scope in accounts and action in ("preflight", "stage", "verify"))
+    account = accounts[scope]
     name = account + ".users"
     directory = os.open("private", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
     try:
@@ -306,10 +308,18 @@ def supervision_phase(parent, group, phase, stream):
         entries = os.listdir(directory)
         _require([x for x in entries if x.startswith("apprise-weekly") and x.endswith(".users")]
                  == ["apprise-weekly.users"])
-        for candidate in ("monitoring-supervision.users", "kuma-weekly.users"):
-            required = (candidate == name and action == "verify") or (
-                scope == "kuma" and candidate == "monitoring-supervision.users")
+        preserved = []
+        for key, identity in accounts.items():
+            candidate = identity + ".users"
+            if key == scope:
+                required = action == "verify"
+            elif key in ("alerts", "reposync"):
+                required = scope in ("alerts", "reposync") and candidate in entries
+            else:
+                required = scope != "supervision"
             _require([x for x in entries if x.startswith(candidate)] == ([candidate] if required else []))
+            if required and key != scope:
+                preserved.append(identity)
 
         def read_account(filename):
             fd = os.open(filename, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
@@ -326,11 +336,11 @@ def supervision_phase(parent, group, phase, stream):
         weekly = read_account("apprise-weekly.users")
         _validate_line(weekly, weekly)
         accepted = {"apprise-weekly.users": weekly}
-        if scope == "kuma":
-            previous = read_account("monitoring-supervision.users")
-            _require(re.fullmatch(rb"monitoring-supervision \$2b\$12\$[./A-Za-z0-9]{53}\n", previous))
-            _require(previous.split()[1] != weekly.split()[1])
-            accepted["monitoring-supervision.users"] = previous
+        for identity in preserved:
+            previous = read_account(identity + ".users")
+            _require(re.fullmatch(identity.encode() + rb" \$2b\$12\$[./A-Za-z0-9]{53}\n", previous))
+            _require(all(previous.split()[1] != value.split()[1] for value in accepted.values()))
+            accepted[identity + ".users"] = previous
         if action == "preflight":
             return
         size = len(account) + 62

@@ -160,6 +160,12 @@ external_inputs:
     path: /etc/caddy/private/monitoring-supervision.users
     nodes: [node-a, node-b]
     repository_policy: external only, excluded from release replication
+  apprise_kuma_verifier:
+    source: approved Monitoring Kuma checker credential custody
+    contract: Caddy/docs/APPLICATION_ONBOARDING.md#kuma-credential-stage
+    path: /etc/caddy/private/kuma-weekly.users
+    nodes: [node-a, node-b]
+    repository_policy: external only, excluded from release replication
   apprise_edge_header:
     source: node-specific authenticated backend provisioning
     contract: Caddy/docs/APPRISE_DELIVERY.md#installed-routing

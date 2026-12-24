@@ -1,33 +1,13 @@
 schema_version: 2
-action: 20261224-kuma-edge
+action: 20261224-alerts-pair
 status: defined-unexecuted
-scope: application-onboarding
-qualification_profile: paired-replacement
 transaction: Caddy/scripts/apply-serving-health-deployment.sh
-transaction_sha256: e000f45a5f09732d56e576dbfab8d7ac8a63b7f839245f636ddbcbe074d2a305
+transaction_sha256: 0c2a2180b651f51af5425d44eab65416fe6922672081542ef0d644deac15e0cb
 outer_runner: Caddy/scripts/run-serving-health-deployment-outer.sh
 state_contract: Caddy/manifests/current-live-state.tsv
-state_contract_sha256: 3dadfba88ff1ba41ba0aae3db253e4a917c2c959d4dbec99e8c4c4c1168a6d1b
+state_contract_sha256: e1e12e12580835fd3bad8d2ea0a531add6f108cba9e6a2e0a571d08d15b46289
 production_contract: Caddy/manifests/serving-health-production.tsv
 production_contract_sha256: e22f83b314db0dd9646347db14f3615f1064ff1283c4a10cb6e10acf80d14a35
-certificate_inputs: Caddy/manifests/certificate-release-inputs.tsv
-certificate_inputs_sha256: fd539f453dff3edbf729b1e7ea7b9659dfb814a8ff57ad3740bf7df469b2976b
-coverage_sha256: a745526dd88377234692b87981340f2562d4d5826109245690960a24b15e7d9d
-regression_sha256: c7ce9405cdeaf2c23cf4cd4c9cf6d0e7dc3d0619dd9f0e617ff1c12920f277dd
-fixture_sha256: 3bf47642e7665a47d0fb4908cdaf166b00c8027bea383627485e293255b5ad25
-qualification_launcher_sha256: c38321b84dfbe1d0dc9c82a0000671240c8c2cc0785914337d5c3ce6248982f5
-authorization_policy_sha256: acdf0bb76bf7ed9e41edfe83e90d24e2f06b89654695b6f1fa23e4aeae89b34b
-targets:
-- pi@10.1.0.53
-- pi@10.1.0.54
-sequence:
-- Admit both supervision peers and verify protected imports.
-- Prepare the Kuma weekly import and verify primary dual-stack denial.
-- Expose once and verify the same child on standby and both VIP families.
-recovery:
-- Restore the accepted parent on primary failure before exposure.
-- Contain paired failure and verify both restored selections and monitors.
-- Hold on ambiguous effects or recovery. Never replay.
-excluded:
-- Credential staging, sidecar and worker changes are outside this edge runner.
-- No DNS, certificate changes, failover, notification POST, dispatcher, evaluator or listener restriction.
+scope: alerts-credential-only
+weekly_revision: 20261224T165344Z-bda3fc0b-f202-4e16-97c5-9335f865d20b
+weekly_manifest_sha256: 0a94e14e917fb311ce71b6238c2aa92fcd8bd68f445e47c1378639cd24595c05

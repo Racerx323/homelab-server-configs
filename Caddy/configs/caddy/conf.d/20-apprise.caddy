@@ -48,6 +48,7 @@ https://apprise.local.theama.co {
 		route {
 			basic_auth {
 				import /etc/caddy/private/monitoring-supervision.users*
+				import /etc/caddy/private/kuma-weekly.users*
 			}
 			request_header -Authorization
 			reverse_proxy 10.1.3.83:8443 {

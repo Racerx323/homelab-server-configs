@@ -8,7 +8,7 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment
-readonly certificate_inputs_sha256=fd539f453dff3edbf729b1e7ea7b9659dfb814a8ff57ad3740bf7df469b2976b
+readonly certificate_inputs_sha256=38596e6469b6b21ba75786074c9cf6bb48c33fa734e2993e320a1ac652b2eef3
 readonly node_a_revision=20260811T180754Z-d7816a72-48c7-461c-a86f-451027f5de04
 readonly serving_revision=20260817T160328Z-472d68b9-2bfb-40f1-8563-0754067182ca
 readonly serving_parent=$node_a_revision
@@ -1240,15 +1240,20 @@ application_weekly_import() {
         [[ "$(stat -c '%U:%G:%a:%h:%s' "$supervisor_path")" = root:caddy:640:1:84 ]] || return 1
         "$runuser_command" -u "$sync_user" -- test ! -r "$supervisor_path" || return 1
         "$runuser_command" -u caddy -- grep -Eq '^monitoring-supervision [$]2b[$]12[$][./A-Za-z0-9]{53}$' "$supervisor_path" || return 1
+        local import_account import_path
+        local -a import_accounts=(kuma-weekly) import_matches
         if [[ ${1:-candidate} != restored && ${mode:-} != application-trial-resume ]]; then
-            local kuma_path=/etc/caddy/private/kuma-weekly.users
-            local -a kuma_matches=(/etc/caddy/private/kuma-weekly.users*)
-            [[ ${#kuma_matches[@]} = 1 && "${kuma_matches[0]}" = "$kuma_path" ]] || return 1
-            [[ ! -L "$kuma_path" && -f "$kuma_path" ]] || return 1
-            [[ "$(stat -c '%U:%G:%a:%h:%s' "$kuma_path")" = root:caddy:640:1:73 ]] || return 1
-            "$runuser_command" -u "$sync_user" -- test ! -r "$kuma_path" || return 1
-            "$runuser_command" -u caddy -- grep -Eq '^kuma-weekly [$]2b[$]12[$][./A-Za-z0-9]{53}$' "$kuma_path" || return 1
+            import_accounts+=(kuma-alerts windows-reposync)
         fi
+        for import_account in "${import_accounts[@]}"; do
+            import_path=/etc/caddy/private/$import_account.users
+            import_matches=("$import_path"*)
+            [[ ${#import_matches[@]} = 1 && "${import_matches[0]}" = "$import_path" ]] || return 1
+            [[ ! -L "$import_path" && -f "$import_path" ]] || return 1
+            [[ "$(stat -c '%U:%G:%a:%h:%s' "$import_path")" = "root:caddy:640:1:$((${#import_account} + 62))" ]] || return 1
+            "$runuser_command" -u "$sync_user" -- test ! -r "$import_path" || return 1
+            "$runuser_command" -u caddy -- grep -Eq "^$import_account "'[$]2b[$]12[$][./A-Za-z0-9]{53}$' "$import_path" || return 1
+        done
         # Never load a reusable upstream secret while local users can read admin JSON.
         private_admin_check || return 1
         local edge_path=/etc/caddy/private/apprise-edge.header
@@ -1330,9 +1335,9 @@ application_replacement_contract() {
     [[ "$(certificate_setting application_fragment_source)" = "homelab-server-configs/Caddy/proposals/$replacement_name" ]] || return 1
     case "$replacement_name" in
         20-apprise.caddy)
-            # Bind the supervision parent and its reviewed Kuma import.
-            [[ "$(certificate_setting application_previous_sha256)" = 864742b445ac5dc720ccd72f11d04fbceee97272b90af1a0a1aeff4cbe2cf0a0 &&
-            "$(certificate_setting application_fragment_sha256)" = f94b49b330ac3c7c904ab1ff18653e74cf196c0c201f37b1331e52d57adc2951 &&
+            # Bind the accepted weekly route and the registered fleet proposal.
+            [[ "$(certificate_setting application_previous_sha256)" = f94b49b330ac3c7c904ab1ff18653e74cf196c0c201f37b1331e52d57adc2951 &&
+            "$(certificate_setting application_fragment_sha256)" = 213f406b25ae00afdd84ba375d7c17de85831419f8bf9c28ebdc6ec90b94dde8 &&
             "$(certificate_setting application_fqdn)" = apprise.local.theama.co &&
             "$(certificate_setting application_probe_path)" = notify/apprise &&
             "$(certificate_setting application_http_status)" = 403 ]]
@@ -6112,7 +6117,7 @@ production_path_test() {
         expiry_transaction_test
         return
     fi
-    if [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]] || grep -Eq '^scope: (weekly|supervision|kuma)-credential-only$' "$serving_health_repo_root/Caddy/manifests/serving-health-operation.yaml"; then
+    if [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]] || grep -Eq '^scope: (weekly|supervision|kuma|alerts|reposync)-credential-only$' "$serving_health_repo_root/Caddy/manifests/serving-health-operation.yaml"; then
         weekly_transaction_test
         return
     fi
@@ -7278,7 +7283,7 @@ weekly_transaction() {
     [[ "$weekly_node" = node-a || "$weekly_node" = node-b ]]
     [[ "$weekly_revision" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$ && "$weekly_manifest" =~ ^[0-9a-f]{64}$ ]]
     regular_file "$weekly_root/weekly_credential.py"
-    [[ "$(sha256sum "$weekly_root/weekly_credential.py" | cut -d' ' -f1)" = 6910bba16818d4bc8e7d461ce7f27b407059deed12980c9a210032b4deead92c ]]
+    [[ "$(sha256sum "$weekly_root/weekly_credential.py" | cut -d' ' -f1)" = 17567431cbbec3b5d14661d120cc066fbe343e6686e3ddcc0c34101605d252f1 ]]
     if [[ "${CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST:-0}" = 1 ]]; then
         [[ "$weekly_root" = /tmp/caddy-serving-health-* && "$(realpath -e "$weekly_root")" = "$weekly_root" ]]
         weekly_parent=$weekly_root/isolated
@@ -7317,23 +7322,27 @@ weekly_transaction() {
 import os,runpy,sys
 module, parent, group, phase = sys.argv[1:]
 fd = os.open(parent, os.O_DIRECTORY | os.O_NOFOLLOW)
-runpy.run_path(module)["supervision_phase" if phase.startswith(("supervision-", "kuma-")) else "edge_phase"](fd, int(group), phase, sys.stdin.buffer)
+runpy.run_path(module)["supervision_phase" if phase.startswith(("supervision-", "kuma-", "alerts-", "reposync-")) else "edge_phase"](fd, int(group), phase, sys.stdin.buffer)
 ' "$weekly_root/weekly_credential.py" "$weekly_parent" "$weekly_group" "$weekly_phase"
     if [[ "$weekly_parent" = /etc/caddy && "$weekly_phase" != *-preflight ]]; then
         runuser -u caddy -- test -r /etc/caddy/private/apprise-weekly.users
-        if [[ "$weekly_phase" = supervision-* || "$weekly_phase" = kuma-* ]]; then
+        if [[ "$weekly_phase" != weekly-* ]]; then
             runuser -u caddy -- test -r /etc/caddy/private/monitoring-supervision.users
         fi
-        if [[ "$weekly_phase" = kuma-* ]]; then
+        if [[ "$weekly_phase" = kuma-* || "$weekly_phase" = alerts-* || "$weekly_phase" = reposync-* ]]; then
             runuser -u caddy -- test -r /etc/caddy/private/kuma-weekly.users
         fi
+        case "$weekly_phase" in
+            alerts-*) runuser -u caddy -- test -r /etc/caddy/private/kuma-alerts.users ;;
+            reposync-*) runuser -u caddy -- test -r /etc/caddy/private/windows-reposync.users ;;
+        esac
     fi
     weekly_after=$(weekly_snapshot)
     [[ "$weekly_before" = "$weekly_after" ]]
     printf '%s %s %s\n' "$weekly_node" "$weekly_phase" "$weekly_identity"
 }
 
-if [[ "${1:-}" =~ ^(weekly|supervision|kuma)-(preflight|stage|verify)$ ]]; then
+if [[ "${1:-}" =~ ^(weekly|supervision|kuma|alerts|reposync)-(preflight|stage|verify)$ ]]; then
     [[ $# = 6 ]]
     weekly_transaction "$@"
     exit 0

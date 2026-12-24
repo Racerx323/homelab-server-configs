@@ -213,7 +213,7 @@ successor_policy_coverage_valid() {
         expiry-monitoring-only)
             successor_policy_required_scenarios='expiry-preflight expiry-rejection expiry-accept expiry-pair'
             ;;
-        weekly-credential-only | supervision-credential-only | kuma-credential-only)
+        weekly-credential-only | supervision-credential-only | kuma-credential-only | alerts-credential-only | reposync-credential-only)
             successor_policy_required_scenarios='weekly-preflight weekly-rejection weekly-accept weekly-pair'
             ;;
         pihole-web-health-unit-only)
@@ -353,7 +353,7 @@ successor_policy_defined_valid() {
     successor_policy_scope=$(sed -n 's/^scope: //p' \
         "$successor_policy_repository_root/$successor_policy_operation_spec") || return 1
     case "$successor_policy_scope" in
-        pihole-web-health-unit-only | notification-standardization-only | external-notification-attribution-read-only | controlled-serving-failure-exercise | full-serving-health | certificate-release-repair | application-onboarding | weekly-credential-only | supervision-credential-only | kuma-credential-only | expiry-monitoring-only) : ;;
+        pihole-web-health-unit-only | notification-standardization-only | external-notification-attribution-read-only | controlled-serving-failure-exercise | full-serving-health | certificate-release-repair | application-onboarding | weekly-credential-only | supervision-credential-only | kuma-credential-only | alerts-credential-only | reposync-credential-only | expiry-monitoring-only) : ;;
         *) return 1 ;;
     esac
     case "$successor_policy_scope" in
@@ -369,7 +369,7 @@ successor_policy_defined_valid() {
             grep -Eq '^expiry_inventory_sha256: [a-f0-9]{64}$' "$successor_policy_repository_root/$successor_policy_operation_spec" || return 1
             grep -Eq '^expiry_manifest_sha256: [a-f0-9]{64}$' "$successor_policy_repository_root/$successor_policy_operation_spec" || return 1
             ;;
-        weekly-credential-only | supervision-credential-only | kuma-credential-only)
+        weekly-credential-only | supervision-credential-only | kuma-credential-only | alerts-credential-only | reposync-credential-only)
             grep -Eq '^weekly_revision: [0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$' "$successor_policy_repository_root/$successor_policy_operation_spec" || return 1
             grep -Eq '^weekly_manifest_sha256: [a-f0-9]{64}$' "$successor_policy_repository_root/$successor_policy_operation_spec" || return 1
             ;;
