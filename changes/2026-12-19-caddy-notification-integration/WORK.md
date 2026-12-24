@@ -15,7 +15,7 @@ Both nodes and the VIP passed. The attempt is consumed. [Terminal archive verifi
 
 ## Next action
 
-W-066. [Inactive pairing accepted](RESULT.md#w-066-inactive-pairing). Verify the terminal archive before selecting the proposed route. Never replay staging.
+W-066. [Inactive pairing accepted](RESULT.md#w-066-inactive-pairing). Archive verified. [Paired qualification passed](RESULT.md#w-066-edge-review). [Live edge accepted](RESULT.md#w-066-live-edge). Archive the consumed definition and return the accepted route to W-035. Never replay staging.
 
 W-024. Verify both certificate checks after renewal. [W-065 closed](RESULT.md#w-065-stream-retirement). Notification W-022 and Monitoring W-021 own live delivery proof.
 
@@ -176,6 +176,12 @@ to reject mismatched copies, shadow imports, wrong accounts and reuse,
 then verify only the new account appears on each peer. Use the existing
 coordinator with private synthetic credentials. This can establish local
 handoff and preservation only. Stop at native target and approval checks.
+
+The previous replacement checks bind the weekly-only parent. W-066 must
+preserve supervision on restoration and require exactly one protected Kuma
+import for the child. Extend the existing disposable import checks for
+shadow, malformed and missing files. Stop at paired acceptance and recovery
+in isolation. Native delivery remains a separate W-035 check.
 
 ## Portfolio
 

@@ -792,6 +792,11 @@ def provision_imports(private, role, replacement):
         supervisor.write_bytes(b'monitoring-supervision ' + unique.encode() + b'\n')
         supervisor.chmod(0o640)
         shutil.chown(supervisor, group='caddy')
+        kuma = private/'kuma-weekly.users'
+        unique = crypt.crypt(os.urandom(32).hex(), crypt.mksalt(crypt.METHOD_BLOWFISH, rounds=4096))
+        kuma.write_bytes(b'kuma-weekly ' + unique.encode() + b'\n')
+        kuma.chmod(0o640)
+        shutil.chown(kuma, group='caddy')
         header = private/'apprise-edge.header'
         token = base64.b64encode(('edge-' + role[-1] + ':' + os.urandom(24).hex()).encode())
         header.write_bytes(b'header_up Authorization "Basic ' + token + b'"\n')
@@ -881,11 +886,21 @@ application_weekly_import
     extra.unlink()
     verify('node-a', 0)
     supervisor = private/'monitoring-supervision.users'
+    kuma = private/'kuma-weekly.users'
+    extra = private/'kuma-weekly.users.old'
+    extra.touch()
+    verify('node-a', 1)
+    extra.unlink()
+    kuma.write_bytes(b'x' + kuma.read_bytes()[1:])
+    verify('node-a', 1)
+    kuma.unlink()
+    verify('node-a', 1)
+    verify('node-a', 0, 'application-trial-resume')
     supervisor.chmod(0o644)
     verify('node-a', 1)
     supervisor.unlink()
     verify('node-a', 1)
-    verify('node-a', 0, 'application-trial-resume')
+    verify('node-a', 1, 'application-trial-resume')
     print('Native import access and rejection checks passed')
 
 
@@ -896,11 +911,10 @@ def replacement_tests():
             parent = REPO/'Caddy/configs/caddy/conf.d'/(name+'.caddy')
             candidate = REPO/'Caddy/proposals'/parent.name
             if host == 'apprise' and parent.read_bytes() == candidate.read_bytes():
-                # Exercise the transition from the weekly-only predecessor.
-                weekly, marker, _ = candidate.read_bytes().partition(b'\t@supervision {')
-                assert marker
+                marker = b'\t\t\t\timport /etc/caddy/private/kuma-weekly.users*\n'
+                assert candidate.read_bytes().count(marker) == 1
                 parent = Path(directory)/candidate.name
-                parent.write_bytes(weekly + b'\trespond 403\n}\n')
+                parent.write_bytes(candidate.read_bytes().replace(marker, b''))
             if host == 'pihole-admin':
                 # The accepted tree already contains the shorter interval.
                 parent = Path(directory)/candidate.name

@@ -2180,3 +2180,56 @@ through archival verification and explicit retirement.
 
 Inactive pairing accepted. No authenticated forwarding, scheduled
 delivery or route change claimed. The one-time authority is consumed.
+
+## W-035 pairing archive
+
+Both remote tag and peeled commit matched the reviewed local objects for
+`caddy-kuma-pair-terminal-2026-12-24` at 7e27485. The initial commit
+check caught a missing terminal result. The completed evidence manifest
+passed validation before publication. Inactive pairing is complete.
+The release job still uses its previous route.
+
+## W-066 edge review
+
+December 24 CST. Selected 20261224-kuma-edge against the accepted
+supervision release. The only fragment change imports the Kuma weekly
+account inside the existing monitoring source and POST restrictions.
+Both branches require the supervision verifier. Only the child requires
+the Kuma verifier. Rebuild from the accepted release and the
+[Kuma credential stage](../../Caddy/docs/APPLICATION_ONBOARDING.md#kuma-credential-stage).
+Preserve the currently accepted configuration until live acceptance.
+
+The offline pair accepted the replacement and restored the parent on
+injected standby failure. The eleven evidence rejection cases and
+authorization policy passed. The import checks cover a shadow, invalid
+account and absent verifier. The first read-only probe expected an empty
+incoming root. The transaction checks each node directory. Those queues
+and quarantine were clear. The second probe stopped at parsing without
+retaining the cause. From the accessible release directory, both installed
+parsers accepted the route body as Caddy and caddy-sync. This excludes
+the site bind and shared TLS import. Both admin peer checks, private
+guards, current manifests and service checks passed. A held both Apprise
+VIPs. These observations caused no reload or delivery.
+
+Caddy owns caddy-w066-edge-20261224 through terminal reconciliation.
+Recheck the exact graph, host identity, boot continuity, queues and
+protected inputs before use. Stop on drift or uncertain effects. Use
+only the runner's parent recovery branches. Return paired acceptance
+to [Notification W-035](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md#w-035-sender-separation)
+before live sender testing. Preserve the existing timer and alert route.
+
+## W-066 live edge
+
+December 24, 10:53–10:55 CST. Aaron approved one exact paired attempt.
+Both nodes selected the same new release and manifest. All recorded
+phases, runner and shell passed. No recovery branch ran. Both boot
+identities held. Final monitors and disposition passed on each peer.
+The retained outbound count was 13 on A and zero on B. Both backend
+status requests returned 200. The Pi 3 saw 403 on all six unauthenticated
+node and VIP checks over trusted TLS. The timer remained enabled during
+this operation. No alert assignment or legacy listener changed.
+
+Keep the [terminal result](../../Caddy/manifests/serving-health-terminal-result.yaml)
+with the executed definition in the archived tag. Caddy retains the
+private edge receipts through reconciliation. The runner is consumed.
+W-035 owns the separate authenticated test and timer recovery.
