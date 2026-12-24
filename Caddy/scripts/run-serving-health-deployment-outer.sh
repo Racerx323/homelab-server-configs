@@ -9,8 +9,8 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment_outer
-readonly transaction_sha256=452f3672353be5b6adba0eed4d17c14f77e8f8bfd0609cd67de74923a4a154e4
-readonly operation_sha256=e20294a21fdedce0e5df8cec394089c15c57f0e1fdc252af7df771358284f9d7
+readonly transaction_sha256=567ba97a38023773ec1f67f8da88e17e6796a04d3d8fb7e89fbef7e7d395241b
+readonly operation_sha256=cdf05432b9e72ddf57e86a8dd0360f0c220f824cecc64bab4c6c61ca21a878cb
 node_a_host=pi@10.1.0.53
 node_b_host=pi@10.1.0.54
 apprise_host=pi@10.1.3.83
@@ -133,7 +133,7 @@ build_payload() {
         sha256sum "$payload_archive" >"$workstation_evidence/payload.sha256"
         return
     fi
-    if [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = supervision-credential-only ]]; then
+    if [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = supervision-credential-only || "$operation_scope" = kuma-credential-only ]]; then
         regular_file "$repository_root/Caddy/scripts/weekly_credential.py"
         install -m 0600 "$transaction" "$payload_stage/transaction.sh"
         install -m 0600 "$repository_root/Caddy/scripts/weekly_credential.py" "$payload_stage/weekly_credential.py"
@@ -389,7 +389,7 @@ ssh_stream() {
     if [[ "$operation_scope" = expiry-monitoring-only ]]; then
         timeout -k 5 60 "$ssh_command" "${weekly_options[@]}" "$serving_health_host" \
             "cd / && sudo -n /usr/bin/timeout -k 5 50 /bin/bash -s --$(printf ' %q' "$@")" <"$serving_health_program"
-    elif [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = supervision-credential-only ]]; then
+    elif [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = supervision-credential-only || "$operation_scope" = kuma-credential-only ]]; then
         timeout 45 "$ssh_command" "${weekly_options[@]}" "$serving_health_host" \
             "cd / && sudo -n /bin/bash -s --$(printf ' %q' "$@")" <"$serving_health_program"
     elif [[ -n "${application_forward_deadline:-}" ]]; then
@@ -427,7 +427,7 @@ upload_payload() {
     serving_health_hash=$(sha256sum "$serving_health_upload_archive" | awk '{ print $1 }')
     capture "$serving_health_role-upload-prepare" ssh_stream "$serving_health_host" \
         "$prepare_program" "$serving_health_remote_root" "$serving_health_remote_archive" || return 1
-    if [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = supervision-credential-only || "$operation_scope" = expiry-monitoring-only ]]; then
+    if [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = supervision-credential-only || "$operation_scope" = kuma-credential-only || "$operation_scope" = expiry-monitoring-only ]]; then
         capture "$serving_health_role-upload-copy" timeout 45 "$scp_command" "${weekly_options[@]}" -p -- \
             "$serving_health_upload_archive" "$serving_health_host:$serving_health_remote_archive" || return 1
     elif release_operation || [[ "$operation_scope" = private-administration ]]; then
@@ -1646,6 +1646,9 @@ weekly_pair() {
     if [[ "$operation_scope" = supervision-credential-only ]]; then
         pair_kind=supervision
         pair_size=168
+    elif [[ "$operation_scope" = kuma-credential-only ]]; then
+        pair_kind=kuma
+        pair_size=146
     fi
     export -n weekly_input
     ulimit -c 0
@@ -1668,7 +1671,7 @@ weekly_pair() {
     weekly_input=$(timeout 10 /usr/bin/python3 -IB -c '
 import os, re, secrets, sys
 size = int(sys.argv[1]) // 2
-account = b"monitoring-supervision" if size == 84 else b"nautobot-weekly"
+account = {84: b"monitoring-supervision", 77: b"nautobot-weekly", 73: b"kuma-weekly"}[size]
 a, b = (os.fdopen(n,"rb").read(size + 1) for n in (3,4))
 if not secrets.compare_digest(a,b) or not re.fullmatch(account + rb" \$2b\$12\$[./A-Za-z0-9]{53}\n", a):
     sys.exit(1)
@@ -1805,7 +1808,7 @@ EOF
     weekly_manifest=$(sha256sum "$node_a_payload/isolated/current/manifest.sha256" | cut -d' ' -f1)
     # shellcheck disable=SC2016 # Literal bcrypt delimiters.
     wk_test_line=$(printf 'nautobot-weekly $2b$12$%053d' 0)
-    if [[ "$operation_scope" = supervision-credential-only ]]; then
+    if [[ "$operation_scope" = supervision-credential-only || "$operation_scope" = kuma-credential-only ]]; then
         wk_filename=monitoring-supervision.users
         wk_phase=supervision
         for wk_role in node-a node-b; do
@@ -1815,6 +1818,16 @@ EOF
         done
         # shellcheck disable=SC2016
         wk_test_line=$(printf 'monitoring-supervision $2b$12$%053d' 1)
+        if [[ "$operation_scope" = kuma-credential-only ]]; then
+            for wk_role in node-a node-b; do
+                printf '%s\n' "$wk_test_line" >"$wk_dir/$wk_role/isolated/private/$wk_filename"
+                chmod 0640 "$wk_dir/$wk_role/isolated/private/$wk_filename"
+            done
+            wk_filename=kuma-weekly.users
+            wk_phase=kuma
+            # shellcheck disable=SC2016
+            wk_test_line=$(printf 'kuma-weekly $2b$12$%053d' 2)
+        fi
     fi
     wk_raw=$serving_health_test_root/raw/weekly-preflight.txt
     wk_decision=$serving_health_test_root/decisions/weekly-preflight.tsv
@@ -1863,7 +1876,7 @@ run_live() {
         expiry_pair
         return
     fi
-    if [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = supervision-credential-only ]]; then
+    if [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = supervision-credential-only || "$operation_scope" = kuma-credential-only ]]; then
         run_weekly_pair
         return
     fi
@@ -3296,7 +3309,7 @@ production_path_test() {
     [[ "$serving_health_test_root" = /tmp/* && -d "$serving_health_test_root" && ! -L "$serving_health_test_root" ]]
     chmod 0700 "$serving_health_test_root"
     install -d -m 0700 "$serving_health_test_root/raw" "$serving_health_test_root/decisions"
-    if [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = supervision-credential-only || "$operation_scope" = expiry-monitoring-only ]]; then
+    if [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = supervision-credential-only || "$operation_scope" = kuma-credential-only || "$operation_scope" = expiry-monitoring-only ]]; then
         isolated_pair_test
         rm -rf -- "$workstation_evidence"
         return
@@ -3776,6 +3789,8 @@ elif [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]]; then
     operation_scope=weekly-credential-only
     if [[ "${CADDY_SUPERVISION_OFFLINE_CHECK:-0}" = 1 ]]; then
         operation_scope=supervision-credential-only
+    elif [[ "${CADDY_KUMA_OFFLINE_CHECK:-0}" = 1 ]]; then
+        operation_scope=kuma-credential-only
     fi
     weekly_revision=20000101T000000Z-00000000-0000-0000-0000-000000000000
 elif [[ "$operation_scope" = expiry-monitoring-only ]]; then
@@ -3787,7 +3802,7 @@ elif [[ "$operation_scope" = expiry-monitoring-only ]]; then
     expiry_manifest=$(sed -n 's/^expiry_manifest_sha256: //p' "$operation_spec")
     expiry_inventory=$(sed -n 's/^expiry_inventory_sha256: //p' "$operation_spec")
     [[ "$expiry_revision" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$ && "$expiry_manifest" =~ ^[0-9a-f]{64}$ && "$expiry_inventory" =~ ^[0-9a-f]{64}$ ]]
-elif [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = supervision-credential-only ]]; then
+elif [[ "${operation_scope:-}" = weekly-credential-only || "$operation_scope" = supervision-credential-only || "$operation_scope" = kuma-credential-only ]]; then
     grep -Fxq 'status: defined-unexecuted' "$operation_spec"
     if [[ "$invocation_mode" = live ]]; then
         "$repository_root/Caddy/tests/deployable-successor-policy.sh" --authorization-ready 3<&- 4<&- 5>&- 6<&-
@@ -3800,7 +3815,7 @@ readonly operation_scope
 if release_operation && [[ "$invocation_mode" = live ]]; then
     grep -Fxq 'status: defined-unexecuted' "$operation_spec"
 fi
-[[ "$operation_scope" =~ ^(pihole-web-health-unit-only|notification-standardization-only|external-notification-attribution-read-only|controlled-serving-failure-exercise|full-serving-health|certificate-release-repair|application-onboarding|weekly-credential-only|supervision-credential-only|expiry-monitoring-only|private-administration)$ ]]
+[[ "$operation_scope" =~ ^(pihole-web-health-unit-only|notification-standardization-only|external-notification-attribution-read-only|controlled-serving-failure-exercise|full-serving-health|certificate-release-repair|application-onboarding|weekly-credential-only|supervision-credential-only|kuma-credential-only|expiry-monitoring-only|private-administration)$ ]]
 
 if [[ "$invocation_mode" = --production-path-test ]]; then
     if [[ "$operation_scope" = private-administration ]]; then

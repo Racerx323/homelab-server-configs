@@ -296,14 +296,20 @@ def receive_backend(stream):
 
 def supervision_phase(parent, group, phase, stream):
     """Stage a single separate verifier alongside the accepted weekly identity."""
-    _require(phase in ("supervision-preflight", "supervision-stage", "supervision-verify"))
-    name = "monitoring-supervision.users"
+    scope, action = phase.split("-", 1)
+    _require(scope in ("supervision", "kuma") and action in ("preflight", "stage", "verify"))
+    account = "kuma-weekly" if scope == "kuma" else "monitoring-supervision"
+    name = account + ".users"
     directory = os.open("private", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
     try:
         _check_directory(directory, group)
         entries = os.listdir(directory)
         _require([x for x in entries if x.startswith("apprise-weekly") and x.endswith(".users")]
-                 == ["apprise-weekly.users"] and "kuma-weekly.users" not in entries)
+                 == ["apprise-weekly.users"])
+        for candidate in ("monitoring-supervision.users", "kuma-weekly.users"):
+            required = (candidate == name and action == "verify") or (
+                scope == "kuma" and candidate == "monitoring-supervision.users")
+            _require([x for x in entries if x.startswith(candidate)] == ([candidate] if required else []))
 
         def read_account(filename):
             fd = os.open(filename, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
@@ -319,17 +325,24 @@ def supervision_phase(parent, group, phase, stream):
 
         weekly = read_account("apprise-weekly.users")
         _validate_line(weekly, weekly)
-        if phase == "supervision-preflight":
-            _require(name not in entries)
+        accepted = {"apprise-weekly.users": weekly}
+        if scope == "kuma":
+            previous = read_account("monitoring-supervision.users")
+            _require(re.fullmatch(rb"monitoring-supervision \$2b\$12\$[./A-Za-z0-9]{53}\n", previous))
+            _require(previous.split()[1] != weekly.split()[1])
+            accepted["monitoring-supervision.users"] = previous
+        if action == "preflight":
             return
-        data = stream.read(2 * 84 + 1)
-        line = data[:84]
-        _require(len(data) == 168 and secrets.compare_digest(line, data[84:]))
-        _require(re.fullmatch(rb"monitoring-supervision \$2b\$12\$[./A-Za-z0-9]{53}\n", line))
-        _require(line.split()[1] != weekly.split()[1])
-        if phase == "supervision-stage":
+        size = len(account) + 62
+        data = stream.read(2 * size + 1)
+        line = data[:size]
+        _require(len(data) == 2 * size and secrets.compare_digest(line, data[size:]))
+        _require(re.fullmatch(account.encode() + rb" \$2b\$12\$[./A-Za-z0-9]{53}\n", line))
+        _require(all(line.split()[1] != prior.split()[1] for prior in accepted.values()))
+        if action == "stage":
             _install(directory, group, name, line)
         _require(secrets.compare_digest(read_account(name), line))
-        _require(secrets.compare_digest(read_account("apprise-weekly.users"), weekly))
+        for filename, original in accepted.items():
+            _require(secrets.compare_digest(read_account(filename), original))
     finally:
         os.close(directory)

@@ -15,6 +15,8 @@ Both nodes and the VIP passed. The attempt is consumed. [Terminal archive verifi
 
 ## Next action
 
+W-066. [Inactive pairing accepted](RESULT.md#w-066-inactive-pairing). Verify the terminal archive before selecting the proposed route. Never replay staging.
+
 W-024. Verify both certificate checks after renewal. [W-065 closed](RESULT.md#w-065-stream-retirement). Notification W-022 and Monitoring W-021 own live delivery proof.
 
 W-057 remains independent. Check [native isolation](#w-057-debian-validation)
@@ -41,6 +43,7 @@ Link proof back to each requesting owner for independent acceptance.
 | W-062 | AC-003 | Resolved | Caddy, high. [Manual acceptance](RESULT.md#w-062-attended-acceptance), [terminal publication and replacement checks](RESULT.md#w-062-archive-and-replacement). Preserve exit 125. No replay. |
 | W-063 | AC-003 | Resolved | Caddy, high. [Bounded standby verification and paired finish](RESULT.md#w-063-standby-finalization) qualified offline. Retain original 125. |
 | W-064 | AC-003 | Resolved | Caddy, medium. [Validator-only exception](RESULT.md#w-064-validator-assessment). Both serving staples verified. Recheck isolated cache handling on the next receiver change. |
+| W-066 | AC-003 | In progress | High. [Kuma verifier](RESULT.md#w-066-kuma-verifier) for [Notification W-035](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md#w-035-sender-separation). Qualify paired staging and rollback before selecting the edge. Return dual-stack delivery and isolation evidence to Notification. |
 | W-065 | AC-003 | Resolved | High. [Separate supervision verifier](RESULT.md#w-065-supervision-verifier). Caddy owns protected staging and release for Monitoring W-021. Paired readback passed. Archive verified. [Edge accepted](RESULT.md#w-065-live-edge). [Archive verified](RESULT.md#w-065-edge-archive-verification). [Inventory reconciled and stream retired](RESULT.md#w-065-stream-retirement). |
 | W-057 | AC-004 | Open | Caddy, medium. [Debian root isolation](#w-057-debian-validation) remains unverified in the local test runtime. Independent of W-015. |
 
@@ -165,6 +168,15 @@ copy of `.local-workspaces/w030-tag/homelab-dns/Unbound/docs/host-record-deploym
 Both paths were retired after remote readback. Editor settings matched the
 original bytes.
 
+### W-066 admission
+
+The accepted supervision stage rejects an existing account and cannot
+stage Kuma alongside it. Extend the existing transaction and outer test
+to reject mismatched copies, shadow imports, wrong accounts and reuse,
+then verify only the new account appears on each peer. Use the existing
+coordinator with private synthetic credentials. This can establish local
+handoff and preservation only. Stop at native target and approval checks.
+
 ## Portfolio
 
 ```json
@@ -173,8 +185,8 @@ original bytes.
   "project": "caddy-notification-integration",
   "owner": "homelab-server-configs",
   "status": "in-progress",
-  "last_reconciled": "2026-12-22",
-  "next_action": "W-024",
+  "last_reconciled": "2026-12-24",
+  "next_action": "W-066",
   "blocked_by": [
     "W-024 successful checks on both proxies after renewal"
   ],

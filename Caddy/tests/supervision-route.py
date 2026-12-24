@@ -14,8 +14,12 @@ def run():
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         credentials = {}
-        for name, filename in (("monitoring-supervision", "monitoring-supervision.users"),
-                               ("nautobot-weekly", "apprise-weekly.users")):
+        accounts = [("monitoring-supervision", "monitoring-supervision.users"),
+                    ("nautobot-weekly", "apprise-weekly.users")]
+        kuma = "kuma-weekly"
+        if "import /etc/caddy/private/kuma-weekly.users*" in source:
+            accounts.append((kuma, "kuma-weekly.users"))
+        for name, filename in accounts:
             password = secrets.token_urlsafe(36)
             digest = subprocess.check_output(["caddy", "hash-password"], input=password.encode() + b"\n").strip()
             (path / filename).write_bytes(name.encode() + b" " + digest + b"\n")
@@ -69,7 +73,16 @@ def run():
             check("4", supervisor, 403)
             check("3", supervisor, 403, "GET")
             check("3", supervisor, 403, suffix="?test")
-            print("Two matched accounts and seven denials passed")
+            if kuma in credentials:
+                check("3", kuma, 204)
+                check("2", kuma, 401)
+                check("3", kuma, 401, wrong=True)
+                check("4", kuma, 403)
+                check("3", kuma, 403, "GET")
+                check("3", kuma, 403, suffix="?test")
+                print("Three matched accounts and twelve denials passed")
+            else:
+                print("Two matched accounts and seven denials passed")
         finally:
             proc.terminate()
             proc.wait(timeout=5)

@@ -3,6 +3,15 @@
 Each entry records a terminal outcome. Follow the listed tag for published
 archives. Reconciled failures may retain their executed inputs privately.
 
+## December 24 inactive Kuma pairing
+
+Action: `20261224-kuma-pair`
+Status: terminal-pending; result: accepted.
+Tag: `caddy-kuma-pair-terminal-2026-12-24` (planned).
+
+[W-066 evidence](../changes/2026-12-19-caddy-notification-integration/RESULT.md#w-066-inactive-pairing)
+covers the inactive credentials only. The existing release remains active.
+
 ## December 22 supervision HTTPS route
 
 Action: `20261222-supervision-edge`

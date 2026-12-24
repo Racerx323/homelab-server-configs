@@ -918,6 +918,24 @@ The supervision-credential-only scope uses the same paired preflight, transactio
 
 For the separate replacement of 20-apprise.caddy keep each source pair in its own handle. Recheck the raw URI, upstream protection, denial matrix, both identity bindings and continued weekly access before and after replication. Restore the accepted predecessor on the authorized recovery branch. Do not remove a verifier in use. Keep Kuma separate.
 
+### Kuma credential stage
+
+Use the reviewed `kuma-credential-only` operation for inactive staging.
+From the monitoring repository run
+`python3 -IB supervision/scripts/pair_supervision.py --kuma --stage "$reviewed_pair" "$reviewed_outer"`
+only under exact pairing approval. Preserve the accepted weekly and
+supervision verifiers. Require a single root-owned 0640 kuma-weekly.users
+in the caddy group on each proxy with the matching 73-byte account line.
+Stop on any other match for kuma-weekly.users*, a partial result or drift.
+Keep the monitor password root-only on the Pi. Inspect retained evidence
+before recovery. Do not modify the running route during pairing.
+
+For a fresh host use only the accounts in the accepted release. Before
+adding the Kuma import, bind its single verifier on both nodes and verify
+access under the restricted finalizer and Caddy identities. Keep the
+shared source, exact URI and protected upstream unchanged. Return
+authorization, denial and recovery evidence to Notification W-035.
+
 ### Supervision route replacement
 
 The accepted fragment serves both weekly and supervision accounts.

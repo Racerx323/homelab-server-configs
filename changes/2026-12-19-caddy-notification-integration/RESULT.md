@@ -2123,3 +2123,60 @@ does not establish a production failure or a unique cause. Recheck
 publication and recovery on a compatible runtime before qualifying
 certificate repair. Caddy retains the private December 22 layout
 qualification receipts through that review. No live action authorized.
+
+## W-066 Kuma verifier
+
+December 24. Registered 20261224-kuma-edge against the accepted release.
+Window check and preparation passed. The proposed fragment adds one
+Kuma verifier import in the existing shared host block. The accepted
+source and active operation are unchanged. The existing supervision
+preflight excludes Kuma, and the transaction and outer runner lack a
+Kuma scope. Before sender creation prove the paired preflight, unique
+match for each import, failure recovery and restricted finalizer parsing.
+Keep the supervised account and Nautobot route intact. The credential
+stage and edge publication require their own reviewed runner identities.
+
+December 24 update. The reusable transaction and outer runner now support
+the separate Kuma scope. The earlier limitation above describes initial
+intake. Preparation verified the exact additional import. The first isolated
+transaction command lacked its required private evidence root. With the
+root supplied, both entrypoints passed. The HA validation image lacked
+Python. The application image tested the proposed fragment with external
+forwarding replaced by a local response. Three account matches and twelve
+denials passed. Host and Debian current-serving-health checks passed before
+selection. The selected credential definition passed the authorization
+check. No test established native authentication, forwarding or delivery.
+
+The accepted parent and file metadata matched both proxies. Retain the
+credential operation separately from the pending route. Preserve protected
+inputs after any partial result and stop on admission or identity drift.
+A successful credential operation requires terminal archival before the
+edge can be selected. Update the installed import checks and fresh-install
+inventory with that edge decision.
+
+The selected 20261224-kuma-pair also passed the host and Debian
+current-serving-health profiles, including the transaction and outer
+regression. The per-account tests passed with the existing coordinator.
+The workspace verifier covered 26 of 36 requested paths. Direct file
+checks, the deployment policies and the portfolio audit supplement it.
+The private qualification records are retained under kuma-w035-20261224.
+
+## W-066 inactive pairing
+
+December 24 at 10:27 CST. Aaron approved one 20261224-kuma-pair
+operation before noon. Both reviewed identities matched. Both proxies
+admitted the same parent and passed staging and verification. Nine
+operation and transport statuses were zero, including both temporary
+payload dispositions. Protected operator receipts remain with Monitoring
+through archival verification and explicit retirement.
+
+| Check | Observation |
+| --- | --- |
+| Sender | Separate 48-byte credential, root 0400 |
+| Both proxies | Separate 73-byte verifiers, root and caddy 0640 |
+| Existing accounts | Original 77-byte and 84-byte files preserved |
+| Continuity | Caddy and Keepalived active, release unchanged on both |
+| Selection | No active Kuma import, checker timer still active |
+
+Inactive pairing accepted. No authenticated forwarding, scheduled
+delivery or route change claimed. The one-time authority is consumed.

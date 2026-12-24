@@ -1,14 +1,13 @@
 schema_version: 2
-action: none
-status: inactive
+action: 20261224-kuma-pair
+status: defined-unexecuted
 transaction: Caddy/scripts/apply-serving-health-deployment.sh
-transaction_sha256: 452f3672353be5b6adba0eed4d17c14f77e8f8bfd0609cd67de74923a4a154e4
+transaction_sha256: 567ba97a38023773ec1f67f8da88e17e6796a04d3d8fb7e89fbef7e7d395241b
 outer_runner: Caddy/scripts/run-serving-health-deployment-outer.sh
 state_contract: Caddy/manifests/current-live-state.tsv
 state_contract_sha256: 3dadfba88ff1ba41ba0aae3db253e4a917c2c959d4dbec99e8c4c4c1168a6d1b
 production_contract: Caddy/manifests/serving-health-production.tsv
 production_contract_sha256: e22f83b314db0dd9646347db14f3615f1064ff1283c4a10cb6e10acf80d14a35
-implementation:
-  lifecycle: neutral-reusable
-  copy_per_action: prohibited
-live_execution: no-operation-defined
+scope: kuma-credential-only
+weekly_revision: 20261222T211530Z-628b8885-269e-4490-8626-fd224accdd57
+weekly_manifest_sha256: 06c46ba6c7ee270a9b75fd1dbc8ec6c0f4bc2349a1ae737337d092da018ac51f

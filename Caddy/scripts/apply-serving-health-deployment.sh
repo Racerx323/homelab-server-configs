@@ -6105,7 +6105,7 @@ production_path_test() {
         expiry_transaction_test
         return
     fi
-    if [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]] || grep -Eq '^scope: (weekly|supervision)-credential-only$' "$serving_health_repo_root/Caddy/manifests/serving-health-operation.yaml"; then
+    if [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]] || grep -Eq '^scope: (weekly|supervision|kuma)-credential-only$' "$serving_health_repo_root/Caddy/manifests/serving-health-operation.yaml"; then
         weekly_transaction_test
         return
     fi
@@ -7271,7 +7271,7 @@ weekly_transaction() {
     [[ "$weekly_node" = node-a || "$weekly_node" = node-b ]]
     [[ "$weekly_revision" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$ && "$weekly_manifest" =~ ^[0-9a-f]{64}$ ]]
     regular_file "$weekly_root/weekly_credential.py"
-    [[ "$(sha256sum "$weekly_root/weekly_credential.py" | cut -d' ' -f1)" = f2a7b72f9ecab5026ed9fa06b1b5bc4aab72c695be0489ceedb47e5e120056ec ]]
+    [[ "$(sha256sum "$weekly_root/weekly_credential.py" | cut -d' ' -f1)" = 6910bba16818d4bc8e7d461ce7f27b407059deed12980c9a210032b4deead92c ]]
     if [[ "${CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST:-0}" = 1 ]]; then
         [[ "$weekly_root" = /tmp/caddy-serving-health-* && "$(realpath -e "$weekly_root")" = "$weekly_root" ]]
         weekly_parent=$weekly_root/isolated
@@ -7310,12 +7310,15 @@ weekly_transaction() {
 import os,runpy,sys
 module, parent, group, phase = sys.argv[1:]
 fd = os.open(parent, os.O_DIRECTORY | os.O_NOFOLLOW)
-runpy.run_path(module)["supervision_phase" if phase.startswith("supervision-") else "edge_phase"](fd, int(group), phase, sys.stdin.buffer)
+runpy.run_path(module)["supervision_phase" if phase.startswith(("supervision-", "kuma-")) else "edge_phase"](fd, int(group), phase, sys.stdin.buffer)
 ' "$weekly_root/weekly_credential.py" "$weekly_parent" "$weekly_group" "$weekly_phase"
     if [[ "$weekly_parent" = /etc/caddy && "$weekly_phase" != *-preflight ]]; then
         runuser -u caddy -- test -r /etc/caddy/private/apprise-weekly.users
-        if [[ "$weekly_phase" = supervision-* ]]; then
+        if [[ "$weekly_phase" = supervision-* || "$weekly_phase" = kuma-* ]]; then
             runuser -u caddy -- test -r /etc/caddy/private/monitoring-supervision.users
+        fi
+        if [[ "$weekly_phase" = kuma-* ]]; then
+            runuser -u caddy -- test -r /etc/caddy/private/kuma-weekly.users
         fi
     fi
     weekly_after=$(weekly_snapshot)
@@ -7323,7 +7326,7 @@ runpy.run_path(module)["supervision_phase" if phase.startswith("supervision-") e
     printf '%s %s %s\n' "$weekly_node" "$weekly_phase" "$weekly_identity"
 }
 
-if [[ "${1:-}" =~ ^(weekly|supervision)-(preflight|stage|verify)$ ]]; then
+if [[ "${1:-}" =~ ^(weekly|supervision|kuma)-(preflight|stage|verify)$ ]]; then
     [[ $# = 6 ]]
     weekly_transaction "$@"
     exit 0
@@ -7369,6 +7372,18 @@ weekly_transaction_test() {
     [[ ! -e "$wk_root/isolated/private/monitoring-supervision.users" ]]
     printf '%s\n%s\n' "$supervisor_line" "$supervisor_line" | /bin/bash "$0" supervision-stage "${wk_args[@]}" >/dev/null
     printf '%s\n%s\n' "$supervisor_line" "$supervisor_line" | /bin/bash "$0" supervision-verify "${wk_args[@]}" >/dev/null
+    local kuma_line
+    # shellcheck disable=SC2016 # Literal bcrypt delimiters.
+    kuma_line=$(printf 'kuma-weekly $2b$12$%053d' 2)
+    /bin/bash "$0" kuma-preflight node-a "$wk_root" "$wk_rev" "$wk_digest" admit >/dev/null
+    if printf '%s\n%s\n' "$kuma_line" "$wk_line" | /bin/bash "$0" kuma-stage "${wk_args[@]}" >"$wk_root/mismatch" 2>&1; then
+        return 1
+    fi
+    grep -Fxq "PermissionError: weekly credential staging conflict" "$wk_root/mismatch"
+    [[ ! -e "$wk_root/isolated/private/kuma-weekly.users" ]]
+    printf '%s\n%s\n' "$kuma_line" "$kuma_line" | /bin/bash "$0" kuma-stage "${wk_args[@]}" >/dev/null
+    printf '%s\n%s\n' "$kuma_line" "$kuma_line" | /bin/bash "$0" kuma-verify "${wk_args[@]}" >/dev/null
+    cmp -s <(printf '%s\n' "$supervisor_line") "$wk_root/isolated/private/monitoring-supervision.users"
     cmp -s <(printf '%s\n' "$wk_line") "$wk_root/isolated/private/apprise-weekly.users"
     rm -rf -- "$wk_root"
 }

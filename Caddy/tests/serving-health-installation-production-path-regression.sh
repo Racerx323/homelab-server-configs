@@ -67,7 +67,7 @@ if [[ "$operation_scope" = expiry-monitoring-only ]]; then
     printf '%s_expiry_monitoring_only=true\n' "$prefix"
     exit 0
 fi
-if [[ "$operation_scope" = weekly-credential-only || "$operation_scope" = supervision-credential-only ]]; then
+if [[ "$operation_scope" = weekly-credential-only || "$operation_scope" = supervision-credential-only || "$operation_scope" = kuma-credential-only ]]; then
     for decision in weekly-accept weekly-rejection; do
         test -s "$root/transaction/decisions/$decision.tsv"
     done

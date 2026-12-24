@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "action": "20261224-kuma-pair",
+  "result": "accepted",
+  "outer_sha256": "773263dad7d75007958fae1d1e2b912c780f83ecf07913bd4743229926ef1dc3",
+  "transaction_sha256": "567ba97a38023773ec1f67f8da88e17e6796a04d3d8fb7e89fbef7e7d395241b",
+  "operation_sha256": "cdf05432b9e72ddf57e86a8dd0360f0c220f824cecc64bab4c6c61ca21a878cb",
+  "runner_exit": 0,
+  "verified_imports": 2,
+  "activated": false,
+  "controlled_events": 0
+}
