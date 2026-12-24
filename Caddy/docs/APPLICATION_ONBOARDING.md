@@ -970,6 +970,6 @@ on duplicate imports, uncertain writes or failed verification.
 
 The accepted fleet release requires all five readable verifiers with restricted
 sync access. Restoring the previous weekly release requires its three users including
-kuma-weekly. Reconcile the [sender checks](../../../homelab-notification/apprise-api/docs/FLEET_SENDERS.md#shared-monitoring-host)
+kuma-weekly. Reconcile the [sender checks](https://github.com/Racerx323/homelab-notification/blob/main/apprise-api/docs/FLEET_SENDERS.md#shared-monitoring-host)
 and select only a separately authorized operation. Keep private material
 out of the publication. Verify all five accounts during a fresh installation.
