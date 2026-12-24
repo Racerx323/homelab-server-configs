@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "record": "non-executable terminal summary",
+  "stage": "recurring_replacement",
+  "target": "j2-svpi4mf",
+  "source_commit": "46f19a611bf856f5c0422378df736c7505960fe2",
+  "day": "2026-12-24",
+  "hour_america_chicago": 9,
+  "controller_timeout_seconds": 3000,
+  "execution_authorized": false,
+  "case": "corrective",
+  "controller_exit": 0,
+  "outcome": "corrective snapshot verified",
+  "boot_continuous": true,
+  "verified_runtime_files": 32,
+  "changed_runtime_files": [
+    "scripts/recurring_node.py"
+  ],
+  "fresh": true,
+  "prechange_journal_cursor": false,
+  "scheduled_cycle_assessed": false,
+  "receipt_files_verified": 32,
+  "candidate_files_verified": 18,
+  "private_inputs": "Exact operation, runtime and host identities, approval, bundle and receipt digests remain with Nautobot W-033. Never replay."
+}
