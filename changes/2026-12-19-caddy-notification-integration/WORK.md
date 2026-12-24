@@ -2,6 +2,13 @@
 
 ## Current position
 
+December 24. [W-068](RESULT.md#w-068-recurring-keepalived-parser-check) tracks repeated production parser checks across two projects.
+
+December 24. [W-067 paired activation and archives verified](RESULT.md#w-067-fleet-activation).
+Notification owns delivery and client cutover. All three Caddy stages are consumed.
+
+December 24. W-066. [Inactive pairing accepted](RESULT.md#w-066-inactive-pairing). Archive verified. [Paired qualification passed](RESULT.md#w-066-edge-review). [Live edge accepted](RESULT.md#w-066-live-edge). [Archive and handoff verified](RESULT.md#w-066-archive-and-handoff). Never replay staging.
+
 December 22. [W-065 inactive staging accepted](RESULT.md#w-065-inactive-pairing-accepted). [Terminal archive verified](RESULT.md#w-065-terminal-publication). [Both proxies accepted the route](RESULT.md#w-065-live-edge). [Route archive verified](RESULT.md#w-065-edge-archive-verification).
 
 December 22. [Revision 3 deployed](RESULT.md#revision-3-live-results).
@@ -15,7 +22,7 @@ Both nodes and the VIP passed. The attempt is consumed. [Terminal archive verifi
 
 ## Next action
 
-W-066. [Inactive pairing accepted](RESULT.md#w-066-inactive-pairing). Archive verified. [Paired qualification passed](RESULT.md#w-066-edge-review). [Live edge accepted](RESULT.md#w-066-live-edge). Archive the consumed definition and return the accepted route to W-035. Never replay staging.
+W-068. Trace preflight instructions and callers now. This can proceed independently of certificate renewal.
 
 W-024. Verify both certificate checks after renewal. [W-065 closed](RESULT.md#w-065-stream-retirement). Notification W-022 and Monitoring W-021 own live delivery proof.
 
@@ -43,7 +50,9 @@ Link proof back to each requesting owner for independent acceptance.
 | W-062 | AC-003 | Resolved | Caddy, high. [Manual acceptance](RESULT.md#w-062-attended-acceptance), [terminal publication and replacement checks](RESULT.md#w-062-archive-and-replacement). Preserve exit 125. No replay. |
 | W-063 | AC-003 | Resolved | Caddy, high. [Bounded standby verification and paired finish](RESULT.md#w-063-standby-finalization) qualified offline. Retain original 125. |
 | W-064 | AC-003 | Resolved | Caddy, medium. [Validator-only exception](RESULT.md#w-064-validator-assessment). Both serving staples verified. Recheck isolated cache handling on the next receiver change. |
-| W-066 | AC-003 | In progress | High. [Kuma verifier](RESULT.md#w-066-kuma-verifier) for [Notification W-035](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md#w-035-sender-separation). Qualify paired staging and rollback before selecting the edge. Return dual-stack delivery and isolation evidence to Notification. |
+| W-068 | AC-008 | Open | Caddy and Keepalived maintainers, P2. [Recurring parser exit 143](RESULT.md#w-068-recurring-keepalived-parser-check) can derail HA validation. Reconcile the runbooks and demonstrate safe preflight and drift detection before the next HA change. |
+| W-067 | AC-003 | Resolved | [Fleet edge accepted](RESULT.md#w-067-fleet-activation). [Notification W-036 and W-037](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md) own client verification. |
+| W-066 | AC-003 | Resolved | High. [Kuma verifier](RESULT.md#w-066-kuma-verifier) for [Notification W-035](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md#w-035-sender-separation). Both proxies accepted the release. W-035 confirmed authenticated delivery and resumed the timer. |
 | W-065 | AC-003 | Resolved | High. [Separate supervision verifier](RESULT.md#w-065-supervision-verifier). Caddy owns protected staging and release for Monitoring W-021. Paired readback passed. Archive verified. [Edge accepted](RESULT.md#w-065-live-edge). [Archive verified](RESULT.md#w-065-edge-archive-verification). [Inventory reconciled and stream retired](RESULT.md#w-065-stream-retirement). |
 | W-057 | AC-004 | Open | Caddy, medium. [Debian root isolation](#w-057-debian-validation) remains unverified in the local test runtime. Independent of W-015. |
 
@@ -192,7 +201,7 @@ in isolation. Native delivery remains a separate W-035 check.
   "owner": "homelab-server-configs",
   "status": "in-progress",
   "last_reconciled": "2026-12-24",
-  "next_action": "W-066",
+  "next_action": "W-068",
   "blocked_by": [
     "W-024 successful checks on both proxies after renewal"
   ],

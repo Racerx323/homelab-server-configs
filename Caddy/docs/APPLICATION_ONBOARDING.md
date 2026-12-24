@@ -959,7 +959,7 @@ recovery branch and verify the authenticated parent and monitor recovery.
 Stop on uncertain effects. Keep dispatcher deployment and live POST tests
 separate from edge acceptance.
 
-### Proposed dashboard and repository sync credentials
+### Dashboard and repository sync credentials
 
 Use one reviewed scope at a time. The alerts-credential-only scope stages
 kuma-alerts.users. The reposync-credential-only scope stages
@@ -968,8 +968,8 @@ if present. Both scopes require matching protected reference pipes and
 admission on each peer. Neither activates the proposed fragment. Stop
 on duplicate imports, uncertain writes or failed verification.
 
-The fleet proposal requires all five readable verifiers with restricted
-sync access. Recovery requires the three accepted users including
+The accepted fleet release requires all five readable verifiers with restricted
+sync access. Restoring the previous weekly release requires its three users including
 kuma-weekly. Reconcile the [sender checks](../../../homelab-notification/apprise-api/docs/FLEET_SENDERS.md#shared-monitoring-host)
 and select only a separately authorized operation. Keep private material
-out of the publication. The current release continues to use three accounts.
+out of the publication. Verify all five accounts during a fresh installation.

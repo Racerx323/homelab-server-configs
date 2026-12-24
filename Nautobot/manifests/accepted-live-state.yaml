@@ -723,7 +723,8 @@ recurring_logical_promotion:
     scripts/recurring_delivery.py: ec9bb6752c1f53c984e3f6ccc40db3fb17f60e9e4ea72c7ffa417e738183c585
     scripts/recurring_disposal.py: 5dbd7b22f2cb7cb436cbc13abd202cd41362368d649c2c29137c8a38cdc32c5b
     scripts/recurring_logical.py: 8725046c8407a1969d9e750d3708f4eb1e2f8933ce582b8e8b0e66f61237da58
-    scripts/recurring_node.py: ad419164702aa1f41011c53b104f0e10f2a8a851ddc3f275c59fed9da286a7f9
+    # W-033 December 24 current adapter. Original promotion identity stays in its archived tag.
+    scripts/recurring_node.py: 8bf09e48fea1c39bbbab81448d581c35196680bdf38592cb0ea685eff9c54ca3
     scripts/recurring_protection.py: c57bd68e958e2f3e9d8fd105c43413a9165a8e98cb0aa5ed03cc9bd92b5e31b9
     scripts/render-recurring-protection.py: d1b49cbe1562d6fb268e2f4240d9eaaa4a86efef4818dec07318d8dfe1419932
     scripts/schedule_install.py: d0972d2408ab1b5c9d19b395c61c519342a16699bcc2c7fd8139266602c39aa6

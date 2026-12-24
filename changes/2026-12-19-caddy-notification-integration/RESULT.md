@@ -2229,7 +2229,106 @@ status requests returned 200. The Pi 3 saw 403 on all six unauthenticated
 node and VIP checks over trusted TLS. The timer remained enabled during
 this operation. No alert assignment or legacy listener changed.
 
-Keep the [terminal result](../../Caddy/manifests/serving-health-terminal-result.yaml)
+Keep the [terminal result](https://github.com/Racerx323/homelab-server-configs/blob/caddy-kuma-edge-terminal-2026-12-24/Caddy/manifests/serving-health-terminal-result.yaml)
 with the executed definition in the archived tag. Caddy retains the
 private edge receipts through reconciliation. The runner is consumed.
 W-035 owns the separate authenticated test and timer recovery.
+
+## W-066 archive and handoff
+
+The annotated tag caddy-kuma-edge-terminal-2026-12-24 and its peeled
+commit matched origin. Only the tag was pushed. Reconciled both accepted
+manifests, the release inventory, external verifier dependency and installation
+instructions locally. The stream is clean. The accepted hash, lifecycle,
+deployment window, successor and application onboarding checks passed.
+[W-035 confirmed delivery](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-035-checker-activation).
+
+## W-067 fleet sender proposal
+
+December 24. Registered 20261224-fleet-senders against the accepted release.
+The network-disabled Caddy check exercised the proposed fragment with
+temporary credentials and no real backend. Five accounts passed and
+26 invalid requests were denied. This checks the route only. The existing
+runner covers the three prior identities. Qualify the two new verifier
+imports, restoration of all existing imports, denied sync access, native
+credential handoff and both deployment branches before live selection.
+Keep the accepted release and credentials intact. Return paired results
+to [Notification W-036 and W-037](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#december-24-sender-reconciliation).
+Caddy retains fleet-20261224-next/caddyroute through disposition.
+
+The independent shared-host TLS regression passed both original
+Monitoring accounts and individual revocation. It does not exercise
+revocation of the proposed accounts. Extend the import checks before
+activation. Verify the existing Kuma weekly verifier on the restoration
+branch too, since W-066 is now the accepted parent.
+
+## Fleet import qualification
+
+W-067. The registered proposal passed five synthetic accounts, 26 denials
+and separate revocation and restoration of both new users in isolation.
+The host replacement test exposed a superseded parent pin. Updated the
+inactive transaction to bind the accepted weekly release and registered
+proposal. Require all five protected imports on activation and all three
+existing imports during recovery. Updated both inactive runner pins after
+the registry check caught the changed transaction. Host onboarding, shell
+format, collision and window checks passed. The offline Debian test passed
+native import access and rejection checks. Caddy retains the host results
+in fleet-followup-20261224 through sender acceptance.
+
+Return to [Notification](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#december-24-listener-and-sender-follow-up).
+Qualify credential staging and recovery through the paired runner. Keep
+the stream inactive pending exact selection and approval. No new verifier,
+proxy reload, task or dashboard change occurred.
+
+### Credential staging follow-up
+
+The inactive runner now accepts separate alert and repository sync
+stages. Both isolated branches rejected a closed admission pipe,
+mismatched input and repeat creation. Both verified matching readback
+on two simulated nodes. Notification also exercised the coordinated
+handoff with disposable inputs. Host onboarding and inactive policy
+checks passed. A paired test does not prove live credential custody,
+actual TLS or service continuity. Keep the exact selection open until
+the protected host integrations are ready. Preserve partial installs
+for reconciliation. Do not repeat an accepted stage.
+
+### W-067 fleet activation
+
+December 24. Both inactive pairings passed protected readback and sync
+isolation. The authorized runner replaced the Apprise fragment on A
+and replicated once to B. All 20 status files and the outer shell
+reported success. Both monitors passed. Independent checks found
+matching manifests and active Caddy, Keepalived and FTL on both peers.
+All six node and VIP IPv4 and IPv6 GET checks returned 403. No transfer
+remained pending. No POST or recovery occurred in this stage.
+
+Verified the annotated and peeled public refs for
+`caddy-alerts-pair-terminal-2026-12-24`,
+`caddy-reposync-pair-terminal-2026-12-24` and
+`caddy-fleet-edge-terminal-2026-12-24`. No branch push.
+Reconciled the installed fragment, dependencies and neutral selection.
+The first inventory check caught an obsolete evidence reference.
+After correction the policies and host onboarding profile passed.
+Caddy retains private fleet-continued-20261224 receipts through
+[Notification client acceptance](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md)
+and recovery review. Never replay any of the three operations.
+
+### W-068 recurring Keepalived parser check
+
+The [December 22 Caddy review](#december-22-follow-up) and
+[December 24 Netdata handoff](../../../homelab-monitoring-observability/changes/2026-12-14-netdata/RESULT.md#w-058-handoff-reassessment)
+both recorded exit 143 on both proxies. Neither established a service
+failure. The recurrence shows that the earlier warning did not prevent
+reuse. The cause of the repeated selection remains open.
+
+Compare [commissioning phase 6](../../Keepalived/docs/keepalived-dual-stack-runbook.md#phase-6-parse-test-keepalived)
+with [Caddy production guidance](../../Caddy/AGENTS.md). Trace scripts,
+operator instructions and cross-project entry points. Determine where
+parser testing belongs and correct the guidance or tooling that led to
+reuse. Avoid repeating the live check or treating 143 as success.
+
+Close with a documented cause, reconciled instructions and an offline
+check showing that routine preflight uses accepted hashes, running
+arguments, service continuity and VIP ownership. Demonstrate rejection
+of a changed configuration and incorrect ownership. Return the result
+to Monitoring. Existing W-058 acceptance stands.

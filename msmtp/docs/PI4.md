@@ -3,8 +3,7 @@
 For j2-svpi4mf, qualify the [cron schedule](../../Needrestart/scripts/needrestart_check)
 separately from [shared aliases](../configs/msmtp_aliases).
 [Notification W-034](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-034-pi-4-offline-qualification)
-owns attribution and acceptance. The first candidate changes only the
-existing job. Retain the installed Apprise default and protected Mailgun
+owns attribution and acceptance. The [existing-host playbook](../../Needrestart/ansible/reconcile-pi4.yaml) installs the guard and replaces the reporter and schedule. It requires a reviewed private baseline and an absent guard directory. Never replay it on an enrolled host. Retain the installed Apprise default and protected Mailgun
 account. No new packages, account switch or daemon restart are proposed.
 
 ## Consumer checks before rollout
@@ -20,7 +19,7 @@ account. No new packages, account switch or daemon restart are proposed.
 
 Do not deploy a global alias change with unresolved recipients. Keep
 the existing alias file while assessing the schedule independently.
-Use the [foundation path](../../Needrestart/README.md#raspberry-pi-v8-foundation-profile)
+For new hosts use the [foundation path](../../Needrestart/README.md#raspberry-pi-v8-foundation-profile)
 for guarded enrollment. This qualification covers the standalone cron
 shell and rendered sender. It does not qualify guard installation.
 

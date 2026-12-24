@@ -166,6 +166,18 @@ external_inputs:
     path: /etc/caddy/private/kuma-weekly.users
     nodes: [node-a, node-b]
     repository_policy: external only, excluded from release replication
+  apprise_kuma_alerts_verifier:
+    source: dedicated kuma-alerts sender custody
+    contract: Caddy/docs/APPLICATION_ONBOARDING.md#dashboard-and-repository-sync-credentials
+    path: /etc/caddy/private/kuma-alerts.users
+    nodes: [node-a, node-b]
+    repository_policy: external only, excluded from release replication
+  apprise_windows_reposync_verifier:
+    source: dedicated windows-reposync sender custody
+    contract: Caddy/docs/APPLICATION_ONBOARDING.md#dashboard-and-repository-sync-credentials
+    path: /etc/caddy/private/windows-reposync.users
+    nodes: [node-a, node-b]
+    repository_policy: external only, excluded from release replication
   apprise_edge_header:
     source: node-specific authenticated backend provisioning
     contract: Caddy/docs/APPRISE_DELIVERY.md#installed-routing

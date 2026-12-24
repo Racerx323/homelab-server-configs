@@ -6,14 +6,14 @@ December 20, 2026. [Paired inspection](RESULT.md#w-011-paired-inspection)
 found unattended Webmin upgrades in preferred-node-first order.
 [Recovery planning](RESULT.md#w-004-deployment-and-recovery-plan) complete.
 [W-012](RESULT.md#w-012-isolated-package-qualification) rejected a hold alone.
-W-013 owns the W-008 payload defects. [W-014](RESULT.md#w-014-arm64-package-qualification) passed in emulation. Native evidence remains open.
+W-013 owns the W-008 payload defects. [W-014](RESULT.md#w-014-arm64-package-qualification) passed in emulation. [Inventory reviewed](RESULT.md#native-test-placement). Native evidence remains open.
 [Independent registration qualified](RESULT.md#w-006-independent-registration). Other implementation remains held. December 22. [W-015 and W-030 archived](../../Caddy/HISTORY.md). The primary stream is inactive.
 Keep [its owner](../2026-12-19-caddy-notification-integration/WORK.md)
 responsible for live decisions. W-042 belongs to Nautobot.
 
 ## Next action
 
-W-014. Identify a disposable native ARM64 environment for the [remaining checks](RESULT.md#w-014-arm64-package-qualification). Do not use either serving proxy as a test host.
+W-014. Arrange an [isolated Pi 5 lab](RESULT.md#native-test-placement) for the [remaining checks](RESULT.md#w-014-arm64-package-qualification). Do not use either serving proxy as a test host.
 W-005 remains independent. W-002 still needs comparable registry counts.
 
 ## Tasks and findings
@@ -43,7 +43,7 @@ W-005 remains independent. W-002 still needs comparable registry counts.
   "project": "caddy-workflow-modernization",
   "owner": "homelab-server-configs",
   "status": "in-progress",
-  "last_reconciled": "2026-12-20",
+  "last_reconciled": "2026-12-24",
   "next_action": "W-014",
   "blocked_by": [
     "W-003 removal requires final checks and separate authority",

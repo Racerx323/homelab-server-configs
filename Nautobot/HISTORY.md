@@ -4,6 +4,21 @@ This file is the concise terminal-operation index for the Nautobot deployment.
 Raw evidence remains outside Git. Annotated tags preserve each terminal
 operation definition and its sanitized evidence manifest.
 
+## December 24 recurring backup correction
+
+[W-033](manifests/workload-review.json) records the failed replacement
+and successful corrective backup on j2-svpi4mf. The [current adapter](manifests/accepted-live-state.yaml)
+retains interrupted storage probes. The original schedule is unchanged.
+Both annotated tags and their commits were verified on origin.
+
+| Terminal tag | Commit | Accepted state |
+| --- | --- | --- |
+| `nautobot-replacement-20261224-failed` | `fe53b91` | Preflight failed. All 32 prior runtime files retained. |
+| `nautobot-replacement-20261224-verified` | `eefc193` | Verified snapshot. All 32 files match recurring_logical_promotion with the corrected adapter. |
+
+Exact consumed inputs and receipts remain private. The tags preserve
+the executed source and sanitized outcomes before the cursor repair.
+
 ## December 7 production inventory import
 
 Seven production Devices and eight supporting objects were created on

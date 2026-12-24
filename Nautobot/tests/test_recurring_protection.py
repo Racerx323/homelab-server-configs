@@ -36,6 +36,56 @@ class ProtectionTests(unittest.TestCase):
 
     def tearDown(self): self.tmp.cleanup()
 
+    def test_replacement_restores_only_terminal_run(self):
+        import test_cycle_readback
+        with patch.dict(sys.modules, {'cycle_reader': test_cycle_readback.reader}):
+            import replacement_backup as replacement
+        prior = self.root/'staging'/'nautobot-recurring.previous'
+        prior.mkdir(mode=0o700,parents=True)
+        previous = dict(root=str(prior),phase='failed',reason='preflight_failed')
+        with patch.object(replacement,'BASE',self.root), patch.object(replacement,'metadata'):
+            replacement.check_previous(previous)
+            for phase in ('manual_intervention','armed','recovering'):
+                with self.assertRaisesRegex(ValueError,'prior_preflight'):
+                    replacement.check_previous(dict(previous,phase=phase))
+            (prior/'unexpected').touch()
+            with self.assertRaisesRegex(ValueError,'prior_preflight'):
+                replacement.check_previous(previous)
+        self.config.update(run_seconds=1800, recovery_seconds=240)
+        window = replacement.window(self.config, '2026-12-24', 9)
+        start = datetime(2026,12,24,9,40,tzinfo=ZoneInfo('America/Chicago'))
+        self.assertTrue(module.in_window(window,start))
+        self.assertFalse(module.in_window(window,start.replace(day=25)))
+        self.assertFalse(module.in_window(window,start.replace(minute=51)))
+        node = self.root/'node'
+        original = self.path.read_bytes()
+        node.write_bytes(b'old')
+        state = self.root/'state.json'
+        boot = self.root/'boot'
+        boot.write_text('same')
+
+        def start_service(*args, **kwargs):
+            self.assertEqual((node.read_bytes(), self.path.read_bytes()), (b'new', b'dated'))
+            return subprocess.CompletedProcess([], 1)
+
+        with patch.object(replacement,'STATE',state), patch.object(replacement,'idle',return_value=True), \
+             patch.object(replacement,'quarantine'), patch.object(replacement,'metadata'), patch.object(subprocess,'run',side_effect=start_service):
+            def launch():
+                return replacement.launch(node,self.path,b'new',b'dated',b'old',original,boot,'same',{})
+            for phase in ('complete','recovered_failure'):
+                module.atomic(state,dict(phase=phase))
+                self.assertEqual(launch().returncode,1)
+                self.assertEqual((node.read_bytes(),self.path.read_bytes()),(b'old',original))
+            module.atomic(state,dict(phase='complete'))
+            with patch.object(subprocess,'run',return_value=subprocess.CompletedProcess([],0)):
+                self.assertEqual(launch().returncode,0)
+                self.assertEqual((node.read_bytes(),self.path.read_bytes()),(b'new',original))
+                node.write_bytes(b'old')
+            module.atomic(state,dict(phase='recovering'))
+            with self.assertRaisesRegex(ValueError,'manual_reconciliation'):
+                launch()
+            self.assertEqual((node.read_bytes(),self.path.read_bytes()),(b'new',b'dated'))
+
     def armed(self):
         import hashlib
         import time

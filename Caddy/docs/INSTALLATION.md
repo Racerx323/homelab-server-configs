@@ -30,24 +30,24 @@ The input inventories are [dependencies.yaml](../manifests/dependencies.yaml) an
 ## Weekly edge prerequisite
 
 The [release inventory](../manifests/caddy-release-source.tsv) includes
-both weekly and supervision routes in `20-apprise.caddy`. Bootstrap copies
+weekly, supervision, dashboard and repository sync routes in `20-apprise.caddy`. Bootstrap copies
 the fragment. It cannot supply the [external inputs](../manifests/dependencies.yaml).
 
 Before validation or activation restore `apprise-weekly.users`,
-`monitoring-supervision.users`, [`kuma-weekly.users`](APPLICATION_ONBOARDING.md#kuma-credential-stage)
-and the node-specific `apprise-edge.header`
+`monitoring-supervision.users`, [`kuma-weekly.users`](APPLICATION_ONBOARDING.md#kuma-credential-stage),
+`kuma-alerts.users`, `windows-reposync.users` and the node-specific `apprise-edge.header`
 under `/etc/caddy/private` (root:caddy, directory 0750, files 0640).
 Check each verifier against its peer and its approved custody record.
 Never copy the other proxy's header or generate a replacement password
 for an existing pair. If custody is unavailable, stop for coordinated
-recovery. Keep all four inputs outside release replication and backups
+recovery. Keep all six inputs outside release replication and backups
 outside the import patterns.
 
 Follow the [supervision checks](APPLICATION_ONBOARDING.md#supervision-route-replacement)
 and [backend checks](APPLICATION_ONBOARDING.md#qualify-the-weekly-route).
-Confirm private administration before loading secrets. Require all three
+Confirm private administration before loading secrets. Require all five
 accounts on each applicable server. A successful parse or a 403 alone
-cannot establish authentication. Preserve all three inputs during recovery.
+cannot establish authentication. Preserve all six inputs during recovery.
 
 ## HA alert restoration
 

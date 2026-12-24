@@ -853,3 +853,19 @@ alongside a selected operation, isolated preparation, duplicate and
 unknown actions, source drift and stale parents. Registration gives no
 execution authority. Caddy retains the private registry and isolation
 receipts with the December 21 W-011 review through W-016 disposition.
+
+## Native test placement
+
+December 24. Both inventory proxies are Pi 5B boards with 8 GiB RAM.
+The only listed development node is an ARM64 Jetson Nano on Ubuntu Focal.
+There is no matching spare in server inventory. Recommend borrowing a Pi
+5B with disposable storage for Debian 12 ARM64 package and reversal tests.
+Use a second isolated peer for the coupled VIP checks. An existing native
+ARM64 hypervisor with two disposable Debian guests could cover service
+behavior if available. Verify physical timing on representative hardware.
+
+Match the recorded Webmin revision, package dependencies and unit override.
+Use an isolated switch or VLAN with test addresses, synthetic credentials,
+independent probes and no route to production VIPs. Never clone live
+private keys or enroll the lab in production. One device cannot establish
+paired recovery. Keep the existing emulation evidence for package logic.

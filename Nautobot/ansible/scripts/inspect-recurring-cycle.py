@@ -40,7 +40,7 @@ def read(path):
     return raw
 
 
-def inspect_receipts(root, state, day, require_logical=False):
+def inspect_receipts(root, state, day, require_logical=False, *, window=(time(3, 20), time(3, 22), time(4))):
     """Compare actual producer/task receipts, including after successful disposal."""
     hashes = {}
     def receipt(name):
@@ -58,8 +58,8 @@ def inspect_receipts(root, state, day, require_logical=False):
     started = datetime.fromtimestamp(state['started_at'], CENTRAL)
     finished = datetime.fromtimestamp(state['finished_at'], CENTRAL)
     require(state['phase'] == 'complete' and state['exit_status'] == 0, 'incomplete_cycle')
-    require(started.date().isoformat() == day and time(3, 20) <= started.time() <= time(3, 22)
-            and finished.date() == started.date() and finished.time() < time(4), 'cycle_window')
+    require(started.date().isoformat() == day and window[0] <= started.time() <= window[1]
+            and finished.date() == started.date() and finished.time() < window[2], 'cycle_window')
     require(spec['operation_id'] == 'nautobot-recurring' and set(spec['captures']) == SECTIONS, 'capture_scope')
     for item in (capture, upload):
         require(item['specification_sha256'] == identity and item['capture_passed'] is True

@@ -1,0 +1,94 @@
+---
+- name: Reconcile the existing Pi 4 reporter and schedule
+  hosts: all
+  become: true
+  gather_facts: false
+  vars:
+    fleet_server_root: "{{ playbook_dir }}/../.."
+    originals: "{{ lookup('file', operation_evidence_directory + '/baseline').splitlines()[:6] }}"
+    line_break: "\n"
+    reporter: /usr/local/sbin/needrestart.sh
+    schedule: /etc/cron.d/needrestart_check
+    guard: /usr/local/libexec/fleet/observe-needrestart.py
+  tasks:
+    - name: Verify host, window and original files
+      ansible.builtin.shell: |
+        set -eu
+        test "$(hostname -s)" = j2-svpi4mf
+        test "$(uname -r)" = '6.18.65+rpt-rpi-v8'
+        test "$(date +%H)" -ge 7
+        test ! -e /usr/local/libexec/fleet && test ! -L /usr/local/libexec/fleet || exit 1
+        test "$(stat -c '%a %U %G %h' {{ reporter }})" = "755 root root 1"
+        test "$(stat -c '%a %U %G %h' {{ schedule }})" = "644 root root 1"
+        test "$(readlink -f /usr/sbin/sendmail)" = /usr/bin/msmtp
+        systemctl is-active --quiet cron
+        ! pgrep -x needrestart >/dev/null || exit 1
+        sha256sum -c --status -
+        cat /proc/sys/kernel/random/boot_id
+        journalctl --show-cursor -n 0 --no-pager
+      args:
+        stdin: "{{ originals | join(line_break) }}"
+      register: admission
+      changed_when: false
+    - name: Bind the journal and boot
+      ansible.builtin.assert:
+        that:
+          - admission.stdout_lines[-1].startswith('-- cursor:')
+          - admission.stdout_lines[0] is match('^[0-9a-f-]{36}$')
+    - name: Retain private receipt
+      delegate_to: localhost
+      become: false
+      ansible.builtin.copy:
+        dest: "{{ operation_evidence_directory }}/admission"
+        content: "{{ admission.stdout }}"
+        mode: '0600'
+    - name: Allocate protected backup
+      ansible.builtin.tempfile:
+        state: directory
+        path: /var/backups
+        prefix: needrestart-pi4-
+      register: backup
+    - name: Preserve both originals and verify contents
+      ansible.builtin.shell: |
+        set -eu
+        cd {{ backup.path | quote }}
+        cp -p {{ reporter }} {{ schedule }} .
+        cmp needrestart.sh {{ reporter }}
+        cmp needrestart_check {{ schedule }}
+        pwd
+      register: saved
+    - name: Save the recovery location
+      delegate_to: localhost
+      become: false
+      ansible.builtin.copy:
+        dest: "{{ operation_evidence_directory }}/backup"
+        content: "{{ saved.stdout }}"
+        mode: '0600'
+    - name: Qualify the installed guard with a single list-only scan
+      ansible.builtin.import_tasks: ../../foundation/ansible/guarded-scan.yaml
+    - name: Check actual running kernel and continuity before switching
+      ansible.builtin.shell: |
+        set -eu
+        test "$(cat /proc/sys/kernel/random/boot_id)" = {{ admission.stdout_lines[0] | quote }}
+        sha256sum -c --status -
+      args:
+        stdin: "{{ originals | join(line_break) }}"
+      changed_when: false
+      failed_when: >-
+        switch_check.rc != 0 or
+        'NEEDRESTART-KCUR: 6.18.65+rpt-rpi-v8' not in fleet_needrestart_report.stdout_lines or
+        not (fleet_needrestart_report.stdout_lines | select('match','^NEEDRESTART-KSTA: [123]$') | list)
+      register: switch_check
+    - name: Install the guarded schedule and rendered reporter
+      ansible.builtin.import_tasks: enable-schedule.yaml
+    - name: Check boot, job count, metadata and unchanged dependencies
+      ansible.builtin.shell: |
+        set -eu
+        test "$(cat /proc/sys/kernel/random/boot_id)" = {{ admission.stdout_lines[0] | quote }}
+        test "$(grep -hc '^30 5 .*--guard --producer' {{ schedule }})" = 1
+        test "$(grep -hE '^[^#].*(needrestart.sh|observe-needrestart.py)' /etc/cron.d/* /etc/crontab | wc -l)" = 1
+        sha256sum -c --status -
+        stat -c '%a %U %G %h %n' {{ reporter }} {{ schedule }} {{ guard }}
+      args:
+        stdin: "{{ originals[2:] | join(line_break) }}"
+      changed_when: false

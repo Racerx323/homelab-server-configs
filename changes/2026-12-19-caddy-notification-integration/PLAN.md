@@ -26,5 +26,9 @@ operation and [history](../../Caddy/HISTORY.md) owns archived outcomes.
   nodes through recovery and rebuild. Return retirement proof or an accepted
   exception to Notification W-034 before restricting proxy access to 8000.
 
+- AC-008. W-068. Reconcile Keepalived validation across commissioning
+  and routine HA checks. Demonstrate offline that production preflight
+  avoids parser invocation and still rejects configuration or role drift.
+
 Use the selected operation's order and recovery rules. Preserve consumed
 inputs, tags and approved evidence. No independent task can publish a route.

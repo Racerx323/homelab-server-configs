@@ -122,6 +122,21 @@ class Readback(unittest.TestCase):
                 self.receipts=copy.deepcopy(original);self.receipts['logical-capture.json'][key]=value;self.write()
                 with self.assertRaises(ValueError):self.inspect()
 
+    def test_replacement_cannot_count_as_a_scheduled_cycle(self):
+        delta = 6*3600
+        for key in ('started_at','resumed_at','finished_at','last_success'):
+            self.state[key] += delta
+        for name in ('application-capture-result.json','application-backup-result.json'):
+            for key in ('started','requested_at','finished'):
+                if key in self.receipts[name]:
+                    self.receipts[name][key] += delta
+        self.write()
+        with self.assertRaisesRegex(ValueError, 'cycle_window'):
+            self.inspect()
+        result = reader.inspect_receipts(self.root, self.state, '2026-11-05',
+            window=(reader.time(9), reader.time(9,20), reader.time(10)))
+        self.assertTrue(result['payload_disposal_verified'])
+
     def test_refuses_wrong_day_payload_residue_and_missing_receipt(self):
         with self.assertRaisesRegex(ValueError, 'cycle_window'):
             reader.inspect_receipts(self.root, self.state, '2026-11-06')

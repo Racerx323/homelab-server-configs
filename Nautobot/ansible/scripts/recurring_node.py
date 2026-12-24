@@ -12,6 +12,8 @@ import subprocess
 import sys
 import tempfile
 import resource
+import re
+import stat
 import time
 from recurring_protection import protected, require, atomic, Supervisor
 from recurring_delivery import resolve, notify
@@ -45,6 +47,50 @@ def system(argv, **kwargs): return bounded(['/usr/bin/systemctl','--user',*argv]
 def media_command(action):
     return ['/usr/bin/podman','unshare','/usr/bin/python3','-B',str(SCRIPTS/'media_namespace.py'),
             '--root',str(capture.MEDIA),action]
+
+
+def isolate_probe(media, destination, *, approved=None, since=None):
+    """Run inside the rootless namespace. Retain one specific interrupted probe."""
+    directory = media/'health_check_storage_test'
+    protected(destination, True)
+    require(not any(p.is_symlink() for p in (directory, *directory.parents))
+            and directory.is_dir(), 'probe_directory')
+    entries = list(directory.iterdir())
+    if not entries and approved is None:
+        return
+    require(len(entries) == 1, 'probe_count')
+    path = entries[0]
+    require(re.fullmatch(r'test-[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.txt',
+                         path.name), 'probe_name')
+    info = path.lstat()
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+            and (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) == (999,999,0o644),
+            'probe_metadata')
+    identity = dict(name=path.name, device=info.st_dev, inode=info.st_ino,
+                    size=info.st_size, mtime_ns=info.st_mtime_ns)
+    if approved is not None:
+        require(identity == approved and info.st_size == 0, 'probe_drift')
+    else:
+        require(since is not None and since <= info.st_mtime_ns <= time.time_ns()
+                and info.st_mtime_ns == info.st_ctime_ns, 'probe_age')
+    content = b'this is the healthtest file content'
+    require(info.st_size in (0,len(content)) and path.read_bytes() in (b'',content), 'probe_content')
+    target = destination/'storage-probe'
+    target.mkdir(mode=0o700)
+    atomic(target/'identity.json', identity)
+    require(path.lstat() == info, 'probe_changed')
+    path.rename(target/path.name)
+    retained = (target/path.name).lstat()
+    require((retained.st_dev, retained.st_ino, retained.st_size) ==
+            (info.st_dev, info.st_ino, info.st_size), 'probe_retention')
+
+
+def quarantine_probe(destination, **selection):
+    script = ('import json,sys;sys.path.insert(0,sys.argv[1]);'
+              'import recurring_node as n;'
+              'n.isolate_probe(n.capture.MEDIA,n.Path(sys.argv[2]),**json.loads(sys.argv[3]))')
+    pod(['unshare','/usr/bin/python3','-B','-c',script,str(SCRIPTS),str(destination),
+         json.dumps(selection)])
 
 
 def media_directories():
@@ -122,7 +168,17 @@ def prepare(path,cfg,root):
     protected(root,True)
     require(root.name.startswith('nautobot-recurring.'),'run_root')
     scrub_idle()
-    before=health(); media=media_directories()
+    before=health()
+    try:
+        media=media_directories()
+    except ValueError:
+        # A live HTTP check may still be removing its own probe.
+        time.sleep(1)
+        try:
+            media=media_directories()
+        except Exception:
+            atomic(root/'prepare-failure.json', {'check':'media_inspection'})
+            raise
     capture.reviewed_files(cfg['artifact_sha256'])
     budget=sum(cfg['capture_limits'].values())
     require(shutil.disk_usage(root).free>=cfg['minimum_free_bytes']+budget,'capture_capacity')
@@ -167,8 +223,40 @@ def prepare(path,cfg,root):
 
 def section(root,cfg,name):
     require(name in capture.SECTIONS,'section')
+    try:
+        capture_section(root,cfg,name)
+    except Exception as error:
+        # The producer discards stderr. Never persist command text or raw exceptions.
+        allowed = {'writers_running', 'data_service_stopped', 'other_database_clients_present',
+                   'native_command_failed', 'media_changed', 'media_receipt', 'source_changed',
+                   'logical_capture_consumed', 'logical_capture_changed', 'logical_reference_shape',
+                   'logical_reference_size', 'logical_helper_identity'}
+        reason = 'section_failed'
+        if isinstance(error, ValueError) and str(error) in allowed:
+            reason = str(error)
+        elif isinstance(error, subprocess.CalledProcessError):
+            reason = 'command_failed'
+        elif isinstance(error, subprocess.TimeoutExpired):
+            reason = 'command_timeout'
+        atomic(root/'capture-failure.json', {'section':name, 'reason':reason,
+               'logical_before_recorded':(root/'logical-before.json').is_file()})
+        raise
+
+
+def capture_section(root,cfg,name):
     stopped(); old=load(root/'recurring-before.json')
-    require(media_directories()==old['media'],'media_changed');capture.reviewed_files(cfg['artifact_sha256'])
+    if name == 'postgresql_custom_dump' and cfg.get('logical_reference',False):
+        # Preflight proved a directory-only tree. Only handle a new interrupted
+        # storage probe after writer quiescence, never arbitrary existing media.
+        try:
+            current_media = media_directories()
+        except ValueError:
+            Supervisor(Path(cfg['supervisor_configuration'])).check()
+            quarantine_probe(root, since=(root/'recurring-before.json').stat().st_mtime_ns)
+            current_media = media_directories()
+    else:
+        current_media = media_directories()
+    require(current_media==old['media'],'media_changed');capture.reviewed_files(cfg['artifact_sha256'])
     if cfg.get('logical_reference',False) and name=='postgresql_custom_dump':
         from recurring_logical import begin
         begin(root,pod,cfg['image_ids']['web'])

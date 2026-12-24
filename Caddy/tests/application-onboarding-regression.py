@@ -924,10 +924,12 @@ def replacement_tests():
             parent = REPO/'Caddy/configs/caddy/conf.d'/(name+'.caddy')
             candidate = REPO/'Caddy/proposals'/parent.name
             if host == 'apprise' and parent.read_bytes() == candidate.read_bytes():
-                marker = b'\t\t\t\timport /etc/caddy/private/kuma-weekly.users*\n'
+                marker = b'\t\t\t\timport /etc/caddy/private/kuma-alerts.users*\n'
                 assert candidate.read_bytes().count(marker) == 1
                 parent = Path(directory)/candidate.name
-                parent.write_bytes(candidate.read_bytes().replace(marker, b''))
+                weekly, tail = candidate.read_bytes().replace(marker, b'').split(b'\t@reposync {')
+                assert tail.endswith(b'\trespond 403\n}\n')
+                parent.write_bytes(weekly + b'\trespond 403\n}\n')
             if host == 'pihole-admin':
                 # The accepted tree already contains the shorter interval.
                 parent = Path(directory)/candidate.name

@@ -1366,3 +1366,15 @@ Aaron authorized both reboots. Initial degraded status was limited to the docume
 Direct preferred login returned 503 during startup through 14:32:35.935. IPv4 and IPv6 both returned 200 by 14:32:36.427 and remained successful through observation. Keepalived logged MASTER for both families at 14:32:51.39. Standby logged BACKUP by 14:32:51.97. Timestamps compare workstation samples and host clocks, so the roughly 15-second lead is approximate. No sampled shared login failure at preferred return. All 79 additional rounds passed on shared, preferred and standby endpoints. The direct node observer checks health and Webmin. Separate real login GETs established W-016 readiness.
 
 Final ownership was exclusive on preferred. Both new boots retained release and Keepalived configuration, synchronized clocks, active certificate timers, healthy DNS, proxy, Webmin and backend checks. No pending, inflight or dead-letter items remained. The root cgroup lacked memory.current. The system slice confirmed accounting with zero swap on both. No new scan, forced ownership transfer or configuration change. Return W-016 through W-011 to W-005. The accepted transition rule permits brief disruption. Preserve the original failed trial. Foundation retains fleet-dec22 HA observations and journals through review.
+
+## W-010 provider assessment
+
+December 24. Aaron confirmed ACME on the current order. Follow
+[W-025](../../../homelab-docs/docs/ssls-wildcard-renewal-review.md#december-24-assessment)
+on January 4. Keep manual reissue and the existing serial acceptance path.
+No automated renewal has been tested.
+
+Aaron approved [ACME qualification](../../../homelab-docs/docs/ssls-wildcard-renewal-review.md#qualification-evidence).
+Client capability and public DNS checks passed the assessment stage.
+Account entitlement details and record-level authority remain unverified.
+Preserve the January 4 contingency review and the existing deployment path.

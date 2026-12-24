@@ -327,12 +327,73 @@ journalctl --user -u nautobot-protection.service --since today
 ```
 
 Check capture, writer recovery, upload, full integrity, disposal and notification
-as separate outcomes. The independent guard restores the original writer state
-and checks service health before upload. A failed resume, health check or
-credential cleanup latches manual intervention. Preserve that latch, the run
-directory and receipts. Identify the failed phase and verify writer state before
-authorizing recovery. A successful retry of notification delivery cannot establish
-that a failed backup succeeded.
+separately. The independent guard restores the original writer state and checks
+health before upload. A failed resume, health check or credential cleanup
+requires manual intervention. Preserve the latch, run directory and receipts.
+Verify writer state before authorizing recovery. Notification delivery alone
+cannot establish backup success.
+
+For a failed dump section, check whether the run recorded
+`logical-before.json` before attributing the failure to PostgreSQL.
+The section checks writers, other database clients, media and reviewed files
+before starting the logical probe and dump. Diagnostic builds write a
+restricted `capture-failure.json` on a section exception. Keep raw command
+output and credentials out of the journal.
+
+If media inspection fails, check file type, size, links, creation time and
+the web shutdown journal in the rootless namespace. A storage probe can leave
+a file under `health_check_storage_test`. Even an empty file blocks the
+directory-only capture and restore contract. Preserve it. Confirm ownership
+and obtain separate authority for quarantine. Never exclude the directory or
+discard other media. A preflight failure has no writer pause and may leave
+an empty run. Verify invocation continuity, guard status and original runtime
+before considering a new operation.
+
+### Attended replacement after writer recovery
+
+For a failed preflight caused by a known abandoned storage check,
+preserve the failure receipts and verify the original services and guard.
+The [replacement launcher](../ansible/scripts/replacement-bundle.py)
+requires a failed preflight with an empty run directory. It cannot restart
+an armed or unresolved operation. Bind the current state, prior failed
+capture, exact probe identity, accepted runtime, candidate adapter, source
+revision and one Chicago date and hour in the private operation. Freeze
+with `freeze BUNDLE --operation INPUT`, verify with the recorded digest
+and obtain exact stage approval. The one-hour window begins at half past
+the specified hour. Admission closes twenty minutes later.
+
+```mermaid
+flowchart LR
+    A[Verify host and failed state] --> B[Quarantine approved probe]
+    B --> C[Start guarded capture once]
+    C --> D{Recovery settled?}
+    D -->|No| E[Preserve binding for manual recovery]
+    D -->|Yes| F[Restore standing schedule]
+    F --> G[Verify adapter and receipts]
+```
+
+The service preserves the approved zero-byte file by rename into a private
+`storage-probe` subdirectory of the replacement directory. The backup
+adapter checks media again after one second if a live probe may be active.
+During capture, after a clean preflight, stopped writers and an armed
+guard, it can quarantine one new interrupted probe in the run directory.
+The reserved directory, UUIDv4 filename, owner, mode, link count, times and
+empty or exact health-test content must match. The ordinary media check
+must then pass. Keep the file and identity receipt for operator review.
+Never broaden the directory-only restore contract. Recheck the probe
+contract when the application or its storage backend changes.
+
+Stay connected through recovery. If disconnected, inspect
+`nautobot-replacement.service`, protection units, state and the protected
+replacement directory. Never replay a consumed bundle. If recovery is
+unresolved preserve the active binding. Once settled, verify the original
+schedule. The adapter remains after service success and reverts on safe
+failure. Check all service and timer states, six capture identities,
+logical comparison, writer health, snapshot delta, full integrity, disposal,
+freshness and notification delivery. Retain the dated configuration
+identity until the next normal run. Do not count a replacement as a
+scheduled pilot sample. Fresh installation uses the maintained
+`recurring_node.py` in the schedule bundle and needs no historic probe.
 
 ### Application-backup producer
 
@@ -548,3 +609,11 @@ console access and rollback boundary before separate authorization. Never apply
 an old baseline rollback or storage quirk simply because an archived command exists.
 Historical decision text is preserved in the documentation snapshot indexed by
 HISTORY; published terminal tags remain the execution evidence authority.
+
+### Replacement journal boundary
+
+After changing capture or retrieval, repeat the disposable systemd check
+in [qualify_replacement_cursor.py](../tests/qualify_replacement_cursor.py).
+Require the saved private cursor to exclude a prior event and include a
+later one. Stop before mutation on missing or malformed capture. Routine
+nightly runs do not exercise this playbook.

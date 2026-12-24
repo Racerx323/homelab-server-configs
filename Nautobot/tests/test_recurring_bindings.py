@@ -190,6 +190,37 @@ assert '--plain' in sys.argv and 'get' in sys.argv
         with patch.object(node,'states',return_value=rows),patch.object(node,'bounded',return_value=b'0\n'):
             node.stopped()
 
+    def test_section_records_only_fixed_failure_codes(self):
+        for message, reason in [('other_database_clients_present','other_database_clients_present'),
+                                ('sensitive detail','section_failed')]:
+            with patch.object(node,'stopped',side_effect=ValueError(message)):
+                with self.assertRaises(ValueError):
+                    node.section(self.root,{},'postgresql_custom_dump')
+            receipt = self.root/'capture-failure.json'
+            protection.protected(receipt)
+            self.assertEqual(json.loads(receipt.read_bytes()), {
+                'section':'postgresql_custom_dump','reason':reason,'logical_before_recorded':False})
+
+    def test_media_refusal_is_recorded_before_pause(self):
+        with patch.object(node,'health'), patch.object(node,'scrub_idle'), patch.object(node.time,'sleep'), \
+                patch.object(node,'media_directories',side_effect=ValueError('private')):
+            with self.assertRaises(ValueError):
+                node.prepare(None,{},self.root)
+        receipt = self.root/'prepare-failure.json'
+        protection.protected(receipt)
+        self.assertEqual(json.loads(receipt.read_bytes()), {'check':'media_inspection'})
+
+    def test_stopped_probe_requires_guard_and_media_recheck(self):
+        protection.atomic(self.root/'recurring-before.json',{'media':[]})
+        cfg = dict(logical_reference=True, supervisor_configuration='/unused')
+        with patch.object(node,'stopped'),patch.object(node,'Supervisor') as supervisor, \
+             patch.object(node,'quarantine_probe') as move, \
+             patch.object(node,'media_directories',side_effect=[ValueError(),['unrelated']]):
+            with self.assertRaisesRegex(ValueError,'media_changed'):
+                node.capture_section(self.root,cfg,'postgresql_custom_dump')
+            supervisor.return_value.check.assert_called_once()
+            move.assert_called_once_with(self.root,since=(self.root/'recurring-before.json').stat().st_mtime_ns)
+
     def test_historical_root_execution_unchanged(self):
         self.assertEqual(historical.USER[0],'/usr/sbin/runuser');self.assertEqual(node.capture.USER,[])
         self.assertEqual(node.capture.command(['pg_dump'])[0],'/usr/bin/podman')

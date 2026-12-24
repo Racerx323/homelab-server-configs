@@ -2,6 +2,19 @@
 
 ## Current next action
 
+December 24, [W-033](../manifests/workload-review.json). Backup coverage
+recovered at 09:36 CST. The 03:20 capture and 09:00 preflight failures remain
+in the incident record. The 09:30 corrective run retained the interrupted
+probe, verified one new snapshot and restored the standing schedule. Only
+the approved adapter changed. Check the December 25 scheduled cycle after
+04:05 CST using [incident response](OPERATIONS.md#nightly-protection-and-incident-response).
+Both replacement attempts lack a pre-change journal cursor. The corrected
+playbook passed isolated capture, retrieval and rejection checks.
+The historical gap remains. Both private archives reconciled and [terminal tags verified](../HISTORY.md#december-24-recurring-backup-correction). No replay. The December 25 check-in is verified.
+Retain the private portfolio-20261224-review W-033 receipt through review and retirement.
+
+## Pilot review
+
 December 19 review. [Host receipts](#december-19-host-receipts) cover
 the seven dates. Acceptance remains open. Seek archived timer, recovery
 and continuity evidence before deciding whether a new interval is needed.
@@ -235,6 +248,17 @@ Rotation planning allows a week of lead time. The minute cutoff below rounds the
 
 ```json
 [
+  {
+    "task": "W-033",
+    "due": "2026-12-25",
+    "kind": "review",
+    "resume": "2026-12-25T07:15-06:00",
+    "reminder": "verified",
+    "owner": "Aaron",
+    "step": "Resume Codex for the first scheduled backup and freshness review. No console needed.",
+    "evidence": "Check capture, integrity, guard, retained probe, timer and freshness receipts promptly if missed. Never replay.",
+    "deadline": null
+  },
   {
     "task": "Rotation",
     "due": "2027-01-06",
