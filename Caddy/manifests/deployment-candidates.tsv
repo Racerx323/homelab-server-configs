@@ -1,2 +1,1 @@
 schema_version	action	owner	change	fragment	source_sha256	baseline_sha256
-1	20261224-fleet-senders	changes/2026-12-19-caddy-notification-integration/WORK.md	replace	20-apprise.caddy	213f406b25ae00afdd84ba375d7c17de85831419f8bf9c28ebdc6ec90b94dde8	75007e4190ff1401429cec11aee4e5b0586ed1980dc54405aa428d9a08ab2d66

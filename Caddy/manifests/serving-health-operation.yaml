@@ -1,13 +1,33 @@
 schema_version: 2
-action: 20261224-reposync-pair
+action: 20261224-fleet-senders
 status: defined-unexecuted
+scope: application-onboarding
+qualification_profile: paired-replacement
 transaction: Caddy/scripts/apply-serving-health-deployment.sh
-transaction_sha256: 0c2a2180b651f51af5425d44eab65416fe6922672081542ef0d644deac15e0cb
+transaction_sha256: d002e5eae5596ac3fa6736d2cb5ee346aabff2a733cb82caa13faf1c8e7a8ca9
 outer_runner: Caddy/scripts/run-serving-health-deployment-outer.sh
 state_contract: Caddy/manifests/current-live-state.tsv
 state_contract_sha256: e1e12e12580835fd3bad8d2ea0a531add6f108cba9e6a2e0a571d08d15b46289
 production_contract: Caddy/manifests/serving-health-production.tsv
 production_contract_sha256: e22f83b314db0dd9646347db14f3615f1064ff1283c4a10cb6e10acf80d14a35
-scope: reposync-credential-only
-weekly_revision: 20261224T165344Z-bda3fc0b-f202-4e16-97c5-9335f865d20b
-weekly_manifest_sha256: 0a94e14e917fb311ce71b6238c2aa92fcd8bd68f445e47c1378639cd24595c05
+certificate_inputs: Caddy/manifests/certificate-release-inputs.tsv
+certificate_inputs_sha256: 88867ba6a64db828c0044028337ae98ee52df174995604ea704151f3844ed052
+coverage_sha256: a745526dd88377234692b87981340f2562d4d5826109245690960a24b15e7d9d
+regression_sha256: c7ce9405cdeaf2c23cf4cd4c9cf6d0e7dc3d0619dd9f0e617ff1c12920f277dd
+fixture_sha256: 4b0194ab01d3dbd4fe8d69060143812aa465eefb391735a3c7644f525286f4dc
+qualification_launcher_sha256: c38321b84dfbe1d0dc9c82a0000671240c8c2cc0785914337d5c3ce6248982f5
+authorization_policy_sha256: df775ee1a8712ae7315971bfc6ef6b8de115d25238b6a180f1f4c56c5a6161f9
+targets:
+- pi@10.1.0.53
+- pi@10.1.0.54
+sequence:
+- Admit both weekly peers and verify protected imports.
+- Prepare the dashboard and Windows imports and verify primary dual-stack denial.
+- Expose once and verify the same child on standby and both VIP families.
+recovery:
+- Restore the accepted parent on primary failure before exposure.
+- Contain paired failure and verify both restored selections and monitors.
+- Hold on ambiguous effects or recovery. Never replay.
+excluded:
+- Credential staging, sidecar and worker changes are outside this edge runner.
+- No DNS, certificate changes, failover, notification POST, dispatcher, evaluator or listener restriction.

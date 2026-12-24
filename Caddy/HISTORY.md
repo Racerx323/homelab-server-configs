@@ -3,11 +3,20 @@
 Each entry records a terminal outcome. Follow the listed tag for published
 archives. Reconciled failures may retain their executed inputs privately.
 
+## December 24 fleet sender activation
+
+Action: `20261224-fleet-senders`
+Status: terminal-pending; result: accepted.
+Tag: `caddy-fleet-edge-terminal-2026-12-24` (planned).
+
+Both peers accepted the Kuma and Windows routes. Six dual-stack GET
+checks returned 403. Sender delivery remains a separate check.
+
 ## December 24 inactive reposync pairing
 
 Action: `20261224-reposync-pair`
-Status: terminal-pending; result: accepted.
-Tag: `caddy-reposync-pair-terminal-2026-12-24` (planned).
+Status: archived; result: accepted.
+Tag: `caddy-reposync-pair-terminal-2026-12-24`.
 
 Both peers retained the accepted release. The new verifier matched on
 both nodes and the sync user could not read it. No route activation.
