@@ -1,0 +1,65 @@
+---
+- name: Replace a failed Nautobot backup once under the existing recovery guard
+  hosts: inventory_automation
+  gather_facts: false
+  become: true
+  vars:
+    op: '{{ capture_operation }}'
+    work: '/var/lib/nautobot/protection/replacement-{{ op.day }}-{{ op.hour }}'
+  tasks:
+    - name: Check approved target and stage
+      ansible.builtin.assert:
+        that:
+          - capture_bundle_verified | bool
+          - op.operation.execution_enabled | bool
+          - op.operation.stage == 'recurring_replacement'
+          - ansible_play_hosts_all == ['j2-svpi4mf']
+          - ansible_host == '10.1.2.170'
+          - not ansible_check_mode
+    - name: Confirm hostname before staging
+      ansible.builtin.command: /usr/bin/hostname -s
+      register: hostname_check
+      changed_when: false
+      failed_when: hostname_check.stdout != 'j2-svpi4mf' or hostname_check.rc != 0
+    - name: Claim an unused protected directory
+      ansible.builtin.command:
+        argv: [/usr/bin/mkdir, --mode=0700, '{{ work }}']
+      changed_when: true
+    - name: Assign the directory to Nautobot
+      ansible.builtin.file:
+        path: '{{ work }}'
+        owner: '999'
+        group: '985'
+        mode: '0700'
+    - name: Stage only the reviewed node inputs
+      ansible.builtin.copy:
+        src: '{{ capture_bundle }}/runtime/'
+        dest: '{{ work }}/'
+        owner: '999'
+        group: '985'
+        mode: '0600'
+        directory_mode: '0700'
+    - name: Run independently of the SSH session
+      become_user: nautobot
+      environment:
+        HOME: /var/lib/nautobot
+        XDG_RUNTIME_DIR: /run/user/999
+        DBUS_SESSION_BUS_ADDRESS: unix:path=/run/user/999/bus
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/systemd-run
+          - --user
+          - --wait
+          - --collect
+          - --unit=nautobot-replacement
+          - --property=Type=exec
+          - --property=RuntimeMaxSec=2700
+          - --property=UMask=0077
+          - --property=WorkingDirectory=/
+          - --setenv=XDG_RUNTIME_DIR=/run/user/999
+          - --setenv=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/999/bus
+          - /usr/bin/python3
+          - -B
+          - '{{ work }}/replacement_backup.py'
+        chdir: /
+      changed_when: true
