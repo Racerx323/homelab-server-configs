@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "action": "20261224-alerts-pair",
+  "action": "20261224-reposync-pair",
   "result": "accepted",
-  "outer_sha256": "523cfaa1c3741ae09c9d7282190db19d8f6d15276fd279f1ea486c0b058d34cf",
+  "outer_sha256": "6fb1bd00632952d65d7dad2c951dd71048017f656b6263e704a965858bb3c5b7",
   "transaction_sha256": "0c2a2180b651f51af5425d44eab65416fe6922672081542ef0d644deac15e0cb",
-  "operation_sha256": "f942e4a1d7709505df62e7c8c48ee09024232314bc67d5d2fed87508f58bc172",
+  "operation_sha256": "4b671e579e60213ced9d02cc5cffcab1da86da5a17d824f90c88b3e6d8b1929a",
   "runner_exit": 0,
   "verified_imports": 2,
   "activated": false,

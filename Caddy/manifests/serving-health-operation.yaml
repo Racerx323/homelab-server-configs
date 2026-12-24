@@ -1,5 +1,5 @@
 schema_version: 2
-action: 20261224-alerts-pair
+action: 20261224-reposync-pair
 status: defined-unexecuted
 transaction: Caddy/scripts/apply-serving-health-deployment.sh
 transaction_sha256: 0c2a2180b651f51af5425d44eab65416fe6922672081542ef0d644deac15e0cb
@@ -8,6 +8,6 @@ state_contract: Caddy/manifests/current-live-state.tsv
 state_contract_sha256: e1e12e12580835fd3bad8d2ea0a531add6f108cba9e6a2e0a571d08d15b46289
 production_contract: Caddy/manifests/serving-health-production.tsv
 production_contract_sha256: e22f83b314db0dd9646347db14f3615f1064ff1283c4a10cb6e10acf80d14a35
-scope: alerts-credential-only
+scope: reposync-credential-only
 weekly_revision: 20261224T165344Z-bda3fc0b-f202-4e16-97c5-9335f865d20b
 weekly_manifest_sha256: 0a94e14e917fb311ce71b6238c2aa92fcd8bd68f445e47c1378639cd24595c05
