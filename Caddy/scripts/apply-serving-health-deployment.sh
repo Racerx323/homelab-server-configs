@@ -8,6 +8,7 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment
+readonly serving_pihole_fragment_sha256=870ceff23a98b80458732726b1adc162d1abae96e163fba1faaa05f8ed77cd39
 readonly certificate_inputs_sha256=38596e6469b6b21ba75786074c9cf6bb48c33fa734e2993e320a1ac652b2eef3
 readonly node_a_revision=20260811T180754Z-d7816a72-48c7-461c-a86f-451027f5de04
 readonly serving_revision=20260817T160328Z-472d68b9-2bfb-40f1-8563-0754067182ca
@@ -230,17 +231,6 @@ require_exact_directory_inventory() {
         return 1
     fi
     require_equal "${serving_health_label}_inventory" "$serving_health_expected" "$serving_health_observed"
-}
-
-require_empty_or_absent_directory() {
-    local serving_health_label=$1
-    local serving_health_root=$2
-
-    if [[ ! -e "$serving_health_root" && ! -L "$serving_health_root" ]]; then
-        require_equal "${serving_health_label}_state" absent absent
-        return 0
-    fi
-    require_exact_directory_inventory "$serving_health_label" "$serving_health_root" ''
 }
 
 require_empty_or_absent_sync_directory() {
@@ -3209,7 +3199,7 @@ install_serving_artifacts() {
         /usr/local/libexec/caddy-apprise-delivery-worker 0755 root root
     install_target "$(candidate_file homelab-server-configs Caddy/scripts/lsyncd-sync-failure-notify.sh)" \
         /usr/local/libexec/lsyncd-sync-failure-notify.sh 0755 root root
-    install_target "$(candidate_file homelab-dns Keepalived/scripts/keepalived-notify.sh)" \
+    install_target "$(candidate_file homelab-server-configs Keepalived/scripts/keepalived-notify.sh)" \
         /usr/local/bin/keepalived-notify.sh 0755 root root
     install_target "$(candidate_file homelab-server-configs Caddy/configs/tmpfiles.d/caddy-ha.conf)" \
         /etc/tmpfiles.d/caddy-ha.conf 0644 root root
@@ -3217,11 +3207,11 @@ install_serving_artifacts() {
         /etc/systemd/system/caddy-pihole-web-health.service 0644 root root
     install_target "$(candidate_file homelab-server-configs Caddy/systemd/caddy-pihole-web-health.timer)" \
         /etc/systemd/system/caddy-pihole-web-health.timer 0644 root root
-    install_target "$(candidate_file homelab-dns Keepalived/scripts/dns-check.sh)" \
+    install_target "$(candidate_file homelab-server-configs Keepalived/scripts/dns-check.sh)" \
         /etc/scripts/check-dns.sh 0755 root root
     install_target "$(candidate_file homelab-dns Unbound/configs/pihole-local-zone.conf)" \
         /etc/unbound/unbound.conf.d/pihole-local-zone.conf 0644 root root
-    install_target "$(candidate_file homelab-dns "$serving_health_keepalived_source")" \
+    install_target "$(candidate_file homelab-server-configs "$serving_health_keepalived_source")" \
         /etc/keepalived/keepalived.conf 0644 root root
     if [[ -n "$target_root" ]]; then
         "$unbound_checkconf_command" \
@@ -3356,7 +3346,7 @@ parser_and_identity_checks() {
     capture_command unbound_local_zone_parser "$unbound_checkconf_command" \
         "$(candidate_file homelab-dns Unbound/configs/pihole-local-zone.conf)"
     capture_stdin_command dns_identity \
-        "$(candidate_file homelab-dns Keepalived/scripts/dns-check.sh)" \
+        "$(candidate_file homelab-server-configs Keepalived/scripts/dns-check.sh)" \
         "$runuser_command" -u pi -- env \
         DNS_CHECK_DIG_COMMAND="${CADDY_SERVING_HEALTH_DNS_DIG_COMMAND:-/usr/bin/dig}" \
         DNS_CHECK_SYSTEMCTL_COMMAND="${CADDY_SERVING_HEALTH_SYSTEMCTL_COMMAND:-/usr/bin/systemctl}" \
@@ -3446,7 +3436,7 @@ publish_current_release() {
         node-a
     require target_candidate_caddy_payload test \
         "$(sha256sum "$outgoing_root/$serving_health_revision/conf.d/10-pihole-admin.caddy" | awk '{ print $1 }')" = \
-        8e1b07f254c8dee21b9671de02993484c87b1838189341f605acb6581f7f49d8
+        "$serving_pihole_fragment_sha256"
     rm -rf -- "$serving_health_source"
     printf 'Published protocol-v2 release %s for receiver validation.\n' \
         "$serving_health_revision"
@@ -3477,7 +3467,7 @@ wait_for_target_release() {
     require target_release_not_symlink test ! -L "$releases_root/$serving_health_revision"
     require target_release_caddy_payload test \
         "$(sha256sum "$releases_root/$serving_health_revision/conf.d/10-pihole-admin.caddy" | awk '{ print $1 }')" = \
-        8e1b07f254c8dee21b9671de02993484c87b1838189341f605acb6581f7f49d8
+        "$serving_pihole_fragment_sha256"
 }
 
 promote_target_candidate() {
@@ -3576,7 +3566,7 @@ accept_installed_node() {
     if regular_file "$evidence_root/target-revision"; then
         require active_caddy_payload test \
             "$(sha256sum "$(effective_path /etc/caddy/current/conf.d/10-pihole-admin.caddy)" | awk '{ print $1 }')" = \
-            8e1b07f254c8dee21b9671de02993484c87b1838189341f605acb6581f7f49d8
+            "$serving_pihole_fragment_sha256"
     fi
     validate_installed_candidate_inventory
     validate_services
@@ -3608,7 +3598,7 @@ validate_final_residue() {
     require final_target_release_not_symlink test ! -L "$releases_root/$serving_health_revision"
     require final_target_caddy_payload test \
         "$(sha256sum "$releases_root/$serving_health_revision/conf.d/10-pihole-admin.caddy" | awk '{ print $1 }')" = \
-        8e1b07f254c8dee21b9671de02993484c87b1838189341f605acb6581f7f49d8
+        "$serving_pihole_fragment_sha256"
 }
 
 rollback_node() {
@@ -3706,7 +3696,7 @@ rollback_node() {
             "$serving_revision" || serving_health_restore_failed=1
         require rollback_target_payload_exact test \
             "$(sha256sum "$releases_root/$serving_health_new_revision/conf.d/10-pihole-admin.caddy" | awk '{ print $1 }')" = \
-            8e1b07f254c8dee21b9671de02993484c87b1838189341f605acb6581f7f49d8 ||
+            "$serving_pihole_fragment_sha256" ||
             serving_health_restore_failed=1
         if [[ "$serving_health_restore_failed" -eq 0 ]]; then
             rm -rf -- "${releases_root:?}/${serving_health_new_revision:?}"
@@ -4770,15 +4760,18 @@ CONTRACT
 
     serving_health_raw=$serving_health_test_root/raw/node-a-quarantine-baseline.txt
     serving_health_decision=$serving_health_test_root/decisions/node-a-quarantine-baseline.tsv
-    CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST=1 \
-        CADDY_SERVING_HEALTH_INCOMING_ROOT=$serving_health_state_root/incoming \
-        CADDY_SERVING_HEALTH_OUTGOING_ROOT=$serving_health_state_root/outgoing \
-        CADDY_SERVING_HEALTH_QUARANTINE_ROOT=$serving_health_state_root/quarantine \
-        CADDY_SERVING_HEALTH_RELEASES_ROOT=$serving_health_state_root/releases \
-        CADDY_SERVING_HEALTH_NODE_A_QUARANTINE_CONTRACT=$serving_health_contract \
-        CADDY_SERVING_HEALTH_TARGET_ROOT=$serving_health_test_target \
-        /bin/bash "$serving_health_repo_root/Caddy/scripts/apply-serving-health-deployment.sh" \
-        node-a-quarantine-check node-a "$serving_health_payload" "$serving_health_evidence" \
+    check_node_a_quarantine_fixture() {
+        CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST=1 \
+            CADDY_SERVING_HEALTH_INCOMING_ROOT=$serving_health_state_root/incoming \
+            CADDY_SERVING_HEALTH_OUTGOING_ROOT=$serving_health_state_root/outgoing \
+            CADDY_SERVING_HEALTH_QUARANTINE_ROOT=$serving_health_state_root/quarantine \
+            CADDY_SERVING_HEALTH_RELEASES_ROOT=$serving_health_state_root/releases \
+            CADDY_SERVING_HEALTH_NODE_A_QUARANTINE_CONTRACT=$serving_health_contract \
+            CADDY_SERVING_HEALTH_TARGET_ROOT=$serving_health_test_target \
+            /bin/bash "$serving_health_repo_root/Caddy/scripts/apply-serving-health-deployment.sh" \
+            node-a-quarantine-check node-a "$serving_health_payload" "$serving_health_evidence"
+    }
+    check_node_a_quarantine_fixture \
         >"$serving_health_raw"
     write_decision node-a-quarantine-baseline accept 0 exact-four exact-four \
         "$serving_health_raw" "$serving_health_decision"
@@ -4786,15 +4779,7 @@ CONTRACT
     install -d -m 0550 "$serving_health_state_root/quarantine/unexpected"
     serving_health_raw=$serving_health_test_root/raw/node-a-quarantine-extra-rejection.txt
     serving_health_decision=$serving_health_test_root/decisions/node-a-quarantine-extra-rejection.tsv
-    if CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST=1 \
-        CADDY_SERVING_HEALTH_INCOMING_ROOT=$serving_health_state_root/incoming \
-        CADDY_SERVING_HEALTH_OUTGOING_ROOT=$serving_health_state_root/outgoing \
-        CADDY_SERVING_HEALTH_QUARANTINE_ROOT=$serving_health_state_root/quarantine \
-        CADDY_SERVING_HEALTH_RELEASES_ROOT=$serving_health_state_root/releases \
-        CADDY_SERVING_HEALTH_NODE_A_QUARANTINE_CONTRACT=$serving_health_contract \
-        CADDY_SERVING_HEALTH_TARGET_ROOT=$serving_health_test_target \
-        /bin/bash "$serving_health_repo_root/Caddy/scripts/apply-serving-health-deployment.sh" \
-        node-a-quarantine-check node-a "$serving_health_payload" "$serving_health_evidence" \
+    if check_node_a_quarantine_fixture \
         >"$serving_health_raw" 2>&1; then
         serving_health_status=0
     else
@@ -4811,15 +4796,7 @@ CONTRACT
     printf 'changed\n' >>"$serving_health_candidate/Caddyfile"
     serving_health_raw=$serving_health_test_root/raw/node-a-quarantine-changed-rejection.txt
     serving_health_decision=$serving_health_test_root/decisions/node-a-quarantine-changed-rejection.tsv
-    if CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST=1 \
-        CADDY_SERVING_HEALTH_INCOMING_ROOT=$serving_health_state_root/incoming \
-        CADDY_SERVING_HEALTH_OUTGOING_ROOT=$serving_health_state_root/outgoing \
-        CADDY_SERVING_HEALTH_QUARANTINE_ROOT=$serving_health_state_root/quarantine \
-        CADDY_SERVING_HEALTH_RELEASES_ROOT=$serving_health_state_root/releases \
-        CADDY_SERVING_HEALTH_NODE_A_QUARANTINE_CONTRACT=$serving_health_contract \
-        CADDY_SERVING_HEALTH_TARGET_ROOT=$serving_health_test_target \
-        /bin/bash "$serving_health_repo_root/Caddy/scripts/apply-serving-health-deployment.sh" \
-        node-a-quarantine-check node-a "$serving_health_payload" "$serving_health_evidence" \
+    if check_node_a_quarantine_fixture \
         >"$serving_health_raw" 2>&1; then
         serving_health_status=0
     else
@@ -4840,15 +4817,7 @@ CONTRACT
     chmod 0550 "$serving_health_candidate"
     serving_health_raw=$serving_health_test_root/raw/node-a-quarantine-malformed-rejection.txt
     serving_health_decision=$serving_health_test_root/decisions/node-a-quarantine-malformed-rejection.tsv
-    if CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST=1 \
-        CADDY_SERVING_HEALTH_INCOMING_ROOT=$serving_health_state_root/incoming \
-        CADDY_SERVING_HEALTH_OUTGOING_ROOT=$serving_health_state_root/outgoing \
-        CADDY_SERVING_HEALTH_QUARANTINE_ROOT=$serving_health_state_root/quarantine \
-        CADDY_SERVING_HEALTH_RELEASES_ROOT=$serving_health_state_root/releases \
-        CADDY_SERVING_HEALTH_NODE_A_QUARANTINE_CONTRACT=$serving_health_contract \
-        CADDY_SERVING_HEALTH_TARGET_ROOT=$serving_health_test_target \
-        /bin/bash "$serving_health_repo_root/Caddy/scripts/apply-serving-health-deployment.sh" \
-        node-a-quarantine-check node-a "$serving_health_payload" "$serving_health_evidence" \
+    if check_node_a_quarantine_fixture \
         >"$serving_health_raw" 2>&1; then
         serving_health_status=0
     else
@@ -4863,15 +4832,7 @@ CONTRACT
     ln -s Caddyfile.saved "$serving_health_candidate/Caddyfile"
     serving_health_raw=$serving_health_test_root/raw/node-a-quarantine-symlink-rejection.txt
     serving_health_decision=$serving_health_test_root/decisions/node-a-quarantine-symlink-rejection.tsv
-    if CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST=1 \
-        CADDY_SERVING_HEALTH_INCOMING_ROOT=$serving_health_state_root/incoming \
-        CADDY_SERVING_HEALTH_OUTGOING_ROOT=$serving_health_state_root/outgoing \
-        CADDY_SERVING_HEALTH_QUARANTINE_ROOT=$serving_health_state_root/quarantine \
-        CADDY_SERVING_HEALTH_RELEASES_ROOT=$serving_health_state_root/releases \
-        CADDY_SERVING_HEALTH_NODE_A_QUARANTINE_CONTRACT=$serving_health_contract \
-        CADDY_SERVING_HEALTH_TARGET_ROOT=$serving_health_test_target \
-        /bin/bash "$serving_health_repo_root/Caddy/scripts/apply-serving-health-deployment.sh" \
-        node-a-quarantine-check node-a "$serving_health_payload" "$serving_health_evidence" \
+    if check_node_a_quarantine_fixture \
         >"$serving_health_raw" 2>&1; then
         serving_health_status=0
     else
@@ -4887,15 +4848,7 @@ CONTRACT
     ln -s "$serving_health_candidate" "$serving_health_test_target/etc/caddy/current"
     serving_health_raw=$serving_health_test_root/raw/node-a-quarantine-reference-rejection.txt
     serving_health_decision=$serving_health_test_root/decisions/node-a-quarantine-reference-rejection.tsv
-    if CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST=1 \
-        CADDY_SERVING_HEALTH_INCOMING_ROOT=$serving_health_state_root/incoming \
-        CADDY_SERVING_HEALTH_OUTGOING_ROOT=$serving_health_state_root/outgoing \
-        CADDY_SERVING_HEALTH_QUARANTINE_ROOT=$serving_health_state_root/quarantine \
-        CADDY_SERVING_HEALTH_RELEASES_ROOT=$serving_health_state_root/releases \
-        CADDY_SERVING_HEALTH_NODE_A_QUARANTINE_CONTRACT=$serving_health_contract \
-        CADDY_SERVING_HEALTH_TARGET_ROOT=$serving_health_test_target \
-        /bin/bash "$serving_health_repo_root/Caddy/scripts/apply-serving-health-deployment.sh" \
-        node-a-quarantine-check node-a "$serving_health_payload" "$serving_health_evidence" \
+    if check_node_a_quarantine_fixture \
         >"$serving_health_raw" 2>&1; then
         serving_health_status=0
     else
@@ -6376,28 +6329,23 @@ SYSTEMCTL
         /bin/bash "$serving_health_repo_root/Caddy/scripts/apply-serving-health-deployment.sh" \
         retained-check node-b "$serving_health_payload" "$serving_health_evidence" \
         >"$serving_health_test_root/retained-check.stdout"
-    CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST=1 \
-        CADDY_SERVING_HEALTH_INCOMING_ROOT=$serving_health_state_root/incoming \
-        CADDY_SERVING_HEALTH_OUTGOING_ROOT=$serving_health_state_root/outgoing \
-        CADDY_SERVING_HEALTH_QUARANTINE_ROOT=$serving_health_state_root/quarantine \
-        CADDY_SERVING_HEALTH_RELEASES_ROOT=$serving_health_state_root/releases \
-        CADDY_SERVING_HEALTH_QUARANTINE_INVENTORY_MANIFEST=$serving_health_quarantine_manifest \
-        CADDY_SERVING_HEALTH_TARGET_ROOT=$serving_health_test_target \
-        /bin/bash "$serving_health_repo_root/Caddy/scripts/apply-serving-health-deployment.sh" \
-        quarantine-check node-b "$serving_health_payload" "$serving_health_evidence" \
+    check_node_b_quarantine_fixture() {
+        CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST=1 \
+            CADDY_SERVING_HEALTH_INCOMING_ROOT=$serving_health_state_root/incoming \
+            CADDY_SERVING_HEALTH_OUTGOING_ROOT=$serving_health_state_root/outgoing \
+            CADDY_SERVING_HEALTH_QUARANTINE_ROOT=$serving_health_state_root/quarantine \
+            CADDY_SERVING_HEALTH_RELEASES_ROOT=$serving_health_state_root/releases \
+            CADDY_SERVING_HEALTH_QUARANTINE_INVENTORY_MANIFEST=$serving_health_quarantine_manifest \
+            CADDY_SERVING_HEALTH_TARGET_ROOT=$serving_health_test_target \
+            /bin/bash "$serving_health_repo_root/Caddy/scripts/apply-serving-health-deployment.sh" \
+            quarantine-check node-b "$serving_health_payload" "$serving_health_evidence"
+    }
+    check_node_b_quarantine_fixture \
         >"$serving_health_test_root/quarantine-check.stdout"
     install -d -m 0550 "$serving_health_state_root/quarantine/unexpected"
     serving_health_raw=$serving_health_test_root/raw/quarantine-extra-rejection.txt
     serving_health_decision=$serving_health_test_root/decisions/quarantine-extra-rejection.tsv
-    if CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST=1 \
-        CADDY_SERVING_HEALTH_INCOMING_ROOT=$serving_health_state_root/incoming \
-        CADDY_SERVING_HEALTH_OUTGOING_ROOT=$serving_health_state_root/outgoing \
-        CADDY_SERVING_HEALTH_QUARANTINE_ROOT=$serving_health_state_root/quarantine \
-        CADDY_SERVING_HEALTH_RELEASES_ROOT=$serving_health_state_root/releases \
-        CADDY_SERVING_HEALTH_QUARANTINE_INVENTORY_MANIFEST=$serving_health_quarantine_manifest \
-        CADDY_SERVING_HEALTH_TARGET_ROOT=$serving_health_test_target \
-        /bin/bash "$serving_health_repo_root/Caddy/scripts/apply-serving-health-deployment.sh" \
-        quarantine-check node-b "$serving_health_payload" "$serving_health_evidence" \
+    if check_node_b_quarantine_fixture \
         >"$serving_health_raw" 2>&1; then
         return 1
     else
@@ -6413,15 +6361,7 @@ SYSTEMCTL
     printf 'changed\n' >>"$serving_health_quarantine_candidate/Caddyfile"
     serving_health_raw=$serving_health_test_root/raw/quarantine-changed-rejection.txt
     serving_health_decision=$serving_health_test_root/decisions/quarantine-changed-rejection.tsv
-    if CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST=1 \
-        CADDY_SERVING_HEALTH_INCOMING_ROOT=$serving_health_state_root/incoming \
-        CADDY_SERVING_HEALTH_OUTGOING_ROOT=$serving_health_state_root/outgoing \
-        CADDY_SERVING_HEALTH_QUARANTINE_ROOT=$serving_health_state_root/quarantine \
-        CADDY_SERVING_HEALTH_RELEASES_ROOT=$serving_health_state_root/releases \
-        CADDY_SERVING_HEALTH_QUARANTINE_INVENTORY_MANIFEST=$serving_health_quarantine_manifest \
-        CADDY_SERVING_HEALTH_TARGET_ROOT=$serving_health_test_target \
-        /bin/bash "$serving_health_repo_root/Caddy/scripts/apply-serving-health-deployment.sh" \
-        quarantine-check node-b "$serving_health_payload" "$serving_health_evidence" \
+    if check_node_b_quarantine_fixture \
         >"$serving_health_raw" 2>&1; then
         return 1
     else
@@ -6437,15 +6377,7 @@ SYSTEMCTL
     ln -s Caddyfile.saved "$serving_health_quarantine_candidate/Caddyfile"
     serving_health_raw=$serving_health_test_root/raw/quarantine-symlink-rejection.txt
     serving_health_decision=$serving_health_test_root/decisions/quarantine-symlink-rejection.tsv
-    if CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST=1 \
-        CADDY_SERVING_HEALTH_INCOMING_ROOT=$serving_health_state_root/incoming \
-        CADDY_SERVING_HEALTH_OUTGOING_ROOT=$serving_health_state_root/outgoing \
-        CADDY_SERVING_HEALTH_QUARANTINE_ROOT=$serving_health_state_root/quarantine \
-        CADDY_SERVING_HEALTH_RELEASES_ROOT=$serving_health_state_root/releases \
-        CADDY_SERVING_HEALTH_QUARANTINE_INVENTORY_MANIFEST=$serving_health_quarantine_manifest \
-        CADDY_SERVING_HEALTH_TARGET_ROOT=$serving_health_test_target \
-        /bin/bash "$serving_health_repo_root/Caddy/scripts/apply-serving-health-deployment.sh" \
-        quarantine-check node-b "$serving_health_payload" "$serving_health_evidence" \
+    if check_node_b_quarantine_fixture \
         >"$serving_health_raw" 2>&1; then
         return 1
     else
@@ -6462,15 +6394,7 @@ SYSTEMCTL
     mv "$serving_health_quarantine_candidate" "$serving_health_missing_candidate"
     serving_health_raw=$serving_health_test_root/raw/quarantine-missing-rejection.txt
     serving_health_decision=$serving_health_test_root/decisions/quarantine-missing-rejection.tsv
-    if CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST=1 \
-        CADDY_SERVING_HEALTH_INCOMING_ROOT=$serving_health_state_root/incoming \
-        CADDY_SERVING_HEALTH_OUTGOING_ROOT=$serving_health_state_root/outgoing \
-        CADDY_SERVING_HEALTH_QUARANTINE_ROOT=$serving_health_state_root/quarantine \
-        CADDY_SERVING_HEALTH_RELEASES_ROOT=$serving_health_state_root/releases \
-        CADDY_SERVING_HEALTH_QUARANTINE_INVENTORY_MANIFEST=$serving_health_quarantine_manifest \
-        CADDY_SERVING_HEALTH_TARGET_ROOT=$serving_health_test_target \
-        /bin/bash "$serving_health_repo_root/Caddy/scripts/apply-serving-health-deployment.sh" \
-        quarantine-check node-b "$serving_health_payload" "$serving_health_evidence" \
+    if check_node_b_quarantine_fixture \
         >"$serving_health_raw" 2>&1; then
         return 1
     else
@@ -6490,15 +6414,7 @@ SYSTEMCTL
         "$serving_health_quarantine_manifest"
     serving_health_raw=$serving_health_test_root/raw/quarantine-malformed-rejection.txt
     serving_health_decision=$serving_health_test_root/decisions/quarantine-malformed-rejection.tsv
-    if CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST=1 \
-        CADDY_SERVING_HEALTH_INCOMING_ROOT=$serving_health_state_root/incoming \
-        CADDY_SERVING_HEALTH_OUTGOING_ROOT=$serving_health_state_root/outgoing \
-        CADDY_SERVING_HEALTH_QUARANTINE_ROOT=$serving_health_state_root/quarantine \
-        CADDY_SERVING_HEALTH_RELEASES_ROOT=$serving_health_state_root/releases \
-        CADDY_SERVING_HEALTH_QUARANTINE_INVENTORY_MANIFEST=$serving_health_quarantine_manifest \
-        CADDY_SERVING_HEALTH_TARGET_ROOT=$serving_health_test_target \
-        /bin/bash "$serving_health_repo_root/Caddy/scripts/apply-serving-health-deployment.sh" \
-        quarantine-check node-b "$serving_health_payload" "$serving_health_evidence" \
+    if check_node_b_quarantine_fixture \
         >"$serving_health_raw" 2>&1; then
         return 1
     else
@@ -6516,15 +6432,7 @@ SYSTEMCTL
         "$serving_health_test_target/etc/caddy/current"
     serving_health_raw=$serving_health_test_root/raw/quarantine-reference-rejection.txt
     serving_health_decision=$serving_health_test_root/decisions/quarantine-reference-rejection.tsv
-    if CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST=1 \
-        CADDY_SERVING_HEALTH_INCOMING_ROOT=$serving_health_state_root/incoming \
-        CADDY_SERVING_HEALTH_OUTGOING_ROOT=$serving_health_state_root/outgoing \
-        CADDY_SERVING_HEALTH_QUARANTINE_ROOT=$serving_health_state_root/quarantine \
-        CADDY_SERVING_HEALTH_RELEASES_ROOT=$serving_health_state_root/releases \
-        CADDY_SERVING_HEALTH_QUARANTINE_INVENTORY_MANIFEST=$serving_health_quarantine_manifest \
-        CADDY_SERVING_HEALTH_TARGET_ROOT=$serving_health_test_target \
-        /bin/bash "$serving_health_repo_root/Caddy/scripts/apply-serving-health-deployment.sh" \
-        quarantine-check node-b "$serving_health_payload" "$serving_health_evidence" \
+    if check_node_b_quarantine_fixture \
         >"$serving_health_raw" 2>&1; then
         return 1
     else
@@ -6892,7 +6800,7 @@ UNBOUND
     [[ "$(jq -r '.parent_revision' \
         "$serving_health_promotion_root/target-outgoing/$serving_health_target_test_revision/release-manifest.json")" = "$serving_revision" ]]
     [[ "$(sha256sum \
-        "$serving_health_promotion_root/target-outgoing/$serving_health_target_test_revision/conf.d/10-pihole-admin.caddy" | awk '{ print $1 }')" = 8e1b07f254c8dee21b9671de02993484c87b1838189341f605acb6581f7f49d8 ]]
+        "$serving_health_promotion_root/target-outgoing/$serving_health_target_test_revision/conf.d/10-pihole-admin.caddy" | awk '{ print $1 }')" = "$serving_pihole_fragment_sha256" ]]
     write_decision protocol-v2-target-publication accept 0 \
         serving_health-production-path-target "$serving_health_target_test_revision" \
         "$serving_health_raw" "$serving_health_decision"
@@ -6942,7 +6850,7 @@ UNBOUND
         zero nonzero \
         "$serving_health_raw" "$serving_health_decision"
 
-    serving_health_phase_helper=$serving_health_promotion_payload/repositories/homelab-dns/Keepalived/scripts/dns-check.sh
+    serving_health_phase_helper=$serving_health_promotion_payload/repositories/homelab-server-configs/Keepalived/scripts/dns-check.sh
     serving_health_raw=$serving_health_test_root/raw/minimal-dns-failure.txt
     serving_health_decision=$serving_health_test_root/decisions/minimal-dns-failure.tsv
     if DNS_CHECK_DIG_COMMAND=/usr/bin/false \

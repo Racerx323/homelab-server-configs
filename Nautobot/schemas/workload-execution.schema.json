@@ -71,94 +71,19 @@
           ],
           "properties": {
             "postgresql": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "memory_max",
-                "invocation"
-              ],
-              "properties": {
-                "memory_max": {
-                  "type": "integer",
-                  "minimum": 1
-                },
-                "invocation": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                }
-              }
+              "$ref": "#/$defs/serviceState"
             },
             "redis": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "memory_max",
-                "invocation"
-              ],
-              "properties": {
-                "memory_max": {
-                  "type": "integer",
-                  "minimum": 1
-                },
-                "invocation": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                }
-              }
+              "$ref": "#/$defs/serviceState"
             },
             "web": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "memory_max",
-                "invocation"
-              ],
-              "properties": {
-                "memory_max": {
-                  "type": "integer",
-                  "minimum": 1
-                },
-                "invocation": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                }
-              }
+              "$ref": "#/$defs/serviceState"
             },
             "worker": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "memory_max",
-                "invocation"
-              ],
-              "properties": {
-                "memory_max": {
-                  "type": "integer",
-                  "minimum": 1
-                },
-                "invocation": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                }
-              }
+              "$ref": "#/$defs/serviceState"
             },
             "scheduler": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "memory_max",
-                "invocation"
-              ],
-              "properties": {
-                "memory_max": {
-                  "type": "integer",
-                  "minimum": 1
-                },
-                "invocation": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                }
-              }
+              "$ref": "#/$defs/serviceState"
             }
           }
         },
@@ -340,5 +265,25 @@
       "resume",
       "replacement"
     ]
+  },
+  "$defs": {
+    "serviceState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "memory_max",
+        "invocation"
+      ],
+      "properties": {
+        "memory_max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "invocation": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        }
+      }
+    }
   }
 }

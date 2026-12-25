@@ -2,6 +2,11 @@
 
 ## Current position
 
+December 25. [Server Configs consolidation](RESULT.md#server-configs-consolidation)
+removed the unused predicates and shared the repeated quarantine calls.
+The full offline transaction passed after two baseline repairs. General
+HA installation and historical mode retirement remain held.
+
 December 25. [W-005 procedure review](RESULT.md#december-25-deployment-method)
 separates routine work from HA transitions. W-069 exposed a consumed
 digest pair in the replacement path. The inactive pair is updated. Selection remains open.
@@ -18,7 +23,7 @@ responsible for live decisions. W-042 belongs to Nautobot.
 ## Next action
 
 W-014. Arrange an [isolated Pi 5 lab](RESULT.md#native-test-placement) for the [remaining checks](RESULT.md#w-014-arm64-package-qualification). Do not use either serving proxy as a test host.
-W-005. Keep [W-069](../2026-12-19-caddy-notification-integration/RESULT.md#w-069-ntp-replacement) separate. [Prepare shared quarantine setup](RESULT.md#december-25-caller-check) while preserving all rejection cases. W-002 needs comparable post-change counts.
+W-005. Check independent recovery coverage before retiring historical selectors. Return measured post-publication counts to [Registry W-013](https://github.com/Racerx323/personal-codex-skills/blob/main/changes/2026-12-15-code-registry-review/RESULT.md#six-repository-refresh). W-069 stays separate.
 
 ## Tasks and findings
 
@@ -26,9 +31,9 @@ W-005. Keep [W-069](../2026-12-19-caddy-notification-integration/RESULT.md#w-069
 | --- | --- | --- | --- |
 | W-001 | AC-001 | Resolved | Caddy. [History](RESULT.md#historical-failures) and [review](RESULT.md#workflow-findings) complete within offline limits. |
 | W-002 | AC-002 | In progress | [Removal proposal](RESULT.md#removal-order) ready. Registry owner to supply comparable charged counts at the next available review. No credit assumed. |
-| W-003 | AC-003 | Blocked | Caddy. Requires W-002 disposition and removal authority. Preserve archived records. |
+| W-003 | AC-003 | In progress | Caddy. [Two unused definitions removed](RESULT.md#server-configs-consolidation). W-009 holds remain for old selectors. Check measured reduction after publication. |
 | W-004 | AC-004 | Resolved | Caddy. [Offline design](RESULT.md#w-004-deployment-and-recovery-plan) complete. W-013 owns implementation and verification. |
-| W-005 | AC-005 | Open | Caddy. Carry W-009 holds through selector rejection and retained recovery checks. Map each coverage case to a caller, risk and affected profile before consolidation. |
+| W-005 | AC-005 | In progress | Caddy. Both quarantine paths consolidated. Preserve rejection and recovery coverage as recorded in W-009. |
 | W-006 | AC-006 | Open | Caddy and operator. Registration passed. Rehearse authorization, supervision, rebuild and archive closeout. |
 | W-007 | AC-007 | Blocked | Caddy. Requires accepted procedure, genuine operational need and separate authority. |
 | W-008 | AC-004 | Resolved | [Offline trace](RESULT.md#w-008-payload-ownership) complete. W-013 owns repair and proof. |
@@ -50,7 +55,7 @@ W-005. Keep [W-069](../2026-12-19-caddy-notification-integration/RESULT.md#w-069
   "last_reconciled": "2026-12-25",
   "next_action": "W-014",
   "blocked_by": [
-    "W-003 removal requires final checks and separate authority",
+    "W-003 historical selectors need verified retirement conditions",
     "W-007 live pilot outside assessment scope",
     "W-013 requires implementation authority and paired qualification"
   ],

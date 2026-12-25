@@ -120,6 +120,19 @@ isolated restore entrypoints to one selected upgrade combination.
 Define the missing dependency, migration and recovery checks before
 preparing an operational candidate. Keep the service pilot gates in place.
 
+### W-042 recovery sequence
+
+For an application-only refresh keep the existing database and queue
+versions. Bind the shared web, worker and scheduler image to the same
+ARM64 identity. Use [image checks](../tests/test_image_build.py), then
+[restore bundle checks](../tests/test_restore_bundle.py) and the
+[isolated application restore](../tests/test_application_restore.py).
+Before migration prove database and media retrieval from one approved
+snapshot, preserve the predecessor and check worker queue state.
+After migration verify login, DNS Models and a disposable job. On an
+incompatible schema restore the matched data and predecessor together.
+Local tests passed on December 25. They do not qualify a selected image.
+
 ### Component coverage and gaps
 
 The [desired baseline](../manifests/desired-state.yaml) supplies versions,
@@ -187,7 +200,16 @@ Host packages stay under fleet APT maintenance.
 ## Operational follow-ups
 
 W-031 is open for Nautobot recurring protection, separate from the
-weekly checker. Review its HTTP dependency offline. Return verified secure
+weekly checker. December 25. Ten local notification checks passed including the existing
+user service and a disposable TLS failure and recovery pair. The first
+test patched the global connection class, breaking its constructor.
+The corrected test substitutes only the candidate connection binding.
+No live submission or destination evidence. Keep the installed path
+until the proposed recurring identity, unit credentials, both edges and
+delivery are verified. The HTTP sender cannot qualify HTTPS. Exercise the proposed
+[dedicated transport](../ansible/scripts/recurring_https.py) with the existing
+queue and a local TLS endpoint. Check failure, recovery and rejection
+without using live credentials or destinations. Return verified secure
 delivery and recovery or an explicit exception to [Notification W-034](https://github.com/Racerx323/homelab-notification/blob/main/changes/2026-12-19-fleet-notification-security/WORK.md).
 See [original scope](https://github.com/Racerx323/personal-codex-skills/blob/main/changes/2026-12-15-engineering-methodology/WORK.md#service-handoffs). No cutover authorized.
 

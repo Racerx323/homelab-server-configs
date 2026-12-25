@@ -55,12 +55,6 @@ root_path() {
     fi
 }
 
-require_regular() {
-    local validation_path=$1
-
-    [[ -f "$(root_path "$validation_path")" && ! -L "$(root_path "$validation_path")" ]]
-}
-
 validate_registered() {
     local validation_registry=$1
     local validation_source

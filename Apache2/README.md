@@ -63,3 +63,17 @@ checks above against the new fingerprint. On partial replacement restore
 all three files before reload. After failed serving checks restore the
 previous set, validate, reload and verify both sites. Stop the fleet on
 unproven recovery. Qualify these branches offline before live use.
+
+### Key permissions and replacement
+
+Install the private key as root:root 0600 on every build and replacement.
+Check link count, effective unprivileged denial and both active vhosts.
+Require a fresh key after the December 25 exposure. Reissuing the leaf
+with the same key leaves that risk unresolved. Coordinate overlap and
+revocation across all consumers.
+
+The [file transaction](scripts/wildcard.py) takes a reviewed baseline and
+the Webmin material verifier. The owner must supply syntax, graceful
+reload and application probes. It remains an offline component until
+the host adapter verifies site identity, ACLs, both network families
+and recovery after interruption. Keep the protected backup until release.

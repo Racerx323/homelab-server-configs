@@ -1397,3 +1397,20 @@ did not produce a certificate. Authorized remote peers did. Probe other
 Children and every advertised name at replacement. No key was retrieved.
 [Direct Apache](../../Apache2/README.md#manual-wildcard-renewal) retains
 the original client ACL boundary. No migration or reissue authorized.
+
+## W-017 Apache key containment
+
+December 25. An unprivileged read permission check on svmf succeeded at
+0644. No key bytes were read in the investigation. Aaron approved only
+the permission change. Verified the root-owned single-link file, changed
+it to 0600 and verified unprivileged denial. Apache syntax passed before
+and after. The boot and service invocation stayed unchanged. Both Munin
+and ntpviz returned 200 with trusted TLS over IPv4 and IPv6. No reload.
+Prior copying cannot be excluded. Reissue with a fresh key and plan
+revocation. Apache owns the private apache-mode-20261225 receipt through
+reissue and incident disposition.
+
+The [offline transaction](../../Apache2/scripts/wildcard.py) passed
+disposable CA tests for success, second-file failure, failed serving
+checks with restoration and key reuse rejection. Live callbacks,
+interruption recovery and reissued material remain outstanding.

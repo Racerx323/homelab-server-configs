@@ -216,6 +216,7 @@ def validation_tools_tests():
     primary = re.search(r'^application_primary\(\) \(\n.*?^\)', source, re.M|re.S)[0]
     payload_functions = '\n'.join(re.search(r'^'+name+r'\(\) \{\n.*?^\}', outer, re.M|re.S)[0]
                                   for name in ['build_payload', 'application_payload_validation_tools'])
+    payload_functions += '\n' + re.search(r'^readonly credential_scope_pattern=.*$', outer, re.M)[0]
     cases = ['success', 'publisher-failure', 'install-helper', 'install-finalizer',
              'install-reconciler', 'interrupt', 'backup-failure', 'unexpected-helper',
              'bad-payload', 'restore-failure', 'unknown-current', 'unknown-prepared', 'xattr', 'request-failure', 'absent-prepared',
@@ -581,6 +582,7 @@ def budget_contract_tests():
     source = (REPO/'Caddy/scripts/run-serving-health-deployment-outer.sh').read_text()
     functions = '\n'.join(re.search(r'^'+name+r'\(\) \{\n.*?^\}', source, re.M|re.S)[0]
                           for name in ('application_budget_seconds', 'application_budget_copy', 'ssh_stream'))
+    functions += '\n' + re.search(r'^readonly credential_scope_pattern=.*$', source, re.M)[0]
     with tempfile.TemporaryDirectory(prefix='caddy-budget-contract-') as name:
         root = Path(name); ssh = root/'ssh'; program = root/'remote'
         ssh.write_text("#!/usr/bin/python3\nimport os,sys\ncommand=sys.argv[-1]\nassert command.startswith('cd / && sudo -n /usr/bin/timeout --signal=TERM --kill-after=5 ')\nassert '/bin/bash -s --' in command\nos.execv('/bin/bash',['bash','-c',command.replace('sudo -n ','',1)])\n")

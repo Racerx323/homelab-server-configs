@@ -933,3 +933,49 @@ invocation in isolated cases. Keep A and B restore decisions separate
 because they restore different ownership and inventories. Avoid another
 coordinator. Apply changes only to the inactive graph and rerun both
 real branches with changed-parent and incorrect-owner rejections.
+
+## Server Configs consolidation
+
+December 25. [Code Registry W-013](https://github.com/Racerx323/personal-codex-skills/blob/main/changes/2026-12-15-code-registry-review/RESULT.md#six-repository-refresh)
+measured 153,956 lines at e259f0a. The working-tree census used newline
+counts. Nautobot accounted for 65,032, Caddy 34,041 and Webmin 17,026.
+Only 68 lines were exact duplicate files. Those are independently owned
+application proposals and production fragments. Preserve both contracts.
+
+| Owner | Change | Gross reduction before this ledger |
+| --- | --- | ---: |
+| W-003 and W-005 | Removed two caller-free predicates. Shared the six A and seven B invocation blocks separately. Reused one Pi-hole payload identity. | 98 |
+| Caddy integration | Linked 100 earlier result headings to the published e259f0a record. Retain current outcomes, open work, references and the complete W-067 onward record. | 2,023 |
+| Nautobot | Reused one local service schema per boot, logout and workload document. Kept all five required names and closed properties. | 165 |
+
+W-005 retained all 14 quarantine decisions, comparing scenario, expected
+and observed state and exit status to the pre-change run. Both initial
+runs stopped later at the W-008 obsolete DNS owner lookup. Restoring
+Server Configs ownership for the general Keepalived paths exposed a
+second failure in publication. Six stale Pi-hole checks disagreed with
+both the accepted source and serving manifest. Bound them to one
+reviewed value and refreshed the inactive runner pins. All 127 decision
+files were produced. Four focused host profiles passed. No operation
+was selected. W-013 still owns the separate legacy notification paths,
+DNS baseline mismatch and paired qualification.
+
+The Nautobot migration manifest is consumed by runtime continuation,
+templates and rollback checks. Keep it. The workload service object
+requires memory and invocation fields. The boot and logout objects
+require invocation and restart fields. All three retain distinct schema
+roots and validate independently. One shared test input was rejected
+by the workload schema as expected for the different fields. Matching
+inputs passed and invalid, missing and unexpected fields failed.
+
+Preserve the Webmin upstream baseline for patch verification. No charged
+reduction is assumed. Compare the same branch after a completed sync.
+Do not sum this reduction with the previous documentation estimate.
+
+## Credential scope dispatch
+
+December 25. Six outer runner branches now use one credential scope
+expression. The onboarding test originally extracted functions without
+their required variable. Both affected fixtures now extract the source
+declaration. All four host profiles passed after correction. The .51,
+.50 and repository sync paths passed disconnected paired checks.
+Keep W-069 inactive until sender custody and HA review are complete.

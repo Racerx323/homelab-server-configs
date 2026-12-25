@@ -95,94 +95,19 @@
           ],
           "properties": {
             "postgresql": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "InvocationID",
-                "NRestarts"
-              ],
-              "properties": {
-                "InvocationID": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                },
-                "NRestarts": {
-                  "type": "string",
-                  "pattern": "^[0-9]+$"
-                }
-              }
+              "$ref": "#/$defs/serviceState"
             },
             "redis": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "InvocationID",
-                "NRestarts"
-              ],
-              "properties": {
-                "InvocationID": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                },
-                "NRestarts": {
-                  "type": "string",
-                  "pattern": "^[0-9]+$"
-                }
-              }
+              "$ref": "#/$defs/serviceState"
             },
             "web": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "InvocationID",
-                "NRestarts"
-              ],
-              "properties": {
-                "InvocationID": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                },
-                "NRestarts": {
-                  "type": "string",
-                  "pattern": "^[0-9]+$"
-                }
-              }
+              "$ref": "#/$defs/serviceState"
             },
             "worker": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "InvocationID",
-                "NRestarts"
-              ],
-              "properties": {
-                "InvocationID": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                },
-                "NRestarts": {
-                  "type": "string",
-                  "pattern": "^[0-9]+$"
-                }
-              }
+              "$ref": "#/$defs/serviceState"
             },
             "scheduler": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "InvocationID",
-                "NRestarts"
-              ],
-              "properties": {
-                "InvocationID": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                },
-                "NRestarts": {
-                  "type": "string",
-                  "pattern": "^[0-9]+$"
-                }
-              }
+              "$ref": "#/$defs/serviceState"
             }
           }
         },
@@ -261,6 +186,26 @@
         "reboot": false,
         "database_write": false,
         "backup_or_restore": false
+      }
+    }
+  },
+  "$defs": {
+    "serviceState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "InvocationID",
+        "NRestarts"
+      ],
+      "properties": {
+        "InvocationID": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "NRestarts": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        }
       }
     }
   }

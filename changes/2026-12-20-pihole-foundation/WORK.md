@@ -2,6 +2,11 @@
 
 ## Current position
 
+W-017. Apache key access corrected. Reissue with a fresh key. Existing
+Webmin tests cannot show recovery of three separate Apache files. Use
+a disposable directory and CA to check interrupted replacement and
+failed acceptance. Stop before native activation.
+
 December 25. Aaron chose manual renewal. [ACME is a watch item](RESULT.md#w-025-manual-renewal).
 
 December 22. W-005 received the preferred scheduled review. [Cold startup passed](RESULT.md#december-22-cold-return). Natural mail attribution remains open.
@@ -97,7 +102,7 @@ No review date or reminder until an observation has a defined trigger.
 | W-014 | High, Webmin and Foundation | In progress | AC-002 and AC-003. [Offline qualification](RESULT.md#fleet-webmin-qualification) returned to W-012. Verify effective guards, recovery and rebuild on each target during approved enrollment. |
 | W-015 | High, Webmin | In progress | AC-002. [All six installations](RESULT.md#fleet-webmin-qualification) target the next renewal. Offline staging and guarded recovery passed. Bind live callbacks and return per-host acceptance to W-010. No permanent HTTP exception. |
 | W-016 | High, Caddy and Keepalived | Resolved | AC-002. [Startup exclusion reproduced and shorter interval qualified](RESULT.md#w-016-offline-interval-comparison). [Replacement and restoration passed offline](RESULT.md#w-016-replacement-qualification). [Consumed before activation](RESULT.md#w-016-release-attempt). [Release passed](RESULT.md#w-016-attended-release). [Dual-stack cold return passed](RESULT.md#december-22-cold-return). Evidence returned to W-005. |
-| W-017 | High, Apache | Open | AC-002. [Automate direct SVMF replacement](../../Apache2/README.md#automated-wildcard-replacement) for W-010. Qualify staging, partial failure and recovery before reissue. Return both SNI and application checks. |
+| W-017 | High, Apache | In progress | [Permission corrected and offline transaction tested](RESULT.md#w-017-apache-key-containment). AC-002. [Automate direct SVMF replacement](../../Apache2/README.md#automated-wildcard-replacement) for W-010. Qualify staging, partial failure and recovery before reissue. Return both SNI and application checks. |
 
 ## Execution record
 

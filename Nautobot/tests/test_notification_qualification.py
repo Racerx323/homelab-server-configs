@@ -33,6 +33,12 @@ class Qualification(unittest.TestCase):
         owner = self
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):
+                if owner.op['notification']['method'] == 'authenticated_apprise':
+                    import base64
+                    expected = 'Basic ' + base64.b64encode(b'nautobot-recurring:' + b'x'*48).decode()
+                    if self.headers.get('Authorization') != expected:
+                        self.send_error(401)
+                        return
                 owner.requests.append((self.path, self.headers['Idempotency-Key'],
                                        json.loads(self.rfile.read(int(self.headers['Content-Length'])))))
                 self.send_response(owner.statuses.pop(0) if owner.statuses else 200)
@@ -60,6 +66,37 @@ class Qualification(unittest.TestCase):
 
     def receipt(self):
         return json.loads((self.root/'result.json').read_text())
+
+    def test_proposed_tls_pair(self):
+        import ssl
+        import recurring_https as secure
+        cert, key = self.root/'cert', self.root/'key'
+        subprocess.run(['openssl','req','-x509','-newkey','ec','-pkeyopt','ec_paramgen_curve:P-256',
+                        '-nodes','-subj','/CN=localhost','-addext','subjectAltName=DNS:localhost',
+                        '-days','1','-out',cert,'-keyout',key], check=True, capture_output=True)
+        server = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        server.load_cert_chain(cert, key)
+        self.server.shutdown()
+        self.thread.join()
+        self.server.socket = server.wrap_socket(self.server.socket, server_side=True)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        password = self.root/'recurring-password'
+        password.write_bytes(b'x'*48)
+        password.chmod(0o400)
+        self.op['notification'].update(method='authenticated_apprise', endpoint=secure.ENDPOINT)
+        self.op['messages'] = node.previews(self.op)
+        native = secure.HTTPSConnection
+        def connect(host, **kw):
+            self.assertEqual(host,'apprise.local.theama.co')
+            self.assertTrue(kw['context'].check_hostname)
+            return native('localhost', self.server.server_port, **kw)
+        with patch.dict(os.environ, CREDENTIALS_DIRECTORY=str(self.root), SSL_CERT_FILE=str(cert)), \
+                patch.object(secure, 'HTTPSConnection', side_effect=connect):
+            self.assertEqual(node.run(self.op, self.root, lambda: {}, sender=secure.send), 0, self.receipt())
+        self.assertEqual([r[2] for r in self.requests],
+                         [self.op['messages'][e]['message'] for e in ('failure','recovery')])
+        self.assertFalse(self.receipt()['accepted'])
 
     def test_real_http_retry_and_recovery_with_exact_preview(self):
         self.statuses = [503, 200, 200]

@@ -9,8 +9,9 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment_outer
-readonly transaction_sha256=cdbc4dd08ab22651c39a14c3800e68c050517e4e19f5f401c7222dc728445ba7
-readonly operation_sha256=d2f1896d8eb5f97a2473850fbbc3faa7e76fbf76aa3f59eeebd82d78080e07db
+readonly credential_scope_pattern='^(weekly|supervision|kuma|alerts|reposync|ntp51|ntp50)-credential-only$'
+readonly transaction_sha256=3f1ba963044e9bd36cf1d82fc5d688ee7575fac3e741f6f3bb218ddf62c2c4a9
+readonly operation_sha256=50b51270ea49cb59cdb13666a1eefeac95b97a7bd67a545e70cd9ced77151e93
 node_a_host=pi@10.1.0.53
 node_b_host=pi@10.1.0.54
 apprise_host=pi@10.1.3.83
@@ -133,7 +134,7 @@ build_payload() {
         sha256sum "$payload_archive" >"$workstation_evidence/payload.sha256"
         return
     fi
-    if [[ "${operation_scope:-}" =~ ^(weekly|supervision|kuma|alerts|reposync|ntp51|ntp50)-credential-only$ ]]; then
+    if [[ "${operation_scope:-}" =~ $credential_scope_pattern ]]; then
         regular_file "$repository_root/Caddy/scripts/weekly_credential.py"
         install -m 0600 "$transaction" "$payload_stage/transaction.sh"
         install -m 0600 "$repository_root/Caddy/scripts/weekly_credential.py" "$payload_stage/weekly_credential.py"
@@ -389,7 +390,7 @@ ssh_stream() {
     if [[ "$operation_scope" = expiry-monitoring-only ]]; then
         timeout -k 5 60 "$ssh_command" "${weekly_options[@]}" "$serving_health_host" \
             "cd / && sudo -n /usr/bin/timeout -k 5 50 /bin/bash -s --$(printf ' %q' "$@")" <"$serving_health_program"
-    elif [[ "${operation_scope:-}" =~ ^(weekly|supervision|kuma|alerts|reposync|ntp51|ntp50)-credential-only$ ]]; then
+    elif [[ "${operation_scope:-}" =~ $credential_scope_pattern ]]; then
         timeout 45 "$ssh_command" "${weekly_options[@]}" "$serving_health_host" \
             "cd / && sudo -n /bin/bash -s --$(printf ' %q' "$@")" <"$serving_health_program"
     elif [[ -n "${application_forward_deadline:-}" ]]; then
@@ -427,7 +428,7 @@ upload_payload() {
     serving_health_hash=$(sha256sum "$serving_health_upload_archive" | awk '{ print $1 }')
     capture "$serving_health_role-upload-prepare" ssh_stream "$serving_health_host" \
         "$prepare_program" "$serving_health_remote_root" "$serving_health_remote_archive" || return 1
-    if [[ "${operation_scope:-}" =~ ^(weekly|supervision|kuma|alerts|reposync|ntp51|ntp50)-credential-only$ || "$operation_scope" = expiry-monitoring-only ]]; then
+    if [[ "${operation_scope:-}" =~ $credential_scope_pattern || "$operation_scope" = expiry-monitoring-only ]]; then
         capture "$serving_health_role-upload-copy" timeout 45 "$scp_command" "${weekly_options[@]}" -p -- \
             "$serving_health_upload_archive" "$serving_health_host:$serving_health_remote_archive" || return 1
     elif release_operation || [[ "$operation_scope" = private-administration ]]; then
@@ -1913,7 +1914,7 @@ run_live() {
         expiry_pair
         return
     fi
-    if [[ "${operation_scope:-}" =~ ^(weekly|supervision|kuma|alerts|reposync|ntp51|ntp50)-credential-only$ ]]; then
+    if [[ "${operation_scope:-}" =~ $credential_scope_pattern ]]; then
         run_weekly_pair
         return
     fi
@@ -3346,7 +3347,7 @@ production_path_test() {
     [[ "$serving_health_test_root" = /tmp/* && -d "$serving_health_test_root" && ! -L "$serving_health_test_root" ]]
     chmod 0700 "$serving_health_test_root"
     install -d -m 0700 "$serving_health_test_root/raw" "$serving_health_test_root/decisions"
-    if [[ "${operation_scope:-}" =~ ^(weekly|supervision|kuma|alerts|reposync|ntp51|ntp50)-credential-only$ || "$operation_scope" = expiry-monitoring-only ]]; then
+    if [[ "${operation_scope:-}" =~ $credential_scope_pattern || "$operation_scope" = expiry-monitoring-only ]]; then
         isolated_pair_test
         rm -rf -- "$workstation_evidence"
         return
@@ -3844,7 +3845,7 @@ elif [[ "$operation_scope" = expiry-monitoring-only ]]; then
     expiry_manifest=$(sed -n 's/^expiry_manifest_sha256: //p' "$operation_spec")
     expiry_inventory=$(sed -n 's/^expiry_inventory_sha256: //p' "$operation_spec")
     [[ "$expiry_revision" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$ && "$expiry_manifest" =~ ^[0-9a-f]{64}$ && "$expiry_inventory" =~ ^[0-9a-f]{64}$ ]]
-elif [[ "${operation_scope:-}" =~ ^(weekly|supervision|kuma|alerts|reposync|ntp51|ntp50)-credential-only$ ]]; then
+elif [[ "${operation_scope:-}" =~ $credential_scope_pattern ]]; then
     grep -Fxq 'status: defined-unexecuted' "$operation_spec"
     if [[ "$invocation_mode" = live ]]; then
         "$repository_root/Caddy/tests/deployable-successor-policy.sh" --authorization-ready 3<&- 4<&- 5>&- 6<&-
