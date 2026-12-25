@@ -2390,3 +2390,7 @@ profiles passed. No live credential creation, upload or deployment.
 Next bind private sender custody, exact release and recovery identities
 and production coverage to each selected operation before approval.
 No active successor exists. Hold sender cutover until paired acceptance.
+
+CI on 46de91d lacked the sibling NTP checkout. Changed the cross-repository
+operator link to the published NTP ledger. Keep local links inside Caddy.
+Rerun the isolated documentation policy and hosted validation.

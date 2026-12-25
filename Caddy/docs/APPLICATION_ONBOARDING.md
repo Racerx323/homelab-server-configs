@@ -992,5 +992,5 @@ in [implementation boundary](#implementation-boundary). Require the
 seven users for the candidate and the original five on recovery. Check
 both nodes and the VIP before switching either client. On a new system
 provision all accounts for the selected release before validation.
-Return per-sender delivery to [NTP W-018](../../../homelab-ntp/changes/2026-12-09-source-upgrades/WORK.md).
+Return per-sender delivery to [NTP W-018](https://github.com/Racerx323/homelab-ntp/blob/main/changes/2026-12-09-source-upgrades/WORK.md).
 No removal of the HTTP listener follows from edge acceptance.
