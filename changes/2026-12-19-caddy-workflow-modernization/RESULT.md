@@ -869,3 +869,67 @@ Use an isolated switch or VLAN with test addresses, synthetic credentials,
 independent probes and no route to production VIPs. Never clone live
 private keys or enroll the lab in production. One device cannot establish
 paired recovery. Keep the existing emulation evidence for package logic.
+
+## December 25 caller check
+
+At 4e9aab8 the two generic helpers in the [removal order](#removal-order)
+still have definitions but no local call in their scripts. Keep the
+sync-specific predicate. The three old mode selectors remain in the
+transaction and outer runner, successor policy and production-path regression.
+Artifact manifests also retain historical references. Do not delete a branch in isolation.
+
+W-005 should share quarantine setup first, preserving negative cases,
+receipt ownership, old-state checks and restoration. Then retire 35ak only
+after current installation and rollback cover its supported callers.
+Keep 35al until paired recovery is proven and 35am until Notification
+releases its attribution dependency. Requalify pinned consumers before
+replacement. [W-013](../../../personal-codex-skills/changes/2026-12-15-code-registry-review/RESULT.md#w-013-capacity-decision-and-manual-sync)
+records the 145,214-line Server Configs baseline. No verified credit or
+authority to remove production paths follows from this count.
+
+## December 25 deployment method
+
+W-005. The documentation test failed on a real Keepalived link because
+its isolated tree omitted the target. Include that one existing runbook
+and rerun the existing good and broken link cases. This checks the reader,
+without requiring either host.
+
+The [instructions](../../Caddy/AGENTS.md) now separate review, offline
+registration, routine application additions, authenticated replacements
+and HA maintenance. Keep one scoped approval per operation, supply the
+reviewed digest automatically and reserve transition evidence for actual
+ownership changes. Do not impose the platform sequence on routine additions.
+
+[W-069](../2026-12-19-caddy-notification-integration/WORK.md) demonstrated
+that independent registration alone did not decouple qualification.
+The replacement test still required the consumed Apprise digest pair.
+An unchanged copy reconstructed a prior parent in the test. The candidate
+also changed which accounts must survive recovery. Bind the actual pair
+and check both current and proposed imports. Longer term, move the pair
+into the reviewed operation specification with independent registration
+and parent checks before removing the duplicate constants. Keep rejection
+of altered content even if the supplied checksum changes with it.
+
+Separate quarantine setup from its rejection cases. Keep the node-specific
+inventory and restore decisions. The generic directory predicate in the
+transaction and regular-file predicate in validate-caddy-ha have no
+direct local calls. Verify external sourcing and selected payloads before
+removal. Keep the sync-specific predicate and historical selectors until
+replacement and recovery coverage can run without them. No savings claimed.
+
+### Further simplification
+
+W-069 removed size-based identity selection. Repeated scope checks still
+span upload, test dispatch and authorization. Consolidate per executable
+at its input boundary. Keep an independent target allowlist so that a
+wrong controller selection cannot silently grant access. Use the same
+validation in offline and live modes. Retain separate terminal records.
+
+The application transaction already stages a split publisher. Requiring
+the installed default to support split publication would introduce an
+unrelated platform upgrade. Check the staged path and deployed baseline
+separately. For quarantine first share the directory setup and command
+invocation in isolated cases. Keep A and B restore decisions separate
+because they restore different ownership and inventories. Avoid another
+coordinator. Apply changes only to the inactive graph and rerun both
+real branches with changed-parent and incorrect-owner rejections.

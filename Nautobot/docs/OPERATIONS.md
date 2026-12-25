@@ -436,7 +436,9 @@ host identity for future operations. Use `ansible/scripts/inspect-recurring-cycl
 with `--day YYYY-MM-DD` and `--expected-json` containing the approved
 `runtime_sha256` map, baseline `boot_id` and PostgreSQL/Redis
 `data_service_invocations` map. Supply these from the frozen installation evidence,
-never by treating the current target values as expected. Stream the reader without
+never by treating the current target values as expected. Change to a directory accessible to UID 999, such as /, before switching users.
+Podman cannot run the health check from a private SSH login directory.
+Stream the reader without
 installing it; retain its stdout, stderr and status in protected controller evidence.
 It reads only fixed nonsecret receipts and runtime inputs, service metadata and
 native HTTP health. It does not resolve credentials, start services, take locks,
@@ -468,8 +470,15 @@ independent checks before reconciling accepted state:
   user-manager journal evidence from the installation cursor. Manual starts do
   not establish calendar execution. Keep journal collection bounded and exclude
   application environments and secret-bearing output.
-- Compare every older retained tree and latch with the approved baseline. Permit
+- For schedule commissioning or a change that can touch older trees, compare
+  every older retained tree and latch with the approved baseline. Permit
   only the new cycle's staging directory and documented recurring state changes.
+  Preserve any operation-specific requirement. For routine incident follow-up,
+  verify the affected paths, notification state, staging ownership, credential
+  cleanup and evidence of unexpected changes. Investigate drift, missing data
+  or ambiguous scope before accepting the affected claim. Record unavailable
+  history separately. Current metadata cannot prove that a deleted file once
+  existed or reconstruct a missing baseline.
   Do not reuse the installation reader's assertions that state is absent or that
   all five application invocation IDs are unchanged.
 - Confirm the exact snapshot's repository, host, tag and path through the approved

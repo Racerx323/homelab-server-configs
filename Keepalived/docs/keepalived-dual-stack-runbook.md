@@ -344,22 +344,13 @@ failure does not fail this producer test.
 
 ## Phase 6: parse-test Keepalived
 
-On each node:
-
-```bash
-KEEPALIVED_TEST_LOG="/tmp/keepalived-dualstack-test.$(date +%Y%m%d-%H%M%S).log"
-
-sudo /usr/sbin/keepalived \
-  --config-test="$KEEPALIVED_TEST_LOG" \
-  --use-file="$KEEPALIVED_STAGE/keepalived.conf"
-
-KEEPALIVED_TEST_STATUS=$?
-
-printf 'Keepalived parser exit code: %s\n' \
-  "$KEEPALIVED_TEST_STATUS"
-
-sudo sed -n '1,240p' "$KEEPALIVED_TEST_LOG"
-```
+Historical diagnostic only. Skip parser execution on these production
+nodes during commissioning, routine preflight and acceptance. For new
+configuration, review staged bytes, paths, ownership and repository
+validation against the approved inputs. Stop on drift. Use the approved
+standby-first activation, bounded convergence and recovery procedure.
+For running nodes follow [HA preflight](../../Caddy/docs/OPERATIONS.md#keepalived-preflight).
+Only investigate parser behavior on an isolated compatible system.
 
 ### Keepalived 2.2.7 parser behavior
 
@@ -367,9 +358,9 @@ On these Debian systems, a valid-looking `--config-test` process self-issued
 `SIGTERM`, printed `Terminated`, returned exit `143`, and wrote an empty log.
 An intentionally invalid sample returned exit `5` and explicit errors.
 
-Treat explicit parser errors or exit `5` as a stop condition. Exit `143` with
-an empty log is not sufficient validation by itself; complete the controlled
-runtime activation and journal checks below.
+Stop on explicit errors. An empty log and exit 143 are inconclusive.
+Record an unexpected invocation separately. Never infer service failure
+or approval to activate from that result.
 
 ## Phase 7: install both configuration files without reloading
 

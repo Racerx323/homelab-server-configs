@@ -407,7 +407,7 @@ run_self_test() {
     cp "$default_repository_root/msmtp/docs/PIHOLE.md" \
         "$default_repository_root/msmtp/docs/msmtp-secrets-configuration.md" \
         "$self_test_root/msmtp/docs/"
-    for asset in Caddy/systemd/caddy.service.d/private-admin.conf Caddy/configs/caddy/Caddyfile; do
+    for asset in Keepalived/docs/keepalived-dual-stack-runbook.md Caddy/systemd/caddy.service.d/private-admin.conf Caddy/configs/caddy/Caddyfile; do
         install -Dm644 "$default_repository_root/$asset" "$self_test_root/$asset"
     done
     cp "$default_repository_root/Webmin/docs/CADDY_ONBOARDING.md" \

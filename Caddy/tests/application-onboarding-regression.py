@@ -797,7 +797,7 @@ def provision_imports(private, role, replacement):
         kuma.write_bytes(b'kuma-weekly ' + unique.encode() + b'\n')
         kuma.chmod(0o640)
         shutil.chown(kuma, group='caddy')
-        for account_name in ('kuma-alerts', 'windows-reposync'):
+        for account_name in ('kuma-alerts', 'windows-reposync', 'ntp-release-50', 'ntp-release-51'):
             entry = private/(account_name+'.users')
             unique = crypt.crypt(os.urandom(32).hex(), crypt.mksalt(crypt.METHOD_BLOWFISH, rounds=4096))
             entry.write_text(account_name+' '+unique+'\n')
@@ -897,12 +897,12 @@ application_weekly_import
     extra.touch()
     verify('node-a', 1)
     extra.unlink()
-    for account in ('kuma-alerts', 'windows-reposync'):
+    for account in ('kuma-alerts', 'windows-reposync', 'ntp-release-50', 'ntp-release-51'):
         entry = private/(account+'.users')
         saved = private/(account+'.saved')
         entry.rename(saved)
         verify('node-a', 1)
-        verify('node-a', 0, 'application-trial-resume')
+        verify('node-a', 0 if account.startswith('ntp-release-') else 1, 'application-trial-resume')
         saved.rename(entry)
     kuma.write_bytes(b'x' + kuma.read_bytes()[1:])
     verify('node-a', 1)

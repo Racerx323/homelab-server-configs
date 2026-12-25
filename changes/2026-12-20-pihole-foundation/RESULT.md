@@ -1369,7 +1369,7 @@ Final ownership was exclusive on preferred. Both new boots retained release and 
 
 ## W-010 provider assessment
 
-December 24. Aaron confirmed ACME on the current order. Follow
+December 24. The order interpretation was superseded on December 25. Follow
 [W-025](../../../homelab-docs/docs/ssls-wildcard-renewal-review.md#december-24-assessment)
 on January 4. Keep manual reissue and the existing serial acceptance path.
 No automated renewal has been tested.
@@ -1378,3 +1378,22 @@ Aaron approved [ACME qualification](../../../homelab-docs/docs/ssls-wildcard-ren
 Client capability and public DNS checks passed the assessment stage.
 Account entitlement details and record-level authority remain unverified.
 Preserve the January 4 contingency review and the existing deployment path.
+
+## W-025 manual renewal
+
+Aaron chose manual renewal on December 25. [Docs watches for availability](../../../homelab-docs/docs/ssls-wildcard-renewal-review.md#w-025-disposition).
+Keep W-010, six serial Webmin checks and both Caddy W-024 timer results.
+No certificate was issued or installed during this review.
+
+## W-010 fleet inventory
+
+December 25. [Fleet renewal checklist](../../../homelab-docs/docs/ssls-wildcard-renewal-review.md#fleet-renewal-inventory).
+Strict SSH and hostname checks covered eight systems. The same wildcard
+was observed on three Webmin endpoints, both Apache SNI names over both
+families, both Caddy releases and five application names per proxy.
+Both proxies verified the Apprise and Netdata backends. Pi 3 verified
+Parent stream TLS. Local SVMF probes of the restricted Netdata listeners
+did not produce a certificate. Authorized remote peers did. Probe other
+Children and every advertised name at replacement. No key was retrieved.
+[Direct Apache](../../Apache2/README.md#manual-wildcard-renewal) retains
+the original client ACL boundary. No migration or reissue authorized.

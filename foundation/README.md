@@ -271,6 +271,10 @@ new package installer or claim a newly tested native maintenance transaction.
 
 ## Netdata
 
+Complete the [node integration review](../../homelab-monitoring-observability/netdata/docs/OPERATIONS.md#node-integration-review)
+before package selection for new, existing and replacement nodes.
+Return per-instance results after installation.
+
 Use [the common phase](ansible/netdata.yaml) for both an existing host addition
 and a new host after base commissioning. Keep the NTP play's exact component
 contract. The selected single-host caller supplies gathered facts, fleet_server_root,

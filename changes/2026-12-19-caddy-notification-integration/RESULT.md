@@ -2332,3 +2332,61 @@ check showing that routine preflight uses accepted hashes, running
 arguments, service continuity and VIP ownership. Demonstrate rejection
 of a changed configuration and incorrect ownership. Return the result
 to Monitoring. Existing W-058 acceptance stands.
+
+## December 25 HA preflight
+
+W-068. The commissioning runbook gave a runnable parser command before
+its warning. The Caddy restriction addressed candidate acceptance and
+monitoring had no corresponding preflight link. No maintained production
+script caller was found in the cross-project search. The records identify
+extra operator checks, not which instruction each operator followed.
+The Debian 2.2.7 self-SIGTERM observation explains the pattern. Neither
+December exit proves a daemon failure or valid configuration.
+
+Replaced the live example with [routine checks](../../Caddy/docs/OPERATIONS.md#keepalived-preflight).
+Monitoring received the same guidance. Two read-only samples per host
+matched accepted hashes, active service identities, arguments and actual
+dual-stack states. Node A had all four VIPs and B none. Offline comparisons
+against the same observations rejected a changed hash, missing VIP set,
+wrong state, altered arguments and a continuity change. No parser,
+failover or restart. Caddy retains private portfolio-20261225-review
+observations through the next HA review. W-058 stands.
+
+## W-069 NTP replacement
+
+December 25. Registered 69-ntp against the accepted Apprise parent.
+The proposal adds separate exact verifier imports for .50 and .51.
+Each matcher binds both approved addresses, POST and the exact original
+URI. Existing senders and upstream behavior remain intact. The previous
+pair rejected this replacement. Refreshed the inactive transaction and
+outer pins. Both host profiles passed. The documentation fixture needed
+the existing Keepalived link target. See [W-005](../2026-12-19-caddy-workflow-modernization/RESULT.md#december-25-deployment-method).
+
+In network-disabled Podman, Caddy validated the fragment with isolated
+TLS, addresses and imports. With the upstream replaced by a local success
+response both release checkers passed. Each rejected missing, wrong and
+crossed credentials, a query, GET and wrong origin. The native import
+test initially used the wrong repository basename. With the canonical
+layout it passed access and rejection checks. Recovery requires the
+existing Kuma and Windows accounts, without relying on new NTP files.
+No live keys, upstream delivery, HA transition or authority to execute.
+
+Return the paired verifier and existing-route checks to [NTP W-018](../../../homelab-ntp/changes/2026-12-09-source-upgrades/WORK.md).
+Read-only inspection found both services active on both proxies, the
+same selected release and the five expected verifier files. Both default
+publishers matched the deployed inventory and lack split exposure.
+Use the application transaction's hash-bound **staged** publisher.
+It prepares and verifies A before exposure and B acceptance. No installed
+publisher upgrade is needed.
+
+The earlier length lookup could not distinguish the NTP accounts.
+The outer runner now selects by approved scope. Each real isolated
+transport test admitted both nodes, rejected crossed account names,
+mismatched pipes and repeat staging, and verified the staged file twice
+across the pair. The existing repository sync case passed too. Preserve
+the original five identities and require .51 before .50. The two host
+profiles passed. No live credential creation, upload or deployment.
+
+Next bind private sender custody, exact release and recovery identities
+and production coverage to each selected operation before approval.
+No active successor exists. Hold sender cutover until paired acceptance.

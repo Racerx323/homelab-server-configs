@@ -255,7 +255,7 @@ component lists unchanged until acceptance and reconcile Nautobot metadata
 through its owner. A repeat import verifies the original receipt.
 
 For each new supported Linux host select child or constrained-child after
-reviewing memory, storage and workload. Record exceptions in the commissioning
+completing the [hardware and software review](../../homelab-monitoring-observability/netdata/docs/OPERATIONS.md#node-integration-review). Record exceptions in the commissioning
 ledger. Only svmf uses parent. Follow the [foundation procedure](../foundation/README.md#netdata).
 
 ## Jetson development host

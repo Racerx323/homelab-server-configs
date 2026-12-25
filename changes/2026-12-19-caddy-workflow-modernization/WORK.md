@@ -2,6 +2,10 @@
 
 ## Current position
 
+December 25. [W-005 procedure review](RESULT.md#december-25-deployment-method)
+separates routine work from HA transitions. W-069 exposed a consumed
+digest pair in the replacement path. The inactive pair is updated. Selection remains open.
+
 December 20, 2026. [Paired inspection](RESULT.md#w-011-paired-inspection)
 found unattended Webmin upgrades in preferred-node-first order.
 [Recovery planning](RESULT.md#w-004-deployment-and-recovery-plan) complete.
@@ -14,7 +18,7 @@ responsible for live decisions. W-042 belongs to Nautobot.
 ## Next action
 
 W-014. Arrange an [isolated Pi 5 lab](RESULT.md#native-test-placement) for the [remaining checks](RESULT.md#w-014-arm64-package-qualification). Do not use either serving proxy as a test host.
-W-005 remains independent. W-002 still needs comparable registry counts.
+W-005. Keep [W-069](../2026-12-19-caddy-notification-integration/RESULT.md#w-069-ntp-replacement) separate. [Prepare shared quarantine setup](RESULT.md#december-25-caller-check) while preserving all rejection cases. W-002 needs comparable post-change counts.
 
 ## Tasks and findings
 
@@ -43,7 +47,7 @@ W-005 remains independent. W-002 still needs comparable registry counts.
   "project": "caddy-workflow-modernization",
   "owner": "homelab-server-configs",
   "status": "in-progress",
-  "last_reconciled": "2026-12-24",
+  "last_reconciled": "2026-12-25",
   "next_action": "W-014",
   "blocked_by": [
     "W-003 removal requires final checks and separate authority",

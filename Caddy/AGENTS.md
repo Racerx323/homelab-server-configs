@@ -1,86 +1,54 @@
 # Caddy component rules
 
-These rules apply beneath `Caddy/` and refine the component-neutral repository
-rules in `../AGENTS.md`. The Caddy deployment is a dual-node HA system, so its
-immutable-release, staged activation, evidence, and synchronization controls are
-deliberately stricter than the repository defaults.
+Apply [repository rules](../AGENTS.md). Start with the requested outcome.
+Use [architecture](docs/caddy_plan-v1.1.md) for design and
+[history](HISTORY.md) for terminal operations. Preserve consumed artifacts.
 
-## Scope and archive
+## Choose the procedure
 
-- `docs/caddy_plan-v1.1.md` owns the current Caddy architecture and authorized
-  deviations. `HISTORY.md` indexes terminal operations and annotated tags.
-- Follow `docs/DEPLOYMENT_LIFECYCLE.md` for closeout. Reconciled failures
-  require a history entry and verified private evidence. No dedicated commit,
-  tag or push is required for `failed-consumed`.
-- Keep archived files out of current tests and production inventories.
-- A live behavior change to an executed artifact requires a separately
-  authorized successor. Repository cleanup and current-contract maintenance do
-  not create deployment actions.
+| Outcome | Procedure and stopping point |
+| --- | --- |
+| Review, guidance or metadata | Check current evidence, links and affected policies. Stop there. No deployment graph, wrapper, fixture or live contact for definition alone. |
+| Offline fragment | Follow the [lifecycle](docs/DEPLOYMENT_LIFECYCLE.md). Register and prepare against the accepted parent. Qualify only changed behavior and dependencies. No activation. |
+| Routine proxy addition | Follow [onboarding](docs/APPLICATION_ONBOARDING.md). Prepare once, activate and verify A, expose the same immutable release, then verify B independently. Hold DNS and HA acceptance until both pass. |
+| Platform, certificate or HA maintenance | Verify peer capacity. Accept standby B before changing preferred A. Never reload both together. |
+| Existing route or authentication change | Identify the serving impact and select the reviewed procedure explicitly. A new credential does not itself authorize route activation or failover. |
+
+Before primary-first activation verify that the selected hash-bound
+publisher in the payload separates preparation from exposure. Check
+installed identities against the deployed inventory independently. Stop if publishing would replicate early.
+Check TLS, existing routes, bounded convergence and recovery. Separate
+interactive application acceptance from service health. Operator delay
+alone does not justify rollback.
 
 ## Active deployment window
 
-- Read `docs/DEPLOYMENT_LIFECYCLE.md` completely before defining, validating,
-  executing, closing, or changing the Caddy deployment stream.
-- Register independent changes concurrently. Use
-  `manifests/deployment-candidates.tsv` for offline fragment operations.
-  `manifests/deployment-streams.tsv` records the execution selection in
-  this checkout. A held definition does not block other registrations,
-  qualification or selection in a separate operation worktree.
-- Keep one neutral transaction, one outer runner and one production
-  manifest. Serialize live work across checkouts for this HA pair.
-  Preserve held definitions, explicit holds and terminal archives.
-  Never copy the transaction or runner to create a successor.
-- Clear the deployable successor and coverage after execution. Keep the
-  exact definition until the applicable closeout checks pass. A reconciled
-  failure can transition directly to clean or a qualified successor.
-  Preserve the published archive requirement for other terminal outcomes.
-- Action-numbered implementation, manifest, regression, and fixture filenames
-  are prohibited on the current branch. The operation ID belongs only in the
-  candidate registry, operation specification, stream registry, history,
-  commit, and tag.
-- `tests/deployment-window-policy.sh --check` enforces the Caddy stream. Do not
-  use its Caddy-specific successor or coverage schema for another component.
+Read the [lifecycle](docs/DEPLOYMENT_LIFECYCLE.md) before stream work.
+Keep one neutral transaction, runner and production manifest. Use the
+primary checkout unless selecting around a held definition requires an
+isolated worktree. Independent registrations can proceed concurrently.
+Serialize live work across the HA pair and all checkouts. Preserve holds.
 
-## Routine proxy-target onboarding
-
-- Start with `docs/APPLICATION_ONBOARDING.md`. Its approved primary-first design
-  governs routine route additions; platform installation, certificate repair and
-  HA maintenance retain their separately scoped standby-first procedures.
-- Prepare one immutable candidate, activate and verify it on Node A, then expose
-  that exact candidate to managed replication. Node B independently validates,
-  activates and checks it. Primary activation does not wait for Node B; complete
-  HA acceptance and DNS progression do.
-- The installed publisher exposes outbound state immediately. The repository now provides a
-  separately qualified preparation/exposure path; do not claim it is installed
-  or accepted until its separately approved deployment passes. Do not replay a consumed certificate-derived operation
-  or copy it into a new onboarding implementation.
-- Keep changed-input identity, TLS validation, bounded convergence, existing-route
-  checks and explicit recovery. Blocking checks report expected and observed values.
-  Login/WebSocket acceptance is separate from activation; operator delay alone must
-  not trigger rollback. Do not carry a timed human receipt window or unrelated
-  platform requalification into routine onboarding.
-- Preserve executed artifacts through their terminal archive. Extend the existing
-  release machinery and coordinator in place after that boundary; do not add a
-  parallel transaction framework. Documentation approval is not live authority.
+Use neutral filenames. Keep operation IDs in registries, specifications,
+history, commits and tags. Run `tests/deployment-window-policy.sh --check`.
+Keep the selected definition through applicable closeout. For a reconciled
+failed-consumed attempt verify private evidence and record history. No
+dedicated publication is required for that outcome. Preserve publication
+requirements for other terminal archives. Keep archives outside current
+tests and inventories. Never replay a consumed operation.
 
 ## Authorization cadence
 
-- Require an exact SHA-256 authorization for Caddy live mutation, failover,
-  publication, transfer, restart, reload, or service transition.
-- The accepted Caddy authorization identity remains the reviewed outer-runner
-  SHA-256 after its operation specification, transaction, state contract, and
-  coverage graph are hash-pinned and authorization-ready. That closed graph is
-  the Caddy deployment bundle required by the repository rules.
-- Present the exact runner and its operational effects together. One explicit
-  reply bound to that reviewed identity covers the declared branches. Supply
-  the recorded digest automatically. Stop on mismatch or changed runner.
-  Preserve separate HA, transfer and publication boundaries.
+For a live change present one bounded proposal with targets, order,
+effects, diagnostic and correction limits, window, acceptance, stops and
+recovery. Include preflight through final verification. Reuse existing
+authority for covered branches. Keep separately governed transfer, HA,
+failover and publication decisions explicit.
 
-- Put preflight, convergence, postcondition, rollback, and residue checks in
-  the transaction that uses them.
-- Add a diagnostic only when retained evidence cannot determine the cause.
-  State the missing evidence before defining one.
-- Do not contact either HA node during a definition-only task.
+For a deployment bind the reviewed outer runner SHA-256 to the complete
+pinned graph and readiness result. Supply the approved digest automatically.
+Stop on mismatch, expiry or an uncovered effect. Requalify the affected
+path before requesting only the changed decision. Keep receipts private.
 
 ## Source boundaries
 
@@ -150,47 +118,23 @@ deliberately stricter than the repository defaults.
 
 ## Production-path tests
 
-A registered operation's neutral transaction and outer runner expose
-no-network `--production-path-test` modes. The outer test must:
+Apply these checks to the selected deployment. Reuse qualified evidence
+for unchanged inputs. Map each new case to a decision that can change
+the outcome. Start with a representative success and relevant failure.
+Do not rebuild historical scenarios or add an operation-specific runner.
 
-- construct the real payload and exact remote path;
-- invoke the upload helper's prepare, accept, and disposition modes;
-- construct the exact remote command and arguments;
-- dispatch the transaction test;
-- retain mode-checked evidence beneath a caller-provided `/tmp` directory;
-- prove zero mutation; and
-- execute success and failure readback branches for each node with actual
-  bounded node evidence.
+Exercise both real entrypoints in no-network `--production-path-test`
+mode. Run payload creation, upload preparation, acceptance and disposition,
+exact remote dispatch and the registered phases in order. Check bounded
+success and failure readbacks for both nodes, zero live mutation, private
+evidence under the caller's temporary directory and cleanup.
 
-Tests execute the exact full phase sequence used by the live outer and
-transaction entrypoints. Exercise only state variants that can change the
-current operation's decision. Emitted labels without entrypoint execution do
-not prove coverage.
+Substitute external systems only. Derive observations from the calls they
+receive. Never prewrite success, simulate the transaction itself or use
+output labels as proof. Verify cursor-bounded events from the actual
+service-control path and retain distinct mutation and recovery evidence.
 
-Every production-state predicate enumerates all representations the live
-contract treats as equivalent. Test permitted absent and protected-empty
-states plus adjacent non-empty, symlinked, malformed, incorrectly owned, and
-incorrectly mode-set states through the real predicate.
-
-Production-path tests may create isolated input state and bounded substitutes
-for unavailable external systems. They must not pre-write, copy, or print an
-expected result as though the real producer, helper, outer runner, or
-transaction created it. This includes command, transport, journal, status,
-mutation, rollback, and acceptance evidence.
-
-Substitutes receive the exact command emitted by the real entrypoint and record
-observable calls and filesystem effects. External-system substitutes are
-causal state machines: they produce journal, service, ownership, or availability
-state only in response to the command that creates or queries that state. An
-outer-runner test may not implement transaction modes or emit success records
-for them. Cursor-bounded journal tests create events through the exercised
-service-control path and read only events after the captured cursor.
-
-A success label is only a summary emitted after the actual effects have been
-independently validated. Authorization readiness must fail when a production
-result can be obtained without executing the registered outer and transaction
-paths. The authorization policy verifies causal decision records against raw
-evidence; it never counts stdout markers.
+### Deliberate ownership transitions
 
 Continuity evidence across HA ownership changes is per request, never an
 aggregate sample. Each record identifies node role, scenario, monotonic

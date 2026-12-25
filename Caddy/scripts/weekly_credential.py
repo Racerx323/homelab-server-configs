@@ -298,7 +298,8 @@ def supervision_phase(parent, group, phase, stream):
     """Stage a single separate verifier alongside the accepted weekly identity."""
     scope, action = phase.split("-", 1)
     accounts = {"supervision": "monitoring-supervision", "kuma": "kuma-weekly",
-                "alerts": "kuma-alerts", "reposync": "windows-reposync"}
+                "alerts": "kuma-alerts", "reposync": "windows-reposync",
+                "ntp51": "ntp-release-51", "ntp50": "ntp-release-50"}
     _require(scope in accounts and action in ("preflight", "stage", "verify"))
     account = accounts[scope]
     name = account + ".users"
@@ -313,6 +314,11 @@ def supervision_phase(parent, group, phase, stream):
             candidate = identity + ".users"
             if key == scope:
                 required = action == "verify"
+            elif scope in ("ntp51", "ntp50"):
+                # Stage .51 first. Both require the complete accepted fleet.
+                required = key != "ntp50"
+            elif key in ("ntp51", "ntp50"):
+                required = False
             elif key in ("alerts", "reposync"):
                 required = scope in ("alerts", "reposync") and candidate in entries
             else:

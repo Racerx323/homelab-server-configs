@@ -8,6 +8,31 @@ For a new proxy target, start with
 [application onboarding](APPLICATION_ONBOARDING.md#routine-release-sequence).
 For the staged publisher and installed tool identities, see the [implementation boundary](APPLICATION_ONBOARDING.md#implementation-boundary).
 
+## Keepalived preflight
+
+Do not run a Keepalived parser against the live pair. This includes
+unrelated monitoring work. [Commissioning history](../../Keepalived/docs/keepalived-dual-stack-runbook.md#phase-6-parse-test-keepalived)
+explains the inconclusive SIGTERM. Continue to validate Caddy separately.
+
+1. Verify the two SSH identities and admitted boots. Compare each
+   installed /etc/keepalived/keepalived.conf SHA-256 to the corresponding
+   node_a_keepalived_main or node_b_keepalived_main in
+   [accepted artifacts](../manifests/accepted-live-artifacts.tsv).
+   Review any operation-specific includes and probes as well.
+2. Read keepalived.service ActiveState, MainPID, InvocationID and
+   ExecMainStartTimestampMonotonic with systemctl show. Require active
+   service, a live PID and the approved arguments from /proc/PID/cmdline.
+   The normal invocation is `/usr/sbin/keepalived --dont-fork`.
+3. Compare both eth0 VRRP states (100 IPv4 and 101 IPv6) via D-Bus with
+   the operation's expected roles and `ip -o addr show dev eth0`.
+   Require one dual-stack Master holding exactly the four expected VIPs
+   (.55 and .56 with /22, ::55 and ::56 in the fleet ULA with /128)
+   and a dual-stack Backup holding none. Verify each address by value.
+4. Repeat across the observation window. Stop on missing evidence,
+   configuration mismatch, unexpected restart, wrong owner or split
+   families. Reconcile any planned transition against its approved
+   sequence. These checks do not replace live convergence or recovery.
+
 ## Authorities
 
 - [`caddy_plan-v1.1.md`](caddy_plan-v1.1.md) owns architecture and lifecycle

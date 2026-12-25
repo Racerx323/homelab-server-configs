@@ -973,3 +973,24 @@ sync access. Restoring the previous weekly release requires its three users incl
 kuma-weekly. Reconcile the [sender checks](https://github.com/Racerx323/homelab-notification/blob/main/apprise-api/docs/FLEET_SENDERS.md#shared-monitoring-host)
 and select only a separately authorized operation. Keep private material
 out of the publication. Verify all five accounts during a fresh installation.
+
+### NTP checker replacement
+
+For the NTP proposal the parent is the five-user fleet release. Use
+ntp51-credential-only and then ntp50-credential-only on the pair.
+Each scope takes matching protected reference pipes. Verify .51 before
+.50. Never derive the account from the length of the line. Require
+ntp-release-51.users and ntp-release-50.users respectively with the same
+private ownership and permissions as the other users. Each sender gets
+only its own password. Keep the five existing users throughout. Stop on
+missing, duplicate or unexpected files or an uncertain write. Reconcile
+both nodes before resuming. Keep inactive files protected on a partial
+stage. Do not replay or remove them automatically.
+
+Use the application replacement path with the staged publisher described
+in [implementation boundary](#implementation-boundary). Require the
+seven users for the candidate and the original five on recovery. Check
+both nodes and the VIP before switching either client. On a new system
+provision all accounts for the selected release before validation.
+Return per-sender delivery to [NTP W-018](../../../homelab-ntp/changes/2026-12-09-source-upgrades/WORK.md).
+No removal of the HTTP listener follows from edge acceptance.

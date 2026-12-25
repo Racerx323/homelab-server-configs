@@ -2,16 +2,29 @@
 
 ## Current next action
 
+December 25. [W-033](../manifests/workload-review.json) verified the
+03:20 scheduled run, guard, integrity, disposal, 04:05 freshness and
+independent repository, snapshot, host, tag and path. The notification
+latch matched. All eight baseline trees matched. No surviving older object
+showed a metadata change during the cycle. Complete historical identity
+and missing installation cursor boundaries remain unproven. See the
+[scope of retained checks](OPERATIONS.md#nightly-protection-and-incident-response).
+
+The December 2 local capture is a disposal candidate. The
+[restore procedure](OPERATIONS.md#on-demand-isolated-restore) selects an
+accepted independent snapshot. It has no dependency on this capture.
+Keep the failure record. Check for a specific hold and obtain disposal
+authority before removing the restricted files. Historical gaps limit
+claims about prior changes only.
+
 December 24, [W-033](../manifests/workload-review.json). Backup coverage
 recovered at 09:36 CST. The 03:20 capture and 09:00 preflight failures remain
 in the incident record. The 09:30 corrective run retained the interrupted
 probe, verified one new snapshot and restored the standing schedule. Only
-the approved adapter changed. Check the December 25 scheduled cycle after
-04:05 CST using [incident response](OPERATIONS.md#nightly-protection-and-incident-response).
+the approved adapter changed. The December 25 review is recorded above.
 Both replacement attempts lack a pre-change journal cursor. The corrected
 playbook passed isolated capture, retrieval and rejection checks.
-The historical gap remains. Both private archives reconciled and [terminal tags verified](../HISTORY.md#december-24-recurring-backup-correction). No replay. The December 25 check-in is verified.
-Retain the private portfolio-20261224-review W-033 receipt through review and retirement.
+The historical gap remains. Both private archives reconciled and [terminal tags verified](../HISTORY.md#december-24-recurring-backup-correction). No replay. The December 25 reminder ran once and was retired.
 
 ## Pilot review
 
@@ -249,17 +262,6 @@ Rotation planning allows a week of lead time. The minute cutoff below rounds the
 ```json
 [
   {
-    "task": "W-033",
-    "due": "2026-12-25",
-    "kind": "review",
-    "resume": "2026-12-25T07:15-06:00",
-    "reminder": "verified",
-    "owner": "Aaron",
-    "step": "Resume Codex for the first scheduled backup and freshness review. No console needed.",
-    "evidence": "Check capture, integrity, guard, retained probe, timer and freshness receipts promptly if missed. Never replay.",
-    "deadline": null
-  },
-  {
     "task": "Rotation",
     "due": "2027-01-06",
     "kind": "review",
@@ -275,6 +277,6 @@ Rotation planning allows a week of lead time. The minute cutoff below rounds the
 
 ## Weekly sender readiness
 
-December 22. [Notification W-015](https://github.com/Racerx323/homelab-notification/blob/main/changes/2026-12-19-fleet-notification-security/RESULT.md#weekly-sender-dns-return) remains held. On j2-svpi4mf the checker was idle, timer enabled and active, next trigger December 28 at 09:49:51 CST. The loaded service had no drop-ins or pending reload and zero typed credential bindings. The protected password and both edge verifier files already exist. Preserve them. Metadata cannot establish a password match.
+Before the December 22 replacement, [Notification W-015](https://github.com/Racerx323/homelab-notification/blob/main/changes/2026-12-19-fleet-notification-security/RESULT.md#weekly-sender-dns-return) was on hold. On j2-svpi4mf the checker was idle, timer enabled and active, next trigger December 28 at 09:49:51 CST. The loaded service had no drop-ins or pending reload and zero typed credential bindings. The protected password and both edge verifier files already exist. Preserve them. Metadata cannot establish a password match.
 
 The service user initially received NXDOMAIN for apprise.local.theama.co. Both VIPs passed independent TLS 1.3 verification with the intended hostname. After [the approved DNS update](https://github.com/Racerx323/homelab-dns/blob/main/Unbound/docs/host-record-deployment.md#apprise-weekly-sender-readiness), service-user resolution and TLS passed for both VIPs. No DNS override for service use. [Replacement accepted](https://github.com/Racerx323/homelab-notification/blob/main/changes/2026-12-19-fleet-notification-security/RESULT.md#december-22-weekly-acceptance) on December 22 against W-030. The checker and service changed. Timer, manifests and delivery history matched. One controlled check reached all three destinations. The timer resumed. Use the [replacement procedure](OPERATIONS.md#weekly-checker-transport) for later approved changes. Never reuse the consumed record.

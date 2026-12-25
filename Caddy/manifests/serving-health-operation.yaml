@@ -2,7 +2,7 @@ schema_version: 2
 action: none
 status: inactive
 transaction: Caddy/scripts/apply-serving-health-deployment.sh
-transaction_sha256: 0c2a2180b651f51af5425d44eab65416fe6922672081542ef0d644deac15e0cb
+transaction_sha256: cdbc4dd08ab22651c39a14c3800e68c050517e4e19f5f401c7222dc728445ba7
 outer_runner: Caddy/scripts/run-serving-health-deployment-outer.sh
 state_contract: Caddy/manifests/current-live-state.tsv
 state_contract_sha256: a3dc8ff7583ddd9b50d6638c430c672901a5568756302e0a94507eefb4973f1a

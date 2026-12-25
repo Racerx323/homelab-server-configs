@@ -1241,9 +1241,9 @@ application_weekly_import() {
         "$runuser_command" -u "$sync_user" -- test ! -r "$supervisor_path" || return 1
         "$runuser_command" -u caddy -- grep -Eq '^monitoring-supervision [$]2b[$]12[$][./A-Za-z0-9]{53}$' "$supervisor_path" || return 1
         local import_account import_path
-        local -a import_accounts=(kuma-weekly) import_matches
+        local -a import_accounts=(kuma-weekly kuma-alerts windows-reposync) import_matches
         if [[ ${1:-candidate} != restored && ${mode:-} != application-trial-resume ]]; then
-            import_accounts+=(kuma-alerts windows-reposync)
+            import_accounts+=(ntp-release-50 ntp-release-51)
         fi
         for import_account in "${import_accounts[@]}"; do
             import_path=/etc/caddy/private/$import_account.users
@@ -1335,9 +1335,9 @@ application_replacement_contract() {
     [[ "$(certificate_setting application_fragment_source)" = "homelab-server-configs/Caddy/proposals/$replacement_name" ]] || return 1
     case "$replacement_name" in
         20-apprise.caddy)
-            # Bind the accepted weekly route and the registered fleet proposal.
-            [[ "$(certificate_setting application_previous_sha256)" = f94b49b330ac3c7c904ab1ff18653e74cf196c0c201f37b1331e52d57adc2951 &&
-            "$(certificate_setting application_fragment_sha256)" = 213f406b25ae00afdd84ba375d7c17de85831419f8bf9c28ebdc6ec90b94dde8 &&
+            # Bind the accepted fleet route and the proposed NTP senders.
+            [[ "$(certificate_setting application_previous_sha256)" = 213f406b25ae00afdd84ba375d7c17de85831419f8bf9c28ebdc6ec90b94dde8 &&
+            "$(certificate_setting application_fragment_sha256)" = 9945b037d2f41eeaf7cf52f66b00aad2f9fdf65a57d2cb3c3b1875e7279135b9 &&
             "$(certificate_setting application_fqdn)" = apprise.local.theama.co &&
             "$(certificate_setting application_probe_path)" = notify/apprise &&
             "$(certificate_setting application_http_status)" = 403 ]]
@@ -6117,7 +6117,7 @@ production_path_test() {
         expiry_transaction_test
         return
     fi
-    if [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]] || grep -Eq '^scope: (weekly|supervision|kuma|alerts|reposync)-credential-only$' "$serving_health_repo_root/Caddy/manifests/serving-health-operation.yaml"; then
+    if [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]] || grep -Eq '^scope: (weekly|supervision|kuma|alerts|reposync|ntp51|ntp50)-credential-only$' "$serving_health_repo_root/Caddy/manifests/serving-health-operation.yaml"; then
         weekly_transaction_test
         return
     fi
@@ -7277,13 +7277,13 @@ fi
 
 weekly_transaction() {
     local weekly_phase=$1 weekly_node=$2 weekly_root=$3 weekly_revision=$4 weekly_manifest=$5 weekly_boot=$6
-    local weekly_parent=/etc/caddy weekly_group weekly_identity weekly_before weekly_after weekly_expected
+    local weekly_required weekly_parent=/etc/caddy weekly_group weekly_identity weekly_before weekly_after weekly_expected
     ulimit -c 0
     safe_root "$weekly_root"
     [[ "$weekly_node" = node-a || "$weekly_node" = node-b ]]
     [[ "$weekly_revision" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$ && "$weekly_manifest" =~ ^[0-9a-f]{64}$ ]]
     regular_file "$weekly_root/weekly_credential.py"
-    [[ "$(sha256sum "$weekly_root/weekly_credential.py" | cut -d' ' -f1)" = 17567431cbbec3b5d14661d120cc066fbe343e6686e3ddcc0c34101605d252f1 ]]
+    [[ "$(sha256sum "$weekly_root/weekly_credential.py" | cut -d' ' -f1)" = 922dce744d58c8e0a7784071942e0ff12513ecf6a0681cc40812ed58ca4f842d ]]
     if [[ "${CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST:-0}" = 1 ]]; then
         [[ "$weekly_root" = /tmp/caddy-serving-health-* && "$(realpath -e "$weekly_root")" = "$weekly_root" ]]
         weekly_parent=$weekly_root/isolated
@@ -7322,7 +7322,7 @@ weekly_transaction() {
 import os,runpy,sys
 module, parent, group, phase = sys.argv[1:]
 fd = os.open(parent, os.O_DIRECTORY | os.O_NOFOLLOW)
-runpy.run_path(module)["supervision_phase" if phase.startswith(("supervision-", "kuma-", "alerts-", "reposync-")) else "edge_phase"](fd, int(group), phase, sys.stdin.buffer)
+runpy.run_path(module)["supervision_phase" if phase.startswith(("supervision-", "kuma-", "alerts-", "reposync-", "ntp51-", "ntp50-")) else "edge_phase"](fd, int(group), phase, sys.stdin.buffer)
 ' "$weekly_root/weekly_credential.py" "$weekly_parent" "$weekly_group" "$weekly_phase"
     if [[ "$weekly_parent" = /etc/caddy && "$weekly_phase" != *-preflight ]]; then
         runuser -u caddy -- test -r /etc/caddy/private/apprise-weekly.users
@@ -7333,6 +7333,12 @@ runpy.run_path(module)["supervision_phase" if phase.startswith(("supervision-", 
             runuser -u caddy -- test -r /etc/caddy/private/kuma-weekly.users
         fi
         case "$weekly_phase" in
+            ntp51-* | ntp50-*)
+                for weekly_required in kuma-weekly kuma-alerts windows-reposync ntp-release-51; do
+                    runuser -u caddy -- test -r "/etc/caddy/private/$weekly_required.users"
+                done
+                if [[ "$weekly_phase" = ntp50-* ]]; then runuser -u caddy -- test -r /etc/caddy/private/ntp-release-50.users; fi
+                ;;
             alerts-*) runuser -u caddy -- test -r /etc/caddy/private/kuma-alerts.users ;;
             reposync-*) runuser -u caddy -- test -r /etc/caddy/private/windows-reposync.users ;;
         esac
@@ -7342,7 +7348,7 @@ runpy.run_path(module)["supervision_phase" if phase.startswith(("supervision-", 
     printf '%s %s %s\n' "$weekly_node" "$weekly_phase" "$weekly_identity"
 }
 
-if [[ "${1:-}" =~ ^(weekly|supervision|kuma|alerts|reposync)-(preflight|stage|verify)$ ]]; then
+if [[ "${1:-}" =~ ^(weekly|supervision|kuma|alerts|reposync|ntp51|ntp50)-(preflight|stage|verify)$ ]]; then
     [[ $# = 6 ]]
     weekly_transaction "$@"
     exit 0

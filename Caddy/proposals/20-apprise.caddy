@@ -112,5 +112,77 @@ https://apprise.local.theama.co {
 			}
 		}
 	}
+	@ntp-release-50 {
+		remote_ip 10.1.0.50 fd36:5aa8:6971:1::50
+		method POST
+		path /notify/apprise
+		expression `{http.request.orig_uri} == "/notify/apprise"`
+	}
+	handle @ntp-release-50 {
+		route {
+			basic_auth {
+				import /etc/caddy/private/ntp-release-50.users
+			}
+			request_header -Authorization
+			reverse_proxy 10.1.3.83:8443 {
+				import /etc/caddy/private/apprise-edge*.header
+				header_up -Proxy-Authorization
+				header_up Host apprise-backend.local.theama.co:8443
+				health_uri /status
+				health_status 200
+				health_interval 30s
+				health_timeout 3s
+				health_passes 1
+				health_fails 3
+				health_headers {
+					Host apprise-backend.local.theama.co:8443
+				}
+				lb_retries 0
+				transport http {
+					tls
+					tls_server_name apprise-backend.local.theama.co
+					dial_timeout 3s
+					response_header_timeout 8s
+					keepalive off
+				}
+			}
+		}
+	}
+	@ntp-release-51 {
+		remote_ip 10.1.0.51 fd36:5aa8:6971:1::51
+		method POST
+		path /notify/apprise
+		expression `{http.request.orig_uri} == "/notify/apprise"`
+	}
+	handle @ntp-release-51 {
+		route {
+			basic_auth {
+				import /etc/caddy/private/ntp-release-51.users
+			}
+			request_header -Authorization
+			reverse_proxy 10.1.3.83:8443 {
+				import /etc/caddy/private/apprise-edge*.header
+				header_up -Proxy-Authorization
+				header_up Host apprise-backend.local.theama.co:8443
+				health_uri /status
+				health_status 200
+				health_interval 30s
+				health_timeout 3s
+				health_passes 1
+				health_fails 3
+				health_headers {
+					Host apprise-backend.local.theama.co:8443
+				}
+				lb_retries 0
+				transport http {
+					tls
+					tls_server_name apprise-backend.local.theama.co
+					dial_timeout 3s
+					response_header_timeout 8s
+					keepalive off
+				}
+			}
+		}
+	}
 	respond 403
 }
