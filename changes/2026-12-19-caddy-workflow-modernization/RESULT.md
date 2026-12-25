@@ -979,3 +979,25 @@ their required variable. Both affected fixtures now extract the source
 declaration. All four host profiles passed after correction. The .51,
 .50 and repository sync paths passed disconnected paired checks.
 Keep W-069 inactive until sender custody and HA review are complete.
+
+## Certificate path reassessment
+
+December 25. The initial disconnected run lacked the accepted reconciler
+input. The independently retained file matched both owner pins. With
+that input mounted read-only, both preflights passed and the first
+publication returned 1. No live operation occurred. The expected baseline
+comparison during standby rollback did not establish why A failed.
+The fixture lost the node publisher diagnostic on container exit.
+Preserve that bounded diagnostic in the existing isolated test before
+further qualification. Require the complete success and recovery matrix
+before relying on this procedure. No replacement approval follows.
+
+The captured publisher error identified a denied nested network namespace.
+The disconnected rootless test passed all 20 scenarios with SYS_ADMIN
+limited to that disposable container, read-only Caddy source and the pinned
+reconciler. Standalone evidence verification also passed. Keep the standard
+wrapper unchanged. It still lacks this nested namespace capability here.
+The private December 25 certificate-offline receipts retain observations
+and the failure diagnostic for Caddy review until qualification closeout.
+This proves isolated inventory repair and recovery only. New certificate
+rotation and live HA acceptance remain open.

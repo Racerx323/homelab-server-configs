@@ -17,6 +17,20 @@ Keep the failure record. Check for a specific hold and obtain disposal
 authority before removing the restricted files. Historical gaps limit
 claims about prior changes only.
 
+December 25 readback found six single-link files owned by UID 999,
+5,427,297 bytes total. All six hashes matched. Upload failed with no
+snapshot ID. No backup service was active at inspection. For approved
+disposal, hold the run and state locks and recheck inactivity, holds,
+paths, ownership, link counts and hashes. Stop on drift. Limit removal to
+those six files and verify absence. Keep the incident receipts. The
+successful-run disposal tool does not cover failed uploads.
+
+Isolated restore, bundle, node, image and release checks passed. Before
+accepting an upgrade, restore its independent backup in isolation and
+verify the application, workers and data against the pre-upgrade baseline.
+Recurring notification tests covered TLS failure and recovery with a
+separate sender. Live delivery and recovery remain open.
+
 December 24, [W-033](../manifests/workload-review.json). Backup coverage
 recovered at 09:36 CST. The 03:20 capture and 09:00 preflight failures remain
 in the incident record. The 09:30 corrective run retained the interrupted

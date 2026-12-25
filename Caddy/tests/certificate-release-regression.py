@@ -174,6 +174,10 @@ def adapter(name, args):
         else:
             sys.stdout.buffer.write(result.stdout)
         if ' certificate-publish ' in command:
+            if result.returncode:
+                diagnostic = Path(shlex.split(command)[-1])/'certificate-publish.stderr'
+                if diagnostic.is_file() and not diagnostic.is_symlink():
+                    (fixture_root()/'publisher-error.log').write_bytes(diagnostic.read_bytes()[-8192:])
             transfer_publication()
         return result.returncode
     if name == 'scp':
