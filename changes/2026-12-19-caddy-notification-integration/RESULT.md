@@ -561,3 +561,9 @@ Verified [the clean baseline](https://github.com/Racerx323/homelab-server-config
 December 25. [W-010 retirement](../2026-12-20-pihole-foundation/RESULT.md#wildcard-retirement-complete) verified old identity and key match, active manifests, service continuity and idle transport. Initial inspection counted the standing reconcile trigger as work. The finalizer owns that file. Preserved it and required no other pending files.
 
 Standby retired 25 inactive release trees, preferred 31 plus 14 obsolete outbound trees. Each count includes the applicable historical bootstrap or transport copies. Moved inactive trees out of selection and removed their TLS directories. Kept non-TLS files under root-only /etc/caddy-retired-config for historical configuration review. These incomplete trees cannot serve as rollback releases. Only the accepted generation remains, with one outbound revision on preferred and none on standby. Selection, manifests, backend TLS, frontend responses and peer health passed after the synchronization delay.
+
+## December 26 publication validation
+
+The standalone documentation test needed the archive link through Caddy history. The synchronization regression then counted the additional renewal check as a fourth ordinary release check. Its two-day leaf can demonstrate acceptance for ordinary releases and rejection for renewal. Add one 31-day leaf to prove renewal acceptance. Keep the one-day rejection and production thresholds unchanged. Stop at the real OpenSSL predicates and leave deployment authority unchanged.
+
+The documentation self-test and current synchronization host profile passed. Workspace verification covered all three correction paths without parse errors.

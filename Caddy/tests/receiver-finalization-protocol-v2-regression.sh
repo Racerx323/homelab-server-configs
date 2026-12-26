@@ -169,6 +169,9 @@ fi
 grep -Fq 'source_monitored_certificate_lifetime=false' "$negative_dir/short-err"
 grep -Fq -- '-checkend 86400' "$negative_dir/short-err"
 # Exercise the exact release checks with real leaves without publishing on the host.
+issue_leaf 31
+mkdir -p "$negative_dir/renewal/tls"
+cp "$negative_dir/source/tls/leaf.pem" "$negative_dir/renewal/tls/"
 issue_leaf 2
 python3 -IB - "$publisher" "$caddy_root/scripts/apply-serving-health-deployment.sh" "$negative_dir/source" <<'PYTHON'
 from pathlib import Path
@@ -178,6 +181,9 @@ import sys
 publisher, transaction, root = map(Path, sys.argv[1:])
 checks = [line.strip() for path in (publisher, transaction) for line in path.read_text().splitlines()
           if 'openssl x509 ' in line and '-checkend ' in line]
+renewal, = [line for line in checks if '"$cert_dir/leaf.pem"' in line]
+assert '-checkend 2592000 -noout' in renewal
+checks.remove(renewal)
 assert len(checks) == 3
 for check in checks:
     assert '-checkend 86400 -noout' in check
@@ -186,6 +192,12 @@ for check in checks:
         result = subprocess.run(['bash', '-euc', command, 'lifetime', str(tree)],
                                 capture_output=True, timeout=5)
         assert result.returncode == expected, (check, result.stderr)
+# Run the renewal predicate inside a function so its failure return is valid.
+command = 'verify() { cert_dir=$1/tls; ' + renewal + '; }; verify "$1"'
+for tree, expected in [(root, 1), (root.parent / 'renewal', 0)]:
+    result = subprocess.run(['bash', '-euc', command, 'renewal', str(tree)],
+                            capture_output=True, timeout=5)
+    assert result.returncode == expected, (renewal, result.stderr)
 PYTHON
 printf 'certificate_lifetime_checks_passed=true\n'
 if [[ "${CADDY_VALIDATION_CONTAINER:-}" = 1 ]]; then
