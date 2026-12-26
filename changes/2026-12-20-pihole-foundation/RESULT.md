@@ -1062,4 +1062,4 @@ Verified the previous leaf and matching key against the reviewed generation befo
 
 [W-028](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-028-wildcard-check-in) retired the January 4 definition after exact receipt comparison. W-010 and W-017 are resolved. Foundation retains the private fleet-advance-sEIFpdCv retirement receipts through the next renewal review.
 
-Workspace verification recognized nine of twelve paths with no parse or import errors. Direct deployment and inventory checks covered the remaining manifests. Shell checks, offline Webmin renewal, Markdown validation and the portfolio audit passed. The updated inactive baseline is local pending separate publication.
+Workspace verification recognized nine of twelve paths with no parse or import errors. Direct deployment and inventory checks covered the remaining manifests. Shell checks, offline Webmin renewal, Markdown validation and the portfolio audit passed. The inactive baseline was subsequently published in 7b9bf93. [Final validation passed](../../../homelab-docs/changes/2026-12-19-engineering-portfolio/RESULT.md#december-26-pause-handoff).
