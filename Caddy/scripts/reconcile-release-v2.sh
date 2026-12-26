@@ -575,6 +575,13 @@ mv -Tf /etc/caddy/current.new /etc/caddy/current
 reload_status=0
 systemctl reload caddy.service || reload_status=$?
 if [[ "$reload_status" -ne 0 ]]; then
+    # A rejected key change cannot safely reselect its predecessor.
+    # Stop Caddy so the shared Keepalived health check can withdraw this node.
+    if ! cmp -s "$previous_destination/tls/privkey.pem" "$destination/tls/privkey.pem"; then
+        printf 'Key transition reload failed. Holding the new selection and stopping Caddy.\n' >&2
+        systemctl stop caddy.service || exit 125
+        exit "$reload_status"
+    fi
     restore_status=0
     restore_previous_selection "$previous_destination" || restore_status=$?
     if [[ "$restore_status" -ne 0 ]]; then

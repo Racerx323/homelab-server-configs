@@ -40,11 +40,17 @@ cat >"$validator" <<'EOF'
 #!/usr/bin/env bash
 set -Eeuo pipefail
 [[ $# = 1 && "$1" = "$CADDY_CONFIG_ROOT/Caddyfile" && -f "$1" ]]
-[[ "$CADDY_CONFIG_ROOT" =~ ^/var/lib/caddy-sync/incoming/node-a/(base|child|retained-old)$ ]]
+[[ "$CADDY_CONFIG_ROOT" =~ ^/var/lib/caddy-sync/incoming/node-a/(base|child|retained-old|renewal)$ ]]
 EOF
 cat >/usr/bin/systemctl <<'EOF'
 #!/usr/bin/env bash
 set -Eeuo pipefail
+if [[ -n "${REJECT_KEY_CHANGE:-}" ]]; then
+    [[ "$2" = caddy.service ]]
+    printf '%s\n' "$1" >>"$REJECT_KEY_CHANGE"
+    [[ "$1" = stop ]]
+    exit
+fi
 [[ "$1" = reload && "$2" = caddy.service ]]
 count=$(<"$CANDIDATE_DRAIN_SYSTEMCTL_STATE")
 printf '%s\n' "$((count + 1))" >"$CANDIDATE_DRAIN_SYSTEMCTL_STATE"
@@ -65,7 +71,9 @@ make_release() {
         >"$drain_destination/release-manifest.json"
     (
         cd "$drain_destination"
-        sha256sum ./Caddyfile ./release-manifest.json >manifest.sha256
+        install -d tls
+        printf '%s\n' "${5:-baseline}" >tls/privkey.pem
+        sha256sum ./Caddyfile ./release-manifest.json ./tls/privkey.pem >manifest.sha256
     )
     : >"$drain_destination/.finalize-request"
     : >"$drain_destination/.complete"
@@ -115,4 +123,15 @@ printf 'reconcile_release_v2_candidate_drain_replay_consumed=true\n'
 printf 'reconcile_release_v2_candidate_drain_child_activated=true\n'
 printf 'reconcile_release_v2_candidate_drain_installed_replay_consumed=true\n'
 printf 'reconcile_release_v2_candidate_drain_ambiguity_rejected=true\n'
+# Keep the ambiguous inputs for inspection outside the incoming queue.
+mv /var/lib/caddy-sync/incoming/node-a/child-{a,b} /tmp/
+make_release renewal child renewal /var/lib/caddy-sync/incoming/node-a/renewal fresh
+export REJECT_KEY_CHANGE=/tmp/rejected-key-actions
+rejected_status=0
+/bin/bash "$reconciler" >/tmp/key-change.stdout 2>/tmp/key-change.stderr || rejected_status=$?
+[[ "$rejected_status" = 1 ]]
+[[ "$(<"$REJECT_KEY_CHANGE")" = $'reload\nstop' ]]
+[[ "$(readlink -f /etc/caddy/current)" = /etc/caddy/releases/renewal ]]
+[[ "$(</etc/caddy/current/tls/privkey.pem)" = fresh ]]
+printf 'reconcile_release_v2_fresh_key_hold=true\n'
 printf 'reconcile_release_v2_candidate_drain_regression_complete=true\n'

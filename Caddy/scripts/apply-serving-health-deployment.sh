@@ -9,7 +9,7 @@ readonly PATH
 
 readonly prefix=serving_health_deployment
 readonly serving_pihole_fragment_sha256=870ceff23a98b80458732726b1adc162d1abae96e163fba1faaa05f8ed77cd39
-readonly certificate_inputs_sha256=38596e6469b6b21ba75786074c9cf6bb48c33fa734e2993e320a1ac652b2eef3
+readonly certificate_inputs_sha256=1d117d0ba34dc5fba79ddd3a0d41cd87e9b0fc2f009fdac668c9f7690950e0f5
 readonly node_a_revision=20260811T180754Z-d7816a72-48c7-461c-a86f-451027f5de04
 readonly serving_revision=20260817T160328Z-472d68b9-2bfb-40f1-8563-0754067182ca
 readonly serving_parent=$node_a_revision
@@ -1781,6 +1781,49 @@ certificate_release_integrity() {
     (cd "$cert_release" && sha256sum --strict --check manifest.sha256 >/dev/null)
 }
 
+certificate_rotation() {
+    grep -q $'^renewal_leaf_sha256\t' "$payload_root/manifests/certificate-release-inputs.tsv"
+}
+
+certificate_pair_check() {
+    local cert_dir=$1 cert_public cert_private cert_prior
+    certificate_hash "$cert_dir/leaf.pem" "$(certificate_setting renewal_leaf_sha256)" || return 1
+    certificate_hash "$cert_dir/intermediates.pem" "$(certificate_setting renewal_issuers_sha256)" || return 1
+    certificate_hash "$cert_dir/certificate-manifest.json" "$(certificate_setting renewal_metadata_sha256)" || return 1
+    cat "$cert_dir/leaf.pem" "$cert_dir/intermediates.pem" | cmp -s - "$cert_dir/fullchain.pem" || return 1
+    openssl x509 -in "$cert_dir/leaf.pem" -checkend 2592000 -noout || return 1
+    cert_public=$(openssl x509 -in "$cert_dir/leaf.pem" -pubkey -noout) || return 1
+    cert_private=$(openssl pkey -in "$cert_dir/privkey.pem" -passin pass: -pubout) || return 1
+    cert_prior=$(openssl x509 -in "$releases_root/$(certificate_setting baseline_revision)/tls/leaf.pem" -pubkey -noout) || return 1
+    [[ -n "$cert_public" && "$cert_public" = "$cert_private" && "$cert_public" != "$cert_prior" ]]
+}
+
+certificate_install_recovery() {
+    local cert_lib cert_item cert_input cert_output cert_pin
+    cert_lib=$(effective_path /usr/local/libexec)
+    for cert_item in validate-caddy-isolated.sh reconcile-release-v2.sh; do
+        cert_input=$payload_root/repositories/homelab-server-configs/Caddy/scripts/$cert_item
+        cert_output=$cert_lib/$cert_item
+        cert_pin=renewal_validator_sha256
+        if [[ "$cert_item" = reconcile-release-v2.sh ]]; then
+            cert_output=$cert_lib/reconcile-release.sh
+            cert_pin=renewal_reconciler_sha256
+            certificate_hash "$cert_output" "$(certificate_setting reconciler_installed_sha256)"
+            cp -p -- "$cert_output" "$payload_root/reconciler.before"
+        elif [[ "$node_role" = node-a ]]; then
+            certificate_hash "$cert_output" "$(certificate_setting "$cert_pin")"
+            continue
+        else
+            path_absent "$cert_output"
+        fi
+        certificate_hash "$cert_input" "$(certificate_setting "$cert_pin")"
+        path_absent "$cert_output.renew"
+        install -o root -g root -m 0755 "$cert_input" "$cert_output.renew"
+        mv -T -- "$cert_output.renew" "$cert_output"
+        certificate_hash "$cert_output" "$(certificate_setting "$cert_pin")"
+    done
+}
+
 certificate_payload() {
     local cert_contract=$payload_root/manifests/certificate-release-inputs.tsv
     local cert_contract_hash=${CADDY_CERTIFICATE_TEST_INPUTS_SHA256:-$certificate_inputs_sha256}
@@ -1788,6 +1831,23 @@ certificate_payload() {
         [[ "${CADDY_VALIDATION_CONTAINER:-}" = 1 && -f /run/.containerenv ]] || return 1
     fi
     certificate_hash "$cert_contract" "$cert_contract_hash" || return 1
+    if certificate_rotation; then
+        [[ "$mode" = certificate-* && "$mode" != certificate-rollback ]] || return 125
+        [[ "$(certificate_setting tls_source_revision)" = "$(certificate_setting baseline_revision)" ]] || return 1
+        if [[ "$mode" = certificate-preflight ]]; then
+            if [[ "${CADDY_VALIDATION_CONTAINER:-}" != 1 || ! -f /run/.containerenv ]]; then
+                [[ "$(hostname -s):$node_role" =~ ^(j1-svpihole00:node-b|j1-svpihole0:node-a)$ ]] || return 1
+            fi
+            cat /proc/sys/kernel/random/boot_id >"$evidence_root/renewal-boot.tsv"
+            if [[ "$node_role" = node-b ]]; then
+                path_absent "$(effective_path /usr/local/libexec/validate-caddy-isolated.sh)" || return 1
+            else
+                certificate_hash "$(effective_path /usr/local/libexec/validate-caddy-isolated.sh)" "$(certificate_setting renewal_validator_sha256)" || return 1
+            fi
+        else
+            [[ "$(</proc/sys/kernel/random/boot_id)" = "$(<"$evidence_root/renewal-boot.tsv")" ]] || return 125
+        fi
+    fi
     local cert_source=$payload_root/repositories/homelab-server-configs/Caddy/scripts/publish-release-v2.sh
     if [[ "$node_role" != node-b ]] || ! application_release; then
         certificate_hash "$cert_source" "$(certificate_setting publisher_candidate_sha256)"
@@ -1862,8 +1922,13 @@ certificate_baseline() {
         "$(certificate_setting checker_sha256)"
     certificate_hash "$(effective_path /usr/local/libexec/finalize-incoming-release-v2.sh)" \
         "$(certificate_setting finalizer_sha256)"
-    certificate_hash "$(effective_path /usr/local/libexec/reconcile-release.sh)" \
-        "$(certificate_setting reconciler_installed_sha256)"
+    if certificate_rotation && [[ "$mode" = certificate-promote ]]; then
+        certificate_hash "$(effective_path /usr/local/libexec/reconcile-release.sh)" \
+            "$(certificate_setting renewal_reconciler_sha256)"
+    else
+        certificate_hash "$(effective_path /usr/local/libexec/reconcile-release.sh)" \
+            "$(certificate_setting reconciler_installed_sha256)"
+    fi
     certificate_hash "$(effective_path /etc/systemd/system/caddy-cert-expiry.service)" \
         "$(certificate_setting checker_unit_sha256)"
     certificate_hash "$(effective_path /etc/systemd/system/caddy-sync-reconcile.service)" \
@@ -1919,7 +1984,12 @@ certificate_preflight() {
     else
         [[ -d "$outgoing_root" && ! -L "$outgoing_root" ]]
         [[ "$(stat -c '%U:%G:%a' "$outgoing_root")" = caddy-sync:caddy-sync:750 ]]
-        [[ "$(find "$outgoing_root" -mindepth 1 -maxdepth 1 -printf '%f\n')" = "$(certificate_setting baseline_revision)" ]]
+        if certificate_rotation; then
+            application_trial_inventory >"$evidence_root/renewal-outbound.tsv"
+            certificate_hash "$evidence_root/renewal-outbound.tsv" "$(certificate_setting renewal_outbound_sha256)"
+        else
+            [[ "$(find "$outgoing_root" -mindepth 1 -maxdepth 1 -printf '%f\n')" = "$(certificate_setting baseline_revision)" ]]
+        fi
         certificate_hash "$outgoing_root/$(certificate_setting baseline_revision)/manifest.sha256" \
             "$(certificate_setting baseline_manifest_sha256)"
         certificate_release_integrity "$outgoing_root/$(certificate_setting baseline_revision)"
@@ -1943,6 +2013,10 @@ certificate_install_publisher() {
         # No reinstall, backup or service change for an unchanged publisher.
         return
     fi
+    if certificate_rotation; then
+        certificate_install_recovery
+        return
+    fi
     path_absent "$cert_backup"
     cp -p -- "$cert_publisher" "$cert_backup"
     path_absent "$cert_publisher.certificate-new"
@@ -1960,11 +2034,18 @@ certificate_publish() {
     cert_stage=$payload_root/certificate-source
     path_absent "$cert_stage"
     install -d -m 0700 "$cert_stage"
-    cp -a -- "$cert_base/." "$cert_stage/"
-    chmod -R u+rwX "$cert_stage"
-    for cert_name in leaf.pem intermediates.pem certificate-manifest.json; do
-        install -m 0600 "$cert_old/tls/$cert_name" "$cert_stage/tls/$cert_name"
-    done
+    if certificate_rotation; then
+        application_trial_inventory | cmp -s - "$evidence_root/renewal-outbound.tsv"
+        cp -a -- "$cert_base/Caddyfile" "$cert_base/conf.d" "$cert_stage/"
+        mv -T "$payload_root/renewal" "$cert_stage/tls"
+        certificate_pair_check "$cert_stage/tls"
+    else
+        cp -a -- "$cert_base/." "$cert_stage/"
+        chmod -R u+rwX "$cert_stage"
+        for cert_name in leaf.pem intermediates.pem certificate-manifest.json; do
+            install -m 0600 "$cert_old/tls/$cert_name" "$cert_stage/tls/$cert_name"
+        done
+    fi
     if application_release; then
         cert_name=$(application_fragment)
         path_absent "$cert_base/conf.d/$cert_name"
@@ -1972,9 +2053,14 @@ certificate_publish() {
     fi
     certificate_hash "$(effective_path /usr/local/libexec/publish-release-v2.sh)" \
         "$(certificate_setting publisher_baseline_sha256)"
-    capture_command certificate-publish /bin/bash \
-        "$payload_root/repositories/homelab-server-configs/Caddy/scripts/publish-release-v2.sh" \
-        --source "$cert_stage" --node-role node-a
+    if certificate_rotation; then
+        capture_command certificate-publish /usr/bin/unshare --net -- /bin/bash \
+            "$(effective_path /usr/local/libexec/publish-release-v2.sh)" --source "$cert_stage" --node-role node-a
+    else
+        capture_command certificate-publish /bin/bash \
+            "$payload_root/repositories/homelab-server-configs/Caddy/scripts/publish-release-v2.sh" \
+            --source "$cert_stage" --node-role node-a
+    fi
     certificate_discover_target
 }
 
@@ -1982,7 +2068,14 @@ certificate_discover_target() {
     local cert_base cert_target cert_candidate
     [[ "$node_role" = node-a ]]
     cert_base=$(certificate_setting baseline_revision)
-    cert_target=$(find "$outgoing_root" -mindepth 1 -maxdepth 1 -type d ! -name "$cert_base" -printf '%f\n')
+    if certificate_rotation; then
+        application_trial_inventory >"$evidence_root/renewal-after.tsv"
+        [[ -z "$(comm -23 "$evidence_root/renewal-outbound.tsv" "$evidence_root/renewal-after.tsv")" ]]
+        cert_target=$(comm -13 "$evidence_root/renewal-outbound.tsv" "$evidence_root/renewal-after.tsv" | cut -f1)
+        [[ -n "$cert_target" && "$cert_target" != *$'\n'* ]] || return 125
+    else
+        cert_target=$(find "$outgoing_root" -mindepth 1 -maxdepth 1 -type d ! -name "$cert_base" -printf '%f\n')
+    fi
     if [[ -z "$cert_target" ]]; then
         [[ "$(find "$outgoing_root" -mindepth 1 -maxdepth 1 -printf '%f\n')" = "$cert_base" ]]
         printf '%s\n' - >"$evidence_root/certificate-target.tsv"
@@ -2038,6 +2131,11 @@ certificate_verify_candidate() {
     else
         diff -qr "$cert_base/conf.d" "$cert_candidate/conf.d" >/dev/null || return 1
     fi
+    if certificate_rotation; then
+        [[ "$(find "$cert_candidate/tls" -mindepth 1 -maxdepth 1 | wc -l)" = 5 ]] || return 1
+        certificate_pair_check "$cert_candidate/tls"
+        return
+    fi
     for cert_name in fullchain.pem privkey.pem; do
         cmp -s "$cert_base/tls/$cert_name" "$cert_candidate/tls/$cert_name" || return 1
     done
@@ -2076,6 +2174,10 @@ certificate_accept() {
     done
     [[ "$(readlink -f "$cert_current")" = "$releases_root/$target_revision_argument" ]]
     certificate_verify_candidate "$releases_root/$target_revision_argument"
+    if certificate_rotation; then
+        certificate_hash "$(effective_path /usr/local/libexec/reconcile-release.sh)" "$(certificate_setting renewal_reconciler_sha256)"
+        certificate_hash "$(effective_path /usr/local/libexec/validate-caddy-isolated.sh)" "$(certificate_setting renewal_validator_sha256)"
+    fi
     cert_cursor=$("$journalctl_command" -n 0 --show-cursor --no-pager | sed -n 's/^-- cursor: //p')
     [[ -n "$cert_cursor" ]]
     capture_command certificate-checker-start "$systemctl_command" start caddy-cert-expiry.service
@@ -2088,6 +2190,25 @@ certificate_accept() {
     "$systemctl_command" is-active --quiet caddy.service caddy-lsyncd.service caddy-sync-reconcile.path
     ownership_sample
     certificate_serving_check
+    if certificate_rotation; then
+        cmp -s "$evidence_root/renewal-boot.tsv" <(cat /proc/sys/kernel/random/boot_id)
+        if [[ "${CADDY_VALIDATION_CONTAINER:-}" != 1 || ! -f /run/.containerenv ]]; then
+            local cert_ip cert_name cert_addr cert_host cert_endpoint
+            cert_ip=53 cert_name=pihole0
+            [[ "$node_role" != node-b ]] || { cert_ip=54 cert_name=pihole00; }
+            for cert_addr in "10.1.0.$cert_ip" "[fd36:5aa8:6971:1::$cert_ip]"; do
+                for cert_host in "$cert_name" apprise netdata nautobot uptime; do
+                    cert_endpoint=$cert_host.local.theama.co
+                    timeout 8 openssl s_client -connect "$cert_addr:443" -servername "$cert_endpoint" \
+                        -verify_return_error -verify_hostname "$cert_endpoint" </dev/null 2>/dev/null |
+                        openssl x509 -outform PEM | cmp -s - "$cert_current/tls/leaf.pem"
+                    printf '%s\t%s\n' "$cert_addr" "$cert_endpoint" >>"$evidence_root/renewal-sni.tsv"
+                done
+            done
+            grep -Fq 'proxy notAfter=' "$evidence_root/certificate-checker-journal.stdout"
+            grep -Fq 'apprise-backend.local.theama.co:8443 notAfter=' "$evidence_root/certificate-checker-journal.stdout"
+        fi
+    fi
     capture_command certificate-ownership-journal "$journalctl_command" \
         --after-cursor "$(<"$evidence_root/certificate-baseline-cursor.tsv")" \
         -u keepalived.service --no-pager -n 100
@@ -2119,6 +2240,13 @@ certificate_rollback() {
         # Reconciliation is serialized by systemd; wait for any active invocation
         # before inspecting/discarding this operation's pending candidate.
         "$systemctl_command" stop caddy-sync-reconcile.service
+        # A different key requires operator recovery on the new generation.
+        # Re-read after quiescence so a concurrent promotion cannot be missed.
+        cert_selected=$(readlink -f "$cert_current")
+        if [[ "$cert_selected" != "$cert_base" ]]; then
+            [[ "$cert_selected" = "$releases_root/$target_revision_argument" ]] || return 125
+            cmp -s "$cert_base/tls/privkey.pem" "$cert_selected/tls/privkey.pem" || return 125
+        fi
         cert_incoming=$incoming_root/node-a/$target_revision_argument
         if [[ -e "$cert_incoming" || -L "$cert_incoming" ]]; then
             [[ -d "$cert_incoming" && ! -L "$cert_incoming" ]]
@@ -2391,9 +2519,9 @@ notification_artifact_rows() {
     printf '%s\t%s\t%s\t%s\t%s\t%s\n' \
         homelab-server-configs Caddy/scripts/caddy-apprise-enqueue.sh /usr/local/libexec/caddy-apprise-enqueue 0755 "$notification_enqueue_deployed_sha256" "$notification_enqueue_candidate_sha256" \
         homelab-server-configs Caddy/scripts/caddy-apprise-delivery-worker.sh /usr/local/libexec/caddy-apprise-delivery-worker 0755 "$notification_worker_deployed_sha256" "$notification_worker_candidate_sha256" \
-        homelab-dns Keepalived/scripts/keepalived-notify.sh /usr/local/bin/keepalived-notify.sh 0755 "$notification_notifier_deployed_sha256" "$notification_notifier_candidate_sha256" \
+        homelab-server-configs Keepalived/scripts/keepalived-notify.sh /usr/local/bin/keepalived-notify.sh 0755 "$notification_notifier_deployed_sha256" "$notification_notifier_candidate_sha256" \
         homelab-server-configs Caddy/configs/tmpfiles.d/caddy-ha.conf /etc/tmpfiles.d/caddy-ha.conf 0644 "$notification_tmpfiles_deployed_sha256" "$notification_tmpfiles_candidate_sha256" \
-        homelab-dns Keepalived/scripts/dns-check.sh /etc/scripts/check-dns.sh 0755 "$notification_dns_deployed_sha256" "$notification_dns_candidate_sha256" \
+        homelab-server-configs Keepalived/scripts/dns-check.sh /etc/scripts/check-dns.sh 0755 "$notification_dns_deployed_sha256" "$notification_dns_candidate_sha256" \
         homelab-server-configs Caddy/scripts/check-caddy-serving-health.sh /usr/local/libexec/check-caddy.sh 0755 "$notification_caddy_deployed_sha256" "$notification_caddy_candidate_sha256"
 }
 
@@ -5164,18 +5292,12 @@ notification_standardization_production_path_test() {
         install -d -m 0700 \
             "$notification_payload/repositories/$notification_repository/$(dirname "$notification_source")" \
             "$notification_target/$(dirname "$notification_installed")"
-        if [[ "$notification_repository" = homelab-server-configs ]]; then
-            install -m 0600 "$notification_repo_root/$notification_source" \
-                "$notification_payload/repositories/$notification_repository/$notification_source"
-            git -C "$notification_repo_root" show \
-                "eb1e4471f87af7c80662d4e8aabb577e848bd03c:$notification_source" \
-                >"$notification_target$notification_installed"
-        else
-            install -m 0600 "$notification_repo_root/../homelab-dns/$notification_source" \
-                "$notification_payload/repositories/$notification_repository/$notification_source"
-            git -C "$notification_repo_root/../homelab-dns" show \
-                "ab9965fd:$notification_source" >"$notification_target$notification_installed"
-        fi
+        [[ "$notification_repository" = homelab-server-configs ]]
+        install -m 0600 "$notification_repo_root/$notification_source" \
+            "$notification_payload/repositories/$notification_repository/$notification_source"
+        git -C "$notification_repo_root" show \
+            "5edf312ed6150295d11bf82ca78505dc5207999d:$notification_source" \
+            >"$notification_target$notification_installed"
         chmod "$notification_mode" "$notification_target$notification_installed"
         require_equal "notification_test_baseline_${notification_installed//[^a-zA-Z0-9]/_}" \
             "$notification_baseline_hash" \
@@ -7421,6 +7543,9 @@ if [[ "$mode" = application-* ]]; then
     exit
 fi
 if [[ "$mode" = certificate-* ]]; then
+    if certificate_rotation; then
+        trap 'printf "certificate phase=%s role=%s line=%s status=%s\n" "$mode" "$node_role" "$LINENO" "$?" >&2' ERR
+    fi
     certificate_payload
     case "$mode" in
         certificate-preflight) certificate_preflight ;;

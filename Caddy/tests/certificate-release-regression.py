@@ -16,7 +16,7 @@ import shlex
 import re
 
 REPO = Path(__file__).resolve().parents[2]
-SCENARIOS = ['success', 'namespace-absent', 'worker-failure', 'primary-worker-failure',
+SCENARIOS = ['fresh-success', 'fresh-rejection', 'success', 'namespace-absent', 'worker-failure', 'primary-worker-failure',
              'readback-failure', 'standby-readback-failure', 'reload-failure', 'rollback-failure', 'ownership-transition', 'stale-baseline', 'baseline-extra',
              'namespace-symlink', 'namespace-mode', 'namespace-owner',
              'namespace-nonempty', 'namespace-file',
@@ -125,7 +125,7 @@ def switch(role):
 
 def transfer_publication():
     assert active_role() == "node-a"
-    children = [p for p in Path('/var/lib/caddy-sync/outbound').iterdir() if p.name != 'baseline']
+    children = [p for p in Path('/var/lib/caddy-sync/outbound').iterdir() if p.name not in ('baseline','retained')]
     if not children or not state()["lsyncd"]:
         return
     assert len(children) == 1
@@ -234,11 +234,17 @@ def adapter(name, args):
             return rc
         if action == 'start' and unit == 'caddy-sync-reconcile.service':
             return subprocess.run(['/bin/bash', '/usr/local/libexec/reconcile-release.sh']).returncode
+        if action == 'stop' and unit == 'caddy.service':
+            value['isolated'] = True
+            save(value)
+            return 0
         if action == 'reload' and unit == 'caddy.service':
             value['reloads'] += 1
             if os.environ.get('CERT_CASE') == 'ownership-transition' and role == 'node-a' and value['reloads'] == 1:
                 value['journal'].extend(['Entering BACKUP STATE', 'Entering MASTER STATE'])
             save(value)
+            if os.environ.get('CERT_CASE') == 'fresh-rejection' and role == 'node-a':
+                return 1
             if (os.environ.get('CERT_CASE') == 'reload-failure' and role == 'node-a' and value['reloads'] == 1) or (os.environ.get('CERT_CASE') == 'rollback-failure' and role == 'node-b' and value['reloads'] == 2):
                 return 1
             return 0
@@ -270,6 +276,7 @@ def manifest(path, revision, parent):
 
 
 def setup(root):
+    fresh = root.name in ('fresh-success', 'fresh-rejection')
     os.environ['CERT_FIXTURE_ROOT'] = str(root)
     run(['groupadd', '-f', 'caddy-sync'])
     run(['groupadd', '-f', 'caddy-tls'])
@@ -320,7 +327,7 @@ def setup(root):
             if tls.exists():
                 assert tls.is_dir() and not tls.is_symlink() and not any(tls.iterdir())
             shutil.copytree(cert, tls, dirs_exist_ok=True)
-            if revision == 'baseline' and os.environ.get('CERT_APPLICATION') != '1':
+            if revision == 'baseline' and os.environ.get('CERT_APPLICATION') != '1' and not fresh:
                 for name in ['leaf.pem', 'intermediates.pem', 'certificate-manifest.json']:
                     (release / 'tls' / name).unlink()
             manifest(release, revision, '' if revision == 'tls-source' else 'tls-source')
@@ -371,8 +378,35 @@ def setup(root):
                       application_client_sha256=digest(REPO.parent/'homelab-monitoring-observability/uptime-kuma/scripts/verify-proxy-login.cjs'))
     for unit in ['caddy-cert-expiry.service', 'caddy-sync-reconcile.service']:
         shutil.copy2(REPO/'Caddy/systemd'/unit, Path('/etc/systemd/system')/unit)
-    recipe.write_text('key\tvalue\n' + ''.join(k+'\t'+v+'\n' for k,v in values.items()))
+    if fresh:
+        import base64
+        from subprocess import DEVNULL
+        for role in ('node-a','node-b'):
+            lib=root/'nodes'/role/'libexec'
+            if role=='node-b':
+                (lib/'validate-caddy-isolated.sh').unlink()
+            publisher=Path('/accepted-publisher.sh')
+            assert digest(publisher)==accepted_hash('protocol_v2_publisher')
+            shutil.copyfile(publisher,lib/'publish-release-v2.sh')
+        key,leaf=root/'fresh.key',root/'fresh.pem'
+        run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','365','-subj','/CN=*.local.theama.co',
+             '-keyout',str(key),'-out',str(leaf)],stdout=DEVNULL,stderr=DEVNULL)
+        files={'leaf.pem':leaf.read_bytes(),'intermediates.pem':(cert/'leaf.pem').read_bytes(),
+               'certificate-manifest.json':b'{"fixture":true}\n','privkey.pem':key.read_bytes()}
+        files['fullchain.pem']=files['leaf.pem']+files['intermediates.pem']
+        retained=root/'nodes/node-a/sync/outbound/retained'
+        shutil.copytree(root/'nodes/node-a/caddy/releases/tls-source',retained)
+        (root/'new.json').write_text(json.dumps({k:base64.b64encode(v).decode() for k,v in files.items()}))
+        values.update(tls_source_revision='baseline',tls_source_manifest_sha256=hashes['baseline'],
+            publisher_baseline_sha256=digest(publisher),renewal_leaf_sha256=digest(leaf),
+            renewal_outbound_sha256=hashlib.sha256(('baseline\t'+hashes['baseline']+'\nretained\t'+hashes['tls-source']+'\n').encode()).hexdigest(),
+            renewal_issuers_sha256=digest(cert/'leaf.pem'),renewal_metadata_sha256=hashlib.sha256(files['certificate-manifest.json']).hexdigest(),
+            renewal_validator_sha256=digest(REPO/'Caddy/scripts/validate-caddy-isolated.sh'),
+            renewal_reconciler_sha256=digest(REPO/'Caddy/scripts/reconcile-release-v2.sh'))
+    recipe.write_text('key\tvalue\n'  + ''.join(k+'\t'+v+'\n' for k,v in values.items()))
     env = os.environ.copy()
+    if fresh:
+        env['CADDY_TEST_RENEWAL']=str(root/'new.json')
     env.update(CADDY_CERTIFICATE_TEST_SCOPE='1', CADDY_CERTIFICATE_FIXTURE_EXECUTE='1', CADDY_CERTIFICATE_TEST_INPUTS=str(recipe), CADDY_CERTIFICATE_TEST_INPUTS_SHA256=digest(recipe), CADDY_CERTIFICATE_TEST_SSH=str(bin_dir/'ssh'), CADDY_CERTIFICATE_TEST_SCP=str(bin_dir/'scp'), CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST='1', CADDY_SERVING_HEALTH_TEST_EXPECTED_SYNC_METADATA='caddy-sync:caddy-sync:750', CADDY_SERVING_HEALTH_SYSTEMCTL_COMMAND=str(bin_dir/'systemctl'), CADDY_SERVING_HEALTH_JOURNALCTL_COMMAND=str(bin_dir/'journalctl'), CADDY_SERVING_HEALTH_BUSCTL_COMMAND=str(bin_dir/'busctl'), CADDY_SERVING_HEALTH_IP_COMMAND=str(bin_dir/'ip'), CADDY_SERVING_HEALTH_CURL_COMMAND=str(bin_dir/'curl'), CADDY_SERVING_HEALTH_SLEEP_COMMAND='/bin/true', CADDY_SERVING_HEALTH_OWNERSHIP_SAMPLE_DELAY='0')
     return env
 
@@ -421,7 +455,7 @@ def suite():
             (root / 'nodes/node-b/caddy/releases/baseline/Caddyfile').write_text('unexpected drift')
         elif scenario == 'baseline-extra':
             (root / 'nodes/node-b/caddy/releases/baseline/unmanifested').write_text('unexpected file')
-        accepted_case = scenario in ['success', 'namespace-absent']
+        accepted_case = scenario in ['success', 'namespace-absent', 'fresh-success']
         preflight_rejection = scenario.startswith('installed-') or scenario in ['stale-baseline', 'baseline-extra', 'namespace-symlink', 'namespace-mode', 'namespace-owner', 'namespace-nonempty', 'namespace-file']
         if scenario.startswith('installed-'):
             expected_type = {'installed-missing': 'missing', 'installed-symlink': 'symlink'}.get(scenario, 'regular')
@@ -432,7 +466,7 @@ def suite():
             result = subprocess.run(['/bin/bash', str(REPO/'Caddy/scripts/run-serving-health-deployment-outer.sh'), '--production-path-test'], env=env, stdout=out, stderr=err)
         for runner in set(Path('/tmp').glob('caddy-serving-health-outer-test.*')) - before_runners:
             shutil.copytree(runner, root/'runner-evidence')
-        expected_status = 0 if accepted_case else (125 if scenario == 'rollback-failure' else 1)
+        expected_status = 0 if accepted_case else (125 if scenario in ('rollback-failure','fresh-rejection') else 1)
         if result.returncode != expected_status:
             print('Certificate scenario failed:', scenario, 'status', result.returncode, 'evidence', root, file=sys.stderr)
             raise SystemExit(1)
@@ -447,7 +481,12 @@ def suite():
             observed = state()
             assert observed['lsyncd'] == (not (scenario == 'rollback-failure' and role == 'node-a'))
             observations[role] = {'selection': selected, 'publisher_sha256': digest('/usr/local/libexec/publish-release-v2.sh'), **observed}
-            if accepted_case:
+            if scenario.startswith('fresh-'):
+                assert Path(selected,'tls/leaf.pem').read_bytes()==(root/'fresh.pem').read_bytes()
+                assert digest('/usr/local/libexec/reconcile-release.sh')==digest(REPO/'Caddy/scripts/reconcile-release-v2.sh')
+                assert observed['reloads']==1 and observed.get('isolated',False)==(role=='node-a' and not accepted_case)
+                assert observed['checker_runs']==int(role=='node-b' or accepted_case)
+            elif accepted_case:
                 assert selected != '/etc/caddy/releases/baseline'
                 assert Path('/etc/caddy/current/tls/leaf.pem').is_file()
                 assert observed['cert_status'] == 0 and observed['checker_runs'] == 1
@@ -467,6 +506,8 @@ def suite():
             a_promote = next(i for i,c in enumerate(commands) if ' certificate-promote node-a ' in c)
             a_install = next(i for i,c in enumerate(commands) if ' certificate-install-publisher node-a ' in c)
             assert b_accept < a_install < a_promote
+        elif scenario=='fresh-rejection':
+            assert b_accept is not None and not any('certificate-rollback' in c for c in commands)
         elif preflight_rejection:
             assert not any(' certificate-install-publisher ' in c or ' certificate-publish ' in c for c in commands)
             assert all(item['checker_runs'] == 0 and item['reloads'] == 0 for item in observations.values())
@@ -479,9 +520,9 @@ def suite():
             assert contain < restore_a < restore_b
         for call in calls:
             for token in shlex.split(call['command']):
-                if token.startswith('/tmp/caddy-serving-health-') and scenario != 'rollback-failure':
+                if token.startswith('/tmp/caddy-serving-health-') and scenario not in ('rollback-failure','fresh-rejection'):
                     assert not Path(token).exists(), token
-        (root / 'observations.json').write_text(json.dumps({'scenario': scenario, 'status': result.returncode, 'nodes': observations, 'transaction_commands': transaction_calls, 'residue_absent': scenario != 'rollback-failure'}, indent=2)+'\n')
+        (root / 'observations.json').write_text(json.dumps({'scenario': scenario, 'status': result.returncode, 'nodes': observations, 'transaction_commands': transaction_calls, 'residue_absent': scenario not in ('rollback-failure','fresh-rejection')}, indent=2)+'\n')
         print('certificate_release_scenario=' + scenario + ':passed', flush=True)
         # Retain both actual node filesystems before leaving this scenario.
         last_role = active_role()
@@ -561,6 +602,16 @@ def definition_check():
     recipe = dict(line.split('\t') for line in (REPO/fields['certificate_inputs']).read_text().splitlines()[1:])
     assert recipe['publisher_candidate_sha256'] == digest(REPO/'Caddy/scripts/publish-release-v2.sh')
     assert recipe['checker_sha256'] == digest(REPO/'Caddy/scripts/check-certificate-expiry.sh')
+    if 'renewal_leaf_sha256' in recipe:
+        assert fields['scope']=='certificate-release-repair'
+        assert recipe['baseline_revision']==recipe['tls_source_revision']
+        assert recipe['baseline_manifest_sha256']==recipe['tls_source_manifest_sha256']
+        assert recipe['publisher_baseline_sha256']==accepted_hash('protocol_v2_publisher')
+        assert recipe['renewal_reconciler_sha256']==digest(REPO/'Caddy/scripts/reconcile-release-v2.sh')
+        assert recipe['renewal_validator_sha256']==digest(REPO/'Caddy/scripts/validate-caddy-isolated.sh')
+        assert all(re.fullmatch('[a-f0-9]{64}',v) for k,v in recipe.items() if k.endswith('_sha256'))
+        coverage=(REPO/'Caddy/manifests/deployable-successor-coverage.tsv').read_text().splitlines()
+        assert {'certificate-fresh-success','certificate-fresh-rejection'} <= {row.split('\t')[0] for row in coverage}
     if fields['scope'] == 'application-onboarding':
         assert recipe['release_kind'] == 'application'
         app = REPO.parent/'homelab-monitoring-observability/uptime-kuma'
@@ -608,8 +659,8 @@ def verify_evidence(evidence):
         assert tx == observed['transaction_commands']
         commands = [call['command'] for call in tx]
         assert all(command.startswith('cd / && sudo -n /bin/bash -s -- certificate-') for command in commands)
-        accepted = scenario in ['success', 'namespace-absent']
-        assert observed['status'] == (0 if accepted else (125 if scenario == 'rollback-failure' else 1))
+        accepted = scenario in ['success', 'namespace-absent', 'fresh-success']
+        assert observed['status'] == (0 if accepted else (125 if scenario in ('rollback-failure','fresh-rejection') else 1))
         runner = root/'runner-evidence'
         if scenario.startswith('installed-'):
             initial = json.loads((root/'installed-input.json').read_text())
@@ -628,6 +679,20 @@ def verify_evidence(evidence):
             assert selected == observed['nodes'][role]['selection']
             assert digest(node/'libexec/publish-release-v2.sh') == observed['nodes'][role]['publisher_sha256']
             assert json.loads((node/'state.json').read_text())['lsyncd'] == (not (scenario == 'rollback-failure' and role == 'node-a'))
+            if scenario.startswith('fresh-'):
+                import base64
+                child=node/'caddy/releases'/Path(selected).name
+                assert child.name!='baseline'
+                for name,encoded in json.loads((root/'new.json').read_bytes()).items():
+                    assert (child/'tls'/name).read_bytes()==base64.b64decode(encoded)
+                assert digest(node/'libexec/reconcile-release.sh')==digest(REPO/'Caddy/scripts/reconcile-release-v2.sh')
+                assert digest(node/'libexec/publish-release-v2.sh')==accepted_hash('protocol_v2_publisher')
+                current=json.loads((node/'state.json').read_bytes())
+                assert current['reloads']==1 and current.get('isolated',False)==(role=='node-a' and not accepted)
+                assert current['checker_runs']==int(accepted or role=='node-b')
+                if accepted or role=='node-b':
+                    assert current['cert_status']==0
+                continue
             if accepted:
                 assert selected.startswith('/etc/caddy/releases/') and not selected.endswith('/baseline')
                 candidate = node/'caddy/releases'/Path(selected).name
@@ -663,6 +728,17 @@ def verify_evidence(evidence):
             a = decode_stream(runner/'certificate-result-a-readback.stdout')
             b = decode_stream(runner/'certificate-result-b-readback.stdout')
             assert a['certificate-manifest.tsv'] == b['certificate-manifest.tsv']
+            if scenario=='fresh-success':
+                for record in (a,b):
+                    assert record['certificate-checker-start.status']=='0\n'
+                    assert set(record['certificate-checker-result.stdout'].splitlines())=={'Result=success','ExecMainStatus=0'}
+                    assert record['certificate-checker-journal.stdout'].strip()
+                    assert all(record[f'certificate-serving-ipv{family}.stdout']=='204\n' for family in (4,6))
+        elif scenario=='fresh-rejection':
+            assert not any('certificate-rollback' in c for c in commands)
+            assert (runner/'certificate-standby-b-readback.status').read_text()=='0\n'
+            assert (runner/'certificate-promote-a.status').read_text()!='0\n'
+            continue
         elif scenario in ['application-worker-failure', 'worker-failure', 'primary-worker-failure', 'readback-failure', 'standby-readback-failure', 'ownership-transition', 'reload-failure', 'rollback-failure']:
             contain = next(i for i,c in enumerate(commands) if ' certificate-contain-publication ' in c)
             a_restore = next(i for i,c in enumerate(commands) if ' certificate-rollback node-a ' in c)

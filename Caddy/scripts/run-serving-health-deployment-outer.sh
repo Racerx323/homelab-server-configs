@@ -9,9 +9,11 @@ export PATH
 readonly PATH
 
 readonly prefix=serving_health_deployment_outer
-readonly credential_scope_pattern='^(weekly|supervision|kuma|alerts|reposync|ntp51|ntp50)-credential-only$'
-readonly transaction_sha256=3f1ba963044e9bd36cf1d82fc5d688ee7575fac3e741f6f3bb218ddf62c2c4a9
-readonly operation_sha256=50b51270ea49cb59cdb13666a1eefeac95b97a7bd67a545e70cd9ced77151e93
+credential_scope() {
+    [[ ${1:-} = *-credential-only ]] && credential_account "${1%-credential-only}" >/dev/null
+}
+readonly transaction_sha256=46d4b2f4267199b4db5cb164044812937b47e54a9b32f0fd96a60dde02ab3c13
+readonly operation_sha256=9ba60989224d5f1889f5ba7d73626e333a3f2a4492975be9dacd501f254e285f
 node_a_host=pi@10.1.0.53
 node_b_host=pi@10.1.0.54
 apprise_host=pi@10.1.3.83
@@ -134,7 +136,7 @@ build_payload() {
         sha256sum "$payload_archive" >"$workstation_evidence/payload.sha256"
         return
     fi
-    if [[ "${operation_scope:-}" =~ $credential_scope_pattern ]]; then
+    if credential_scope "${operation_scope:-}"; then
         regular_file "$repository_root/Caddy/scripts/weekly_credential.py"
         install -m 0600 "$transaction" "$payload_stage/transaction.sh"
         install -m 0600 "$repository_root/Caddy/scripts/weekly_credential.py" "$payload_stage/weekly_credential.py"
@@ -146,6 +148,12 @@ build_payload() {
     if release_operation; then
         install -m 0600 "${CADDY_CERTIFICATE_TEST_INPUTS:-$repository_root/Caddy/manifests/certificate-release-inputs.tsv}" \
             "$payload_stage/manifests/certificate-release-inputs.tsv"
+        if grep -q $'^renewal_leaf_sha256\t' "$payload_stage/manifests/certificate-release-inputs.tsv"; then
+            for component in reconcile-release-v2.sh validate-caddy-isolated.sh; do
+                install -D -m 0600 "$repository_root/Caddy/scripts/$component" \
+                    "$payload_stage/repositories/homelab-server-configs/Caddy/scripts/$component"
+            done
+        fi
         if grep -Fxq $'release_kind\tapplication' "$payload_stage/manifests/certificate-release-inputs.tsv"; then
             if ! grep -Fxq $'application_action\twithdraw' "$payload_stage/manifests/certificate-release-inputs.tsv"; then
                 application_payload_fragment "$payload_stage/manifests/certificate-release-inputs.tsv"
@@ -224,7 +232,7 @@ build_payload() {
         serving_health_destination=$payload_stage/repositories/$serving_health_repository/$serving_health_source
         install -d -m 0700 "$(dirname -- "$serving_health_destination")"
         install -m 0600 "$serving_health_source_path" "$serving_health_destination"
-    done <"$repository_root/Caddy/manifests/serving-health-production.tsv"
+    done <"$payload_stage/manifests/serving-health-production.tsv"
     tar --sort=name --mtime='UTC 1970-01-01' --owner=0 --group=0 --numeric-owner \
         -C "$payload_stage" -cf "$payload_archive" .
     chmod 0600 "$payload_archive"
@@ -390,7 +398,7 @@ ssh_stream() {
     if [[ "$operation_scope" = expiry-monitoring-only ]]; then
         timeout -k 5 60 "$ssh_command" "${weekly_options[@]}" "$serving_health_host" \
             "cd / && sudo -n /usr/bin/timeout -k 5 50 /bin/bash -s --$(printf ' %q' "$@")" <"$serving_health_program"
-    elif [[ "${operation_scope:-}" =~ $credential_scope_pattern ]]; then
+    elif credential_scope "${operation_scope:-}"; then
         timeout 45 "$ssh_command" "${weekly_options[@]}" "$serving_health_host" \
             "cd / && sudo -n /bin/bash -s --$(printf ' %q' "$@")" <"$serving_health_program"
     elif [[ -n "${application_forward_deadline:-}" ]]; then
@@ -428,7 +436,7 @@ upload_payload() {
     serving_health_hash=$(sha256sum "$serving_health_upload_archive" | awk '{ print $1 }')
     capture "$serving_health_role-upload-prepare" ssh_stream "$serving_health_host" \
         "$prepare_program" "$serving_health_remote_root" "$serving_health_remote_archive" || return 1
-    if [[ "${operation_scope:-}" =~ $credential_scope_pattern || "$operation_scope" = expiry-monitoring-only ]]; then
+    if credential_scope "${operation_scope:-}" || [[ "$operation_scope" = expiry-monitoring-only ]]; then
         capture "$serving_health_role-upload-copy" timeout 45 "$scp_command" "${weekly_options[@]}" -p -- \
             "$serving_health_upload_archive" "$serving_health_host:$serving_health_remote_archive" || return 1
     elif release_operation || [[ "$operation_scope" = private-administration ]]; then
@@ -1502,6 +1510,80 @@ run_application_onboarding_live() {
     printf 'application_release=%s ha=accepted private_login_websocket=pending dns=pending\n' "$app_target"
 }
 
+renewal_selected() {
+    grep -q $'^renewal_leaf_sha256\t' "$payload_stage/manifests/certificate-release-inputs.tsv"
+}
+
+renewal_source() {
+    if [[ "$invocation_mode" = --production-path-test ]]; then
+        [[ "$CADDY_VALIDATION_CONTAINER" = 1 && -f /run/.containerenv ]] || return 1
+        cat "$CADDY_TEST_RENEWAL"
+        return
+    fi
+    python3 -IB - "$repository_root" "$CADDY_RENEWAL_REVIEW" "$payload_stage/manifests/certificate-release-inputs.tsv" <<'PYTHON'
+import base64,hashlib,json,os,resource,stat,sys
+from pathlib import Path
+resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+if not stat.S_ISFIFO(os.fstat(1).st_mode): sys.exit(1)
+root,review,contract=map(Path,sys.argv[1:])
+def digest(value): return hashlib.sha256(value).hexdigest()
+params=dict(row.split('\t') for row in contract.read_text().splitlines()[1:])
+lib=root/'Webmin/scripts'
+for name,path in [('controller',lib/'webmin_renew.py'),('inventory',lib/'fleet_tls.py'),
+                  ('chain',root.parent/'homelab-notification/apprise-api/scripts/serving_chain.py')]:
+    if digest(path.read_bytes())!=params['renewal_'+name+'_sha256']: sys.exit(1)
+sys.path.insert(0,str(lib))
+from webmin_renew import staged_material,require
+r=json.loads(review.read_bytes())
+v=staged_material(['proxy.local.theama.co'],r['identity'],previous=r['previous'])
+raw={k:base64.b64decode(x,validate=True) for k,x in v.items()}
+require({k:digest(x) for k,x in raw.items()}==r['candidate'],'review drift')
+metadata=(review.parent/'edge-leaf.json').read_bytes()
+require(digest(metadata)==params['renewal_metadata_sha256'] and
+        digest(raw['leaf'])==params['renewal_leaf_sha256'] and
+        digest(raw['issuers'])==params['renewal_issuers_sha256'],'renewal mismatch')
+data={'leaf.pem':raw['leaf'],'intermediates.pem':raw['issuers'],'fullchain.pem':raw['leaf']+raw['issuers'],
+      'privkey.pem':raw['key'],'certificate-manifest.json':metadata}
+sys.stdout.write(json.dumps({k:base64.b64encode(value).decode() for k,value in data.items()}))
+PYTHON
+}
+
+renewal_transfer() {
+    # The key never enters an argument, workspace, transport archive or receipt.
+    local receiver
+    receiver=$(
+        cat <<'PYTHON'
+import base64,json,os,resource,stat,sys
+from pathlib import Path
+resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+os.umask(0o077)
+root=Path(sys.argv[1])
+st=root.lstat()
+if st.st_uid or not stat.S_ISDIR(st.st_mode) or stat.S_IMODE(st.st_mode)!=0o700:
+    sys.exit(1)
+if (root/'evidence/renewal-boot.tsv').read_bytes()!=Path('/proc/sys/kernel/random/boot_id').read_bytes():
+    sys.exit(1)
+raw=sys.stdin.buffer.read(65537)
+if len(raw)>65536: sys.exit(1)
+values=json.loads(raw)
+if sorted(values)!=['certificate-manifest.json','fullchain.pem','intermediates.pem','leaf.pem','privkey.pem']:
+    sys.exit(1)
+dest=root/'renewal'
+dest.mkdir()
+for name,value in values.items():
+    with (dest/name).open('xb') as out:
+        out.write(base64.b64decode(value,validate=True))
+        out.flush()
+        os.fsync(out.fileno())
+PYTHON
+    ) || return 1
+    # Use portable shell quoting for the OpenSSH remote command.
+    receiver=$(printf '%s' "$receiver" | base64 -w0) || return 1
+    renewal_source | timeout 180 "$ssh_command" -o BatchMode=yes -o ConnectTimeout=10 \
+        -o ServerAliveInterval=5 -o ServerAliveCountMax=3 "$node_a_host" \
+        "cd / && sudo -n /usr/bin/python3 -IB -c 'import base64;exec(base64.b64decode(\"$receiver\"))' $node_a_payload"
+}
+
 run_certificate_release_live() {
     local cert_status=0 cert_target=- cert_published=false cert_contained=false
     local cert_target_file=$workstation_evidence/certificate-target.tsv
@@ -1521,6 +1603,9 @@ run_certificate_release_live() {
         return "$cert_status"
     fi
 
+    if renewal_selected; then
+        capture renewal-transfer renewal_transfer || return 125
+    fi
     remote_transaction certificate-publisher-b "$node_b_host" certificate-install-publisher node-b "$node_b_payload" "$node_b_evidence" || cert_status=$?
     if [[ "$cert_status" = 0 ]]; then
         cert_published=true
@@ -1578,6 +1663,11 @@ run_certificate_release_live() {
     fi
 
     if [[ "$cert_status" != 0 ]]; then
+        if renewal_selected; then
+            # Unknown outcomes stay on hold. Never reverse either node to the exposed key.
+            certificate_collect_manual_evidence
+            return 125
+        fi
         if [[ "$cert_published" = true ]]; then
             remote_transaction certificate-contain-a "$node_a_host" certificate-contain-publication node-a "$node_a_payload" "$node_a_evidence" "$cert_target" || {
                 certificate_collect_manual_evidence
@@ -1641,19 +1731,23 @@ weekly_call() {
     printf '%s\n' "$weekly_reply"
 }
 
+credential_account() {
+    case "$1" in
+        weekly) printf '%s' nautobot-weekly ;;
+        supervision) printf '%s' monitoring-supervision ;;
+        kuma) printf '%s' kuma-weekly ;;
+        alerts) printf '%s' kuma-alerts ;;
+        reposync) printf '%s' windows-reposync ;;
+        ntp51) printf '%s' ntp-release-51 ;;
+        ntp50) printf '%s' ntp-release-50 ;;
+        *) return 1 ;;
+    esac
+}
+
 weekly_pair() {
     local weekly_input='' weekly_a weekly_b weekly_result
     local pair_kind=${operation_scope%-credential-only} pair_account pair_size
-    case "$pair_kind" in
-        weekly) pair_account=nautobot-weekly ;;
-        supervision) pair_account=monitoring-supervision ;;
-        kuma) pair_account=kuma-weekly ;;
-        alerts) pair_account=kuma-alerts ;;
-        reposync) pair_account=windows-reposync ;;
-        ntp51) pair_account=ntp-release-51 ;;
-        ntp50) pair_account=ntp-release-50 ;;
-        *) return 1 ;;
-    esac
+    pair_account=$(credential_account "$pair_kind") || return 1
     pair_size=$((2 * (${#pair_account} + 62)))
     export -n weekly_input
     ulimit -c 0
@@ -1811,56 +1905,29 @@ EOF
         printf 'offline\n' >"$wk_dir/$wk_role/isolated/current/manifest.sha256"
     done
     weekly_manifest=$(sha256sum "$node_a_payload/isolated/current/manifest.sha256" | cut -d' ' -f1)
-    # shellcheck disable=SC2016 # Literal bcrypt delimiters.
-    wk_test_line=$(printf 'nautobot-weekly $2b$12$%053d' 0)
-    if [[ "${operation_scope:-}" =~ ^(supervision|kuma|alerts|reposync|ntp51|ntp50)-credential-only$ ]]; then
-        wk_filename=monitoring-supervision.users
-        wk_phase=supervision
-        for wk_role in node-a node-b; do
-            install -d -m 0750 "$wk_dir/$wk_role/isolated/private"
-            printf '%s\n' "$wk_test_line" >"$wk_dir/$wk_role/isolated/private/apprise-weekly.users"
-            chmod 0640 "$wk_dir/$wk_role/isolated/private/apprise-weekly.users"
-        done
+    # Only earlier identities belong in the fixture. Alerts and reposync
+    # can be introduced independently, but both precede either NTP sender.
+    local wk_prior wk_index=0
+    local wk_stage
+    wk_phase=${operation_scope%-credential-only}
+    for wk_stage in weekly supervision kuma alerts reposync ntp51 ntp50; do
+        wk_prior=$(credential_account "$wk_stage") || return 1
+        wk_filename=$wk_prior.users
+        if [[ "$wk_prior" = nautobot-weekly ]]; then wk_filename=apprise-weekly.users; fi
         # shellcheck disable=SC2016
-        wk_test_line=$(printf 'monitoring-supervision $2b$12$%053d' 1)
-        if [[ "${operation_scope:-}" =~ ^(kuma|alerts|reposync|ntp51|ntp50)-credential-only$ ]]; then
-            for wk_role in node-a node-b; do
-                printf '%s\n' "$wk_test_line" >"$wk_dir/$wk_role/isolated/private/$wk_filename"
-                chmod 0640 "$wk_dir/$wk_role/isolated/private/$wk_filename"
-            done
-            wk_filename=kuma-weekly.users
-            wk_phase=kuma
-            # shellcheck disable=SC2016
-            wk_test_line=$(printf 'kuma-weekly $2b$12$%053d' 2)
-        fi
-    fi
-    if [[ "${operation_scope:-}" =~ ^(alerts|reposync|ntp51|ntp50)-credential-only$ ]]; then
-        for wk_role in node-a node-b; do
-            printf '%s\n' "$wk_test_line" >"$wk_dir/$wk_role/isolated/private/$wk_filename"
-            chmod 0640 "$wk_dir/$wk_role/isolated/private/$wk_filename"
-        done
-        wk_phase=${operation_scope%%-*}
-        wk_filename=kuma-alerts.users
-        if [[ "$wk_phase" = reposync ]]; then wk_filename=windows-reposync.users; fi
-        # shellcheck disable=SC2016
-        wk_test_line=$(printf '%s $2b$12$%053d' "${wk_filename%.users}" 3)
-    fi
-    if [[ "$wk_phase" = ntp51 || "$wk_phase" = ntp50 ]]; then
+        wk_test_line=$(printf '%s $2b$12$%053d' "$wk_prior" "$wk_index")
+        if [[ "$wk_stage" = "$wk_phase" ]]; then break; fi
+        wk_index=$((wk_index + 1))
+        if [[ "$wk_phase" = reposync && "$wk_prior" = kuma-alerts ]]; then continue; fi
         for wk_role in node-a node-b; do
             local wk_private=$wk_dir/$wk_role/isolated/private
-            # shellcheck disable=SC2016
-            printf 'kuma-alerts $2b$12$%053d\n' 3 >"$wk_private/kuma-alerts.users"
-            # shellcheck disable=SC2016
-            printf 'windows-reposync $2b$12$%053d\n' 4 >"$wk_private/windows-reposync.users"
-            if [[ "$wk_phase" = ntp50 ]]; then
-                # shellcheck disable=SC2016
-                printf 'ntp-release-51 $2b$12$%053d\n' 5 >"$wk_private/ntp-release-51.users"
-            fi
-            chmod 0640 "$wk_private"/*.users
+            install -d -m 0750 "$wk_private"
+            printf '%s\n' "$wk_test_line" >"$wk_private/$wk_filename"
+            chmod 0640 "$wk_private/$wk_filename"
         done
-        wk_filename=ntp-release-${wk_phase#ntp}.users
-        # shellcheck disable=SC2016
-        wk_test_line=$(printf '%s $2b$12$%053d' "${wk_filename%.users}" 6)
+    done
+    [[ "$wk_stage" = "$wk_phase" ]] || return 1
+    if [[ "$wk_phase" = ntp51 || "$wk_phase" = ntp50 ]]; then
         local wk_cross=ntp-release-50
         if [[ "$wk_phase" = ntp50 ]]; then wk_cross=ntp-release-51; fi
         local wk_wrong="$wk_cross ${wk_test_line#* }"
@@ -1914,7 +1981,7 @@ run_live() {
         expiry_pair
         return
     fi
-    if [[ "${operation_scope:-}" =~ $credential_scope_pattern ]]; then
+    if credential_scope "${operation_scope:-}"; then
         run_weekly_pair
         return
     fi
@@ -3176,22 +3243,18 @@ notification_outer_production_path_test() {
         while IFS=$'\t' read -r notification_repository notification_source notification_path \
             notification_mode _notification_baseline _notification_candidate; do
             install -d -m 0755 "$test_remote_base/$notification_node_root/$(dirname "$notification_path")"
-            if [[ "$notification_repository" = homelab-server-configs ]]; then
-                git -C "$repository_root" show \
-                    "eb1e4471f87af7c80662d4e8aabb577e848bd03c:$notification_source" \
-                    >"$test_remote_base/$notification_node_root$notification_path"
-            else
-                git -C "$workspace_root/homelab-dns" show "ab9965fd:$notification_source" \
-                    >"$test_remote_base/$notification_node_root$notification_path"
-            fi
+            [[ "$notification_repository" = homelab-server-configs ]]
+            git -C "$repository_root" show \
+                "5edf312ed6150295d11bf82ca78505dc5207999d:$notification_source" \
+                >"$test_remote_base/$notification_node_root$notification_path"
             chmod "$notification_mode" "$test_remote_base/$notification_node_root$notification_path"
         done < <(
             printf '%s\t%s\t%s\t%s\t%s\t%s\n' \
                 homelab-server-configs Caddy/scripts/caddy-apprise-enqueue.sh /usr/local/libexec/caddy-apprise-enqueue 0755 x x \
                 homelab-server-configs Caddy/scripts/caddy-apprise-delivery-worker.sh /usr/local/libexec/caddy-apprise-delivery-worker 0755 x x \
-                homelab-dns Keepalived/scripts/keepalived-notify.sh /usr/local/bin/keepalived-notify.sh 0755 x x \
+                homelab-server-configs Keepalived/scripts/keepalived-notify.sh /usr/local/bin/keepalived-notify.sh 0755 x x \
                 homelab-server-configs Caddy/configs/tmpfiles.d/caddy-ha.conf /etc/tmpfiles.d/caddy-ha.conf 0644 x x \
-                homelab-dns Keepalived/scripts/dns-check.sh /etc/scripts/check-dns.sh 0755 x x \
+                homelab-server-configs Keepalived/scripts/dns-check.sh /etc/scripts/check-dns.sh 0755 x x \
                 homelab-server-configs Caddy/scripts/check-caddy-serving-health.sh /usr/local/libexec/check-caddy.sh 0755 x x
         )
     done
@@ -3347,7 +3410,7 @@ production_path_test() {
     [[ "$serving_health_test_root" = /tmp/* && -d "$serving_health_test_root" && ! -L "$serving_health_test_root" ]]
     chmod 0700 "$serving_health_test_root"
     install -d -m 0700 "$serving_health_test_root/raw" "$serving_health_test_root/decisions"
-    if [[ "${operation_scope:-}" =~ $credential_scope_pattern || "$operation_scope" = expiry-monitoring-only ]]; then
+    if credential_scope "${operation_scope:-}" || [[ "$operation_scope" = expiry-monitoring-only ]]; then
         isolated_pair_test
         rm -rf -- "$workstation_evidence"
         return
@@ -3824,17 +3887,19 @@ if [[ "$operation_scope" = private-administration ]]; then
 elif [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]]; then
     [[ "$invocation_mode" = --production-path-test ]]
     grep -Eq '^status: (inactive|defined-unexecuted)$' "$operation_spec"
-    operation_scope=weekly-credential-only
-    if [[ "${CADDY_SUPERVISION_OFFLINE_CHECK:-0}" = 1 ]]; then
-        operation_scope=supervision-credential-only
-    elif [[ "${CADDY_KUMA_OFFLINE_CHECK:-0}" = 1 ]]; then
-        operation_scope=kuma-credential-only
-    fi
-    case "${CADDY_FLEET_OFFLINE_CHECK:-}" in
-        alerts | reposync | ntp51 | ntp50) operation_scope="$CADDY_FLEET_OFFLINE_CHECK-credential-only" ;;
-        "") ;;
+    # Reject competing offline selectors before staging any payload.
+    offline_kind=${CADDY_FLEET_OFFLINE_CHECK:-}
+    case "$offline_kind" in
+        alerts | reposync | ntp51 | ntp50 | "") ;;
         *) exit 64 ;;
     esac
+    case "${CADDY_SUPERVISION_OFFLINE_CHECK:-0}:${CADDY_KUMA_OFFLINE_CHECK:-0}:$offline_kind" in
+        0:0:*) ;;
+        1:0:) offline_kind=supervision ;;
+        0:1:) offline_kind=kuma ;;
+        *) exit 64 ;;
+    esac
+    operation_scope=${offline_kind:-weekly}-credential-only
     weekly_revision=20000101T000000Z-00000000-0000-0000-0000-000000000000
 elif [[ "$operation_scope" = expiry-monitoring-only ]]; then
     grep -Fxq 'status: defined-unexecuted' "$operation_spec"
@@ -3845,7 +3910,7 @@ elif [[ "$operation_scope" = expiry-monitoring-only ]]; then
     expiry_manifest=$(sed -n 's/^expiry_manifest_sha256: //p' "$operation_spec")
     expiry_inventory=$(sed -n 's/^expiry_inventory_sha256: //p' "$operation_spec")
     [[ "$expiry_revision" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$ && "$expiry_manifest" =~ ^[0-9a-f]{64}$ && "$expiry_inventory" =~ ^[0-9a-f]{64}$ ]]
-elif [[ "${operation_scope:-}" =~ $credential_scope_pattern ]]; then
+elif credential_scope "${operation_scope:-}"; then
     grep -Fxq 'status: defined-unexecuted' "$operation_spec"
     if [[ "$invocation_mode" = live ]]; then
         "$repository_root/Caddy/tests/deployable-successor-policy.sh" --authorization-ready 3<&- 4<&- 5>&- 6<&-
@@ -3858,7 +3923,7 @@ readonly operation_scope
 if release_operation && [[ "$invocation_mode" = live ]]; then
     grep -Fxq 'status: defined-unexecuted' "$operation_spec"
 fi
-[[ "$operation_scope" =~ ^(pihole-web-health-unit-only|notification-standardization-only|external-notification-attribution-read-only|controlled-serving-failure-exercise|full-serving-health|certificate-release-repair|application-onboarding|weekly-credential-only|supervision-credential-only|kuma-credential-only|alerts-credential-only|reposync-credential-only|ntp51-credential-only|ntp50-credential-only|expiry-monitoring-only|private-administration)$ ]]
+credential_scope "$operation_scope" || [[ "$operation_scope" =~ ^(pihole-web-health-unit-only|notification-standardization-only|external-notification-attribution-read-only|controlled-serving-failure-exercise|full-serving-health|certificate-release-repair|application-onboarding|expiry-monitoring-only|private-administration)$ ]]
 
 if [[ "$invocation_mode" = --production-path-test ]]; then
     if [[ "$operation_scope" = private-administration ]]; then
@@ -3868,7 +3933,7 @@ if [[ "$invocation_mode" = --production-path-test ]]; then
         workstation_evidence=$(mktemp -d /tmp/caddy-serving-health-outer-test.XXXXXX)
     fi
 elif [[ -n "${CADDY_PAIRED_EVIDENCE_PARENT:-}" ]]; then
-    [[ "$operation_scope" = application-onboarding ]]
+    release_operation
     [[ "$CADDY_PAIRED_EVIDENCE_PARENT" = /* && "$(realpath -e -- "$CADDY_PAIRED_EVIDENCE_PARENT")" = "$CADDY_PAIRED_EVIDENCE_PARENT" ]]
     [[ "$(stat -c '%u:%a' "$CADDY_PAIRED_EVIDENCE_PARENT")" = "$(id -u):700" ]]
     workstation_evidence=$CADDY_PAIRED_EVIDENCE_PARENT/caddy-owner
@@ -3912,6 +3977,10 @@ if [[ -n "${CADDY_CERTIFICATE_TEST_INPUTS:-}${CADDY_CERTIFICATE_TEST_SSH:-}${CAD
 fi
 build_payload
 write_remote_programs
+if [[ "$invocation_mode" = live && "$operation_scope" = certificate-release-repair ]] && renewal_selected; then
+    [[ -f "$CADDY_RENEWAL_REVIEW" && ! -L "$CADDY_RENEWAL_REVIEW" ]]
+    "$repository_root/Caddy/tests/deployable-successor-policy.sh" --authorization-ready
+fi
 if [[ "$operation_scope" = private-administration ]]; then
     ssh_command=$repository_root/Caddy/tests/admin-ssh
     scp_command=$repository_root/Caddy/tests/admin-scp

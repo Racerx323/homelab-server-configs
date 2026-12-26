@@ -1,6 +1,6 @@
 schema_version	scope	key	value	evidence
 1	cluster	accepted-live-artifacts-sha256	cedbb7abbffd7497ecc3f8e8f65b95c578956072a505a8179c5095a3d84fcb17	20261224-fleet-senders
-1	cluster	runtime-production-sha256	6257491d67d5f2f9b66a9b74c7498303c34eaf26afce7965f1cdcc8265bbdf58	runtime-production.tsv
+1	cluster	runtime-production-sha256	e8bb092f5579ec53acabeafb55edeb6933472a0001fbf2aa698b39533ab153c5	runtime-production.tsv
 1	cluster	reproducibility-production-sha256	d6bcd364b43ef9603a7dc4a095ab93b3c61b5a29fe9d1369a2e069276eba9ddf	reproducibility-production.yaml
 1	cluster	durable-apprise-evidence	https-8443,mailgun-direct	20261221-apprise-upstream-auth
 1	cluster	notification-standardization	multiline-rendering,durable-transition-state,planned-maintenance,conservative-fault-attribution	accepted-action35al

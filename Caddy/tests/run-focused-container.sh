@@ -52,6 +52,10 @@ run_container() {
         focused_fixture_args=(--volume "$focused_fixture_path:/accepted-reconciler.sh:ro"
             --env CADDY_ACCEPTED_RECONCILER_FIXTURE=/accepted-reconciler.sh)
     fi
+    if [[ -n "${CADDY_ACCEPTED_PUBLISHER_FIXTURE:-}" ]]; then
+        [[ "$CADDY_ACCEPTED_PUBLISHER_FIXTURE" =~ ^/[A-Za-z0-9_./-]+$ && -f "$CADDY_ACCEPTED_PUBLISHER_FIXTURE" && ! -L "$CADDY_ACCEPTED_PUBLISHER_FIXTURE" ]] || return 64
+        focused_fixture_args+=(--volume "$CADDY_ACCEPTED_PUBLISHER_FIXTURE:/accepted-publisher.sh:ro")
+    fi
     podman run --rm --network none \
         --env CADDY_VALIDATION_CONTAINER=1 \
         --env CADDY_FOCUSED_EVIDENCE_ROOT=/evidence \

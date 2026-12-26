@@ -28,13 +28,17 @@ CERT = re.compile(rb'-----BEGIN CERTIFICATE-----[A-Za-z0-9+/=\r\n]+-----END CERT
 SECRETS = ('CADDY_TLS_CERT_PEM', 'CADDY_TLS_CA_BUNDLE_PEM', 'CADDY_TLS_PRIVATE_KEY_PEM')
 
 
+NEXT = {key: key.replace('CADDY_TLS_', 'CADDY_TLS_NEXT_') for key in SECRETS}
+RENEWAL = ('j1-svpihole00', 'j1-svpihole0', 'j1-svmf')
+
+
 def require(ok, reason):
     if not ok:
         raise ValueError(reason)
 
 
 def doppler(name):
-    require(name in SECRETS, 'unknown secret')
+    require(name in SECRETS or name in NEXT.values(), 'unknown secret')
     cmd = ['doppler', 'secrets', 'get', name, '--project', 'homelab-dev', '--config', 'prd_caddy',
            '--plain', '--raw', '--no-read-env', '--no-check-version', '--attempts', '1', '--silent']
     return subprocess.check_output(cmd, stderr=subprocess.DEVNULL, timeout=30)
@@ -71,6 +75,18 @@ def material(names, identity, get=doppler):
     fmt = (ser.Encoding.DER, ser.PublicFormat.SubjectPublicKeyInfo)
     require(private.public_key().public_bytes(*fmt) == cert.public_key().public_bytes(*fmt), 'key mismatch')
     return {k: base64.b64encode(v).decode() for k, v in dict(key=key, leaf=leaf, issuers=issuers).items()}
+
+
+def staged_material(names, identity, *, previous, get=doppler):
+    """Verify the reviewed transition for Webmin or the direct Apache sites."""
+    from fleet_tls import inventory, replacement
+    covered = {name for group in inventory().values() for _, _, name in group}
+    require(names and set(names) <= covered, 'unknown renewal endpoint')
+    pem = get(SECRETS[0])
+    old = x509.load_pem_x509_certificate(pem)
+    require(hashlib.sha256(old.public_bytes(ser.Encoding.DER)).hexdigest() == previous,
+            'rollback identity drift')
+    return replacement(identity, pem, lambda name: get(NEXT[name]))
 
 
 def install(target, request):
@@ -119,7 +135,12 @@ def wave(plan, approve, admit, accept, *, get=doppler, send=install):
         names.append(policy['redirect_host'])
     identity = plan['identity']
     require(approve(json.loads(json.dumps(plan))) is True, 'cancelled')
-    values = material(names, identity, get)
+    if plan.get('scope') == 'current-wildcard':
+        require(tuple(hosts) == RENEWAL, 'require existing wildcard hosts only')
+        values = staged_material(names, identity, previous=plan['previous'], get=get)
+    else:
+        require('scope' not in plan, 'unknown scope')
+        values = material(names, identity, get)
     for row in targets:
         require(admit(row) is True, 'admission failed')
         req = {k: row[k] for k in ('host', 'boot', 'baseline')}
@@ -131,7 +152,10 @@ def deploy(plan, owner, *, get=doppler, send=install):
     """Attended wave. The owner supplies scoped host controls and independent observations."""
     plan = json.loads(json.dumps(plan))
     hosts = [r['host'] for r in plan['targets']]
-    require(hosts == list(DESTINATIONS), 'require reviewed six-host order')
+    if plan.get('scope') == 'current-wildcard':
+        require(tuple(hosts) == RENEWAL, 'require existing wildcard hosts only')
+    else:
+        require('scope' not in plan and hosts == list(DESTINATIONS), 'require reviewed six-host order')
     accepted = []
 
     def admit(row):
@@ -139,6 +163,9 @@ def deploy(plan, owner, *, get=doppler, send=install):
         require(admission['host'] == row['host'] and admission['boot'] and admission['baseline']
                 and all(admission[k] is True for k in ('peer', 'recovery', 'backup_verified', 'controls')),
                 'peer, controls or recovery unavailable')
+        if plan.get('scope') == 'current-wildcard':
+            require(admission.get('served') == [plan['previous']] * 2, 'previous service drift')
+            require(row.get('baseline') == admission['baseline'], 'reviewed MiniServ baseline drift')
         state = owner.stage(row['host'])
         require(all(state[k] == admission[k] for k in ('host', 'boot', 'baseline'))
                 and state['guard_verified'] is True and state['controls'] is True
@@ -162,9 +189,12 @@ def deploy(plan, owner, *, get=doppler, send=install):
                 require(status['host'] == host and status['boot'] == row['boot']
                         and status['baseline'] == row['baseline']
                         and status['controls'] is True and status['peer'] is True
-                        and ((status['result'] == 'restored-held' and status['inactive'] is True
+                        and ((plan.get('scope') != 'current-wildcard'
+                              and status['result'] == 'restored-held' and status['inactive'] is True
                               and status['listeners'] == [])
-                             or (status['result'] == 'restored-verified' and status['accepted'] is True)),
+                             or (status['result'] == 'restored-verified' and status['accepted'] is True
+                                 and (plan.get('scope') != 'current-wildcard'
+                                      or status.get('served') == [plan['previous']] * 2))),
                         'unverified recovery')
             raise
         accepted.append(host)

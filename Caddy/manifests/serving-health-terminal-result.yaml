@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "action": "71-renewal",
+  "result": "accepted",
+  "runner_exit": 0,
+  "recovery_used": false,
+  "paired_readback": true,
+  "operation_sha256": "9ba60989224d5f1889f5ba7d73626e333a3f2a4492975be9dacd501f254e285f",
+  "transaction_sha256": "46d4b2f4267199b4db5cb164044812937b47e54a9b32f0fd96a60dde02ab3c13",
+  "outer_sha256": "64f02ddc6b737b5fb68f6020ebd469c9b01dde7afc724dcdf3e7eeabd672e76b"
+}

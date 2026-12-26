@@ -193,6 +193,41 @@ openssl x509 -in /etc/caddy/current/tls/leaf.pem \
   -noout -subject -issuer -dates
 ```
 
+For the exposed key transition, never use the inventory repair path.
+It preserves the key. Both installed reconcilers now isolate a rejected
+key transition. Never select an old release or invoke rollback to the
+exposed generation. Keep 71-renewal consumed through archival. Before renewal, qualify both
+recovery branches on the reviewed versions. Verify the surviving peer
+can take both DNS and both web VIPs. If a key change fails, keep the
+failed node out of service and prove service on its peer. Stop on
+uncertain selection or ownership. Never withdraw the healthy peer or
+advance to preferred while standby acceptance is incomplete. See
+[W-024](../../changes/2026-12-19-caddy-notification-integration/RESULT.md#w-024-renewal-accepted).
+
+The neutral certificate runner selects fresh-key handling only with
+the reviewed renewal leaf, issuer and metadata pins. Review the whole
+outbound inventory, the installed publisher and the separate recovery
+and validator identities. Use the approved renewal review file in
+`CADDY_RENEWAL_REVIEW`, with the reviewed public `edge-leaf.json`
+beside it. The only key transfer uses a protected pipe over pinned SSH.
+Keep private material out of the upload archive and evidence. Require
+the accepted publisher and reconciler fixtures for disconnected checks
+and pass the verified certificate evidence directory through
+`CADDY_CERTIFICATE_QUALIFICATION_ROOT` before authorization.
+
+1. Verify both peers and their DNS and HTTPS coverage. Transfer the
+   approved generation to private staging on the publisher. Install
+   standby recovery support before publishing one new child.
+2. Verify the child, fresh selection, served identities, expiry journal
+   and four VIPs before changing preferred recovery support. Promote
+   that same child to preferred and repeat acceptance. Verify all
+   existing routes, including shared names, from a separate client.
+3. On a rejected key transition the candidate reconciler stops Caddy
+   on the failed node. Verify the surviving peer and all four VIPs.
+   On any other uncertain outcome preserve evidence and inspect both
+   nodes. Do not issue another release or restore the old selection.
+   Require a separate reviewed repair for an incomplete transition.
+
 Certificate replacement is a new immutable release. Do not overwrite TLS files
 inside the active release.
 
