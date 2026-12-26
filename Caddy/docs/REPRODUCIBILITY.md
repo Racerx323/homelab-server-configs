@@ -41,7 +41,11 @@ Caddy/scripts/install-caddy-ha.sh --node node-a --root "$restore_root" \
     --component scripts --accepted-scripts
 ```
 
-Repeat with a separate root for Node B. The installer resolves each historical
+Repeat with a separate root for Node B. Both nodes require the persistent
+isolated validator and current reconciler. Confirm both hashes against
+the role inventory. The installed finalizer still validates directly.
+
+The installer resolves each historical
 Git object and checks its bytes against the role’s accepted installed digest
 before writing. The lifecycle registry supplies its installed name and mode.
 For a complete accepted bootstrap, select `--component all` with

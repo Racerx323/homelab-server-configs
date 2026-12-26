@@ -12,8 +12,8 @@ readonly prefix=serving_health_deployment_outer
 credential_scope() {
     [[ ${1:-} = *-credential-only ]] && credential_account "${1%-credential-only}" >/dev/null
 }
-readonly transaction_sha256=46d4b2f4267199b4db5cb164044812937b47e54a9b32f0fd96a60dde02ab3c13
-readonly operation_sha256=9ba60989224d5f1889f5ba7d73626e333a3f2a4492975be9dacd501f254e285f
+readonly transaction_sha256=7e7f059c79ff87e60704881eab35323461378fed9c0ad5f2ddf4cb97bfd7f91e
+readonly operation_sha256=79b5ed9c50257798dd0f135556fd336f5ec89bb27e0de7c6cec955f3fee12bbd
 node_a_host=pi@10.1.0.53
 node_b_host=pi@10.1.0.54
 apprise_host=pi@10.1.3.83

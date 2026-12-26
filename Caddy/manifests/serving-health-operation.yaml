@@ -1,19 +1,14 @@
 schema_version: 2
-action: 71-renewal
-status: defined-unexecuted
-scope: certificate-release-repair
+action: none
+status: inactive
 transaction: Caddy/scripts/apply-serving-health-deployment.sh
-transaction_sha256: 46d4b2f4267199b4db5cb164044812937b47e54a9b32f0fd96a60dde02ab3c13
+transaction_sha256: 7e7f059c79ff87e60704881eab35323461378fed9c0ad5f2ddf4cb97bfd7f91e
 outer_runner: Caddy/scripts/run-serving-health-deployment-outer.sh
 state_contract: Caddy/manifests/current-live-state.tsv
-state_contract_sha256: 3a42e9307f4e1963a5378380af7d01cf56cb6a16d3ec8420713f04db72670cca
+state_contract_sha256: 55350519d97b83d1b2889e8eaa5061c517a13155313682af80df354f630f9489
 production_contract: Caddy/manifests/serving-health-production.tsv
 production_contract_sha256: e22f83b314db0dd9646347db14f3615f1064ff1283c4a10cb6e10acf80d14a35
 implementation:
   lifecycle: neutral-reusable
   copy_per_action: prohibited
-certificate_inputs: Caddy/manifests/certificate-release-inputs.tsv
-certificate_inputs_sha256: 1d117d0ba34dc5fba79ddd3a0d41cd87e9b0fc2f009fdac668c9f7690950e0f5
-coverage_sha256: 2e22ac50b9b30edaf6b6d6f1e94310e4072950ff628ea6986447e0211c10f433
-regression_sha256: 53a7e4566c04287ca69dca1c4b76ea05413b6ab72ccfb9024840aa7f7fc4dfb3
-fixture_sha256: 5f41616679e3982ac51b56df0df20b4415247d404d1708335f00be1d43061ee6
+live_execution: no-operation-defined

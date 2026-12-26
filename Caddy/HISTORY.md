@@ -6,12 +6,12 @@ archives. Reconciled failures may retain their executed inputs privately.
 ## December 25 wildcard renewal
 
 Action: `71-renewal`
-Status: terminal-pending; result: accepted.
-Tag: `caddy-wildcard-terminal-2026-12-25` (planned).
+Status: archived; result: accepted.
+Tag: `caddy-wildcard-terminal-2026-12-25`.
 
 Standby then preferred accepted the same new-key release. Both expiry
-checks passed. Preferred retained all four VIPs. Preserve the consumed
-definition for archival. Never restore the exposed generation.
+checks passed. Preferred retained all four VIPs. The archive preserves
+the consumed definition. Never restore the exposed generation.
 See [W-024](../changes/2026-12-19-caddy-notification-integration/RESULT.md#w-024-renewal-accepted).
 
 ## December 24 fleet sender activation

@@ -196,7 +196,7 @@ openssl x509 -in /etc/caddy/current/tls/leaf.pem \
 For the exposed key transition, never use the inventory repair path.
 It preserves the key. Both installed reconcilers now isolate a rejected
 key transition. Never select an old release or invoke rollback to the
-exposed generation. Keep 71-renewal consumed through archival. Before renewal, qualify both
+exposed generation. The archived renewal cannot be replayed. Before renewal, qualify both
 recovery branches on the reviewed versions. Verify the surviving peer
 can take both DNS and both web VIPs. If a key change fails, keep the
 failed node out of service and prove service on its peer. Stop on

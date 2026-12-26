@@ -307,17 +307,6 @@ validate_node_inventory_pair() {
     local inventory_target=$2
     local inventory_authority=$3
 
-    # The persistent validator was accepted on the primary only.
-    if [[ "$inventory_source" = Caddy/scripts/validate-caddy-isolated.sh ]]; then
-        awk -F '\t' -v source="$inventory_source" -v target="$inventory_target" '
-            $2 == "homelab-server-configs" && $3 == source {
-                total++
-                if ($4 == target && $5 == "node-a") primary++
-            }
-            END { exit(total == 1 && primary == 1 ? 0 : 1) }
-        ' "$production_inventory"
-        return
-    fi
     awk -F '\t' -v source="$inventory_source" -v target="$inventory_target" '
         /^[[:space:]]*(#|$)/ { next }
         $2 == "homelab-server-configs" && $3 == source {

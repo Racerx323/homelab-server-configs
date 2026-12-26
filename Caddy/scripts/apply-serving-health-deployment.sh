@@ -9,7 +9,7 @@ readonly PATH
 
 readonly prefix=serving_health_deployment
 readonly serving_pihole_fragment_sha256=870ceff23a98b80458732726b1adc162d1abae96e163fba1faaa05f8ed77cd39
-readonly certificate_inputs_sha256=1d117d0ba34dc5fba79ddd3a0d41cd87e9b0fc2f009fdac668c9f7690950e0f5
+readonly certificate_inputs_sha256=38596e6469b6b21ba75786074c9cf6bb48c33fa734e2993e320a1ac652b2eef3
 readonly node_a_revision=20260811T180754Z-d7816a72-48c7-461c-a86f-451027f5de04
 readonly serving_revision=20260817T160328Z-472d68b9-2bfb-40f1-8563-0754067182ca
 readonly serving_parent=$node_a_revision
@@ -1810,11 +1810,9 @@ certificate_install_recovery() {
             cert_pin=renewal_reconciler_sha256
             certificate_hash "$cert_output" "$(certificate_setting reconciler_installed_sha256)"
             cp -p -- "$cert_output" "$payload_root/reconciler.before"
-        elif [[ "$node_role" = node-a ]]; then
-            certificate_hash "$cert_output" "$(certificate_setting "$cert_pin")"
-            continue
         else
-            path_absent "$cert_output"
+            certificate_hash "$cert_output" "$(certificate_setting "$cert_pin")" || return 1
+            continue
         fi
         certificate_hash "$cert_input" "$(certificate_setting "$cert_pin")"
         path_absent "$cert_output.renew"
@@ -1839,11 +1837,7 @@ certificate_payload() {
                 [[ "$(hostname -s):$node_role" =~ ^(j1-svpihole00:node-b|j1-svpihole0:node-a)$ ]] || return 1
             fi
             cat /proc/sys/kernel/random/boot_id >"$evidence_root/renewal-boot.tsv"
-            if [[ "$node_role" = node-b ]]; then
-                path_absent "$(effective_path /usr/local/libexec/validate-caddy-isolated.sh)" || return 1
-            else
-                certificate_hash "$(effective_path /usr/local/libexec/validate-caddy-isolated.sh)" "$(certificate_setting renewal_validator_sha256)" || return 1
-            fi
+            certificate_hash "$(effective_path /usr/local/libexec/validate-caddy-isolated.sh)" "$(certificate_setting renewal_validator_sha256)" || return 1
         else
             [[ "$(</proc/sys/kernel/random/boot_id)" = "$(<"$evidence_root/renewal-boot.tsv")" ]] || return 125
         fi

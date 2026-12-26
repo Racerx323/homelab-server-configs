@@ -383,8 +383,6 @@ def setup(root):
         from subprocess import DEVNULL
         for role in ('node-a','node-b'):
             lib=root/'nodes'/role/'libexec'
-            if role=='node-b':
-                (lib/'validate-caddy-isolated.sh').unlink()
             publisher=Path('/accepted-publisher.sh')
             assert digest(publisher)==accepted_hash('protocol_v2_publisher')
             shutil.copyfile(publisher,lib/'publish-release-v2.sh')
@@ -427,7 +425,7 @@ def suite():
         namespace = root / 'nodes/node-b/sync/outbound'
         installed = root/'nodes/node-b/libexec/reconcile-release.sh'
         if scenario == 'installed-source-mismatch':
-            shutil.copy2(REPO/'Caddy/scripts/reconcile-release-v2.sh', installed)
+            shutil.copy2(REPO/'Caddy/scripts/finalize-incoming-release-v2.sh', installed)
             assert digest(installed) != accepted_hash('protocol_v2_reconciler')
         elif scenario == 'installed-missing':
             installed.unlink()
@@ -665,7 +663,7 @@ def verify_evidence(evidence):
         if scenario.startswith('installed-'):
             initial = json.loads((root/'installed-input.json').read_text())
             expected_type = {'installed-missing': 'missing', 'installed-symlink': 'symlink'}.get(scenario, 'regular')
-            expected_hash = (digest(REPO/'Caddy/scripts/reconcile-release-v2.sh') if scenario == 'installed-source-mismatch'
+            expected_hash = (digest(REPO/'Caddy/scripts/finalize-incoming-release-v2.sh') if scenario == 'installed-source-mismatch'
                              else hashlib.sha256(b'#!/bin/bash\nexit 99\n').hexdigest() if scenario == 'installed-tampered' else 'unavailable')
             assert initial == dict(type=expected_type, sha256=expected_hash)
             diagnostic = (runner/'certificate-preflight-b.stderr').read_text()
