@@ -23,7 +23,7 @@ class Lab:
             self.container = None
 
     def run(self, *args, data=b''):
-        return subprocess.check_output(['podman', 'exec', '-i', self.container, *args], input=data, timeout=100)
+        return subprocess.check_output(['podman', 'exec', '-i', self.container, *args], input=data, timeout=100, stderr=subprocess.STDOUT)
 
     def helper(self, action, request=None):
         return self.run('python3', '-IB', '/usr/local/libexec/fleet/webmin_tls.py', action,
@@ -64,6 +64,26 @@ class Lab:
         assert identity.encode() in self.run('grep', '^certfile=', '/etc/webmin/miniserv.conf')
         assert self.run('sha256sum', *self.files) == self.original
         self.run('systemctl', 'stop', 'webmin')
+        if row['host'] in controller.RENEWAL:
+            import ssl
+            pem = self.run('cat', '/etc/webmin/miniserv.cert').decode()
+            previous = hashlib.sha256(ssl.PEM_cert_to_DER_cert(pem)).hexdigest()
+            assert previous != identity
+            try:
+                self.helper('restore-legacy', dict(self.request, previous='0'*64))
+            except subprocess.CalledProcessError as error:
+                assert b'legacy credential drift' in error.output
+            else:
+                raise AssertionError('accepted wrong recovery leaf')
+            assert identity.encode() in self.run('grep', '^certfile=', '/etc/webmin/miniserv.conf')
+            assert self.helper('restore-legacy', dict(self.request, previous=previous)) == b'restored'
+            self.run('systemctl', 'start', 'webmin')
+            self.helper('running')
+            self.run('python3', '-IB', '/work/Webmin/tests/qualify-webmin-fleet.py', 'access')
+            assert previous.encode() in self.run('grep', '^certfile=', '/etc/webmin/miniserv.conf')
+            assert self.run('sha256sum', *self.files) == self.original
+            print(row['host'], 'prior HTTPS restored on both families', flush=True)
+            return True
         assert self.helper('restore-held', self.request) == b'restored-held'
         assert json.loads(self.helper('inspect'))['baseline'] == row['baseline']
         self.run('systemctl', 'start', 'webmin')

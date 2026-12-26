@@ -29,19 +29,24 @@ class Receipt(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     gate.verify(root, continuity, 'j2-svntp')
 
-            host = 'j1-svpihole00'
-            name = 'pihole00.local.theama.co'
-            result['host'] = host
-            result['transport'].update(hostname=name, scheme='https')
-            for scheme in ('https', 'http'):
-                url = scheme + '://' + name + ':10000/'
-                result['canonical_url'] = result['operator_confirmation']['url'] = url
-                path.write_text(json.dumps(result))
-                if scheme == 'https':
-                    self.assertTrue(gate.verify(root, continuity, host)['accepted'])
-                else:
-                    with self.assertRaises(ValueError):
-                        gate.verify(root, continuity, host)
+            for host, alias in [('j1-svpihole00', 'pihole00'), ('j1-svpihole0', 'pihole0'),
+                                ('J1-SVMF', 'svmf'), ('j1-svmf', 'svmf'), ('j2-svpi4mf', 'j2-svpi4mf'),
+                                ('j2-svntp', 'ntp'), ('j2-svntp1', 'ntp1')]:
+                result['host'] = host
+                for scheme, label in [('https', alias), ('http', alias), ('https', 'mf')]:
+                    name = label + '.local.theama.co'
+                    result['transport'].update(hostname=name, scheme=scheme)
+                    url = scheme + '://' + name + ':10000/'
+                    result['canonical_url'] = result['operator_confirmation']['url'] = url
+                    path.write_text(json.dumps(result))
+                    if scheme == 'https' and label == alias:
+                        self.assertTrue(gate.verify(root, continuity, host)['accepted'])
+                        if host == 'J1-SVMF':
+                            with self.assertRaises(ValueError):
+                                gate.verify(root, continuity, 'j1-svmf')
+                    else:
+                        with self.assertRaises(ValueError):
+                            gate.verify(root, continuity, host)
 
 
 if __name__ == '__main__':

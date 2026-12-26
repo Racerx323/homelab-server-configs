@@ -2,6 +2,10 @@
 
 ## Current position
 
+December 25 evening. [W-013 predecessor repaired](RESULT.md#w-013-neutral-predecessor). W-014 lacks an isolated native pair.
+
+December 25 evening. [W-005 retirement evidence remains incomplete](RESULT.md#december-25-evening-selector-review).
+
 December 25. [Server Configs consolidation](RESULT.md#server-configs-consolidation)
 removed the unused predicates and shared the repeated quarantine calls.
 The full offline transaction passed after two baseline repairs. General
@@ -22,8 +26,10 @@ responsible for live decisions. W-042 belongs to Nautobot.
 
 ## Next action
 
+W-013. Verify isolated paired recovery and independent alerting before selector retirement.
+
 W-014. Arrange an [isolated Pi 5 lab](RESULT.md#native-test-placement) for the [remaining checks](RESULT.md#w-014-arm64-package-qualification). Do not use either serving proxy as a test host.
-W-005. Check independent recovery coverage before retiring historical selectors. Return measured post-publication counts to [Registry W-013](https://github.com/Racerx323/personal-codex-skills/blob/main/changes/2026-12-15-code-registry-review/RESULT.md#six-repository-refresh). W-069 stays separate.
+W-005. [Selector review](RESULT.md#december-25-evening-selector-review) retained all three. Prove unit replacement and rollback first. Return measured post-publication counts to [Registry W-013](https://github.com/Racerx323/personal-codex-skills/blob/main/changes/2026-12-15-code-registry-review/RESULT.md#six-repository-refresh). W-069 stays separate.
 
 ## Tasks and findings
 
@@ -41,8 +47,8 @@ W-005. Check independent recovery coverage before retiring historical selectors.
 | W-010 | AC-008 | Resolved | Caddy. [Offline assessment and proposal](RESULT.md#w-010-caddy-package-updates) complete. No updater installed or qualified. |
 | W-011 | AC-008 | Resolved | Caddy. [Read-only inventory](RESULT.md#w-011-paired-inspection) complete. W-012 owns control qualification. |
 | W-012 | AC-008 | Resolved | [Isolated policy tests](RESULT.md#w-012-isolated-package-qualification) complete. Hold persistence failed. Preference passed within fixture limits. |
-| W-013 | AC-004 | Blocked | Caddy. Repair W-008 and implement W-004 under separate authority. Keep archived operations out of the implementation. Close on [paired proof](RESULT.md#qualification-before-implementation-acceptance). |
-| W-014 | AC-008 | In progress | Caddy and Webmin. Real package upgrade and reversal passed under emulation. Native HA and release notification proof remain open. |
+| W-013 | AC-004 | In progress | Caddy. Verify W-008 repairs and W-004 independent recovery. Keep archived operations out of the implementation. Close on [paired proof](RESULT.md#qualification-before-implementation-acceptance). |
+| W-014 | AC-008 | Blocked | Caddy and Webmin. Real package upgrade and reversal passed under emulation. Native HA and release notification proof remain open. |
 
 ## Portfolio
 
@@ -53,11 +59,11 @@ W-005. Check independent recovery coverage before retiring historical selectors.
   "owner": "homelab-server-configs",
   "status": "in-progress",
   "last_reconciled": "2026-12-25",
-  "next_action": "W-014",
+  "next_action": "W-013",
   "blocked_by": [
     "W-003 historical selectors need verified retirement conditions",
     "W-007 live pilot outside assessment scope",
-    "W-013 requires implementation authority and paired qualification"
+    "W-013 requires paired recovery proof and W-014 lacks a native pair"
   ],
   "decisions": [],
   "reviews": []

@@ -11,13 +11,13 @@
 - name: Require the owner profile for this host before reading its file
   ansible.builtin.assert:
     that:
-      - ansible_hostname is match('^[a-z0-9][a-z0-9-]*$')
+      - (ansible_hostname | lower) is match('^[a-z0-9][a-z0-9-]*$')
       - >-
-        foundation.webmin_access_profile == ansible_hostname +
-        ('-lan-https' if ansible_hostname in ['j1-svpihole00', 'j1-svpihole0', 'j2-svntp', 'j2-svntp1', 'j1-svmf', 'j2-svpi4mf'] else '-lan-http')
+        foundation.webmin_access_profile == (ansible_hostname | lower) +
+        ('-lan-https' if (ansible_hostname | lower) in ['j1-svpihole00', 'j1-svpihole0', 'j2-svntp', 'j2-svntp1', 'j1-svmf', 'j2-svpi4mf'] else '-lan-http')
 - name: Bind the canonical hostname to the selected direct-LAN owner profile
   ansible.builtin.set_fact:
-    fleet_webmin_scheme: '{{ "https" if ansible_hostname in ["j1-svpihole00", "j1-svpihole0", "j2-svntp", "j2-svntp1", "j1-svmf", "j2-svpi4mf"] else "http" }}'
+    fleet_webmin_scheme: '{{ "https" if (ansible_hostname | lower) in ["j1-svpihole00", "j1-svpihole0", "j2-svntp", "j2-svntp1", "j1-svmf", "j2-svpi4mf"] else "http" }}'
     fleet_webmin_browser_profile: '{{ lookup("file", fleet_server_root + "/Webmin/configs/profiles/" + foundation.webmin_access_profile + ".json") | from_json }}'
 - name: Require the reviewed direct-LAN profile and exact browser URL
   ansible.builtin.assert:

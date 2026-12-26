@@ -2,10 +2,10 @@
   ansible.builtin.assert:
     that:
       - >-
-        (foundation.webmin_access_profile | default('ssh-loopback') == ansible_hostname + '-lan-https')
-        if ansible_hostname | default('') in ['j1-svpihole00', 'j1-svpihole0', 'j2-svntp', 'j2-svntp1', 'j1-svmf', 'j2-svpi4mf'] else
+        (foundation.webmin_access_profile | default('ssh-loopback') == (ansible_hostname | lower) + '-lan-https')
+        if (ansible_hostname | default('') | lower) in ['j1-svpihole00', 'j1-svpihole0', 'j2-svntp', 'j2-svntp1', 'j1-svmf', 'j2-svpi4mf'] else
         (foundation.webmin_access_profile | default('ssh-loopback') == 'ssh-loopback' or
-        (ansible_hostname is match('^[a-z0-9][a-z0-9-]*$') and foundation.webmin_access_profile == ansible_hostname + '-lan-http'))
+        ((ansible_hostname | lower) is match('^[a-z0-9][a-z0-9-]*$') and foundation.webmin_access_profile == (ansible_hostname | lower) + '-lan-http'))
 - name: Observe the native miniserv IPv6 module prerequisite before configuration
   ansible.builtin.command:
     argv:

@@ -7,7 +7,7 @@ schema_version	scope	key	value	evidence
 1	node-a	ownership	ipv4-master,ipv6-master,shared-vips=4,stable-samples=3	tag:caddy-certificate-repair-terminal-2026-09-15
 1	node-a	services	caddy=active,lsyncd=active,reconcile-path=active,keepalived=active,pihole-web-health-timer=active,pihole-web-health-worker=healthy	tag:caddy-authentication-inventory-terminal-2026-09-14
 1	node-a	release	wildcard-accepted,revision=20261226T052003Z-ceb3c300-fa4a-427c-90b7-30faa781e5e6,parent=20261224T214650Z-2743909e-7455-401d-98d3-c29f400699cd,source=node-a,payload-manifest-sha256=c77a3e3b5df1ee3d4a031ef31be3739866bab3819586270cfa290d58a4398cb1	71-renewal
-1	node-a	protocol-v2-residue	incoming=empty,quarantine=empty,outbound=15-revisions-including-20261226T052003Z-ceb3c300-fa4a-427c-90b7-30faa781e5e6	71-renewal
+1	node-a	protocol-v2-residue	incoming=empty,quarantine=empty,outbound=1-revision-including-20261226T052003Z-ceb3c300-fa4a-427c-90b7-30faa781e5e6	71-renewal
 1	node-a	durable-apprise-installation	installed-exact,path=enabled,timer=enabled	20261221-apprise-upstream-auth
 1	node-a	apprise-queue	pending=0,inflight=0,dead-letter=0	20261221-apprise-upstream-auth
 1	node-b	ownership	ipv4-backup,ipv6-backup,shared-vips=0,stable-samples=3	tag:caddy-certificate-repair-terminal-2026-09-15

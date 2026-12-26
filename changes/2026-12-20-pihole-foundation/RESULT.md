@@ -139,172 +139,29 @@ policy receipts in private pihole-foundation.aTINHOr4 through acceptance
 or retirement. Reverify current facts at admission. No secret contents
 or destinations needed. No changes to either host.
 
-## W-002 offline qualification
+## [W-002 offline qualification](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-002-offline-qualification)
 
-December 20, 2026. Passed offline. Both hosts remain unchanged.
-The [2712 profile](../../Needrestart/README.md#raspberry-pi-5-with-a-2712-kernel)
-and [Pi-hole renderer](../../msmtp/scripts/pihole_profile.py) preserve
-the vendor policy and apply list-only handling to the selected family.
-The [observer](../../foundation/README.md#bookworm-scan-accounting)
-has an explicit kernel counter mode for the two candidates. No added
-host package, service or recurring job.
+December 20. The 2712 list-only profile and guarded observer passed
+offline. Both hosts needed the memory controller. W-008 reviewed the
+selected firmware command line, recovery copy and peer capacity.
+The readiness snapshot expired. See [standby acceptance](#w-008-standby-acceptance)
+and the [preferred return](#preferred-return-history). Retain the
+private W-008 record pihole-w008.NFIvhjjs through disposition.
 
-### Evidence and limits
+### [Evidence and limits](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#evidence-and-limits)
 
-The previous mock checks could not establish when Debian 12 removes
-a transient cgroup. A networkless disposable x86-64 Bookworm container
-with a private cgroup namespace ran systemd 252.39-1~deb12u2 as PID 1.
-A retained oneshot had an empty ControlGroup after exit, no peak
-properties and no remaining group files. The new mode keeps a parent
-within the same limited unit until the scan command returns.
+### [Native handoff](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#native-handoff)
 
-The local Bookworm image lacked Needrestart 3.6. Used controlled scan
-output and a file-only mail substitute with the real rendered reporter,
-systemd units, observer, locking and kernel counters. The diagnostic
-and producer passed. Scan exit 7 failed the guard, cleaned up and
-preserved failure status. A new diagnostic succeeded after cleanup.
-Captured exactly one report and one failure. Peak charges across these
-four tests were 9,351,168 to 11,300,864 bytes with zero swap. These
-figures describe the substitute workload only. No target capacity claim.
+## [W-008 readiness review](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-008-readiness-review)
 
-- The [regressions](../../foundation/tests/test-observe-needrestart.py)
-  reject missing counters before producer launch, mismatched invocation,
-  swap, excessive peaks and limit events. Existing reserve, overlap,
-  timeout and cleanup tests passed. Existing Ansible schedule rendering
-  and [boot publication and recovery](../../foundation/tests/test-boot-file.py)
-  passed on local regular files, including drift and replacement failure.
-- Both [mail candidates](../../msmtp/tests/pihole_offline.py) passed
-  Perl filter, policy, conflict rejection, local routing and reversal
-  after every file step, eight standby and nine preferred. A separate
-  networkless Needrestart 3.11 batch invocation loaded the profile and
-  exited zero without a kernel status. It establishes neither Debian 12
-  scanner compatibility nor native kernel reporting.
-- Foundation retains summarized native outcomes and reviewed input
-  identities in private pihole-w002.CpsHnJJl through native disposition.
-  Disposable lab roots were retired. No production operation started.
+### [Package disposition](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#package-disposition)
 
-### Native handoff
+## [W-003 Webmin access assessment](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-003-webmin-access-assessment)
 
-Both hosts need the memory controller for this guard. The
-[paired inspection](#december-20-paired-verification) supports a single
-firmware command-line addition, subject to fresh admission. W-008
-must verify the actual next boot image, current boot selection, backup
-readback, offline restoration access, peer capacity and standby status.
-Follow the [serial plan](PLAN.md#serial-remediation-and-recovery-proposal).
-Do not edit the legacy boot path, change watchdog ownership or use the
-v8 installer. No change to unrelated automatic maintenance.
-
-After separately approved standby correction, require the expected new
-boot, native cgroup counters, effective resource controls, current 2712
-kernel recognition with installed Needrestart 3.6, one successful guarded
-non-producing diagnostic and healthy paired DNS, HTTPS and synchronization.
-Missing evidence holds the schedule. Reconcile boot recovery separately
-from guard incompatibility. Preserve healthy service and do not repeat
-a reboot to resolve missing evidence. W-040 retains consumer delivery
-and W-005 retains serial acceptance. AC-002 and AC-003 remain open.
-
-## W-008 readiness review
-
-December 20, 2026 CST. Both pinned hosts retained identity and boot
-continuity during inspection. Preferred held all four VIPs. No standby
-VIP, recent Keepalived ownership transition, failed unit, package job,
-pending reboot marker, active sync transaction or throttle flag observed.
-Both service managers reported running. This sample does not reserve
-a maintenance window or guarantee current capacity at admission.
-
-- Both firmware kernel and initramfs copies match the installed
-  6.12.119+rpt-rpi-2712 release by content. The older installed kernel
-  is not the selected copy. No alternative boot file or pending EEPROM
-  payload was found at checked paths. Both kernels support MEMCG.
-  The live disable argument and missing controller remain. Root is NVMe
-  ext4 and the firmware partition is vfat. The standby has about
-  444 MiB free there and 859 GiB on root. Its command line selects the
-  observed root partition. The candidate appends only the memory enable
-  argument, preserving the original line ending. Firmware configuration
-  and kernel artifacts stay untouched.
-- Both hosts had more than 7 GiB available RAM and all reported swap
-  free. Core services, management, cron, SMART, Munin, 15-second
-  watchdog, lighttpd, caddy-lsyncd and selected timers were enabled.
-  Latest Gravity Sync, proxy sync, web health, certificate and worker
-  results were successful. Neither Podman nor Docker executable was
-  found. Service results alone do not prove replica equivalence.
-- Two passes of 24 DNS checks returned the expected proxy A and AAAA
-  over TCP and UDP through each direct resolver and virtual resolver,
-  on both address families. Shared administration HTTPS returned 200.
-  Using shared SNI against fixed node addresses returned 421 on both
-  families as expected for the [listener policy](../../Caddy/docs/APPLICATION_ONBOARDING.md).
-  Correct node-specific health requests returned 204 and the shared
-  login page returned 200. No deliberate failure or failover.
-- Tested actual original and proposed bytes with the maintained
-  publication and restoration entrypoint on a disposable filesystem.
-  Candidate, backup and restored original matched. Native FAT persistence
-  and hardware boot recovery remain unverified. The isolated Bookworm
-  systemd 252 lab rejected DynamicUser namespace setup with status 226
-  before the helper ran. A minimal identity probe reproduced the namespace
-  limitation. Both effective admission contracts passed under a static
-  unprivileged identity for diagnostic comparison. That does not qualify
-  DynamicUser. Keep the original isolation and collect actual proof on
-  the standby. No replacement runner or relaxed production setting.
-
-### Package disposition
-
-Foundation owns the private W-008 record pihole-w008.NFIvhjjs through
-acceptance and recovery-retention review. Keep input digests, original
-bytes, private target details, archived helpers and check receipts outside
-Git. The [operation proposal](PLAN.md#w-008-standby-operation-proposal)
-is for review only. Admission must use fresh boot IDs. No console
-availability, independent disk restoration, operational window or live
-authorization has been established. W-040 remains held.
-
-## W-003 Webmin access assessment
-
-The [direct access decision](#w-009-direct-webmin-access) supersedes the
-proxy recommendation below. Preserve the original inspection findings.
-
-Both Webmin 2.680 services were active and enabled with no observed
-restart or unit drop-in. The workstation reached each node's management
-hostname on TCP 10000 with trusted TLS 1.3 and HTTP 200 over both
-families. Both also have wildcard UDP discovery over IPv4. No explicit
-miniserv source restriction, fixed bind or active nftables rules were
-observed. This identifies a local access gap. Upstream filtering and
-reachability from other networks are unknown.
-
-Webmin and Caddy presented the same public key on both hosts and both
-families. The observed certificates expire January 19, 2027 UTC.
-This is shared key identity, not proof of file location or renewal
-automation. No private key was read. Preserve the existing
-[renewal review](../../../homelab-docs/docs/ssls-wildcard-renewal-review.md).
-The [fleet HTTPS design](../../Webmin/docs/WEBMIN_ARCHITECTURE.md#tls-on-both-connections)
-requires separate backend keys. Do not distribute the frontend key.
-
-- Settings show session authentication, configured user and password
-  files, Authentic theme, empty path prefix and rejection of missing
-  referrers. Effective login, PAM behavior, redirects, WebSocket,
-  authenticated dashboard, actual session policy and denied-client
-  behavior remain unverified. No credential use or authenticated test.
-  No matching collection cron entries were observed. This does not
-  rule out other polling. Preserve package action 2 and both schedules.
-- Follow [Webmin onboarding](../../Webmin/docs/CADDY_ONBOARDING.md).
-  Prefer one dedicated browser hostname per node through the shared
-  dual-stack Caddy VIP. Use each fixed IPv4 backend with verified TLS
-  identity, independently managed backend key and trusted issuer.
-  Route inspection selected the node's own fixed IPv4 locally and
-  the peer's fixed IPv4 for cross-host access. The preferred host
-  selected the floating DNS IPv6 address toward standby. Do not admit
-  that floating source by assumption. Recheck actual source selection
-  and local hairpin behavior under both roles before activation.
-- Qualify proxy-only and loopback restrictions in both miniserv and
-  Webmin-owned firewall rules, preserve other rules and disable unused
-  discovery after confirming dependencies. Keep SSH and console recovery.
-  Verify proxy TLS, versions, authentication, logout, WebSocket, source
-  denials and dual-stack browser access. If dedicated certificates and
-  renewal cannot be maintained, assess the owner's supervised SSH
-  alternative. No permanent exception for wildcard administration.
-- Keep Caddy publication and DNS aliases with their registered owners.
-  Preserve W-015 and application ordering. Prepare one backend at a
-  time with prior settings, listener and firewall restoration. Do not
-  narrow access until an independent recovery path works. W-003 stays
-  separate from boot and mail. No live Webmin changes.
+The original inspection found shared certificate identity and broader
+access. Aaron chose direct LAN HTTPS for these hosts. The six authenticated
+installations and remaining access checks supersede the old inventory.
+Keep the [theme exposure](#december-25-sidecar-and-edge-review) open.
 
 ## W-008 standby acceptance
 
@@ -350,181 +207,32 @@ package, DNS, HA, mail or Webmin configuration was changed.
 Return the standby prerequisite to [W-040](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md).
 W-011 owns preferred controller qualification and separate HA approval.
 
-## W-009 direct Webmin access
+## [W-009 direct Webmin access](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-009-direct-webmin-access)
 
-Aaron prefers direct access after an unsuccessful multi-day proxy trial.
-Retain [direct wildcard HTTPS](../../Webmin/docs/OPERATIONS.md#direct-pi-hole-administration)
-on both hosts. It already works with trusted certificates. No new proxy
-route, dedicated backend certificate or tunnel is planned. HTTP remains
-unselected. W-009 concerns only proportionate restrictions on client
-access and discovery, preserving the working browser path and independent
-recovery. Review intended clients before any narrowing. W-010 retains
-wildcard renewal verification. No Webmin settings changed.
+Aaron selected direct HTTPS on 10000 from Default LAN IPv4 and IPv6
+with discovery disabled. The first offline tests exercised both profiles
+and recovery. The paired read-only review covered 34 endpoint checks at
+entry and exit. Keep [Webmin operations](../../Webmin/docs/OPERATIONS.md#direct-https-profile-and-recovery)
+and [fleet renewal](../../../homelab-docs/docs/ssls-wildcard-renewal-review.md)
+as current authorities. Later trust, production and login results follow.
 
-## W-009 trusted LAN assessment
+## [W-009 trusted LAN assessment](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-009-trusted-lan-assessment)
 
-December 20, 2026. Aaron wants every device on the trusted home LAN
-to reach both Webmin login pages directly by hostname. He does not
-use Webmin server discovery or clustering. Retain the [direct wildcard
-HTTPS path](../../Webmin/docs/OPERATIONS.md#direct-pi-hole-administration)
-and existing login requirements. Disable UDP server discovery when
-qualified. Leave disk discovery and SMART polling alone.
+### [W-012 qualification and acceptance](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-012-qualification-and-acceptance)
 
-| Boundary | Recommendation and evidence |
-| --- | --- |
-| Destinations | Use each host's fixed IPv4 and ULA on TCP 10000. See the [standby](../../../homelab-network/Ubiquiti/pihole00-ip-configuration.md#address-plan) and [preferred](../../../homelab-network/Ubiquiti/pihole0-ip-configuration.md#address-plan) address plans. Exclude wildcard, floating, global and loopback listeners. Keep both hostname records independent of HA role. |
-| Clients | Candidate source ranges are 10.1.0.0/22 and fd36:5aa8:6971:1::/64. The [existing LAN profile](../../Webmin/configs/profiles/j2-svntp-lan-http.json) uses these networks. Confirm trusted segment boundaries and actual browser source addresses before enforcement. Do not add guest, VPN or routed networks by assumption. |
-| Remaining exposure | Any device inside the allowed ranges can reach login. If untrusted clients share them or appear behind trusted address translation, a source rule alone cannot distinguish them. Stop and review the network boundary. [W-003](#w-003-webmin-access-assessment) established broad local listeners. External reachability remains unknown. |
-| Discovery and dependencies | The maintained Pi-hole access and monitoring references reviewed identify no requirement for UDP 10000. Verify cluster inventory, local callers and monitoring targets before narrowing. Direct browser HTTPS, SSH recovery and local package reporting must continue. |
+## [W-012 offline qualification](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-012-offline-qualification)
 
-### W-012 qualification and acceptance
+### [Isolated results](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#isolated-results)
 
-The [configuration tasks](../../Webmin/ansible/configure.yaml) accept
-loopback or a host LAN HTTP profile. The NTP example disables TLS and
-sets account policy. The [listener checks](../../Webmin/ansible/accept.yaml)
-and [browser confirmation](../../Webmin/ansible/browser-accept.yaml)
-assume HTTP. Applying these unchanged risks losing HTTPS or rejecting
-working endpoints. Prefer the [managed settings editor](../../Webmin/scripts/configure-miniserv.py)
-and native Webmin source controls. No proxy, new certificate authority,
-additional daemon or parallel firewall manager proposed.
+### [Before deployment](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#before-deployment)
 
-1. Qualify a minimal direct HTTPS profile offline for existing and
-   replacement hosts. Preserve certificate references, authentication,
-   referrers, package settings and the NTP and loopback paths. Verify
-   Socket6, exact two listeners, no UDP discovery, trusted and denied
-   clients over each family, verified hostname TLS and restoration.
-   Reject duplicate managed keys and drift. Record any limits of the lab.
-2. Before live work confirm current DNS, source selection, independent
-   SSH and console recovery, package window, paired health and protected
-   backup. Obtain separate authority. Start with standby after the W-040
-   observation to preserve attribution. Check both families from a real
-   allowed client and an authorized denied source. Verify signed-in
-   dashboard identity, package automation and HA continuity. A login
-   page alone cannot establish the correct authenticated host.
-3. On access loss or unintended exposure, stop progression and restore
-   only matched Webmin settings under approved recovery. Verify original
-   access and pair health. Hold preferred until standby acceptance and
-   its own HA review. W-010 independently owns renewal verification.
+### [Validation record](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#validation-record)
 
-This assessment used retained records and maintained sources only.
-No host contact, profile implementation, certificate change or test.
+## [W-010 and W-012 paired review](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-010-and-w-012-paired-review)
 
-## W-012 offline qualification
+### [W-010 certificate handoff](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-010-certificate-handoff)
 
-December 20. Aaron approved offline implementation only. The two
-[direct profiles and recovery procedure](../../Webmin/docs/OPERATIONS.md#direct-https-profile-and-recovery)
-implement the trusted home LAN decision without proxy routing. No
-package, account, certificate distribution, updater or production change.
-Existing Pi-hole installations need only the reviewed MiniServ settings.
-Rebuilds must provide the approved certificate and session configuration
-before using the HTTPS branch. Never use the NTP installer for these hosts.
-
-### Isolated results
-
-The [lab](../../Webmin/tests/qualify-pihole-https.py) verified the cached
-package against the [maintained asset](../../Webmin/configs/installation-assets.json)
-and extracted Webmin 2.680 over a disposable 2.670 Debian 13 image.
-Local dummy interfaces, generated wildcard material and hosts entries
-isolated the exercise from production. No external network or real secrets.
-The [Bookworm procedure](../../Webmin/README.md#direct-https-qualification)
-supersedes the original lab command. The results below describe the
-earlier Debian 13 run.
-
-| Check | Evidence and disposition |
-| --- | --- |
-| Ports and sources | Both profiles produced exactly the two fixed TCP listeners and no discovery socket. Each family returned 200 for a trusted client and 403 outside the selected range. The first curl writer saw a closed connection. Reading the actual early response confirmed denial. |
-| TLS | Hostname and family checks passed. A missing key blocked preparation. The image lacked a usable default trust store, so the first rejection did not prove a trust mismatch. An explicit unrelated issuer produced certificate rejection on both families and both nodes. |
-| Settings and recovery | The editor preserved unrelated settings. Authentic generated 401, 403 and 404 handlers on first use. The package theme source confirms this behavior. Recovery accepts the exact candidate or those specific additions, rejects other drift and restores the original bytes and metadata. Both restored services served HTTPS again with their original discovery socket. User files, general configuration, test certificates, key and package configuration matched the baseline. |
-
-### Before deployment
-
-W-012 remains open. Webmin owns the following checks. Keep the standby
-first and wait for the W-040 evidence window. Keep W-010 independent.
-
-- Verify actual client addresses, trusted segment membership, NAT and
-  denied test vantage points. Confirm no discovery consumers. Require
-  both fixed addresses during startup. Webmin 2.680 can fall back to
-  wildcard binding when neither is available or plaintext if TLS is
-  unavailable. Review boot ordering, fail-closed startup and certificate
-  renewal on each actual host before a live candidate. Do not add a new
-  service to solve this without checking existing unit safeguards.
-- Verify Bookworm ARM64 prerequisites, effective authentication, session
-  and certificate paths, chain, signed-in host identity, normal refresh,
-  monitoring, updates, W-040 reporting, DNS, HA and independent recovery.
-  The lab exercised the login page and simulated browser confirmations.
-  It cannot establish authenticated operation or restart continuity on
-  either live host. Require a verified original and authorized recovery.
-- Foundation retains private evidence reference `pihole-w012.rmlLnnKF`
-  for qualification and failure reconciliation until paired acceptance
-  and explicit disposition. No reminder or live observation started.
-
-### Validation record
-
-The Webmin suite reported 136 passes and two unrelated diagnostic
-skips for a native Caddy binary and raw packet capability. The saved
-suite exit was zero despite an outer wrapper status discrepancy.
-Direct reruns confirmed both isolated service restorations, the 14
-editor tests and scoped repository hooks. The workspace verifier covered
-11 Python and Markdown files. Direct parsing and repository checks
-covered the four YAML files and two JSON profiles it omitted.
-Portfolio audit and scoped secret scan passed.
-
-## W-010 and W-012 paired review
-
-December 20, 2026 CST. Pinned read-only inspection covered both hosts.
-Boot identities and observed service generations stayed stable. The
-preferred host held all four VIPs. All 34 endpoint checks passed at
-entry and exit. No configuration, restart, authenticated login, test
-send, certificate replacement or access to private key contents.
-
-### W-010 certificate handoff
-
-Both Webmin services reference /etc/webmin/miniserv.cert and
-/etc/webmin/miniserv.ca with a separate root-owned mode 0600 key.
-The local leaf validated with its chain and hostname on each host.
-Eight verified TLS sessions across both families, hosts and ports
-443 and 10000 presented the same wildcard leaf. It expires January 19,
-2027 at 23:59:59 UTC, or 17:59:59 CST. No active Webmin ACME settings
-or matching renewal timers or cron commands surfaced in scope.
-External automation remains unverified.
-
-Follow the [manual handoff](../../Webmin/docs/OPERATIONS.md#pi-hole-wildcard-renewal).
-Aaron owns the provider review. Webmin owns both separate installations.
-The Caddy expiry timer was active on both nodes. Its presence cannot
-prove Webmin renewal. Check reissue readiness January 4 or earlier at
-reissue. W-010 remains open for renewed leaf and access evidence.
-No provider account or external network controller was inspected.
-
-### W-012 readiness
-
-- Both nodes run Webmin 2.680 on Bookworm ARM64. The two MiniServ files
-  matched the verified package. Perl Socket6 and Net::SSLeay loaded.
-  Python TLS, OpenSSL 3, CA certificates and synchronized clocks were
-  present. The configuration uses session authentication and has no
-  duplicate managed keys. Package action 2 remains at 07:51 on standby
-  and 03:57 on preferred. Automatic update timers stayed active.
-- Configured fixed networks match the proposed /22 and ULA /64.
-  Both workstation paths and parseable source addresses in the last
-  MiB of each MiniServ log fell inside those ranges. No server index
-  entries surfaced. Both still listen on all IPv4 and IPv6 addresses
-  and IPv4 UDP 10000. Both have global IPv6 addresses. The active
-  nftables rulesets were empty. This does not establish Internet access
-  or exclude guest or translated sources. Confirm segment isolation
-  and authorized denied-source paths before changing access.
-- Both enabled services order after network-online with NetworkManager
-  wait-online active and restart on failure. Neither unit has a preflight
-  or drop-in. MiniServ can disable TLS on unreadable key material and
-  attempt wildcard binding if all explicit binds fail. Neither fallback
-  was established as an incident. W-012 must test an existing-unit
-  startup check before rollout, including later boots and recovery.
-  Require both assigned addresses, matching valid certificate material,
-  session and runtime prerequisites. Refuse unsafe startup, verify
-  exact listeners and trusted HTTPS after start, and retain SSH recovery.
-- Pinned SSH and noninteractive sudo worked on both. Configuration
-  metadata and space permit protected backups. Independent console
-  coverage, actual backups, live recovery, authenticated dashboards and
-  ARM64 startup under the revised policy remain deployment checks.
-  Preserve W-040 observation and serial approval boundaries.
+### [W-012 readiness](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-012-readiness)
 
 ## W-013 Bookworm trust qualification
 
@@ -682,682 +390,79 @@ Webmin retains private set `webmin-w015.XbGCBK12` through fleet acceptance
 and recovery review for lab outcomes, failure diagnosis and reviewed source
 identities. Keep earlier evidence intact.
 
-## W-011 standby delivery decision
-
-December 21, 2026. **Hold preferred enrollment.** The
-[Notification W-040 review](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-december-21-review)
-confirmed both scheduled launches and current paired DNS answers.
-Neither report has attributable end-to-end delivery evidence. Reminder
-delivery is separate. W-008 remains accepted. Notification owns the next
-natural report review with Server Configs. Foundation can prepare the HA
-continuity and recovery plan independently. Require both returns, the
-preferred baseline and separate authorization before any transition.
-
-## W-011 controlled report return
-
-December 21. [W-040 verified the standby Needrestart test](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-controlled-needrestart-report).
-Accept this direct path separately. Webmin and cron failure delivery
-remain unverified. The recurring rejection points to a separate Pi 4
-cron route under W-034. Keep preferred enrollment blocked pending the
-remaining W-040 evidence, HA review and separate approval.
-
-## W-011 standby access hold
-
-December 21, 2026. [W-040 could not reach the standby or relay](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-standby-access-hold).
-Neither new test ran. Retain the earlier direct Needrestart result.
-Notification owns the missing Webmin and cron evidence. Foundation
-retains the independent HA review. Preferred enrollment remains blocked.
-No preferred-host access or change occurred.
-
-## W-011 standby routing return
-
-December 21. [W-040 satisfied the standby routing prerequisite](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-standby-routing-decision)
-with separate Needrestart, Webmin and cron-route evidence. Earlier
-access limitations are resolved. Notification retains natural-event
-follow-up. DNS and VIP checks passed with the preferred node serving.
-They do not demonstrate standby capacity under failover. Foundation
-retains the [HA review](PLAN.md#w-011-preferred-continuity-review),
-preferred baseline, recovery and separate authorization requirements.
-No preferred configuration changed.
-
-## W-011 preferred continuity findings
-
-December 21, 2026, 11:44–11:47 CST. **Partial. Hold preferred enrollment.**
-Foundation verified the boot dependency and steady-state headroom.
-No transfer, reboot, recovery, notification or configuration change occurred.
-
-### Preferred boot and HA behavior
-
-Pinned SSH, hostnames and boot continuity passed for the pair and the
-Munin master. Both kernels support MEMCG. Firmware kernel and initramfs
-copies matched the running 6.12.119+rpt-rpi-2712 release on each node.
-Neither reported a pending reboot marker. Standby has effective memory
-accounting. Preferred has the disable argument, no memory controller at
-root or system.slice and no slice counter. Its single firmware command
-line has no override or trailing newline. The existing guard requires
-the [memory correction](../../foundation/docs/MEMORY-CONTROLLER.md)
-and a preferred reboot. Preserve the line ending and recheck boot selection
-at admission. No W-008 input or authority carries over.
-
-Both enabled Keepalived configurations matched the maintained
-[preferred](../../Keepalived/configs/keepalived-pihole0.conf) and
-[standby](../../Keepalived/configs/keepalived-pihole00.conf) files.
-Priorities 150 and 100 with a ten-second preemption delay permit
-[automatic return](../../Caddy/docs/ARCHITECTURE.md#coupled-failover)
-before the operator completes recovery checks. The delay provides no
-manual hold. December 9 standby logs show both instances entering MASTER
-but lack correlated service proof for the current release and boot.
-
-### Capacity and continuity
-
-Munin supplied 216 complete five-minute averages per series per host
-over 18 hours ending 11:35 CST. On four cores per host the sum of both
-nodes' worst non-idle estimates was under 37 of 400 CPU ticks per second.
-Peak load averages were below 0.70 each. Standby free memory stayed
-above 5.9 GiB in those averages. Preferred application memory peaked
-below 0.5 GiB. Both showed zero swap use, gigabit links, over 7 GiB
-available at inspection and no throttle flags. This supports an attended
-trial at comparable demand. Five-minute means can hide bursts and do
-not prove service while standby carries both workloads.
-
-- Both snapshots showed all four VIPs on preferred and six active
-  services per node. All 24 direct and shared DNS checks returned the
-  expected proxy A and AAAA answers over UDP and TCP on IPv4 and IPv6.
-  All ten trusted HTTPS checks passed across both families, covering
-  node health, Webmin entry pages and shared administration login.
-  Authenticated recovery and offline console access remain unverified.
-- Gravity Sync, Caddy sync health and web health last succeeded on both.
-  Gravity database bytes differed. Logical comparisons matched for list,
-  domain, client and group policy and assignments, all 308,706 gravity
-  rows and the custom list. Caddy release, Caddyfile and leaf matched.
-- The only failed unit on each node was caddy-cert-expiry.service.
-  Exit 41 accompanied both proxy and Apprise backend 30-day warnings
-  for January 19, 2027 at 17:59:59 CST. Preserve the alerts. Caddy and
-  Notification own [renewal checks](../../Caddy/docs/OPERATIONS.md#check-the-proxy-certificates)
-  alongside [W-010](WORK.md#tasks-and-findings). Recheck both endpoints
-  at admission and after renewal. Hold on changed failures or trust loss.
-
-Foundation retains private W-011 review receipts from December 21
-through paired acceptance and recovery review. The first reads stopped
-at an absent v1 memory entry and unavailable pressure files. Effective
-v2 controllers, counters and retained Munin series resolved the review
-questions. No pressure data assumed. See the
-[transition plan and remaining proof](PLAN.md#w-011-preferred-continuity-review).
-
-## W-011 return policy
-
-December 21, 2026. Aaron selected the existing production behavior for
-[W-011 planning](PLAN.md#w-011-preferred-continuity-review). One attended
-handoff lets standby demonstrate service before preferred maintenance.
-Normal startup then permits automatic return without changing HA policy.
-The planning decision is closed. Live capacity, transition timing,
-recovery and preferred guard enforcement remain unverified. No host
-contact or operational authorization accompanied this decision.
-
-## W-011 offline timing and recovery
-
-December 21. **Offline checks passed. Preferred enrollment remains
-blocked.** No production contact, service action or boot-volume write.
-
-### Timing
-
-The earlier snapshots lacked per-round timestamps. Disposable loopback
-listeners exercised ten parallel clients per one-second monotonic tick.
-Eight dig requests checked A and AAAA over UDP and TCP on IPv4 and IPv6.
-Two curl requests used fixed loopback addresses, certificate verification
-and HTTP 200 on the login path. The local success window ran 60.088 seconds
-from first dispatch to final completion. All 610 checks passed across
-61 rounds. Maximum dispatch delay was 7.1 ms rounded up and the last
-client finished within 104 ms of its scheduled tick in every good round.
-The longest same-client start interval was 1.004 seconds rounded up.
-
-In a separate fault round both UDP listeners withheld replies. The
-750 ms subprocess limit caught all four timeouts, with the other six
-checks still passing. The round ended within 761 ms of its tick. The
-sandbox denied socket creation, so the test used loopback outside it.
-No failed round counts toward a healthy window. Sampling can miss a
-short outage. These timings cover client overhead and timeout handling
-only. Live latency, full observer load and native transitions remain open.
-
-### Recovery
-
-The retained preferred records contain file identity and partition
-metadata. For this rehearsal only, Foundation reconstructed the boot
-line from the paired layout and preferred partition identity. Exactly
-one reconstruction matched the preferred digests from baseline,
-admission and both subsequent reads. The standby original did not match.
-Never use reconstructed bytes for production restoration.
-
-The maintained [boot helper](../../foundation/scripts/boot-file.py)
-ran through its CLI in a rootless user namespace using local host and
-boot admission on disposable files. Staging appended only the memory
-enable argument with no final newline. Backup bytes and private modes
-matched. Restoration returned the original bytes and mode. A repeated
-restore, altered backup, unexpected target and wrong boot were refused
-without overwriting the target. Both existing boot unit tests passed.
-
-Foundation retains the private December 21 W-011 offline timing trace,
-helper identity and recovery outcomes through paired acceptance and
-recovery review. Receipts were read back and scratch files removed.
-The earlier broad filename search could not traverse unrelated mapped
-fixture paths. Only verified Pi-hole records informed this rehearsal.
-Native FAT persistence, actual recovery access and boot success require
-the [preferred operation](PLAN.md#w-011-preferred-continuity-review).
-
-## W-011 live observer baseline
-
-December 21, 12:18–12:20 CST. **Normal-load observation passed.**
-Read-only checks left preferred serving all four VIPs. No service
-transition, boot edit, reboot or enrollment occurred.
-
-- The external observer completed 61 rounds across 60.137 seconds.
-  All 610 shared checks passed. Eight DNS checks per round verified
-  proxy A and AAAA over UDP and TCP on both families. Both trusted
-  proxy login requests returned 200. Maximum dispatch delay was under
-  32 ms. Every shared round completed within 141 ms of its scheduled
-  tick with a 750 ms client limit and no retries. The largest interval
-  between consecutive starts of the same check was under 1.028 seconds.
-- Every five seconds, the observer also checked both peers. All 312
-  direct DNS, health and Webmin checks passed across 13 rounds. Each
-  host retained its pinned identity, boot, six active services and
-  expected VIP set in all 13 SSH samples. Both hosts retained over
-  7 GiB available memory. No Keepalived role transition appeared in
-  either journal. Sync and web checks last succeeded. The previously
-  assessed certificate warning remained the sole failed unit per host.
-- The direct checks ran concurrently with shared probes but the baseline
-  collector waited for SSH between ticks. During an interruption, keep
-  unavailable-peer checks off the shared timing path. Expected preferred
-  SSH loss must never pause shared observation. This baseline cannot
-  establish continuity between samples or standby takeover capacity.
-
-### Preferred recovery access
-
-Aaron confirmed independent console access. Preferred reported an active
-local login service. Foundation retrieved the actual single-line firmware
-command file using pinned SSH and verified the owner-private off-host
-copy against both live reads and the historical preferred identity used
-in the rehearsal. Both partition identities matched. The root selector
-points to the NVMe ext4 root. The boot partition is FAT. Use only a
-freshly revalidated preferred original for recovery.
-
-The observed EEPROM order 0xf461 tries microSD before NVMe under the
-[Raspberry Pi boot order definition](https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/eeprom-bootloader.adoc#boot_order).
-A separate Pi 5 Linux card can provide access if startup fails before
-a shell is available. No change to the boot order or disk-removal drill
-is needed. Aaron confirmed a spare microSD and reader are available.
-Card preparation remains open. No recovery boot or media test occurred.
-
-Foundation retains the private December 21 W-011 baseline trace,
-paired observations, partition identities and verified original through
-paired acceptance and recovery disposition. Recheck the off-host copy,
-current boot selection and recovery access at admission.
-
-## W-011 independent observation
-
-December 21, 12:28–12:30 CST. **Observer passed. Live operation pending.**
-The [workstation observer](../../foundation/scripts/observe-pihole-ha.py)
-ran independently of the SSH client. A local OpenSSH transport withheld
-its banner for seven seconds. No production connection was disrupted.
-All 620 shared probes passed over 62 consecutive ticks, including seven
-full rounds during the timeout. The slowest round finished within 275 ms.
-Both independent direct observers passed all 264 checks combined.
-The window tested sampling continuity during SSH loss. It did not
-exercise a reboot, workstation failure or VIP transition.
-
-Pinned SSH before and after confirmed stable boots, six active services
-per node, preferred ownership of all four addresses and no logged role
-change. The known certificate warning remained. Preferred kernel and
-initramfs matched the running release. The memory controller was absent.
-The backup and measured boot inputs remain subject to fresh admission.
-
-Aaron reports a bootable Debian 13 microSD. This resolves preparation
-of media. Confirm Pi 5 compatibility, local credentials and independent
-access to the saved file at the window. No recovery boot was attempted.
-Foundation retains private W-011 preparation evidence and review identity
-through paired acceptance and recovery disposition. The
-[attended proposal](PLAN.md#w-011-attended-operation-boundary) requires
-separate authorization. No eligibility for preferred enrollment yet.
-
-### W-011 package disposition
-
-The private preferred package passed Foundation provenance checks on
-the 20-member manifest before sealing, after sealing and on extraction
-from the retained archive. Use the private December 21 W-011 preparation
-review identity with the matching archive and owner map. The archive
-includes pre-seal ledger snapshots. These checks establish file binding.
-They cannot grant approval or establish native recovery. The two new
-observer files were staged for provenance. No deployment or publication.
-
-## W-011 attended operation
-
-**Partial, December 21, 2026 CST. Preferred memory accounting is active.
-HA continuity failed during automatic return. Service recovered.**
-Aaron approved one attended operation with conditional recovery and
-confirmed console attendance, Pi 5 rescue media, local access and card
-removal. The verified 20-member package and single-use authority are
-consumed. No standby edits, mail enrollment or second reboot occurred.
-
-| Time | Observation |
-| --- | --- |
-| 12:32–12:34 | Verified the retained approval identity and archive, fresh pinned admissions, replicas, protected inputs, timings and recovery access. Only the known certificate warning was present. |
-| 12:34:35 | Both standby instances became MASTER after the preferred Keepalived stop. All four VIPs moved. Direct checks and over 60 seconds of shared service passed before staging. |
-| 12:35–12:36 | Added only the memory enable argument. Verified the protected backup against the off-host original, FAT readback, kernel, initramfs, firmware configuration and remaining service checks. |
-| 12:36:24 | Requested one preferred reboot. Pinned SSH observed a new preferred boot within 30 seconds. Standby retained its admitted boot. |
-| 12:37:12–12:37:20 | Both VIP families returned together. The administration login failed nine consecutive one-second samples on both families. Caddy confirmed HTTP 503 for all 18 matching requests. No sampled DNS failure. |
-| 12:37:21 onward | Caddy marked its local backend up. Both shared paths recovered without intervention. All 160 remaining rounds passed. Aaron confirmed authenticated Pi-hole and preferred Webmin access. |
-
-The independent observer recorded 389 consecutive rounds, including
-3,112 successful DNS checks and 760 of 778 successful HTTPS checks.
-These are sample counts. The exact client outage duration is unknown.
-The observer retained its failure flag through recovery. It was stopped
-intentionally after terminal checks. Direct paths passed on both hosts.
-
-Preferred retained the reviewed kernel and partitions. The boot journal
-and root and system.slice controls confirm effective memory accounting
-and a readable slice counter. Both nodes returned healthy core services,
-watchdog, time sync, replica data and current sync checks. Transient
-startup checks failed before reaching BACKUP. The two priority error
-entries were a lighttpd startup line and a closed SSH handshake.
-The known certificate warning remains tracked. No boot rollback was
-indicated. The fault was in the proxy return path.
-
-The shared failure stopped progression before both DynamicUser admission
-checks and the guarded non-producing Needrestart diagnostic. These remain
-unattempted. W-011 holds [Notification W-040](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md#next-action)
-and W-005 pending controller enforcement and HA acceptance.
-
-The process-name filter emitted a length warning. A direct process list
-and unit checks confirmed no conflict before reboot. A comparison first
-grouped two unlabeled digest lines. Separate partition and release
-comparisons passed. Use distinct labels and bounded process checks in
-future reviews. Neither issue explains the HTTP responses.
-
-Foundation retains the private December 21 W-011 live receipts, sealed
-package, original, backup and phase records through paired acceptance
-and explicit recovery disposition. Removed only verified inactive host
-helpers and transfer inputs. Verified the archive and removed workstation
-scratch. No restoration, rescue boot or remaining automatic authority.
-
-## W-016 preferred proxy readiness
-
-Caddy's first active check of the Pi-hole backend on loopback port 8080
-was refused at 12:36:51. Both tracking scripts succeeded at 12:37:00.
-VRRP returned ownership at 12:37:12 while Caddy still had no available
-upstream. The next active check succeeded at 12:37:21, matching the
-[30-second interval](../../Caddy/configs/caddy/conf.d/10-pihole-admin.caddy).
-The [listener check](../../Caddy/docs/ARCHITECTURE.md) can pass while
-the application route cannot serve. Confirm that distinction before
-any further preferred maintenance.
-
-Caddy and Keepalived own the return to W-011. Compare native readiness
-options against this timeline offline. Preserve the existing treatment
-of isolated backend failure and coupled VIP ownership. Verify both
-families can serve the actual login route at return, without hiding
-failed probes or assuming a fixed delay solves readiness. No live
-change or repeat transition authorized.
-
-## W-016 offline interval comparison
-
-December 21. **Five seconds passed the observed startup case. Native
-continuity remains open.** The [proposed fragment](../../Caddy/proposals/10-pihole-admin.caddy)
-differs from the pinned release only in the active health interval.
-No HA node contact, deployment, hold release or production pin change.
-
-The [authentication integration](../../Caddy/tests/authentication-resilience-integration.py)
-reserved the local backend port without listening. Caddy marked the
-backend down. Both login paths returned 503 while both listener checks
-returned 204. The test then opened the listener after nine seconds.
-This models a delayed backend. W-011 did not measure its exact ready time.
-
-| Measured from first observed exclusion | Accepted 30 s | Proposed 5 s |
-| --- | ---: | ---: |
-| Listener opened | 9.07 s | 9.06 s |
-| Both login pages verified | 30.25 s | 10.15 s |
-| Time excluded after listener opened | 21.18 s | 1.09 s |
-
-Both network-disabled runs used the retained ARM64 Caddy 2.11.9 executable
-matched to the production inventory under QEMU. The proposal overlaid
-only the route in the disposable test container. Both full node configs
-adapted and validated. Loopback TLS, authentication, immediate retry,
-no POST replay, backend exclusion and recovery passed. The workload
-used the real proxy and a local HTTP test backend. It did not simulate
-VIP movement, ARM hardware, real credentials or native service load.
-
-The observed return occurred about 21 seconds after Caddy started.
-The proposal cleared that reference in this trial. A five-second check
-does not guarantee readiness or cap all outages at five seconds. It
-raises active probes per handler from two to twelve per minute, with
-redirects adding backend requests. Check the extra traffic and log volume
-during release acceptance. No changes to VRRP, monitoring or login retries.
-
-Foundation retains private December 21 W-016 comparison logs and
-candidate identities through live disposition. Initial launches failed
-before the test because an output file limit also restricted Podman
-database writes. Local runtime checks passed and bounded log capture
-replaced that limit. See the [remaining release and HA checks](PLAN.md#w-016-startup-readiness).
-
-Host and Debian authentication profiles, eight lifecycle and release
-policies, Markdown checks, portfolio audit and six portfolio tests passed.
-Workspace verification covered the six Markdown and Python paths and
-reported no parse errors. It omitted the proposed Caddy fragment. Direct
-byte comparison and both native Caddy configuration validations covered
-that file. The developer test image uses a different Caddy build. The
-measured comparison above used the verified ARM64 binary in both runs.
-
-## W-011 preferred guard acceptance
-
-December 21, 2026. Aaron approved a separate guard check on j1-svpihole0.
-The preliminary check looked for a counter at the cgroup root. Before
-staging, Foundation verified memory controller availability and the
-actual system.slice counter. Both native admissions exited successfully
-with DynamicUser, 1 GiB memory, 50% CPU and task limits of 128 then 64.
-
-One guarded, list-only Needrestart diagnostic passed on the 2712 kernel.
-Peak memory was 39,649,280 bytes with zero swap. Running and expected
-kernels matched. Transient units and staging were gone after verification.
-Both peers retained their boot identities, healthy services and sync.
-Preferred held all four VIPs and standby held none. All 34 direct and
-shared probes passed before and after. The existing standby certificate
-expiry warning remains. No reboot, takeover, mail change or send occurred.
-
-[Notification W-040](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-preferred-handoff)
-can qualify preferred mail independently because its transaction requires
-no service interruption or role change. Repeat health and recovery checks
-at admission. W-005 still needs W-016 for cold return acceptance.
-Foundation retains private W-011 guard receipts through paired acceptance.
-
-## W-016 independent registration
-
-December 21. [Caddy registration](../2026-12-19-caddy-workflow-modernization/RESULT.md#w-006-independent-registration)
-prepared the five-second route against the accepted release without
-including the held Apprise change. The isolated Debian Caddy 2.11.4
-test passed both configurations, authentication, recovery and POST
-protection. Login recovered in 10.03 seconds. Keep the earlier ARM64
-comparison separate. Neither run proves live continuity.
-
-The serving-health deployment scripts accept additions and withdrawals
-of numbered routes starting at 20. The existing 10-pihole-admin route
-requires a replacement. Qualify that exact replacement and restoration
-against the pinned parent before reviewing a runner. Preserve all other
-routes and TLS. No live release or transition occurred.
-
-## W-016 replacement qualification
-
-December 21, 2026. Caddy qualified the five-second Pi-hole check in the
-separate branch `w016-route-replacement`. Resume in the workspace checkout
-`.local-workspaces/w016/homelab-server-configs`. Preserve its working changes and adjacent
-read-only test inputs through integration or withdrawal. Caddy owns their
-retirement. The main checkout retains the unexecuted W-015 definition.
-Do not merge competing execution selections.
-
-The existing addition tests could not establish safe replacement.
-The paired application suite ran the real outer runner and transaction
-with isolated Caddy, simulated transport and service control. It checked
-the old and new route identities, exact interval delta, unchanged TLS and
-other payload records, parentage and matching child manifests. The
-primary passed before exposure. Both nodes and the shared name returned
-HTTP 200 on the login path over IPv4 and IPv6.
-
-A secondary 503 also affected the immediate local recovery probe. The
-outer runner contained replication and verified both original selections,
-login routes and resumed monitors. The failed release stayed failed.
-No production system was contacted. Authenticated sessions, target
-capacity, production timing and cold return remain unproved by this suite.
-
-### Reassessment and evidence
-
-Admission initially rejected the proposal path as a scalar. After that
-correction the verifier detected the fixture using the staged publisher
-as the installed version. The fixture now retrieves the accepted historical
-publisher and verifies it against the installed inventory. The first
-readback tried to read the inactive directory while the node was mounted.
-Both copies matched after teardown. The verifier now checks the returned
-files alongside the retained command, phase and recovery records.
-
-Both paths passed on the final graph. The evidence mutation tests and
-authorization readiness check passed, including readback from private
-storage. Caddy retains the December 21 W-016 replacement receipts and
-runner identity through release disposition and archive. Shell checks,
-serving-health regression and repository policies passed.
-
-Before asking Aaron for release approval, confirm the current parent,
-both peer identities, tools, stable roles, service and recovery readiness
-and absence of competing operations. Repeat the readiness check against
-the retained evidence. Preserve the accepted source until deployment.
-After live acceptance, update rebuild inputs and the interval assertion.
-Require separate authority and observation through a cold return before
-closing W-011 continuity. W-040 remains independent.
-
-## W-016 release attempt
-
-December 21, 2026, 13:27 CST. Aaron authorized one attended release
-and conditional recovery. The registered runner was consumed. Both
-peers matched the pinned parent, route, installed publishers, finalizers
-and reconcilers. Only A requires the isolated validator. Its identity and
-native validation passed. The initial B helper check assumed symmetry.
-The installed B callers were verified independent of that helper.
-
-The readiness review missed the [publisher lifetime requirement](../../Caddy/scripts/publish-release-v2.sh).
-The wildcard expires January 19 at 17:59:59 CST. Both leaves failed
-the 30-day check. Primary preparation exited 1 before revision creation.
-Without a target receipt the outer runner stopped with status 125.
-No activation, reload, replication, restoration or HA transition occurred.
-
-Independent readback confirmed unchanged boot identities, releases,
-manifests, interval, sync inventories, services and four preferred VIPs.
-All ten shared observation samples passed. Direct and shared dual-stack
-DNS and HTTPS checks passed after cleanup. The verified disposition
-program removed both temporary uploads. No recovery or replay is due.
-
-Caddy retains private December 21 paired readiness, execution and cleanup
-receipts through terminal archive and review. Preserve the executed graph
-in the w016-route-replacement worktree pending the terminal commit and
-annotated tag. The main checkout no longer offers the consumed candidate.
-The separate W-015 publication and sender hold remains unchanged.
-
-Aaron owns [W-025 provider coordination](../../../homelab-docs/docs/ssls-wildcard-renewal-review.md#caddy-reissue-handoff).
-The [one-day decision](#w-016-certificate-lifetime) supersedes the renewal prerequisite.
-Cold return still requires separate authority. W-040 remains independent.
-
-## W-016 certificate lifetime
-
-December 21. Aaron changed the release minimum to one day (86,400
-seconds). The previous 30-day rejection remains a failed, consumed
-operation. W-025 owns automation review. Manual renewal and expiry
-alerts continue independently. The observed January 19 expiry cleared
-the new threshold on December 21. Verify the actual leaf again at admission.
-
-Caddy owns the neutral source in the caddy-one-day-lifetime branch
-under `.local-workspaces/caddy-policy/homelab-server-configs` in the workspace. Keep its
-test inputs through integration or withdrawal. The publisher, paired
-admission and certificate repair preflight check the same interval.
-The two deployment worktrees retain their original pins. No host
-configuration, accepted deployed identity or authorization changed.
-
-The 365-day test leaf could not distinguish either policy. Short-lived
-OpenSSL certificates exercised the three checks with less than one day
-and two days remaining. The publisher rejected the short input. Host
-synchronization, certificate and repository policy profiles passed after
-updating the source-only inventory and supplying the linked DNS guide.
-A separate network-disabled Debian run passed the lifetime checks.
-The full Debian profile could not resolve the linked worktree Git metadata.
-The base image lacks Python and the alternate image cannot create the
-validator network namespace. Full publication remains unverified.
-Caddy retains private policy logs through successor qualification.
-The [successor review](#w-016-one-day-qualification) follows.
-
-## W-016 one-day qualification
-
-December 21, 2026. Caddy published and verified only the
-[annotated archive](https://github.com/Racerx323/homelab-server-configs/releases/tag/caddy-pihole-readiness-terminal-2026-12-21).
-The remote main branch stayed unchanged. The archived operation,
-transaction and runner matched their terminal record. Repository checks
-and the configured secret scan passed. Five default scanner matches
-were existing historical runner hashes. The missing DNS guide was
-supplied to the local validation workspace.
-
-Resume in the w016-route-replacement worktree. Its uncommitted successor
-uses the one-day publisher and paired admission checks. The initial
-fixture selected a different finalizer and the neutral lifecycle row
-still described an inactive definition. After matching the installed
-tool pins and correcting the row, the isolated application suite passed
-replacement and recovery after secondary failure. Mapped-owner access
-allowed verification of protected test files. Eleven evidence mutations
-were rejected. The retained graph passed authorization readiness, host
-profiles and serving-health regression. The earlier general Debian
-profile limitation remains separate. Caddy retains the December 21
-successor receipts and runner identity privately through disposition
-and archive. Temporary test directories were compared and retired.
-
-Both peers selected the expected parent. Manifest checks, tool and
-route identities, service state, incoming queues and preferred ownership
-passed. Both leaves expire January 19, 2027 at 17:59:59 CST and passed
-the one-day check. No competing runner was observed. A direct probe
-using the VIP hostname returned 421. Matching each hostname to its
-listener returned 200 on both nodes and the VIP over both families.
-Both DNS endpoints returned the expected A and AAAA records.
-
-Aaron owns the attended release decision. Recheck the parent, leaves,
-roles, queues and reviewed identity before upload. No live change or
-failover occurred. Preserve W-015. After release, reconcile rebuild
-sources and return separately authorized cold-return evidence to W-011.
-
-### Failed release closeout
-
-Aaron removed mandatory publication for reconciled Caddy failures.
-The [closeout procedure](../../Caddy/docs/DEPLOYMENT_LIFECYCLE.md#failed-and-reconciled)
-now permits local disposition with a history entry and verified private
-evidence. The existing tag stands. No replay or release authority changed.
-The registry regression previously covered only planned tags. It now
-accepts an untagged failure and rejects conflicting tags, missing tags
-for other outcomes and mismatched history. The W-016 runner identity
-and retained authorization readiness still pass.
-
-## W-016 attended release
-
-December 21, 2026, 14:32–14:33 CST. Aaron authorized one attended
-release and conditional recovery. Preflight matched both hosts, the
-approved runner, parent, tools, one-day certificate threshold and VIP
-ownership. Caddy activated the five-second Pi-hole backend check on
-the preferred node and replicated it to standby. The runner exited
-zero. All 20 phase statuses passed, including both monitor completions,
-shared verification, evidence readback and cleanup. No recovery ran.
-
-Independent SSH readback verified the same child and manifest on both
-nodes, full manifest integrity, the exact route, unchanged boot identities,
-active services, empty incoming queues and four preferred VIPs. All six
-direct and shared IPv4 and IPv6 login GETs returned 200. Both DNS VIPs
-returned the expected A and AAAA records. No cold return, credential
-test, DNS change or W-015 action occurred. Foundation W-011 still needs
-separate authorization and observed continuity through native return.
-
-The executed definition remains in w016-route-replacement with the
-successor cleared. Caddy retains the December 21 attended v2 receipts
-privately through archive and review. The accepted terminal tag requires
-publication authority. Current rebuild files, inventory and the five-second
-assertion are in caddy-one-day-lifetime pending integration. Preserve
-the held main checkout. [W-015](../2026-12-19-caddy-notification-integration/WORK.md)
-must rebase and requalify before any execution.
-
-### W-016 accepted archive verification
-
-December 21. Aaron authorized publication and verification of the accepted
-archive only. The [annotated terminal tag](https://github.com/Racerx323/homelab-server-configs/tree/caddy-pihole-readiness-v2-terminal-2026-12-21)
-and [commit](https://github.com/Racerx323/homelab-server-configs/commit/1915c074a936ccbb547db9131e9fa5b030811daa)
-matched remote readback. Main and the failed-attempt tag stayed unchanged.
-No push workflow ran for the tag. The ten-file tree passed terminal checks,
-the staged secret scan and commit hooks. The execution inputs matched
-the retained qualification except for the two registries cleared at
-closeout. All 20 phase statuses and both independent readbacks agreed.
-
-Caddy retains the private publication receipts under `w016-tag.H0uEl0Gu`
-through archive review and staging retirement. Twelve outstanding edits
-remain unchanged in the replacement checkout. Preserve both worktrees.
-No live action, W-015 release or cold-return acceptance followed.
-
-### W-011 cold return preparation
-
-The three offline observer tests passed. No live transition occurred.
-The [revised plan](PLAN.md#w-011-cold-return-after-w-016) isolates the
-remaining cold startup question from the completed memory correction.
-
-### W-016 local worktree ownership
-
-Caddy owns two linked checkouts under the workspace root. Both parents
-also contain six supporting DNS and monitoring files each, compared
-with the source repositories. Neither checkout had staged changes at
-review. Keep raw receipts in private evidence storage.
-
-- `.local-workspaces/w016/homelab-server-configs` holds the consumed release and terminal
-  record. Retire the worktree after verifying the accepted archive and
-  preserving all remaining changes.
-- `.local-workspaces/caddy-policy/homelab-server-configs` holds the accepted rebuild inputs.
-  Retire after integration and verification of the current source and
-  any remaining branch changes.
-
-Use the owning Git repository to retire each worktree. Remove only
-verified inactive support copies and empty parents.
-
-December 21. Git moved both checkouts and the supporting files to the
-[registered destinations](WORK.md#w-016-staging). Both old directories
-are gone. The branch, HEAD, index, status, working files and support
-copies matched across each move. Both Caddy policy checks and current
-artifact checks passed. Follow the [worktree procedure](../../../personal-codex-skills/docs/engineering-methodology.md#temporary-engineering-worktrees)
-at retirement.
-
-## W-011 December 21 takeover and recovery
-
-At 14:56 CST the preferred Keepalived stop transferred all four VIPs
-to standby. Both standby instances logged MASTER about 0.31 seconds
-after preferred began stopping. The existing external observer recorded
-218 consecutive one-second rounds. One round began about 51 ms before
-standby logged MASTER. Four DNS probes timed out and both login probes
-failed. The next round passed. This does not establish an outage length,
-a Caddy failure or a failure to transfer ownership.
-
-The zero-loss criterion stopped advancement before reboot. After over
-60 seconds of healthy standby service Aaron authorized a single preferred
-Keepalived start for recovery. Both families returned to preferred.
-Boot identities stayed unchanged. Direct checks and over 60 seconds
-of shared service passed. Aaron confirmed both authenticated dashboards.
-Both workstation observers stopped intentionally. No monitoring or
-configuration was installed. Foundation retains private December 21
-return receipts through continuity review.
-
-Keepalived takeover and warm return passed. Uninterrupted client access
-did not pass. Cold startup with the five-second interval remains untested.
-Foundation owns the service tolerance review with Aaron. Use these results
-before proposing any repeat. No further transition is authorized.
-
-## W-011 failover acceptance
-
-Aaron accepted Keepalived takeover and warm return on December 21 and
-retired the zero-interruption criterion for this handoff. The
-[original observation](#w-011-december-21-takeover-and-recovery)
-stands. One sampling round included four DNS timeouts and two failed
-HTTPS checks. The roughly 310 ms measures the interval between service
-stop initiation and standby MASTER journal entries. It does not measure
-client outage duration or establish a future tolerance.
-
-Exclusive ownership and stable recovery establish the failover outcome.
-The earlier cold-start HTTP 503s remain a separate W-016 question.
-Caddy will check readiness during the next separately authorized preferred
-reboot. No dedicated repeat is needed for Keepalived acceptance.
-
-## W-016 retirement
-
-December 21. The W-016 tag resolves to the consumed checkout's commit.
-The [weekly rebase](../2026-12-19-caddy-notification-integration/RESULT.md#w-015-december-21-rebase)
-already incorporated the five-second Pi-hole baseline. The current source
-includes later deployment, validation and alert changes. Do not overwrite
-it with the older manifests or regressions.
-
-The [private retirement record](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#ac-020-worktree-retirement)
-covers the 12 W-016 and 36 policy changes, verified against the original
-bases, and six matching sibling inputs per task. Git removed the linked
-checkouts and both staging directories are gone. Both branch references
-remain. This supersedes the earlier retention instruction. The separate
-cold-return observation remains open.
+## Preferred return history
+
+W-011 and W-016 closed after standby takeover and preferred return.
+The [cold return](#december-22-cold-return) preserves the failed probes,
+the tolerated interruption and final ownership. Earlier attempts and
+their approvals remain consumed. The links below preserve the full
+published evidence for each stage. W-005 still owns mail attribution.
+
+## [W-011 standby delivery decision](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-standby-delivery-decision)
+
+## [W-011 controlled report return](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-controlled-report-return)
+
+## [W-011 standby access hold](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-standby-access-hold)
+
+## [W-011 standby routing return](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-standby-routing-return)
+
+## [W-011 preferred continuity findings](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-preferred-continuity-findings)
+
+### [Preferred boot and HA behavior](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#preferred-boot-and-ha-behavior)
+
+### [Capacity and continuity](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#capacity-and-continuity)
+
+## [W-011 return policy](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-return-policy)
+
+## [W-011 offline timing and recovery](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-offline-timing-and-recovery)
+
+### [Timing](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#timing)
+
+### [Recovery](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#recovery)
+
+## [W-011 live observer baseline](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-live-observer-baseline)
+
+### [Preferred recovery access](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#preferred-recovery-access)
+
+## [W-011 independent observation](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-independent-observation)
+
+### [W-011 package disposition](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-package-disposition)
+
+## [W-011 attended operation](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-attended-operation)
+
+## [W-016 preferred proxy readiness](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-016-preferred-proxy-readiness)
+
+## [W-016 offline interval comparison](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-016-offline-interval-comparison)
+
+## [W-011 preferred guard acceptance](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-preferred-guard-acceptance)
+
+## [W-016 independent registration](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-016-independent-registration)
+
+## [W-016 replacement qualification](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-016-replacement-qualification)
+
+### [Reassessment and evidence](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#reassessment-and-evidence)
+
+## [W-016 release attempt](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-016-release-attempt)
+
+## [W-016 certificate lifetime](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-016-certificate-lifetime)
+
+## [W-016 one-day qualification](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-016-one-day-qualification)
+
+### [Failed release closeout](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#failed-release-closeout)
+
+## [W-016 attended release](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-016-attended-release)
+
+### [W-016 accepted archive verification](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-016-accepted-archive-verification)
+
+### [W-011 cold return preparation](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-cold-return-preparation)
+
+### [W-016 local worktree ownership](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-016-local-worktree-ownership)
+
+## [W-011 December 21 takeover and recovery](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-december-21-takeover-and-recovery)
+
+## [W-011 failover acceptance](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-failover-acceptance)
+
+## [W-016 retirement](https://github.com/Racerx323/homelab-server-configs/blob/5edf312ed6150295d11bf82ca78505dc5207999d/changes/2026-12-20-pihole-foundation/RESULT.md#w-016-retirement)
 
 ## December 22 cold return
 
@@ -1414,3 +519,547 @@ The [offline transaction](../../Apache2/scripts/wildcard.py) passed
 disposable CA tests for success, second-file failure, failed serving
 checks with restoration and key reuse rejection. Live callbacks,
 interruption recovery and reissued material remain outstanding.
+
+## Fleet TLS verification
+
+December 25. Trusted TLS matched the current wildcard for both Apache
+sites, five names per Caddy node, six VIP names and three existing
+Webmin listeners over IPv4 and IPv6. Both proxies matched the Apprise
+backend and Netdata dashboard. All four Children matched the Parent
+stream. These are current certificate checks only. The disposable CA
+test verifies new material against all names and rejects key reuse.
+Keep service activation, authenticated application checks, stream
+reconnection, overlap, revocation and both W-024 timers open.
+Three new Webmin installations remain separate from existing renewal.
+
+W-017. The Apache transaction now requires an explicit old-leaf recovery
+decision before staging, publication and rollback. The isolated cases
+verified successful activation, partial recovery, rejected probes,
+key reuse, revoked fallback and intervening drift. Recovery preserves
+original files. Verify live issuer status and service probes before use.
+
+## Renewal baseline
+
+December 25. W-010 verified the staged generation against the downloaded
+public leaf, active public key and full inventory. Both proxy nodes and
+svmf verified the new public chain against local trust. No key transfer.
+The existing leaf matched all 42 public-facing LAN probes across Apache,
+Webmin, both nodes and VIP. Both proxies also verified the same previous
+leaf across the sidecar and two Parent ports. The six backend reads
+agreed on fingerprint and January 19 expiry. Both scheduled expiry
+services returned 41 for the current 30-day warning. Neither qualifies
+the new generation. Return both post-activation checks to W-024.
+
+W-017 verified syntax, Apache file modes and active services. Webmin
+uses the legacy miniserv filenames on all three current hosts. Apache
+and Webmin isolated recovery tests passed. Verify actual service
+callbacks and recovery paths before a production switch. Keep the
+three onboarding hosts separate. Retain private renewqual-fORxWbls
+baseline and trust results through the W-010 handoff.
+
+W-010 high priority. Both proxies have secondary keys under
+/etc/ssl/local.theama.co readable by www-data. Aaron identified the former Pi-hole
+Lighttpd HTTPS installation. Both Lighttpd services remain enabled
+on 127.0.0.1 port 8080. Only the disabled external.conf references
+these files. The active include selects conf-enabled. The [rebuild
+record](../../Caddy/docs/REPRODUCIBILITY.md) excludes that disabled
+configuration. Both historical public leaves match current Caddy
+exactly. Private key contents were not inspected. Exclude these
+copies from renewal. Keep the Pi-hole backend running. Check legacy
+rollback needs before authorized restriction or retirement, then
+verify denied access, the local backend and the HTTPS route.
+Follow [cutover and retirement](../../../homelab-docs/docs/ssls-wildcard-renewal-review.md#cutover-and-retirement).
+
+## December 25 evening qualification
+
+W-005. Verified standby then preferred over pinned SSH. Both root-owned
+sbin links point directly to the package-verified msmtp binary. Only
+standby has the lib link. Neither path has a package owner or diversion.
+Neither host listened on TCP 25 or 8025. With recommendations disabled,
+both simulations add only msmtp-mta 1.8.23-1 ARM64, with no removal
+or upgrade. The default simulation also included libsecret-tools.
+
+The archive matched the standby APT index. Both relative sendmail links
+ship alongside msmtpd. Configuration may create a system account. Init
+registration defaults to disabled but maintainer scripts invoke service
+start and honor prior enablement. The unit defaults to loopback port 25
+and reads an optional override. Before installation inspect that override,
+the account, masks, service policy and listener baseline. Prevent daemon
+activation through the package transaction. Verify disabled state, no
+listener, both link chains, default account, sudo, Munin and a delivery
+receipt before advancing. For recovery preserve existing account ownership
+and exact links including preferred absence. Review removal effects before
+restoration. Do not purge a pre-existing account. No host package change.
+
+W-010 and W-017. All 42 direct and VIP TLS checks and six private backend
+checks matched the active Apache public certificate expiring January 19.
+Both proxy service sets were active. The Apache transaction and seven
+Webmin controller tests passed. The existing Apache test mocks graceful
+reload and the Webmin wave uses lab callbacks. Neither proves production
+activation. Check the real parser, graceful reload and both served names
+with disposable material before considering a production operation.
+Keep the existing eight installations separate from three new endpoints.
+
+## December 25 native callback checks
+
+W-017. [Isolated Apache](../../Apache2/tests/native_wildcard.py) passed
+with the two repository vhosts, Apache configtest and graceful reload.
+Both IP families served the expected trusted leaf at each SNI. Rejection
+after the first switch restored the original pair. A subsequent switch
+passed with unchanged parent identity. The default ServerName warning
+did not affect the explicit mappings. Live vhost selection matched both
+names. The pinned container lacked the Python cryptography module so
+the workstation transaction operated on disposable files mounted
+read-only by Apache. This does not prove unattended recovery, application
+content or production ACLs. Qualify those in the host adapter.
+
+W-015. [Webmin wave](../../Webmin/tests/qualify-webmin-wave.py) passed
+all six networkless profiles with the pinned package. Startup, both
+address families, denied sources, protected files and restoration to
+a guarded stop passed. A stopped legacy service is not restored HTTPS.
+Require the live owner to bind the admitted boot, operator access,
+protected backup, guard and permitted recovery per host. Confirm the
+first three active wildcard services have a recovery path before any
+switch. Keep Caddy, backend and Webmin activation serial. Aaron requested
+deployment after qualification. No complete candidate or live switch.
+
+## Webmin admission correction
+
+W-010 and W-015. All three active wildcard hosts use the legacy MiniServ
+files. Pinned SSH found neither helper, the fleet policy nor the startup
+guard at their intended paths. Each service was active with zero reported
+restarts. The isolated wave had supplied those inputs directly.
+
+The live J1-SVMF name and inventory use uppercase. The Ansible selectors
+previously compared it to a lowercase allowlist. Normalize only profile
+selection and the helper policy name. Keep the observed identity in
+browser evidence. The real Ansible expressions accepted J1-SVMF with
+its own profile and rejected the other host. Fifteen configuration tests,
+browser acceptance, startup contracts and canonical YAML checks passed.
+Fresh configure, inspection, staging and acceptance use the same spelling.
+Each of the four enrolled Netdata Children also verified the active stream leaf and hostname.
+The [installed-host procedure](../../Webmin/docs/OPERATIONS.md#fleet-certificate-replacement)
+requires a guarded stop, protected backup and independent access.
+No permission to leave production Webmin stopped was inferred.
+
+## December 25 production recovery
+
+W-010, W-015 and W-017. All eight installations on SVMF and both
+Pi-hole hosts matched the same public leaf and local private key.
+All three Webmin chains validated. Both Webmin address families on each
+host, Caddy node names and both Apache names served that trusted identity.
+The existing protected canonical set validated against the served identity
+for 15 names. The staged set passed internal trust and key separation checks.
+Rebind the reviewed issuance identity before use. The signed Sectigo OCSP
+response reported good and lists its next update at December 31, 18:12 CST.
+Recheck at deployment and recovery. This establishes no future overlap
+or assurance that the previously exposed key remained private.
+
+Apache syntax, vhost selection and denial of key access to www-data
+passed. The ntpviz site matched source byte for byte. Munin differed
+in raw bytes but matched after excluding comments, blank lines and
+outer whitespace. Both address families returned Munin HTML, stylesheet
+and a FastCGI graph plus PNG plots for both NTP hosts. Denied client
+paths still need independent checks.
+
+The first connection used the wrong SSH account and failed before any
+action. The inventory account worked. The system interpreter lacked
+cryptography. Aaron authorized installing the module. APT simulation
+and installation added only python3-cryptography 38.0.4-3+deb12u1 and
+python3-cffi-backend 1.15.1-5+b1. No upgrades or removals. The installed
+interpreter parsed the live leaf and exported its public key. Apache,
+Webmin and Netdata remained active with unchanged invocations.
+Fresh build updated in [SVMF inventory](../../inventory/prod/hosts/svmf.yaml)
+and [Apache installation](../../Apache2/README.md#svmf-renewal-prerequisites).
+The package step belongs to Apache renewal. No foundation-wide change.
+
+The protected canonical set can supply the old material. Per-service
+metadata and recovery still require local preservation at cutover.
+Apache exception recovery does not run after abrupt worker death.
+Webmin still needs its first guarded migration on three legacy hosts.
+Require independent access and restoration of the previous HTTPS service.
+Verify Apprise through both proxies, Netdata Child reconnection and Caddy
+standby recovery before advancing each stage. No switch or restore occurred.
+Server owners retain private renewal-review-8VqFnF6g through renewal
+review for SSH checks, package admission, status and custody verification.
+
+## W-017 interrupted reload
+
+The exception handler cannot run after worker death. The existing
+[transaction](../../Apache2/scripts/wildcard.py) now binds its protected
+backup to the exclusive lock. A separate recovery caller verifies both
+generations, old-leaf eligibility and the restored service. Failed
+restoration retains the lock. The initial temporary filename type
+failed the partial-write test. Passing a path restored that coverage.
+
+December 25. The file transaction suite passed partial replacement,
+drift, key reuse, rollback rejection and success. The disconnected
+[native check](../../Apache2/tests/native_wildcard.py) killed the worker
+after graceful reload, verified the replacement was served, refused
+an ineligible rollback and recovered the old certificate on both sites
+over IPv4 and IPv6. The subsequent switch passed. Retain interruption-final
+with the production recovery review. The test used disposable keys and
+an explicit caller. Production orchestration and acceptance remain open.
+
+## Webmin HTTPS continuity
+
+W-015. The three current wildcard hosts must serve the previous leaf on
+both families at admission and after recovery. A guarded stop remains a
+containment state. Eight controller tests passed after supplying the
+missing prior identity in the success case. Missing evidence, a stopped
+service and mixed generations all held progression. Native migration
+and authenticated legacy recovery remain open on all three hosts.
+
+W-017. Existing TLS tests could pass even if denied clients received
+content. Exercise the two actual site policies from disconnected IPv4
+and IPv6 sources with allowed controls. Limit this proof to Apache ACLs.
+
+## W-017 SVMF operation binding
+
+[Host callbacks](../../Apache2/scripts/svmf_renew.py) bind the operation
+to the current hostname, boot, Apache invocation and enabled site bytes.
+Switch and interrupted recovery share the service and application checks.
+The first truncated site listing ended with SIGPIPE. Full native parsing
+and all fourteen trusted requests then passed read-only on SVMF with the
+existing leaf and unchanged admission. Ten Apache tests passed.
+
+In disconnected Apache, permitted sources received 200 and denied sources
+403 for Munin CSS and both ntpviz roots on both families before the switch,
+after interrupted recovery and after replacement. No live denied client
+was available. Keep the authorized target operation separate. It still
+needs independent candidate and baseline identities, fresh fallback status,
+the protected backup path and external verification. Retain the private
+fleet-advance-sEIFpdCv checks through W-017 acceptance.
+
+Hold serial release. All three legacy Webmin services need guarded migration
+with verified return to HTTPS. Netdata needs all four streams after switch
+and restore. Apprise needs direct and proxied recovery. Both Caddy nodes
+need accepted release and fallback identities, peer and VIP checks and
+post-renewal expiry evidence. Avoid interrupting W-008B incident delivery.
+
+All six disconnected Webmin profiles passed again on the pinned package.
+The tested first-migration fallback leaves the guard active and service
+stopped. Do not count that result as restored production HTTPS.
+
+Caddy [verified twenty isolated recovery scenarios](../2026-12-19-caddy-workflow-modernization/RESULT.md#certificate-runner-reassessment).
+The tested inventory repair does not switch the fleet to the staged leaf.
+
+## December 25 legacy service recovery
+
+The existing lab ended with blocked startup after first migration.
+That cannot establish that an existing HTTPS user can reconnect. Extend
+only the three existing wildcard profiles to reselect their prior local
+key and leaf under the maintained guard. Require dual-stack trust,
+allowed and denied sources and preserved user and package files.
+Retain guarded stop for the other three. Stop at native lab proof.
+
+## December 25 service recovery review
+
+Aaron accepts service interruptions during certificate migration provided
+the active NTP measurement continues. Apache and Webmin are independent
+of the trial. Keep time service, Jetson, supervision and the incident path
+available. Avoid sidecar or Caddy interruptions while that route is needed.
+
+W-017. The private apache-review.json in fleet-advance-sEIFpdCv binds
+the two downloaded public leaves to the staged generation and current
+file hashes to the installed generation. Both downloads matched. One
+Munin line differed without changing active directives. Both sites passed
+trusted application checks. From the standby host, Munin CSS and both
+ntpviz roots returned 200 from an authorized ULA and 403 from a global
+IPv6 source. IPv4 denial remains isolated evidence. The local key and
+canonical encoding have different file hashes. Both match the same leaf.
+Keep the installed bytes and refresh status at transition. Ten Apache
+tests and eight Webmin controller tests passed.
+
+W-015. All three isolated legacy profiles rejected an unrelated identity
+and restored the prior HTTPS leaf under guard. Both families passed
+permitted and denied access checks. User and package settings were stable.
+The three additional enrollments stayed guarded and stopped on fallback.
+The live hosts use the tested paths and modes. Signed-in recovery and
+the real first migration remain untested.
+
+W-010. All eight live key pairs matched the current leaf. Both selected
+Caddy releases passed their file manifests and matched each other. The
+initial unprivileged selector read ended before probing. The read-only
+privileged selector check passed. A broad receipt glob included the
+controller log. Rechecking the three named receipts succeeded without
+repeating host actions. Both proxies verified Apprise status 200 from
+their own addresses and Netdata dashboard TLS. All four Children verified
+stream TLS. Netdata rotation and return passed locally, as did seventeen
+sidecar checks. Neither proves live service recovery or stream reconnect.
+Retain private receipts under Foundation until renewal and recovery review.
+
+## December 25 migration admission
+
+W-015. The browser receipt test covered a Pi-hole alias and NTP only.
+The verifier treated uppercase SVMF as HTTP and truncated its lowercase
+alias. Compare the six maintained HTTPS profiles including the observed
+J1-SVMF hostname. Reject an incorrect alias and a different host. This
+check cannot prove a signed-in browser session.
+
+W-010 and W-015. Read-only checks on pihole00, pihole0 and SVMF
+verified the previous trusted leaf on IPv4 and IPv6, MiniServ file
+permissions, session configuration, Perl dependencies and address binds.
+In-memory rendering for both generations returned the original settings
+on recovery. Service invocations and configurations stayed unchanged.
+The renewal controller now compares each reviewed configuration digest
+before staging. Capture the boot ID at live admission. Verify continuity
+through staging, signed-in acceptance and any recovery. A mismatch stops
+progression. No production stop, authenticated login or restore occurred.
+
+W-017. The shared staged material callback verified the current identity,
+distinct replacement key, trust and fleet names. All three decoded Apache
+files matched the reviewed candidate. The retained signed response reported
+the old leaf good at December 24 18:12 CST. Its next update is December 31
+18:12 CST. Recheck at use. Status cannot resolve prior key exposure.
+The Apache owner needs Aaron's decision on fallback use before relying
+on that key for recovery. Keep the NTP trial and its alert path intact.
+
+Foundation retains the private fleet-advance-sEIFpdCv review records
+through migration and recovery review. The Webmin record binds profiles,
+configuration digests, source files and the Apache review. It contains
+no boot pin or execution approval. One browser receipt test, eight
+controller tests and ten Apache tests passed, including refusal before
+staging on configuration drift.
+
+The network-disabled Webmin wave passed all six profiles. Both Pi-hole
+profiles and SVMF restored prior HTTPS over both address families.
+The three first-install profiles verified guarded recovery. All six
+temporary containers retired. The eight-file dependency check identified
+the tests above. Markdown, whitespace, scoped secret scan and portfolio
+checks passed. These results cover preparation only.
+
+## December 25 exposed key disposition
+
+W-017. Treat the previous shared key as potentially copied. Do not
+reactivate it on any consumer. The successful unprivileged permission
+check establishes exposure. A good certificate status cannot establish
+exclusive custody. Keep backups protected for evidence. Coordinate
+replacement and revocation across all consumers. Preserve the active
+W-008B trial and incident path. The controller reported 358 reports,
+PPS reach 377 and no alarms or hold at the start of review.
+
+Existing Apache tests only exercise return to the previous pair.
+Use the existing disposable switch to prove a known partial write can
+finish with the reviewed new files and that rejection never restores
+the exposed generation. Stop at native dual-stack service evidence.
+Production identity, external access and application checks remain
+separate.
+
+## December 25 Apache activation
+
+Aaron authorized one SVMF Apache activation with new-key-only recovery.
+The isolated native test completed a partial switch and verified both sites.
+Rejection preserved the replacement and blocked further changes in the
+unit test. Read-only admission and the checked production manifest passed.
+The single activation installed all three reviewed files, retained the
+protected backup, verified its content and performed one graceful reload.
+Both families passed Munin and ntpviz content checks including plots.
+Nine independent requests from the standby peer matched before and after
+including global IPv6 denial. IPv4 denial remains isolated evidence.
+W-008B reports advanced from 369 to 370 with PPS selected and no alarm.
+No rollback, revocation or incident send. Keep Foundation's private
+fleet-advance-sEIFpdCv activation receipts through retirement review.
+Seven installations still served the old generation after this switch.
+
+Aaron authorized Webmin serially with a guarded stop on unsafe failure.
+The existing lab covers the profile, guard and publication. Verify actual
+host backup and continuity, signed-in browser and peer access before
+advancing. No recovery to the previous shared key.
+
+The standby backup, guard, install, start, protected settings, exact
+listeners and trusted client paths passed. The workstation global
+IPv6 connection timed out before TLS. That cannot establish application
+denial. A global IPv6 connection from pihole0 verified the replacement
+identity and HTTP 403. Use the opposite Pi-hole peer for this read-only
+check on subsequent runs. No change to installation or recovery.
+W-008B advanced from 379 to 381 without alarms. Do not replay standby.
+
+## December 25 Webmin production return
+
+W-010 and W-015. Aaron attended the three authorized migrations.
+Standby, preferred and SVMF each passed the reviewed baseline, protected
+backup, stopped-service guard installation, generation publication and
+startup. No replays. Both assigned TCP listeners served the new leaf,
+with no UDP discovery or service restart. User, package update and
+Webmin settings files matched. Aaron confirmed a fresh sign-in, correct
+dashboard and normal refresh on each canonical URL. All three receipts
+passed the independent checker and native service continuity checks.
+The original credentials stayed retired. No live rollback or forced
+failure occurred. Recovery to an exposed key remains prohibited.
+
+The peer check verified HTTP 403 from outside the allowed IPv6 prefix
+on all three. IPv4 loopback sources received 403 on all three and both
+Apache sites. SVMF's local Podman bridge source instead received 200.
+Server sockets showed host masquerading to the allowed LAN address.
+This local address translation is not evidence of a routed external
+client. W-015 remains open for actual external IPv4 denial and review
+of trusted workloads behind NAT before expanding access. Do not alter
+the Notification bridge during W-008B. Webmin owns the boundary check.
+
+Both HA peers, DNS services, SSH, SVMF services and both .75 supervision
+timers passed readback. Both proxies received trusted Apprise status 200
+from their expected IPv4 sources. No incident or delivery test was sent.
+Retain private fleet-advance-sEIFpdCv receipts and protected backups
+under Foundation through retirement review. Four of eight installations
+now serve the new leaf. Remaining owners must exclude the old key from
+recovery before activation. Keep the canonical secret set stable until
+all four and their rebuild paths reconcile.
+
+At handoff W-008B capture had advanced from 358 to 399 reports.
+PPS remained selected with reach 377 and no alarms or hold. Aaron
+resumes December 28 at 17:30 CST or immediately on incident. No change
+to the original supervision, expiry or reminder.
+
+Nineteen focused tests, native Apache replacement, Ansible syntax,
+YAML, Markdown, whitespace, scoped secret and portfolio checks passed.
+The dependency helper covered eleven of twelve paths. The omitted
+stage-renewal play passed syntax and ran on the three named hosts.
+
+## December 25 Netdata return
+
+[Monitoring W-015](../../../homelab-monitoring-observability/changes/2026-12-14-netdata/RESULT.md#december-25-parent-rotation)
+verified the fresh key from both proxies and four Children. The first
+two-minute check failed. All streams returned automatically within 172
+seconds. No old key reuse or Child changes. Keep all backups protected
+and defer revocation through the remaining three consumer transitions.
+
+## December 25 first Webmin wildcard installations
+
+Aaron added the three remaining Webmin endpoints to the active
+migration and approved first installations in order on j2-svntp,
+j2-svntp1 and j2-svpi4mf. The first two use HTTP with separate unit
+permits. Pi 4 uses its own combined PEM and discovery. Preserve the
+NTP override, time service, resource controls, session authentication
+and Pi 4 monitoring. No downgrade. Existing isolated profiles cover
+guarded stop. Reuse that evidence. Check the installed permit and
+drop-in differences at admission and verify browser access after each
+start. The fleet now has eleven intended installations.
+
+Two Pi 4 previews held before backup on a nonempty job queue.
+Both NTP previews passed. No target changed. The first two observations
+did not retain the job name, so the cause remains unknown. Five
+immediate native samples and the same preview with job reporting found
+an empty queue. Keep the admission check at staging. Stop if it recurs.
+The startup guards, package checks, TLS helper and isolated profile
+results remain applicable. Check each live permit and co-resident service
+at return, then verify both address families and authenticated access.
+
+Both NTP hosts installed the new key with protected backups, guard,
+existing permit and resource settings. Both fixed addresses passed
+trusted transport. Global IPv6 peer and host-local loopback IPv4
+sources received 403. Aaron confirmed fresh sign-ins, named dashboards
+and refreshes. External IPv4 denial remains unverified.
+
+On .51 the browser check detected changes to the main Webmin config.
+A set comparison missed a removed duplicate. A complete comparison
+proved exactly one identical md5pass duplicate was removed and the
+two generated OS fields matched Webmin and Debian versions. All other
+lines, user and update files matched. Native checks verified unchanged
+Webmin invocation and the subsequently restored time invocation.
+The retained failure and the reconciled receipt are distinct.
+
+During diagnostics a theme WebSocket token appeared in tool output.
+Aaron signed out. One mapping and listener persisted. Do not assume
+invalidation. Webmin owner to retire the affected theme session under
+separate authority and check the mapping without printing values.
+Keep .51 read-only. The [W-008B incident](../../../homelab-ntp/changes/2026-12-13-serial-shm-trial/WORK.md#w-008b-early-recovery)
+paused progression. Aaron approved continuing Pi 4 after verified
+recovery. Keep the private webmin-first and w3 receipts in
+fleet-advance-sEIFpdCv through acceptance and security review.
+
+After verified NTP recovery, Pi 4 passed admission, protected backup,
+guarded activation, unchanged Netdata invocation and connected stream.
+Aaron verified dashboard identity and refresh. Local IPv4 and peer IPv6
+sources outside policy received 403. The six Webmin installations passed
+a final dual-stack identity and transport check. Eight of eleven fleet
+installations now use the new certificate. Only the Apprise sidecar and
+two Caddy releases remain. Keep both previous operation manifests and
+all original failure receipts. Do not replay.
+
+Aaron clarified that closing a window can leave a login active.
+The NDBM reader could not open the database. The installed SDBM reader
+found one logged-out account record and no unmarked sessions. The
+loopback theme listener persisted. This does not prove token invalidation.
+Do not sign in again solely to check. Webmin administration on .51
+remains read-only.
+
+## December 25 sidecar and edge review
+
+W-010 and W-015. The authenticated Apprise unit, configuration and guard
+matched sources. Both proxies trusted the new issuance before activation.
+The approved sidecar validation and directory exchange passed. Both
+proxies returned 200 with verified chain, expiring July 5, 2027. API and
+Mailrise invocations were unchanged. [Notification evidence](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#sidecar-renewal)
+covers the backend. Nine of eleven installations have migrated.
+
+Both edge releases still use the January 19, 2027 leaf. The accepted
+reconciler restores the previous selection on reload failure. The inventory
+repair publisher retains the old pair and its outer runner can restore it.
+Neither path qualifies for this rotation. Aaron chose failed-node isolation
+and verified peer service. Caddy must verify the shared DNS and web VIP
+group, suppress both rollback paths during rotation and prove new-key-only
+recovery before standby B, then preferred A. Require a fresh expiry service
+result and bounded journal on each. Keep canonical promotion, revocation
+and removal pending all eleven checks. Preserve edge-parent-review.
+
+W-015. The .51 theme mapping and 127.0.0.1 listener persisted after logout.
+Installed miniserv-lib.pl checks user restrictions, token and origin.
+Its one-use cleanup targets ws-link paths. The ordinary stats.cgi route
+does not qualify. No token replay or administrative change. Keep .51
+read-only. Webmin must show removal or replacement of the affected
+mapping and listener before disposition. Retain theme-source2 and
+theme-source3 under Webmin until closure.
+
+## Eleven installation reconciliation
+
+All 48 frontend TLS probes matched the expected generation. Six Webmin
+installations and both sites on one Apache installation served the new
+leaf. Both Caddy nodes and shared VIPs served the old one. Both proxies
+verified fresh Netdata and Apprise backends. All four Netdata Children
+passed stream and trust checks after correcting the local import path
+before contact. Both active expiry timers use the installed backend
+check. It returned healthy on each proxy. This cannot satisfy either
+post-renewal W-024 result.
+
+Retain fleet-advance-sEIFpdCv fleetaccept1, fleetbackends1 and
+streams-late1 through W-010. [Caddy recovery](../2026-12-19-caddy-notification-integration/RESULT.md#w-024-recovery-results)
+blocks canonical promotion. After all eleven pass, verify protected
+canonical readback and coordinate issuer revocation with Aaron. Review
+old copies including Lighttpd and Downloads separately before retirement.
+
+## Canonical handoff scope
+
+Aaron authorized one three-value promotion with readback and retained staging. Aaron owns SSLs.com revocation separately. Source checks verify both generations but cannot prove how the installed CLI handles multiline JSON from an anonymous file. Use synthetic values on loopback only to check one request and exact field preservation. Stop there and require live readback for acceptance.
+
+## Promotion readback reassessment
+
+The synthetic request carried one file field. Decoded JSON matched the three multiline test values. Production accepted one upload. No repeat is authorized. Exact CLI equality failed by one trailing byte on each value. Protected readback confirmed all six names, both key matches, fleet trust and matching leaf and issuer hashes. The first JSON inspection lacked the raw field. Both checks assumed output formats. Use explicit raw JSON for these six names only and compare stored bytes against the approved inputs and CLI rendering. Hold retirement for unexplained differences. No successor write.
+
+## Canonical promotion verified
+
+[W-024 passed](../2026-12-19-caddy-notification-integration/RESULT.md#w-024-renewal-accepted). Both Caddy nodes, six Webmin installations, one Apache serving two sites, Apprise and the Netdata Parent now serve the reviewed replacement. Both proxies verified the backend and dashboard. Four stream checks passed. New expiry is July 5, 2027 at 23:59:59 UTC.
+
+Aaron authorized one canonical Doppler upload. The CLI adds one LF to each plain rendering. All three stored values exactly matched the approved upload, including that LF relative to raw NEXT. Comparing two plain renderings introduced another LF. Explicit raw JSON comparison and the corrected read-only verifier confirmed exact bytes, key match, chain and fleet names. NEXT remains present. No retry or deletion. Keep the original controller and receipts in private fleet-advance-sEIFpdCv through retirement review. Use Webmin/scripts/promote_fleet.py verify with the protected review for readback.
+
+Aaron will revoke only the prior leaf with SSLs.com and confirm disposition. Preserve old release copies, loopback Lighttpd files and protected backups pending separate removal review. Neither old key nor historical selector may be used for recovery. The .51 Webmin hold remains independent.
+
+## Retirement review
+
+December 25. Aaron confirmed SSLs.com revocation of the January 19 leaf. This is operator evidence. [Caddy archived the replacement](../2026-12-19-caddy-notification-integration/RESULT.md#archive-and-production-baseline). Never restore the revoked generation.
+
+The six Webmin backups and the Apache, Netdata and Apprise backup directories were root-owned mode 0700. Caddy retained 26 standby and 32 preferred release key paths under root and caddy-tls, including the active paths. Prior checks identified 24 and 30 January certificates respectively. The preferred outbound tree contained another 15 key paths owned by caddy-sync. Counts describe paths, not unique keys. Both legacy TLS directories retain root:www-data mode 0640 key files. Lighttpd listens on loopback 8080. Reconcile other references and release retention before removing whole generations. Never remove individual files from immutable releases.
+
+Canonical readback verified the three staged NEXT inputs. Keep canonical values. The earlier unencrypted archive was absent from the inspected Windows and Linux Downloads directories. Its disposition remains unverified. W-010 retains the January 4 review for Aaron to confirm download disposition and authorize exact removals after retention checks. No credential or backup deletion. Private fleet-advance-sEIFpdCv holds metadata through retirement.
+
+## Wildcard retirement complete
+
+December 25. Aaron confirmed workstation file deletion and approved removal of historical certificate copies and temporary NEXT credentials. Three canonical values matched the reviewed upload before and after deleting only the corresponding NEXT names in prd_caddy. The remaining name set matched. No claim about provider version history, snapshots or secure media erasure.
+
+Verified the previous leaf and matching key against the reviewed generation before retiring 31 standalone files. SVMF held 13 across Apache, Netdata, Apprise and the two legacy Webmin sets. Both proxies held nine each across disabled Lighttpd and the two legacy Webmin sets. The managed Webmin files remain active. No restore using the legacy paths. The three later Webmin hosts required no change. Aaron's .51 read-only limit remains.
+
+[Caddy retired 70 inactive trees](../2026-12-19-caddy-notification-integration/RESULT.md#retired-wildcard-material). All 48 frontend TLS checks passed after each host. Webmin guards, Apache syntax, both proxy backend checks and Lighttpd syntax passed. The Parent rejected a self-probe to the Child listener. Both authorized Child proxies verified the stream certificate and four established connections remained. No restart or failover required.
+
+[W-028](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-028-wildcard-check-in) retired the January 4 definition after exact receipt comparison. W-010 and W-017 are resolved. Foundation retains the private fleet-advance-sEIFpdCv retirement receipts through the next renewal review.
+
+Workspace verification recognized nine of twelve paths with no parse or import errors. Direct deployment and inventory checks covered the remaining manifests. Shell checks, offline Webmin renewal, Markdown validation and the portfolio audit passed. The updated inactive baseline is local pending separate publication.

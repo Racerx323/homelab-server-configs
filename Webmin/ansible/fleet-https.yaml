@@ -3,8 +3,8 @@
 - name: Admit only the enrolled host and explicit HTTPS profile
   ansible.builtin.assert:
     that:
-      - ansible_hostname in ['j1-svpihole00', 'j1-svpihole0', 'j1-svmf', 'j2-svpi4mf', 'j2-svntp', 'j2-svntp1']
-      - foundation.webmin_access_profile == ansible_hostname + '-lan-https'
+      - (ansible_hostname | lower) in ['j1-svpihole00', 'j1-svpihole0', 'j1-svmf', 'j2-svpi4mf', 'j2-svntp', 'j2-svntp1']
+      - foundation.webmin_access_profile == (ansible_hostname | lower) + '-lan-https'
 - name: Require stopped Webmin before staging the startup checks
   ansible.builtin.command:
     argv: [systemctl, show, webmin.service, -p, ActiveState, --value]
@@ -35,7 +35,7 @@
 - name: Bind the target to its reviewed owner profile
   ansible.builtin.copy:
     content: >-
-      {{ {'host': ansible_hostname, 'policy': lookup('file', fleet_server_root +
+      {{ {'host': (ansible_hostname | lower), 'policy': lookup('file', fleet_server_root +
       '/Webmin/configs/profiles/' + foundation.webmin_access_profile + '.json') | from_json} | to_json }}
     dest: /etc/webmin/fleet-https.json
     owner: root

@@ -20,7 +20,7 @@ if (sys.argv[1:] == ['access'] and __debug__ and Path('/run/.containerenv').is_f
             (policy['bind'], '10.1.3.82', '10.1.4.1'),
             (policy['sockets'].rsplit(':', 1)[0], 'fd36:5aa8:6971:1::82', 'fd36:5aa8:6971:2::82')]:
         for source, expected in [(allowed, b'200'), (denied, b'403')]:
-            subprocess.run(['ip', 'addr', 'add', source, 'dev', 'lab0',
+            subprocess.run(['ip', 'addr', 'replace', source, 'dev', 'lab0',
                             *(['nodad'] if ':' in source else [])], check=True, timeout=5)
             with socket.create_connection((dest, 10000), 6, (source, 0)) as raw:
                 with ssl.create_default_context().wrap_socket(raw, server_hostname=name) as conn:
@@ -103,8 +103,13 @@ if os.environ.get('W015_STAGE') == 'yes':
     shutil.copyfile('/wave.crt', '/usr/local/share/ca-certificates/wave.crt')
     run('update-ca-certificates')
     if host in ('j1-svpihole00', 'j1-svpihole0', 'j1-svmf'):
+        for src, dst in [('/tmp/test-key', 'miniserv.pem'), ('/tmp/server.pem', 'miniserv.cert'),
+                         ('/usr/local/share/ca-certificates/webmin-lab.crt', 'miniserv.ca')]:
+            shutil.copyfile(src, mini.parent / dst)
+            (mini.parent / dst).chmod(0o600)
         run('python3', '-IB', target / 'configure-miniserv.py', '--config', mini, '--policy-json',
-            json.dumps(dict(keyfile='/tmp/test-key', certfile='/tmp/server.pem', ssl='1')))
+            json.dumps(dict(keyfile='/etc/webmin/miniserv.pem', certfile='/etc/webmin/miniserv.cert',
+                            extracas='/etc/webmin/miniserv.ca', ssl='1')))
     unit = Path('/etc/systemd/system/webmin.service')
     unit.write_text('[Service]\nType=simple\nRestart=on-failure\n'
                     'ExecStart=/usr/bin/perl /usr/share/webmin/miniserv.pl --nofork /etc/webmin/miniserv.conf\n')

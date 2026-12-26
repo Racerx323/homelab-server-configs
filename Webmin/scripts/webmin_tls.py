@@ -121,7 +121,22 @@ def save(path, data):
         os.fsync(stream.fileno())
 
 
-def switch(operation, identity, baseline, payload=None):
+def legacy_material(raw, previous):
+    """Use only the previous local MiniServ files, never a replacement supplied over SSH."""
+    files = dict(keyfile='/etc/webmin/miniserv.pem', certfile='/etc/webmin/miniserv.cert',
+                 extracas='/etc/webmin/miniserv.ca')
+    rows = raw.decode().splitlines()
+    for k, v in dict(files, ssl='1').items():
+        require([r for r in rows if r.startswith(k + '=')] == [k + '=' + v], 'legacy profile drift')
+    key, leaf, issuers = [editor.read_configuration(Path(path)) for path in files.values()]
+    require(stat.S_IMODE(key[0].st_mode) == 0o600 and fingerprint(leaf[1]) == previous,
+            'legacy credential drift')
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(files['certfile'], files['keyfile'], password=b'')
+    return dict(key=key[1], leaf=leaf[1], issuers=issuers[1])
+
+
+def switch(operation, identity, baseline, payload=None, previous=None):
     policy = profile()
     require(not command('ss', '-Hlnut', 'sport = :10000'), 'stop Webmin first')
     if Path('/run/systemd/system').is_dir():
@@ -132,19 +147,28 @@ def switch(operation, identity, baseline, payload=None):
     files = paths(identity)
     folder = STORE / identity
     backup = folder / 'before.conf'
-    if operation in ('restore', 'restore-held'):
+    if operation in ('restore', 'restore-held', 'restore-legacy'):
         require(digest(editor.read_configuration(backup)[1]) == baseline, 'backup mismatch')
         original = backup.read_text().splitlines()
         prior = dict(l.split('=', 1) for l in original if '=' in l)
-        if operation == 'restore-held':
+        if operation in ('restore-held', 'restore-legacy'):
             require(not prior.get('certfile', '').startswith(str(STORE) + '/'), 'use managed recovery')
             require(command('systemctl', 'show', 'webmin.service', '-p', 'ActiveState', '--value') == 'inactive'
                     and '/etc/systemd/system/webmin.service.d/40-fleet-https.conf' in
                     command('systemctl', 'show', 'webmin.service', '-p', 'DropInPaths', '--value').split(),
                     'guarded stop required')
+            if operation == 'restore-legacy':
+                require(socket.gethostname().lower() in ('j1-svpihole00', 'j1-svpihole0', 'j1-svmf')
+                        and previous != identity and not payload, 'invalid legacy recovery')
+                paths(previous)
+                recovery = legacy_material(backup.read_bytes(), previous)
+                require(not os.path.lexists(STORE / previous), 'reconcile prior generation')
             editor.configure(CONFIG, policy | files, backup, expected=raw)
             require(digest(editor.read_configuration(CONFIG)[1]) == baseline and
                     not command('ss', '-Hlnut', 'sport = :10000'), 'hold verification failed')
+            if operation == 'restore-legacy':
+                require(switch('install', previous, baseline, recovery) == 'installed', 'legacy recovery')
+                return 'restored'
             return 'restored-held'
         require(prior.get('ssl') == '1', 'no automatic HTTP downgrade')
         previous = Path(prior['certfile']).parent.name
@@ -192,7 +216,7 @@ if __name__ == '__main__':
     import fcntl
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=['inspect', 'check', 'running', 'install', 'restore', 'restore-held'])
+    parser.add_argument('operation', choices=['inspect', 'check', 'running', 'install', 'restore', 'restore-held', 'restore-legacy'])
     args = parser.parse_args()
     if args.operation == 'inspect':
         require(command('systemctl', 'show', 'webmin.service', '-p', 'ActiveState', '--value') == 'inactive'
@@ -211,4 +235,4 @@ if __name__ == '__main__':
         require(request['boot'] == Path('/proc/sys/kernel/random/boot_id').read_text().strip(), 'boot drift')
         require(request['host'] == socket.gethostname().lower(), 'host drift')
         payload = {k: base64.b64decode(v, validate=True) for k, v in request.get('material', {}).items()}
-        print(switch(args.operation, request['identity'], request['baseline'], payload))
+        print(switch(args.operation, request['identity'], request['baseline'], payload, request.get('previous')))

@@ -1,0 +1,32 @@
+https://apprise-mobile.local.theama.co {
+	bind 10.1.0.56 fd36:5aa8:6971:1::56 {$NODE_IPV4} {$NODE_IPV6}
+	import local_tls
+@mobile {
+	remote_ip 10.1.0.0/22 fd36:5aa8:6971:1::/64
+	method GET POST PUT PATCH DELETE
+	path /status /status/* /details /details/ /cfg /cfg/* /add /add/* /del /del/* /get /get/* /move /move/* /auth /auth/* /qr /qr/* /notify /notify/* /json/urls /json/urls/* /resolve /resolve/* /attach/* /reminders /reminders/ /reminder /reminder/*
+}
+handle @mobile {
+	route {
+		request_header -Authorization
+		request_header -Proxy-Authorization
+		request_header -Cookie
+		reverse_proxy 10.1.3.83:8443 {
+			import /etc/caddy/private/apprise-mobile.header
+			header_up X-Apprise-Mobile 1
+			header_up Host apprise-backend.local.theama.co:8443
+			header_down -Set-Cookie
+			lb_retries 0
+			transport http {
+				tls
+				tls_server_name apprise-backend.local.theama.co
+				dial_timeout 3s
+				response_header_timeout 60s
+				keepalive off
+			}
+		}
+	}
+}
+
+	respond 403
+}

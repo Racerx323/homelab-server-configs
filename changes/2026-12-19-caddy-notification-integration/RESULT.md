@@ -371,3 +371,193 @@ No active successor exists. Hold sender cutover until paired acceptance.
 CI on 46de91d lacked the sibling NTP checkout. Changed the cross-repository
 operator link to the published NTP ledger. Keep local links inside Caddy.
 Rerun the isolated documentation policy and hosted validation.
+
+## December 25 evening W-069 review
+
+[W-018](../../../homelab-ntp/changes/2026-12-09-source-upgrades/RESULT.md#december-25-evening-custody)
+verified both clients still lack credentials. Both proxy current symlinks
+returned matching target path prefixes by digest. This is insufficient
+to bind the immutable parent. Before each inactive operation verify full
+parent and launcher identities, old account coverage and first issuance.
+Recheck the parent after certificate rotation. Stop on partial pairing
+or early exposure. No production selection or replication.
+
+## W-069 protected inputs
+
+NTP W-018 has two distinct protected sender values. Neither host file
+nor proxy verifier was installed. Recheck the five accepted accounts and
+the active parent before each stage. Preserve the existing stream during
+W-008B. Test both nodes and VIP before returning evidence to W-018.
+
+December 25. Both credential archives assembled locally. The sender
+deposit and paired tests passed separately with disposable inputs.
+Rebind the outer and coordinator inputs at review. Check inactive sender
+readback before staging either proxy. No live stream selected.
+
+## W-069 deployment review
+
+Both nodes matched the accepted immutable revision, manifest and
+payload. Caddy and Keepalived were active. Preferred owned both web
+VIPs and standby owned neither. The five account files were present
+with mode 0640. [Both inactive sender deposits](../../../homelab-ntp/changes/2026-12-09-source-upgrades/RESULT.md#w-018-inactive-installation)
+passed. Isolated coordinator checks verified both NTP profiles.
+Retain fleet-advance-sEIFpdCv edge-parent-review and hostqualification
+through W-069. No verifier, publication or service change.
+
+Recheck release identity after TLS renewal. Bind each inactive operation
+to the reviewed neutral graph, verify the accepted accounts and read
+back .51 on both nodes before .50. Reject partial pairs. Prepare the
+registered 69-ntp replacement separately. Check defined POST paths,
+source restrictions, wrong accounts, existing callers and both IP
+families on preferred before exposing the same revision to standby.
+Verify standby and VIP before client cutover. W-024 remains separate.
+
+## W-024 key transition qualification
+
+Aaron selected failed-node isolation and continued service on a
+verified peer. The accepted reconciler can reselect an exposed key.
+Inventory repair uses identical keys, so its 20 scenarios cannot answer
+what a rejected key transition selects. Extend the existing disconnected
+candidate drain test with one rejected key change. Require a service stop,
+no predecessor reload and the fresh selection retained. Stop the fixture
+there. A stub cannot establish real VIP ownership or recovery.
+
+## W-070 mobile registration
+
+Registered 70-mobile independently of 69-ntp. Both offline trees
+matched their respective proposals against the accepted source table.
+Refresh affected pins after every release. Re-render from
+[Notification](../../../homelab-notification/apprise-api/scripts/mobile_candidate.py)
+and compare byte for byte before selection. The two backend identities
+belong to the proxies. No phone password. Return trusted node, VIP,
+denial and existing route checks to [W-045](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-045-edge-registration).
+No service, role credential or DNS change.
+
+## W-024 recovery results
+
+The candidate retains the new selection and stops Caddy on reload
+rejection with changed or unreadable keys. The transaction rechecks
+selection after quiescence and refuses cross-key reversal. The first
+successor check caught stale source pins. Updated the neutral state
+and runner references without changing accepted installation identities.
+Both proposal trees prepared and were retired. The disconnected drain
+test proved rejection handling. All 20 inventory repair cases using
+the accepted predecessor passed with independent evidence verification.
+
+Bind the fresh issuance to all five immutable TLS files and the reviewed
+publisher. Qualify actual delivery, transaction refusal, failed-node
+isolation and peer capacity for both DNS and both web VIPs. Install the
+reviewed reconciler before relying on it. Verify standby B before A.
+Return both new expiry results to [Foundation](../2026-12-20-pihole-foundation/RESULT.md#eleven-installation-reconciliation).
+Retain fleet-advance-sEIFpdCv edgesource2, keyguard1 and edgeregression1
+through review. Rebind the changed runner before W-069. No live selection.
+
+## W-024 release admission
+
+The repair matrix preserves the predecessor key. Extend the same
+transport test to answer whether an independent fresh pair reaches B
+before A, whether both checks follow selection and whether a rejected
+reload avoids reselecting the exposed predecessor. Stop at that boundary.
+The accepted production reconciler uses inline validation. Neither the
+separate validator nor the new recovery code may be assumed installed.
+The preferred publisher retains fourteen releases. Preserve the exact
+preflight inventory and select only one new child. Production requires
+a verified peer and live HA, journal and route acceptance.
+
+## W-024 transition reassessment
+
+December 25. Neither proxy changed. The first isolated run stopped at
+the boot comparison. The kernel pseudo-file reports a different length
+from its text. Compare the admitted text throughout. The second run
+verified standby but held before preferred promotion on the predecessor
+digest. Both checks applied the wrong representation or phase.
+Admission needs the installed reconciler. Promotion and acceptance need
+the new identity. Preserve the accepted publisher, use it with network
+isolation, verify the five files and use the exact prior outbound list.
+
+Inspect live metadata, helper paths and the eligible peer before binding
+a release. Requalify the full command path, including failed reload,
+manual hold, selected generation, actual checker status, peer order,
+cleanup and evidence verification. No further operation on uncertain
+outcome. Retain renew-q1 and renew-q2 under the existing fleet receipt
+until W-024 review. Native reload, routing and HA remain live questions.
+
+## W-024 reviewed renewal definition
+
+The retained inspection verified all fourteen preferred outbound
+manifests and their set digest, empty standby outbound, service capacity
+and coupled address ownership. Standby lacks the external validator.
+Preferred already has the exact reviewed version. Preserve preferred
+and install only on standby. Both accepted publishers, finalizers,
+reconcilers, checker scripts and units matched their deployed identities.
+The candidate invokes the installed publisher in a network namespace.
+Use the new reconciler at promotion and acceptance. Keep state and
+permissions distinct from the source table until production verification.
+
+71-renewal is defined for disconnected testing only. Both phase checks
+were corrected. ShellCheck, formatting, lifecycle, deployment window,
+hash and successor definition checks passed. Automatic review rejected
+the requested third disconnected run over the two-failure rule. The
+reassessment above precedes the selection. Hold execution until authority
+and full evidence verification. Retain edgerenew-live2, edgenative3,
+edgenative4, edge-leaf and renew-static1 in fleet-advance-sEIFpdCv
+until W-024 closeout. No permission follows from the definition.
+
+## W-024 continuation and queue review
+
+Aaron approved the reassessed disconnected run after automatic review
+held it. No proxy mutation follows from this approval. Both production
+workers currently report success. The preflight found no pending or
+inflight work. Both proxies have two retained December 24 failures.
+Each has a Keepalived alert around 08:00 CST and a Pi-hole web alert
+around 08:02 CST. Three attempts timed out and the standby web request
+returned 504. No matching receipts were found. Standby had four later
+receipts and preferred had six. None prove delivery of the held events.
+
+W-072. Keep all four events intact. Caddy owns correlation against
+provider and destination receipts before any disposition. Distinguish
+historical uncertainty from current worker health. Verify queue continuity
+at renewal. No replay, removal or test send. Retain renew-queue-review1,
+renew-queue-review2 and renew-routebase1 in fleet-advance-sEIFpdCv
+through disposition. Both nodes and the VIP passed six DNS and 32 HTTPS
+route probes with expected access responses on both families.
+
+## W-024 renewal accepted
+
+After reassessment Aaron approved continuation. All 22 disconnected cases and authorization checks passed. The lab finalizer used isolated validation. The installed finalizers validated directly. Aaron attended one 71-renewal execution on December 25 from 23:19:47 to 23:20:28 CST. Both nodes accepted the same immutable release and manifest. No recovery or replay.
+
+Standby .54 received the missing validator. Both reconciler identities and validators matched reviewed source. Standby passed before preferred .53. Three ownership samples per node confirmed preferred held all four VIPs. Both expiry services passed for the edge and Apprise with July 5, 2027 expiry. Six DNS and 32 HTTPS responses matched baseline including expected access denials. The 48 TLS checks and backend verification returned to [W-010](../2026-12-20-pihole-foundation/RESULT.md#canonical-promotion-verified) and [W-015](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-024-return).
+
+No pending or active deliveries. Two old dead letters per proxy remain under W-072. Outbound releases numbered 15 on preferred and zero on standby. Keep the executed baseline for archival. Caddy owns updating accepted source pins, runtime manifests, current state and both queued candidate parents after the annotated tag is verified. Do not use the December 24 baseline to deploy.
+
+Caddy retains the reviewed definition, matrix, run, route, queue and readback receipts in private fleet-advance-sEIFpdCv through archival and retirement review.
+
+Deployment window, successor and accepted hash policies passed.
+Portfolio audit found no errors. Workspace verification covered 14 of
+21 files and omitted five TSV and two YAML files. Direct policy
+checks cover the registry and terminal identities. Both test files
+reported by the helper belong to the completed disconnected qualification.
+
+## W-072 switch maintenance and recovery
+
+Aaron reported Pushover traffic and possible reboots. [Monitoring W-045](../../../homelab-monitoring-observability/changes/2026-12-20-munin-contact-assurance/RESULT.md#december-24-switch-maintenance) records his confirmation of Ubiquiti switch firmware updates. SVMF and both proxies had remained booted since December 22. All three lost Ethernet carrier December 24 at 08:00:34–35 CST, recovered at 08:03:06, lost it again at 08:03:14 and recovered at 08:03:17. No later losses appeared through December 25 at 23:40 CST.
+
+Both Keepalived failures timed out. Both Pi-hole web events originated at 08:01 CST and retried connection failures. Standby subsequently received HTTP 504 and preferred timed out. Historical individual receipt remains unknown. Aaron waived that check and directed removal. Each node matched exactly two original failures by host, source, timestamp, identity, permissions and absent receipt. Removed only those four without replay.
+
+At 23:36 CST four labeled tests through the verified enqueue and delivery workers covered both sources on both hosts. All four received HTTP 200 with local receipts, Apprise recorded Pushover and Discord sends and Discord returned four matching Caddy DNS markers. Neither proxy retained pending, inflight or dead-letter records. No notification policy change or service restart. Caddy retains sanitized journal and verification receipts in fleet-advance-sEIFpdCv through maintenance review.
+
+## Archive and production baseline
+
+Published [71-renewal](https://github.com/Racerx323/homelab-server-configs/tree/caddy-wildcard-terminal-2026-12-25) with an annotated tag. Verified remote main, tag object and peeled commit. The accepted release and manifest agree on both nodes. The refreshed inventory binds the reconciler and persistent validator on both, 15 preferred outbound revisions and the two inactive route proposals. The registered fragments are unchanged. The archive retains the executed definition. No successor selected.
+
+The first inventory pass missed both generated payload rows. The lifecycle policy caught the mismatch. Updated both accepted and production tables. The restored reconciler now matches source, so it needs no historical exception. Disposable installs verified all 12 accepted scripts on each node. The default disconnected wrapper lacked permission for nested network isolation. Use rootless, network-disabled qualification with the required namespace capability. Preserve isolation. The production operation remains consumed.
+
+All 22 disconnected cases and independent evidence verification passed on the refreshed baseline. The mismatch test now installs a different known script because source and accepted reconciler agree. The host profile, lifecycle regression and deployment checks passed.
+
+Verified [the clean baseline](https://github.com/Racerx323/homelab-server-configs/commit/7f6e4f8) on remote main with the unchanged annotated archive. The mobile registration remains local. GitHub returned no workflow runs for the two commits at review. Workspace verification recognized 17 of 27 paths and reported no parse or import failures. Repository policies checked the inventories directly. Reconciler rejection, candidate drain, Webmin renewal and portfolio checks passed. Caddy retains the private qualification summary and verified observations through baseline review. Both disposable matrix roots retired.
+
+## Retired wildcard material
+
+December 25. [W-010 retirement](../2026-12-20-pihole-foundation/RESULT.md#wildcard-retirement-complete) verified old identity and key match, active manifests, service continuity and idle transport. Initial inspection counted the standing reconcile trigger as work. The finalizer owns that file. Preserved it and required no other pending files.
+
+Standby retired 25 inactive release trees, preferred 31 plus 14 obsolete outbound trees. Each count includes the applicable historical bootstrap or transport copies. Moved inactive trees out of selection and removed their TLS directories. Kept non-TLS files under root-only /etc/caddy-retired-config for historical configuration review. These incomplete trees cannot serve as rollback releases. Only the accepted generation remains, with one outbound revision on preferred and none on standby. Selection, manifests, backend TLS, frontend responses and peer health passed after the synchronization delay.

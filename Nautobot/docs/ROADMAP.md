@@ -2,6 +2,20 @@
 
 ## Current next action
 
+December 25. [W-004](../manifests/workload-review.json) reconciled both
+December 8 controller starts and sampled writer recovery. All three
+writers were active for the last 514 samples. The retained daily check
+withheld acceptance. Seek host trigger evidence and independent snapshots
+for December 8 through 14. If those records are gone, use a fresh interval.
+Keep the ordinary lookup and backup measurements separate.
+
+December 25 evening. The oldest visible host boot journal began December
+23. No December 8–14 entries returned. Seek the original controller
+archive before counting those dates. The Pi 4 had 5,883 MiB available
+and no swap in use at one check. Keep the two measured phases separate.
+W-031 passed ten local tests including the loopback TLS pair and transient
+user service. Verify dedicated credentials and both edges before live use.
+
 December 25. [W-033](../manifests/workload-review.json) verified the
 03:20 scheduled run, guard, integrity, disposal, 04:05 freshness and
 independent repository, snapshot, host, tag and path. The notification
@@ -10,20 +24,14 @@ showed a metadata change during the cycle. Complete historical identity
 and missing installation cursor boundaries remain unproven. See the
 [scope of retained checks](OPERATIONS.md#nightly-protection-and-incident-response).
 
-The December 2 local capture is a disposal candidate. The
-[restore procedure](OPERATIONS.md#on-demand-isolated-restore) selects an
-accepted independent snapshot. It has no dependency on this capture.
-Keep the failure record. Check for a specific hold and obtain disposal
-authority before removing the restricted files. Historical gaps limit
-claims about prior changes only.
-
-December 25 readback found six single-link files owned by UID 999,
-5,427,297 bytes total. All six hashes matched. Upload failed with no
-snapshot ID. No backup service was active at inspection. For approved
-disposal, hold the run and state locks and recheck inactivity, holds,
-paths, ownership, link counts and hashes. Stop on drift. Limit removal to
-those six files and verify absence. Keep the incident receipts. The
-successful-run disposal tool does not cover failed uploads.
+December 25. Aaron approved disposal of the failed December 2 capture.
+Under the run and state locks, the service owner verified the inactive
+services, completed protection state, unchanged receipts, absence of hold
+markers and all six single-link payload hashes. Removed 5,427,297 bytes.
+Independent readback confirmed the empty directory, retained failure
+record and active timer. All 20 supporting files remained unchanged.
+The [restore procedure](OPERATIONS.md#on-demand-isolated-restore) uses
+an independent snapshot. No repository snapshot or retention policy changed.
 
 Isolated restore, bundle, node, image and release checks passed. Before
 accepting an upgrade, restore its independent backup in isolation and
@@ -86,7 +94,7 @@ later accepted sections supersede them only within their stated scope.
 | Logical-reference promotion | November 10 scheduled snapshot/reference pair accepted and archived; acceptance recorded November 10 CST (November 11 UTC). | Preserve independently captured reference and provenance for each selected restore pair. |
 | Isolated restore | November 24 isolated restore of the accepted November 10 pair passed and is archived. | Complete. Select a new snapshot/reference pair if another drill is requested. |
 | Production workload | Seven-device production import and export comparison passed December 7. | Review the remaining stage-5 headroom and pilot criteria. |
-| Caddy and seven-day pilot | The published route, DNS and controller browser login passed. Seven-day pilot acceptance remains open. | Complete the seven-day observations and the two separate headroom measurements. |
+| Caddy and seven-day pilot | The published route, DNS and controller browser login passed. Seven-day pilot acceptance remains open. | Resolve seven-day continuity and independent recovery evidence. Retain the two measured phases. |
 | Authority migration and Semaphore | Not accepted. | Exact data-domain reconciliation, explicit ownership cutover and required soak remain gates. |
 
 Full stage 5 remains open. None of the completed backup or restore stages needs
@@ -129,10 +137,12 @@ installed timer and sender remain unchanged. The [weekly sender handoff](https:/
 tracks W-015 separately. No release was selected. The
 [operation record](../manifests/operation.yaml) remains clean.
 
-**Next independent action.** Map the existing image qualification and
-isolated restore entrypoints to one selected upgrade combination.
-Define the missing dependency, migration and recovery checks before
-preparing an operational candidate. Keep the service pilot gates in place.
+**Next independent action.** Select the release combination before
+building. The application-only path below passed 15 image, 11 bundle,
+nine application restore and 17 recurring protection checks locally.
+Another 17 release-check tests passed. These checks qualify the
+procedure only. Bind a selected ARM64 build and rehearse the actual
+migration, retained data and rollback before live use. Keep the service pilot gates in place.
 
 ### W-042 recovery sequence
 

@@ -50,7 +50,7 @@ recovery is no longer needed.
 
 The [standby profile](../configs/profiles/j1-svpihole00-lan-https.json)
 and [preferred profile](../configs/profiles/j1-svpihole0-lan-https.json)
-are offline candidates. Each permits the trusted home LAN, binds the
+are active on the two Pi-hole nodes. Each permits the trusted home LAN, binds the
 node's fixed IPv4 and ULA and turns off UDP server discovery. LAN
 clients still need an authenticated session. Keep SMART, disk polling,
 the Webmin package job, action and notification configuration unchanged.
@@ -73,6 +73,47 @@ the Webmin package job, action and notification configuration unchanged.
 5. Use the recovery rules below. Recheck DNS, HA, SSH and alerts.
 
 ## Fleet certificate replacement
+
+For the six direct HTTPS hosts the [attended controller](../scripts/renew_existing.py)
+uses the reviewed record, one host and one phase. The original
+`current-wildcard` scope covers standby, preferred and SVMF.
+The `first-wildcard` scope covers j2-svntp, j2-svntp1 and j2-svpi4mf
+in order. It preserves each existing permit. Neither operation is
+replayable after installation. Plan later renewals from the current
+managed generation and refresh the recipient list before distribution. Run `preview` before
+`activate`. Never repeat activation after a timeout. Reconcile the
+retained stage receipts and live state. Only use `confirmed` after the
+operator verifies a fresh sign-in, correct dashboard and refresh.
+Check the receipt with [the verifier](../scripts/check-browser-receipt.py)
+and recheck peer health before advancing. The controller verifies IPv6
+denial from a peer. Check IPv4 denial separately. A translated source
+can appear inside the LAN. Preserve evidence of the actual source.
+
+For current wildcard renewal, report both served leaf fingerprints in
+`ready` and verify them against the previous identity. If recovery is
+needed, require the same pair in `recover` with restored service,
+authenticated access, controls and peer health. A guarded stop protects
+the host but leaves the existing HTTPS service unavailable. Stop the wave
+after any failed activation even when recovery succeeds.
+
+Use lowercase for the profile file and helper policy, including
+`j1-svmf-lan-https` for J1-SVMF. Preserve the observed hostname in
+the browser baseline and receipt. A legacy certificate installation
+still needs first-migration staging and guarded recovery. Check both
+helpers, the policy and the effective systemd drop-in before sending
+any key material.
+
+Use [fleet_tls.py](../scripts/fleet_tls.py) to check the shared wildcard.
+Call its replacement function with the reviewed issuance identity and
+previous public leaf before distributing material. For each admitted
+group run `python3 scripts/fleet_tls.py GROUP SHA256` from Webmin with
+the reviewed lowercase DER fingerprint. Use the named Webmin group
+only after its HTTPS installation. Check Apache, standby and preferred
+Caddy groups and the VIP from a dual-stack client. Check Apprise and
+dashboard from both proxies and stream from every Child using the
+same SNI and fingerprint from an authorized network path. Do not copy
+secrets to a probe client. Stop on the first error. Continue with the
+owner’s application, recovery and timer checks after TLS passes.
 
 Target the next reissue for all [installed hosts](../../changes/2026-12-20-pihole-foundation/RESULT.md#fleet-webmin-qualification).
 Use one shared wildcard for [direct fleet HTTPS](WEBMIN_ARCHITECTURE.md#direct-fleet-https).
@@ -103,7 +144,16 @@ flowchart LR
    then preferred after acceptance. Separate NTP peers. Verify real client sources and LAN isolation. Reject
    untrusted routing or NAT. Disable discovery on all six. Require console, SSH
    and verified root-only copies of settings, credentials and unit guards.
-2. Call `deploy(plan, owner)` with the reviewed six-host order. Bind approval to the issuance and targets. Use the existing
+2. For an existing wildcard renewal call `deploy(plan, owner)` with
+   `scope=current-wildcard`, the reviewed previous leaf fingerprint in
+   `previous` and the new fingerprint in `identity`. Use only pihole00,
+   pihole0 and svmf in that order. Set each target's `baseline` to the
+   reviewed SHA-256 of the raw MiniServ configuration. A mismatch stops
+   the wave before staging that host. Capture boot identity at admission.
+   The controller reads staged NEXT
+   material after approval. Stop on a previous leaf or public key mismatch
+   with the reviewed transition. The separate six-host plan requires
+   its own first-installation authority and canonical secrets. Bind approval to the issuance and targets. Use the existing
    Notification serving-chain helper and workstation cryptography package.
    Only the controller retrieves wildcard inputs from Doppler
    `homelab-dev/prd_caddy`. Never copy from a proxy, log input or give
@@ -123,11 +173,26 @@ flowchart LR
    allowed and denied paths, authenticated dashboard and refresh, unchanged
    package job and healthy dependencies. Record redacted proof. Stop the
    wave on any failure. Reconcile actual state before considering retry.
-5. Under recovery authority stop the affected service. For later renewals
+5. Under recovery authority stop the affected service. Exclude exposed
+   credentials from both managed and legacy restoration. During the
+   December wildcard replacement, retain the guard, preserve the evidence
+   and use SSH or the console if Webmin must stay stopped. Do not restore
+   the old shared key or replay installation. For later renewals
    invoke [webmin_tls.py](../scripts/webmin_tls.py) with `restore` and
    admitted host, boot, failed identity and original baseline on stdin.
-   Require a valid previous generation and no unrelated drift. At first
-   migration use `restore-held` with the same request fields. It restores
+   Require a valid previous generation and no unrelated drift. For the first
+   migration of an existing wildcard service, verify fallback eligibility
+   again. Invoke `restore-legacy` with the same fields and the independently
+   admitted `previous` DER fingerprint, without key material. The helper
+   checks the prior local MiniServ files, restores the baseline under
+   guard and stages the previous pair under the LAN policy. Preserve
+   both backups. A restored reply describes the files only. Start under
+   the guard, run `running`, then repeat step 4 against the previous leaf.
+   Never mark recovery verified on a file result alone. If the prior
+   generation directory exists, reconcile it before taking further action.
+
+   For first enrollment without an eligible existing wildcard use
+   `restore-held` with the same request fields. It restores
    the exact unmanaged configuration while retaining the startup guard.
    Verify the baseline, inactive state and empty TCP and UDP listener sets.
    This leaves Webmin unavailable. Use independent access. For managed

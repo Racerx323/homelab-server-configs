@@ -13,6 +13,33 @@ spec.loader.exec_module(module)
 
 
 class MiniservConfiguration(unittest.TestCase):
+    def test_uppercase_svmf_selects_only_its_https_profile(self):
+        import yaml
+        owner = Path(__file__).parents[1]
+        def tasks(name):
+            return yaml.safe_load((owner / 'ansible' / (name + '.yaml')).read_text())
+
+        stage = tasks('fleet-https')
+        checks = [stage[0], tasks('configure')[0], tasks('inspect-installed')[0], tasks('accept')[1]]
+        self.assertTrue(all('ansible.builtin.assert' in task for task in checks))
+        content = stage[-2]['ansible.builtin.copy']['content']
+        with tempfile.TemporaryDirectory() as directory:
+            play = Path(directory) / 'play.yaml'
+            for profile, accepted in [('j1-svmf-lan-https', True), ('j1-svpihole0-lan-https', False)]:
+                variables = dict(ansible_hostname='J1-SVMF', fleet_server_root=str(owner.parent),
+                                 foundation=dict(webmin_access_profile=profile))
+                verify = [{'ansible.builtin.set_fact': {'rendered': content}},
+                          {'ansible.builtin.assert': {'that': [
+                              "(rendered | from_json if rendered is string else rendered).host == 'j1-svmf'"]}}]
+                play.write_text(yaml.safe_dump([dict(hosts='localhost', connection='local', gather_facts=False,
+                                                      vars=variables, tasks=checks + verify)]))
+                result = subprocess.run(['/bin/bash', str(owner.parent / 'tests/repository/run-with-ansible-local-temp.sh'),
+                                         'ansible-playbook', '-i', 'localhost,', str(play)],
+                                        capture_output=True, text=True, timeout=60)
+                self.assertEqual(result.returncode == 0, accepted, result.stdout + result.stderr)
+                if not accepted:
+                    self.assertIn('foundation.webmin_access_profile', result.stdout)
+
     def test_lan_https_recovery_and_drift(self):
         base = b'ssl=1\nlisten=10000\nsession=1\nkeyfile=/preserved\n'
         for host in ('pihole00', 'pihole0'):

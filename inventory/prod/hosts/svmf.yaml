@@ -19,6 +19,7 @@ functions:
 
 components:
   - munin
+  - apache2
   - apprise_api
   - mailrise
 
@@ -29,8 +30,17 @@ monitoring:
 
 component_runtime:
   munin: native
+  apache2: native
   apprise_api: podman
   mailrise: podman
+
+apache2:
+  wildcard_renewal:
+    interpreter: /usr/bin/python3
+    packages:
+      - python3-cryptography
+    bookworm_dependencies:
+      - python3-cffi-backend
 
 recovery_access:
   method: local_console

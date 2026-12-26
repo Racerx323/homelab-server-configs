@@ -67,6 +67,19 @@ class Controller(unittest.TestCase):
 
         controller.wave(self.plan, lambda _: approve, lambda _: True, lambda *_: accept, get=get, send=send)
 
+    def test_fleet_names_and_fresh_key(self):
+        import fleet_tls
+        groups = fleet_tls.inventory()
+        self.assertEqual(len(groups), 13)
+        self.assertEqual(len(groups['apache']), 4)
+        self.assertEqual(len(groups['vip']), 12)
+        for host in ('j1-svpihole00', 'j1-svpihole0'):
+            self.assertEqual(len(groups['caddy-' + host]), 10)
+        old = issue('*.local.theama.co')[1].public_bytes(serialization.Encoding.PEM)
+        fleet_tls.replacement(self.plan['identity'], old, self.values.__getitem__)
+        with self.assertRaisesRegex(ValueError, 'wildcard key reused'):
+            fleet_tls.replacement(self.plan['identity'], self.values[controller.SECRETS[0]], self.values.__getitem__)
+
     def test_order_and_stop(self):
         self.execute()
         self.assertEqual(self.events, list(controller.SECRETS) + list(controller.DESTINATIONS))
@@ -121,6 +134,28 @@ class Controller(unittest.TestCase):
         self.assertEqual(hosts, list(controller.DESTINATIONS))
         self.assertEqual(events, [(action, host) for host in hosts for action in ('ready', 'verify')])
         owner.recover.assert_not_called()
+        previous = issue('*.local.theama.co')[1]
+        plan = dict(self.plan, scope='current-wildcard', previous=previous.fingerprint(hashes.SHA256()).hex())
+        send = Mock(return_value='installed')
+        values = {controller.NEXT[k]: v for k, v in self.values.items()}
+        values[controller.SECRETS[0]] = previous.public_bytes(serialization.Encoding.PEM)
+        with self.assertRaisesRegex(ValueError, 'existing wildcard'):
+            controller.deploy(plan, owner, get=values.__getitem__, send=send)
+        send.assert_not_called()
+        plan['targets'] = [dict(row, baseline='before') for row in self.rows if row['host'] in controller.RENEWAL]
+        with self.assertRaisesRegex(ValueError, 'unknown renewal endpoint'):
+            controller.staged_material(['unreviewed.local.theama.co'], plan['identity'],
+                                       previous=plan['previous'], get=Mock(side_effect=AssertionError))
+        owner.ready.side_effect = lambda host: dict(ready(host), served=[plan['previous']] * 2)
+        self.assertEqual(controller.deploy(plan, owner, get=values.__getitem__, send=send),
+                         list(controller.RENEWAL))
+        self.assertEqual(send.call_count, 3)
+        with patch.object(owner, 'approve', return_value=False), self.assertRaisesRegex(ValueError, 'cancelled'):
+            controller.deploy(plan, owner, get=Mock(side_effect=AssertionError), send=send)
+        plan['previous'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'rollback identity'):
+            controller.deploy(plan, owner, get=values.__getitem__, send=send)
+        self.assertEqual(send.call_count, 3)
 
     def test_serial_admission_and_recovery(self):
         # Test callback decisions only. Never treat these values as host observations.
@@ -159,6 +194,44 @@ class Controller(unittest.TestCase):
         self.rows.reverse()
         with self.assertRaisesRegex(ValueError, 'six-host order'):
             run()
+
+    def test_existing_https_requires_serving_recovery(self):
+        old = issue('*.local.theama.co')[1]
+        previous = old.fingerprint(hashes.SHA256()).hex()
+        values = {controller.NEXT[k]: self.values[k] for k in controller.SECRETS}
+        values[controller.SECRETS[0]] = old.public_bytes(serialization.Encoding.PEM)
+        rows = [dict(r, baseline='old') for r in self.rows if r['host'] in controller.RENEWAL]
+        plan = dict(self.plan, targets=rows, scope='current-wildcard', previous=previous)
+        state = dict(host=rows[0]['host'], boot='current', baseline='old', controls=True, peer=True)
+        owner = Mock()
+        owner.approve.return_value = owner.recovery_authorized.return_value = True
+        owner.ready.return_value = dict(state, recovery=True, backup_verified=True)
+        owner.stage.return_value = dict(state, inactive=True, guard_verified=True)
+        owner.activate.side_effect = RuntimeError('activation rejected')
+        owner.recover.return_value = dict(state, result='restored-held', inactive=True, listeners=[])
+        send = Mock(return_value='installed')
+
+        def run():
+            controller.deploy(plan, owner, get=values.__getitem__, send=send)
+
+        with self.assertRaisesRegex(ValueError, 'previous service drift'):
+            run()
+        owner.stage.assert_not_called()
+        owner.ready.return_value.update(served=[previous] * 2)
+        with patch.dict(owner.ready.return_value, baseline='drift'), self.assertRaisesRegex(ValueError, 'baseline drift'):
+            run()
+        owner.stage.assert_not_called()
+        send.assert_not_called()
+        with self.assertRaisesRegex(ValueError, 'unverified recovery'):
+            run()
+        owner.recover.return_value = dict(state, result='restored-verified', accepted=True,
+                                          served=[previous, plan['identity']])
+        with self.assertRaisesRegex(ValueError, 'unverified recovery'):
+            run()
+        owner.recover.return_value.update(served=[previous] * 2)
+        with self.assertRaisesRegex(RuntimeError, 'activation rejected'):
+            run()
+        self.assertTrue(all(c.args[0]['host'] == rows[0]['host'] for c in send.call_args_list))
 
     def test_transport(self):
         row = self.rows[0]

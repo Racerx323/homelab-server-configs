@@ -1,0 +1,14 @@
+---
+- name: Stage one stopped Webmin for the existing wildcard renewal
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Confirm the exact admitted host and boot
+      ansible.builtin.command: /usr/bin/cat /proc/sys/kernel/hostname /proc/sys/kernel/random/boot_id
+      changed_when: false
+      register: actual
+      failed_when: >-
+        actual.rc != 0 or actual.stdout_lines != [ansible_hostname, admitted_boot]
+        or ansible_play_hosts_all | length != 1
+    - ansible.builtin.import_tasks: fleet-https.yaml

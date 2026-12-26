@@ -3,12 +3,12 @@
   ansible.builtin.assert:
     that:
       - >-
-        (ansible_hostname is match('^[a-z0-9][a-z0-9-]*$') and
-        foundation.webmin_access_profile | default('ssh-loopback') == ansible_hostname + '-lan-https')
-        if ansible_hostname | default('') in ['j1-svpihole00', 'j1-svpihole0', 'j2-svntp', 'j2-svntp1', 'j1-svmf', 'j2-svpi4mf'] or
+        ((ansible_hostname | lower) is match('^[a-z0-9][a-z0-9-]*$') and
+        foundation.webmin_access_profile | default('ssh-loopback') == (ansible_hostname | lower) + '-lan-https')
+        if (ansible_hostname | default('') | lower) in ['j1-svpihole00', 'j1-svpihole0', 'j2-svntp', 'j2-svntp1', 'j1-svmf', 'j2-svpi4mf'] or
         (foundation.webmin_access_profile | default('')).endswith('-lan-https') else
         (foundation.webmin_access_profile | default('ssh-loopback') == 'ssh-loopback' or
-        (ansible_hostname is match('^[a-z0-9][a-z0-9-]*$') and foundation.webmin_access_profile == ansible_hostname + '-lan-http'))
+        ((ansible_hostname | lower) is match('^[a-z0-9][a-z0-9-]*$') and foundation.webmin_access_profile == (ansible_hostname | lower) + '-lan-http'))
 - name: Read the selected owner listener settings
   ansible.builtin.set_fact:
     fleet_webmin_expected: '{{ lookup("file", fleet_server_root + "/Webmin/configs/profiles/" + (foundation.webmin_access_profile | default("ssh-loopback")) + ".json") | from_json }}'

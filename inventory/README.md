@@ -47,11 +47,16 @@ Each environment is independent:
 The filename of a host-variable file must match its key in `hosts.yaml`.
 
 `svmf` is one host in both `monitoring_hosts` and `notification_hosts`, reached
-through `svmf.local.theama.co`. It runs the native Munin master and Podman
+through `svmf.local.theama.co`. It runs Apache, the native Munin master and Podman
 Apprise API/Mailrise services. The former monitoring/notification host keys were
 placeholders, not additional hosts or planned DNS names. Keep both functions and
-all three components in the shared host record; do not duplicate its lifecycle.
+their components in the shared host record; do not duplicate its lifecycle.
 Container ownership and privilege mode are not inferred from the SSH account.
+
+For a new or repaired [SVMF](prod/hosts/svmf.yaml), include the
+[Apache renewal dependencies](../Apache2/README.md#svmf-renewal-prerequisites).
+The host record distinguishes direct packages from Bookworm dependencies
+resolved by APT. Inventory alone does not install packages.
 
 ## Functions and components
 

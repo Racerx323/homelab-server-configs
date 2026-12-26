@@ -196,8 +196,8 @@ state is selected by this profile.
 ## Fleet browser-access requirement
 
 The [six installed hosts](../../changes/2026-12-20-pihole-foundation/RESULT.md#fleet-webmin-qualification)
-target direct HTTPS on port 10000 at the next issuance. This includes
-both HTTP NTP hosts. Apply the [shared safeguards and renewal procedure](OPERATIONS.md#fleet-certificate-replacement).
+use direct HTTPS on port 10000 as the fleet standard. Both NTP nodes
+have migrated from HTTP. Apply the [shared safeguards and renewal procedure](OPERATIONS.md#fleet-certificate-replacement).
 No proxy enrollment follows from this decision.
 
 For separately selected proxy deployments use a dedicated HTTPS hostname
@@ -257,6 +257,6 @@ same bound source list in miniserv. Host recovery restores exact prior settings.
 
 The December 20 fleet decision supersedes the December 1 HTTP exception.
 Keep each NTP node's current hostname, fixed IPv4 and IPv6 addresses,
-LAN restrictions, startup permit and resource policy. Migrate both to
+LAN restrictions, startup permit and resource policy. Keep both on
 HTTPS at renewal. Keep HTTP profiles for baseline inspection and incident
 reconciliation only. Never revert to HTTP automatically.

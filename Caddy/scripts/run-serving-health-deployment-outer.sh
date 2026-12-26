@@ -13,7 +13,7 @@ credential_scope() {
     [[ ${1:-} = *-credential-only ]] && credential_account "${1%-credential-only}" >/dev/null
 }
 readonly transaction_sha256=7e7f059c79ff87e60704881eab35323461378fed9c0ad5f2ddf4cb97bfd7f91e
-readonly operation_sha256=79b5ed9c50257798dd0f135556fd336f5ec89bb27e0de7c6cec955f3fee12bbd
+readonly operation_sha256=a4434981f27a473fa03866ca84219d13464f8fe6ab6f1dbf1f1ea95ca6dcfd9f
 node_a_host=pi@10.1.0.53
 node_b_host=pi@10.1.0.54
 apprise_host=pi@10.1.3.83

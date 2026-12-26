@@ -355,7 +355,10 @@ journalctl -u caddy-lsyncd.service \
 Inspect complete incoming, outbound, and quarantine inventories before service
 control. Preserve active releases, their ancestors required by policy, queue
 records, and failure evidence. Remove only exact validated, unreferenced state
-through a reviewed transaction.
+through a reviewed transaction. Exclude /etc/caddy-retired-config
+from selection, replication and rollback. It retains configuration
+without TLS material. Compare parent identifiers in release metadata
+without attempting to restore the revoked parent.
 
 ## Authentication acceptance after proxy changes
 

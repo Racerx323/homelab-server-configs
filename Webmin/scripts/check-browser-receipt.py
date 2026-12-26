@@ -9,11 +9,17 @@ from pathlib import Path
 def verify(directory, continuity, hostname):
     baseline = (directory / 'webmin-startup.json').read_bytes()
     result = json.loads((directory / 'webmin-browser-acceptance.json').read_bytes())
-    scheme = 'https' if hostname in ['j1-svpihole00', 'j1-svpihole0', 'j2-svntp', 'j2-svntp1', 'j1-svmf', 'j2-svpi4mf'] else 'http'
-    if scheme == 'https' and (result['transport'].get('scheme') != scheme
-                              or result['transport'].get('hostname') != (hostname if hostname == 'j2-svpi4mf' else hostname[5:]) + '.local.theama.co'
-                              or result['transport'].get('port') != 10000):
-        raise ValueError('wrong direct HTTPS identity')
+    host = hostname.lower()
+    scheme = 'http'
+    if host in ('j1-svpihole00', 'j1-svpihole0', 'j2-svntp', 'j2-svntp1', 'j1-svmf', 'j2-svpi4mf'):
+        scheme = 'https'
+        path = Path(__file__).resolve().parents[1] / 'configs/profiles' / (host + '-lan-https.json')
+        profile = json.loads(path.read_bytes())
+        transport = result['transport']
+        if (profile['ssl'] != '1' or transport.get('scheme') != scheme
+                or transport.get('hostname') != profile['redirect_host']
+                or transport.get('port') != int(profile['port'])):
+            raise ValueError('wrong direct HTTPS identity')
     if not (result['accepted'] is True and result['host'] == hostname
             and result['baseline_sha256'] == hashlib.sha256(baseline).hexdigest()
             and result['boot_id'] == json.loads(continuity.read_bytes())['operation_admitted_boot_id']

@@ -19,7 +19,7 @@ class BrowserAcceptance(unittest.TestCase):
         # the actual finish gates and receipt writer with controlled results.
         service = ['MainPID=10', 'ActiveEnterTimestampMonotonic=100', 'NRestarts=0']
         profiles = {'pihole00': 'j1-svpihole00', 'pihole0': 'j1-svpihole0', 'ntp1': 'j2-svntp1',
-                    'svmf': 'j1-svmf', 'j2-svpi4mf': 'j2-svpi4mf', 'ntp': 'j2-svntp'}
+                    'svmf': 'J1-SVMF', 'j2-svpi4mf': 'j2-svpi4mf', 'ntp': 'j2-svntp'}
         for case in [*profiles, 'login_only', 'restarted', 'measurement_failed', 'transport_failed']:
             with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
@@ -49,7 +49,7 @@ class BrowserAcceptance(unittest.TestCase):
                 if case in profiles:
                     host = profiles[case]
                     variables['ansible_hostname'] = host
-                    variables['foundation']['webmin_access_profile'] = host + '-lan-https'
+                    variables['foundation']['webmin_access_profile'] = host.lower() + '-lan-https'
                     variables['webmin_browser_confirmation']['url'] = 'https://' + case + '.local.theama.co:10000/'
                     record = json.loads(baseline.read_bytes())
                     record['host'] = host

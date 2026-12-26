@@ -1001,3 +1001,67 @@ The private December 25 certificate-offline receipts retain observations
 and the failure diagnostic for Caddy review until qualification closeout.
 This proves isolated inventory repair and recovery only. New certificate
 rotation and live HA acceptance remain open.
+
+## Credential regression simplification
+
+December 25. W-005 replaced nested scope matches in the isolated
+credential setup with one ordered account list. All seven outer runner
+paths passed independent paired verification, including the separate
+alert and repository sync cases and ordered NTP senders. No change to
+live credential custody, deployment selection or recovery authority.
+W-003 retains the historical selector holds. W-013 still requires
+separate approval for live-path redesign.
+
+## Credential selection
+
+An incomplete local edit omitted the account lookup and stopped the
+first offline run. The corrected controller uses one account lookup for
+admission and test setup. The target retains independent validation.
+All seven paired paths passed. Conflicting offline selectors stop before
+staging. The inactive manifest remains unchanged. W-013 and W-057 stay
+open. No live authorization or deployment follows.
+
+## December 25 evening selector review
+
+W-005. The three selectors remain in both deployment scripts,
+deployable-successor-policy.sh and the production-path regression.
+The live pair has active Caddy and Keepalived services. Matching live
+release targets do not prove recovery. Keep 35ak pending supported unit
+installation, queue access, timer and rollback evidence. Keep 35al for
+paired recovery and independent alert coverage. Notification must release
+the attribution dependency before retiring 35am. No selector removed.
+The two production Pi 5 hosts remain in service. The development inventory
+has no matching spare. W-014 still needs the isolated native pair for HA.
+
+## W-013 neutral predecessor
+
+All six predecessor digests matched the published server revision.
+The neutral transaction now reads both Keepalived inputs from their
+server owner. Outer assembly respects the requested manifest scope.
+Refreshed the inactive pins. Syntax, formatting, readonly collisions,
+window and successor checks passed. Host and Debian serving health tests
+passed. They do not exercise an active paired reversal. Keep 35ak, 35al
+and 35am until replacement, recovery and attribution are proven.
+Aaron confirmed no spare ARM64 pair for W-014. Exclude serving nodes.
+
+Direct offline assembly selected six notification files and one health
+unit in their respective scopes. Each NTP credential archive contained
+only the transaction and credential helper. The production regression
+took its no-successor branch. Caddy retains fleet-advance-sEIFpdCv through
+paired recovery review. No historical selector was removed.
+
+### Certificate runner reassessment
+
+December 25. Standard isolated publication reached the validator and
+failed to create a nested network namespace. The separate rootless run
+passed Bash twice to the image and exited 126 before any case. No target
+contact. The image already starts Bash. Use the wrapper argument shape
+and the previously qualified isolated capability with only Caddy and the
+pinned reconciler mounted read-only. Require all twenty scenarios and an
+independent evidence check. No rotation or production inference.
+
+All twenty disconnected certificate cases passed on the revised source
+and the evidence verifier passed. These cover standby-first inventory
+repair, containment, rollback failure and drift. They leave new issuance,
+independent alert coverage and real paired reversal open. Retain private
+fleet-advance-sEIFpdCv under Caddy through production review.

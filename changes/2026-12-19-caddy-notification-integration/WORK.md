@@ -2,8 +2,32 @@
 
 ## Current position
 
+[71-renewal archived](RESULT.md#archive-and-production-baseline).
+[W-072 closed](RESULT.md#w-072-switch-maintenance-and-recovery).
+Both route proposals remain inactive.
+
+## Previous positions
+
+December 25 evening. W-024 qualification resumed with approval. [W-072 queue hold](RESULT.md#w-024-continuation-and-queue-review) preserves four historical failures.
+
+December 25 evening. W-024. [Reassessed renewal selected](RESULT.md#w-024-reviewed-renewal-definition). Hold pending disconnected matrix and activation authority.
+
+December 25 evening. W-024. Correct phase checks and verify production inputs before release selection.
+
+December 25 evening. W-024. Qualify fresh delivery and hold on failed activation. Preserve both live selections during preparation.
+
+December 25 evening. [W-024 isolated rejection passed](RESULT.md#w-024-recovery-results). Fresh delivery and HA verification remain open.
+
+December 25 evening. [W-070 mobile candidate](RESULT.md#w-070-mobile-registration) registered separately from W-069. The serving stream remains idle.
+
+December 25 evening. W-024 isolation design accepted. Verify changed-key failure separately from inventory repair.
+
+December 25 evening. [W-069 review](RESULT.md#w-069-deployment-review) verified the parent and both host deposits. No proxy selection.
+
+December 25 evening. W-069 [custody confirmed](RESULT.md#w-069-protected-inputs). Both inactive stages remain open.
+
 December 25. W-069 [offline registration passed](RESULT.md#w-069-ntp-replacement).
-The serving stream remains inactive.
+The serving stream remains inactive. [Custody review](RESULT.md#december-25-evening-w-069-review) found no installed NTP sender credentials.
 
 December 25. [W-068 resolved](RESULT.md#december-25-ha-preflight). Both projects now use the same production checks.
 
@@ -25,15 +49,18 @@ Both nodes and the VIP passed. The attempt is consumed. [Terminal archive verifi
 
 ## Next action
 
+Qualify W-069 and W-070 separately against the refreshed parent.
+Neither candidate is selected for deployment.
+
 W-069. [NTP W-018](../../../homelab-ntp/changes/2026-12-09-source-upgrades/WORK.md)
-passed isolated staging. Prepare scoped custody and operation review
+passed inactive host staging. Recheck the serving parent
 for .51 then .50. Use the staged primary-first publisher for the route.
 No change to the accepted fragment or to W-067.
 
-W-024. Verify both certificate checks after renewal. [W-065 closed](RESULT.md#w-065-stream-retirement). Notification W-022 returned delivery proof. Monitoring W-021 retains production qualification.
+[W-065 closed](RESULT.md#w-065-stream-retirement). Notification W-022 returned delivery proof. Monitoring W-021 retains production qualification.
 
 W-057 remains independent. Check [native isolation](#w-057-debian-validation)
-when a compatible runtime is available. W-024 awaits renewal evidence.
+when a compatible runtime is available.
 
 ## Standing limits and handoffs
 
@@ -48,7 +75,7 @@ Link proof back to each requesting owner for independent acceptance.
 | ID | Criterion | State | Owner and closure |
 | --- | --- | --- | --- |
 | W-015 | AC-001 | Resolved | [Edge accepted](RESULT.md#w-015-attended-edge-acceptance) and returned to [Notification](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md#tasks-and-findings). Archive and inventory verified. Follow [W-058](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#launch-and-reconciliation) before reuse. No replay. |
-| W-024 | AC-002 | In progress | [Deployment accepted](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-024-attended-deployment). [Renewal guide](../../../homelab-notification/apprise-api/docs/CONFIGURATION.md#replace-the-apprise-sidecar-certificate) updated. [Both served chains matched](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-015-published-archive-and-w-024-public-checks). [Scheduled checks passed](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-024-december-18-timer-results). [Both timers started automatically](RESULT.md#natural-expiry-warnings). B ran after reboot. [A triggered after reboot](RESULT.md#december-22-warning). Verify successful results on both after renewal. |
+| W-024 | AC-002 | Resolved | [Deployment accepted](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-024-attended-deployment). [Renewal guide](../../../homelab-notification/apprise-api/docs/CONFIGURATION.md#replace-the-apprise-sidecar-certificate) updated. [Both served chains matched](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-015-published-archive-and-w-024-public-checks). [Scheduled checks passed](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-024-december-18-timer-results). [Both timers started automatically](RESULT.md#natural-expiry-warnings). B ran after reboot. [A triggered after reboot](RESULT.md#december-22-warning). [Both passed after renewal](RESULT.md#w-024-renewal-accepted). |
 | W-030 | AC-003 | Resolved | [Deployment](RESULT.md#revision-3-live-results), [rebuild and exception](RESULT.md#december-22-follow-up) and [archive verification](RESULT.md#w-030-terminal-publication) complete. Notification W-034 retains listener control. |
 | W-060 | AC-006 | Resolved | Caddy and msmtp. [Both independent Mailgun receipts confirmed](RESULT.md#revision-3-live-results). [Recovery qualified offline](RESULT.md#w-030-rebase-evidence). |
 | W-059 | AC-005 | Resolved | Caddy verified [worker outcomes](RESULT.md#revision-3-live-results), [independent inspection](RESULT.md#december-22-follow-up) and offline uncertainty handling. No automatic paging claim. |
@@ -57,6 +84,8 @@ Link proof back to each requesting owner for independent acceptance.
 | W-063 | AC-003 | Resolved | Caddy, high. [Bounded standby verification and paired finish](RESULT.md#w-063-standby-finalization) qualified offline. Retain original 125. |
 | W-064 | AC-003 | Resolved | Caddy, medium. [Validator-only exception](RESULT.md#w-064-validator-assessment). Both serving staples verified. Recheck isolated cache handling on the next receiver change. |
 | W-068 | AC-008 | Resolved | [Guidance and drift checks passed](RESULT.md#december-25-ha-preflight). Caddy and Keepalived maintainers, P2. [Recurring parser exit 143](RESULT.md#w-068-recurring-keepalived-parser-check) can derail HA validation. Use the shared preflight for the next HA change. |
+| W-072 | AC-002 | Resolved | [Switch outage and four successful tests](RESULT.md#w-072-switch-maintenance-and-recovery). Aaron directed disposal without replay. |
+| W-070 | AC-008 | In progress | Caddy P1. [Mobile route](RESULT.md#w-070-mobile-registration) for Notification W-045. Require both role credentials, routed denial, existing route continuity and peer checks before DNS. |
 | W-069 | AC-008 | In progress | Caddy P1. Return both node and VIP route evidence to NTP W-018 before sender cutover. Qualify rejected requests and preserve existing callers. |
 | W-067 | AC-003 | Resolved | [Fleet edge accepted](RESULT.md#w-067-fleet-activation). [Notification W-036 and W-037](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md) own client verification. |
 | W-066 | AC-003 | Resolved | High. [Kuma verifier](RESULT.md#w-066-kuma-verifier) for [Notification W-035](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md#w-035-sender-separation). Both proxies accepted the release. W-035 confirmed authenticated delivery and resumed the timer. |
@@ -77,6 +106,10 @@ validator and both service paths at admission. Stop on drift or failed
 validation. Both [W-016 worktrees were retired](../2026-12-20-pihole-foundation/RESULT.md#w-016-retirement). The single approved attempt is consumed.
 
 ### W-057 Debian validation
+
+December 25. The [certificate scenarios](../2026-12-19-caddy-workflow-modernization/RESULT.md#certificate-path-reassessment)
+passed with an added container capability. That run does not meet W-057.
+Keep both checks open under the original restrictions.
 
 Caddy owns this [local regression failure](RESULT.md#w-015-december-21-rebase).
 The current Podman runtime denies root network namespace creation. This
@@ -208,10 +241,8 @@ in isolation. Native delivery remains a separate W-035 check.
   "owner": "homelab-server-configs",
   "status": "in-progress",
   "last_reconciled": "2026-12-25",
-  "next_action": "W-024",
-  "blocked_by": [
-    "W-024 successful checks on both proxies after renewal"
-  ],
+  "next_action": "W-069",
+  "blocked_by": [],
   "decisions": [],
   "reviews": []
 }
