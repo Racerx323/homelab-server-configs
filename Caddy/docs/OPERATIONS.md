@@ -202,7 +202,7 @@ can take both DNS and both web VIPs. If a key change fails, keep the
 failed node out of service and prove service on its peer. Stop on
 uncertain selection or ownership. Never withdraw the healthy peer or
 advance to preferred while standby acceptance is incomplete. See
-[W-024](../../changes/2026-12-19-caddy-notification-integration/RESULT.md#w-024-renewal-accepted).
+[wildcard renewal history](../HISTORY.md#december-25-wildcard-renewal).
 
 The neutral certificate runner selects fresh-key handling only with
 the reviewed renewal leaf, issuer and metadata pins. Review the whole
