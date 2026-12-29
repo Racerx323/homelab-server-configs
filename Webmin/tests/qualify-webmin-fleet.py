@@ -129,6 +129,10 @@ assert call('install', request('/tmp/server.pem')) == b'unchanged'
 run('ip', 'addr', 'del', v6, 'dev', 'lab0')
 call('check', reject=b'Cannot assign requested address')
 run('ip', 'addr', 'add', v6, 'dev', 'lab0', 'nodad')
+# Normal renewal must use only the managed generation for recovery.
+for legacy in ('miniserv.pem', 'miniserv.cert', 'miniserv.ca'):
+    (mini.parent / legacy).unlink(missing_ok=True)
+serve()
 saved = mini.read_bytes()
 key = mini.parent / 'fleet-tls' / first['identity'] / 'key.pem'
 key.rename(key.with_suffix('.held'))

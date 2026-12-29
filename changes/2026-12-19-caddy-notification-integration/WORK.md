@@ -2,6 +2,11 @@
 
 ## Current position
 
+December 29. [W-016](../2026-12-19-caddy-workflow-modernization/RESULT.md#w-016-web-health-fixture)
+changed the transaction, specification and runner after the
+[W-069 review](RESULT.md#december-29-inactive-bindings). The old bindings
+are historical. The stream remains inactive.
+
 December 28 CST. [W-069 passed isolated checks](RESULT.md#december-28-follow-up) on the renewed parent. No live selection.
 
 [71-renewal archived](RESULT.md#archive-and-production-baseline).
@@ -51,8 +56,7 @@ Both nodes and the VIP passed. The attempt is consumed. [Terminal archive verifi
 
 ## Next action
 
-W-069. Bind the two inactive operations to the reviewed coordinator
-and outer runner before seeking authority. [Parent and route verified](RESULT.md#december-28-follow-up).
+W-069. Prepare the .51 selection for separate review when the edge window opens. Rebind the transaction, selected specification and runner before staging. [Parent and route verified](RESULT.md#december-28-follow-up).
 Recheck both nodes at admission. Verify .51 on both before .50.
 Keep W-070 separate. Neither candidate is selected.
 
@@ -239,7 +243,7 @@ in isolation. Native delivery remains a separate W-035 check.
   "project": "caddy-notification-integration",
   "owner": "homelab-server-configs",
   "status": "in-progress",
-  "last_reconciled": "2026-12-28",
+  "last_reconciled": "2026-12-29",
   "next_action": "W-069",
   "blocked_by": [],
   "decisions": [],

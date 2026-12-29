@@ -9,6 +9,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_webmin_renew import Controller, controller
+from renew_existing import LEGACY
 
 
 class Lab:
@@ -64,7 +65,7 @@ class Lab:
         assert identity.encode() in self.run('grep', '^certfile=', '/etc/webmin/miniserv.conf')
         assert self.run('sha256sum', *self.files) == self.original
         self.run('systemctl', 'stop', 'webmin')
-        if row['host'] in controller.RENEWAL:
+        if row['host'] in LEGACY:
             import ssl
             pem = self.run('cat', '/etc/webmin/miniserv.cert').decode()
             previous = hashlib.sha256(ssl.PEM_cert_to_DER_cert(pem)).hexdigest()

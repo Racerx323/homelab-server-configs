@@ -80,6 +80,9 @@ class DeliveryTests(unittest.TestCase):
             self.assertIn(str(SCRIPTS/'application-restore-bundle.py')+' execute --bundle',unit)
             self.assertNotIn('/incorrect/',unit)
             self.assertIn('RuntimeMaxSec=4500',unit)
+            self.assertIn('Description=Bounded Nautobot isolated restore controller',unit)
+            self.assertNotIn('--resolve-doppler',unit)
+            self.assertNotIn('run-workload.py',unit)
 
     def test_generated_retrieval_pins_all_source_fields(self):
         import yaml

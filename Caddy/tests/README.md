@@ -4,6 +4,16 @@ This directory contains neutral tests and policies for the current production
 tree. Keep pinned code through [closeout](../docs/DEPLOYMENT_LIFECYCLE.md#close-an-operation).
 Published tags retain historical tests where available.
 
+Run the serving-health profile for changes to the web-health tests.
+With the stream inactive, it checks the real entrypoints against temporary
+units on both roles. Test edits belong in the test directory. A change
+to either operational entrypoint still requires review of dependent pins.
+
+Local focused checks report a new executable awaiting Git registration.
+Before publication run `/bin/bash Caddy/tests/executable-wrapper-policy-regression.sh`
+from the repository root. It requires all indexed shell modes to be 100755.
+CI and pre-commit keep that strict check.
+
 `focused-validation.yaml` maps current paths to host tests, Debian-sensitive
 tests, and named policies.
 

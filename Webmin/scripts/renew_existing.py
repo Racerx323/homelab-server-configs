@@ -12,11 +12,12 @@ import sys
 import webmin_renew as w
 from webmin_renew import ROOT, require
 
+LEGACY = ('j1-svpihole00', 'j1-svpihole0', 'j1-svmf')
 FIRST = ('j2-svntp', 'j2-svntp1', 'j2-svpi4mf')
 
 
 def order(plan):
-    groups = {'current-wildcard': w.RENEWAL, 'first-wildcard': FIRST}
+    groups = {'current-wildcard': LEGACY, 'first-wildcard': FIRST}
     hosts = groups.get(plan.get('scope'))
     require(hosts and tuple(r['host'] for r in plan['targets']) == hosts, 'host order')
     for row in plan['targets']:
@@ -132,7 +133,7 @@ def direct(row, identity, denied=False):
         with socket.create_connection((record['expected_address'],10000),5) as raw, ctx.wrap_socket(raw,server_hostname=name) as conn:
             require(hashlib.sha256(conn.getpeercert(True)).hexdigest()==identity,'served generation')
     if denied:
-        peer = w.RENEWAL[1] if row['host'] == w.RENEWAL[0] else w.RENEWAL[0]
+        peer = LEGACY[1] if row['host'] == LEGACY[0] else LEGACY[0]
         source = 'peer,profile,identity=' + repr((peer,profile,identity)) + """
 import socket,ssl,hashlib,subprocess,json
 assert socket.gethostname().lower()==peer
@@ -154,7 +155,7 @@ with socket.create_connection((addr,10000),5,source_address=(src,0)) as raw, ssl
 def run():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('review',type=Path)
-    parser.add_argument('host',choices=w.RENEWAL+FIRST)
+    parser.add_argument('host',choices=LEGACY+FIRST)
     parser.add_argument('phase',choices=['preview','activate','confirmed'])
     args=parser.parse_args()
     os.umask(0o077)

@@ -1,12 +1,11 @@
 # Webmin
 
-The governing document is [WEBMIN_ARCHITECTURE.md](docs/WEBMIN_ARCHITECTURE.md).
-[Operations](docs/OPERATIONS.md) defines browser HTTPS as normal fleet access and
-SSH tunneling as optional recovery. See [fleet startup and certificate replacement](docs/OPERATIONS.md#fleet-certificate-replacement) for every installation, including both NTP migrations. For both Pi-hole hosts use
-[direct wildcard HTTPS](docs/OPERATIONS.md#direct-pi-hole-administration). Use the shared
-[Caddy onboarding procedure](docs/CADDY_ONBOARDING.md) for hosts selected for proxy access. The
-first approved hostname is not yet deployed. Existing loopback installations
-remain unchanged until their own onboarding is accepted.
+Open the [node’s HTTPS address](docs/OPERATIONS.md#normal-fleet-access-browser-https)
+on port 10000. All six fleet installations use direct access.
+For maintenance see [startup and certificate replacement](docs/OPERATIONS.md#fleet-certificate-replacement).
+SSH tunneling is a recovery option. Use [proxy onboarding](docs/CADDY_ONBOARDING.md)
+only for a separately selected host. See the [architecture](docs/WEBMIN_ARCHITECTURE.md#fleet-browser-access-requirement)
+for that distinction.
 
 Track the six direct HTTPS installations in the
 [Pi-hole Foundation ledger](../changes/2026-12-20-pihole-foundation/WORK.md#tasks-and-findings).

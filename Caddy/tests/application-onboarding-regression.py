@@ -1149,7 +1149,11 @@ def case_observation(root, case):
                     assert call['installed'][filename] == recipe['validation_'+key+'_sha256']
         for role in ('node-a', 'node-b'):
             directory = root/'nodes'/role/'libexec'
-            assert not (directory/'validate-caddy-isolated.sh').exists()
+            helper = directory/'validate-caddy-isolated.sh'
+            if role == 'node-a':
+                assert not helper.exists()
+            else:
+                assert release.digest(helper) == release.accepted_hash('isolated_validator')
             assert not list(directory.glob('*.caddy-validation-stage'))
             for filename, key in [('finalize-incoming-release-v2.sh', 'finalizer_sha256'), ('reconcile-release.sh', 'reconciler_installed_sha256'), ('publish-release-v2.sh', 'publisher_baseline_sha256')]:
                 read(f'nodes/{role}/libexec/{filename}')
@@ -1185,13 +1189,23 @@ def case_observation(root, case):
                 if role == 'node-a':
                     assert records['application-validation-restored.tsv'] == 'restored\n'
                     dispatch = [json.loads(line) for line in read('validation-dispatch.jsonl').splitlines()]
-                    assert dispatch
+                    expected_roles = {'node-a'} if case == 'trial-secondary-timeout' else {'node-a', 'node-b'}
+                    assert {call['role'] for call in dispatch} == expected_roles
                     for call in dispatch:
                         for key, filename in [('helper', 'validate-caddy-isolated.sh'), ('finalizer', 'finalize-incoming-release-v2.sh'), ('reconciler', 'reconcile-release.sh')]:
-                            assert call['installed'][filename] == recipe['validation_'+key+'_sha256']
+                            expected = recipe['validation_'+key+'_sha256']
+                            if call['role'] == 'node-b':
+                                expected = release.accepted_hash({
+                                    'helper': 'isolated_validator', 'finalizer': 'protocol_v2_finalizer',
+                                    'reconciler': 'protocol_v2_reconciler'}[key])
+                            assert call['installed'][filename] == expected
                 else:
                     assert not any(key.startswith('application-validation-') for key in records)
-                assert not (node/'libexec/validate-caddy-isolated.sh').exists()
+                helper = node/'libexec/validate-caddy-isolated.sh'
+                if role == 'node-a':
+                    assert not helper.exists()
+                else:
+                    assert release.digest(helper) == release.accepted_hash('isolated_validator')
                 for filename, key in [('finalize-incoming-release-v2.sh', 'finalizer_sha256'), ('reconcile-release.sh', 'reconciler_installed_sha256')]:
                     read(f'nodes/{role}/libexec/{filename}')
                     assert release.digest(node/'libexec'/filename) == recipe[key]
@@ -1478,6 +1492,7 @@ def adapter(name, args):
         installed = {p.name: release.digest(p) for p in Path('/usr/local/libexec').glob('*.sh')}
         record = {'arguments': args, 'installed': installed, 'uid': os.geteuid()}
         if os.geteuid() == 0:
+            record['role'] = release.active_role()
             with (release.fixture_root()/'validation-dispatch.jsonl').open('a') as log:
                 log.write(json.dumps(record)+'\n')
         else:
@@ -1856,7 +1871,8 @@ def suite(primary_tools_only=False):
             for role in ('node-a', 'node-b'):
                 # Shared certificate setup now preinstalls the helper. These
                 # tool trials explicitly exercise first installation on A.
-                (root/'nodes'/role/'libexec/validate-caddy-isolated.sh').unlink()
+                if role == 'node-a':
+                    (root/'nodes'/role/'libexec/validate-caddy-isolated.sh').unlink()
                 old = root/'nodes'/role/'libexec/finalize-incoming-release-v2.sh'
                 accepted_finalizer = Path(os.environ['CADDY_ACCEPTED_FINALIZER_FIXTURE'])
                 assert accepted_finalizer.is_file() and not accepted_finalizer.is_symlink()

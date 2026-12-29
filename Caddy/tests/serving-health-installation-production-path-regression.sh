@@ -20,13 +20,16 @@ if [[ "$successor_status" = none ]]; then
     [[ "$successor_action" = - && "$transaction_relative" = - && "$outer_relative" = - ]]
     /bin/bash "$repository_root/Caddy/tests/deployable-successor-policy.sh" --check >/dev/null
     printf '%s_no_registered_successor=true\n' "$prefix"
-    exit 0
+    transaction_relative=Caddy/scripts/apply-serving-health-deployment.sh
+    outer_relative=Caddy/scripts/run-serving-health-deployment-outer.sh
+    export CADDY_WEB_HEALTH_OFFLINE_CHECK=1
+    operation_scope=pihole-web-health-unit-only
+else
+    [[ "$successor_status" = defined ]]
+    operation_scope=$(sed -n 's/^scope: //p' "$repository_root/Caddy/manifests/serving-health-operation.yaml")
 fi
-[[ "$successor_status" = defined ]]
 readonly transaction=$repository_root/$transaction_relative
 readonly outer=$repository_root/$outer_relative
-operation_scope=$(sed -n 's/^scope: //p' \
-    "$repository_root/Caddy/manifests/serving-health-operation.yaml")
 readonly operation_scope
 if [[ "$operation_scope" = application-onboarding ]]; then
     # Check the registered application definition here. The paired runner

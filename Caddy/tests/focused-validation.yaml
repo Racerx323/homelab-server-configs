@@ -130,6 +130,8 @@
     "current-serving-health": {
       "description": "Accepted DNS and Caddy serving checks, notification-only Pi-hole web monitoring, and clean deployment state.",
       "path_patterns": [
+        "Caddy/tests/web-health-command.sh",
+        "Caddy/tests/web-health-paths.sh",
         "Caddy/tests/keepalived-tracking-script-lifecycle-regression.sh",
         "Caddy/configs/caddy/conf.d/10-pihole-admin.caddy",
         "Caddy/docs/caddy_plan-v1.1.md",
@@ -155,6 +157,8 @@
         "Keepalived/scripts/*.sh"
       ],
       "debian_path_patterns": [
+        "Caddy/tests/web-health-command.sh",
+        "Caddy/tests/web-health-paths.sh",
         "Caddy/tests/keepalived-tracking-script-lifecycle-regression.sh",
         "Caddy/configs/caddy/conf.d/10-pihole-admin.caddy",
         "Caddy/manifests/serving-health-production.tsv",
@@ -171,6 +175,8 @@
         "Keepalived/scripts/*.sh"
       ],
       "shell_files": [
+        "Caddy/tests/web-health-command.sh",
+        "Caddy/tests/web-health-paths.sh",
         "Caddy/scripts/caddy-apprise-delivery-worker.sh",
         "Caddy/scripts/caddy-apprise-enqueue.sh",
         "Caddy/scripts/check-caddy-serving-health.sh",

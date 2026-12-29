@@ -1145,3 +1145,145 @@ for that check only. All 22 scenarios passed on the final runner and the
 independent receipt check passed. The host profiles also passed. These
 results grant no live acceptance. Keep W-017 open for a clean replacement, paired
 convergence and recovery with external trust and notification inputs.
+
+## December 29 paired review
+
+W-016 reassessment. The first certificate image lacked Python. The second
+reached setup but lacked the accepted publisher mount. Neither exercised
+a transaction. Use the Python image, accepted publisher from the installation
+inventory and pinned reconciler. Verify all scenarios and independent readback.
+The primary exercise passed routine success and recovered the failed trial.
+Its setup deleted both validators for a primary-only trial. Standby now
+requires the accepted validator to reconcile. Retain and verify its exact
+bytes while still proving first installation and removal on primary.
+These are lab failures. No live node or selector changed.
+
+The first edit assertion stopped before writing. A second process loaded
+the old fixture before the correction and repeated the same missing-file
+failure. The transport logs identify the same missing standby helper.
+Neither trial qualifies the corrected source. Keep the physical isolation
+check separate from the adapter's simulated namespace and scheduling.
+
+### W-017 replacement inventory
+
+Each role has 39 [production mappings](../../Caddy/manifests/production-artifacts.tsv).
+All 38 file sources matched per role. Running the accepted script installer
+against two empty temporary roots produced 12 matching deployed files
+per role including the historical publisher and finalizer. Temporary
+roots retired. The other 27 mappings per role break down as follows.
+
+| Owner | Outside the scripts-only restore | Required proof |
+| --- | --- | --- |
+| Server Configs | 22 remaining mappings including role environment, units, Keepalived and worker settings | Render role-specific environment and verify installed modes, identities and activation |
+| DNS | Four Pi-hole and Unbound files | Verify paired resolution and readiness over both families |
+| Caddy | One generated payload manifest | Rebuild a matched release, verify convergence and recovery |
+
+The [external inputs](../../Caddy/docs/INSTALLATION.md#required-facts)
+include package provenance, SSH trust, TLS material, five verifiers,
+node-specific headers, worker credentials and network policy. Source
+coverage cannot establish custody or a clean install. Next prove those
+handoffs and installed state on a disposable pair before claiming replacement.
+
+W-016. All 19 application scenarios reached their expected outcomes,
+then receipt assembly failed. The log combined primary trial dispatches
+with the installed standby finalizer. It lacked the node identity.
+Compare each dispatch with the selected node's contract and require
+both roles except where the timeout prevents transfer. Keep all three
+tool checks. Rerun the full path because the old log lacks this field.
+
+### W-016 order verification
+
+The corrected application suite passed 19 scenarios. Independent
+verification rejected nine altered or incomplete records. The standby
+validator matched the accepted installation while the primary trial
+restored its original state. The certificate suite passed 22 scenarios
+and independent verification. Standby acceptance preceded primary
+publisher installation and promotion. The application path separated
+primary acceptance from exposure and standby verification.
+
+The application test substituted network namespace creation. The
+certificate test used a disconnected rootless container with nested
+namespace capability. Serialized filesystem and transport substitutes
+do not prove native HA, scheduling or clean pair replacement. No live
+activation or selector retirement. Retain the private edge-review-llkyyxzs
+qualification summaries and failure logs through the W-016 and W-017 review.
+
+### W-016 web-health fixture
+
+The inactive successor check exits before the web-health branch. Compare
+both existing test paths using one test-only substitute for systemctl and
+journalctl. Preserve per-node logs, cursor progression, node A failure,
+recovery and subsequent success. Stop at isolated verification. No new
+operation, live authorization or historical replay.
+
+Two isolated checks stopped before acceptance. The original fixture built
+the older broken unit against the current deployed pin. Using the current
+unit instead passed identity but failed the required broken-path check.
+No target was contacted. The dormant migration requires different before
+and after states. Keep that distinction in temporary roots, retain the
+production pin and decline live reuse. Verify rollback bytes on both nodes,
+the failed start, the successful sequence and tamper rejection.
+
+The two test paths now install [one substitute](../../Caddy/tests/web-health-command.sh)
+under both command names. The host and network-disabled Debian entrypoints
+passed. The enclosing regression then exposed a separate gap. The outer
+branch returned before producing nine required notification state decisions.
+It now invokes the existing contract check. The unchanged installation
+regression passed in both environments with a disposable web-health
+selection and updated test-copy manifest binding. The ordinary inactive
+check returns early and cannot demonstrate this. Runner output now stays
+under the supplied test evidence directory for this scope.
+
+Across both entrypoints, the new fixture and its registrations, the change
+saves 25 lines and replaces four embedded command bodies with two shared
+behaviors. It adds one test file. The first executable check rejected its
+missing index mode. Intent-to-add supplied the mode without staging contents.
+Keep the deployed identity for production. The prior unit is a test input
+only. The historical migration cannot be reused against the current unit.
+No service, sealed bundle or live selection changed. The changed source
+identities affect [W-069](../2026-12-19-caddy-notification-integration/WORK.md).
+
+The affected host and Debian profiles passed. Four sibling Notification
+tests passed, including both inactive NTP senders through the coordinator.
+These results do not renew private review bindings. The line count covers
+local code and test registration only. [Registry W-013](../../../personal-codex-skills/changes/2026-12-15-code-registry-review/WORK.md#next-action)
+owns provider measurement after any separately authorized publication.
+
+Server Configs retains private service-review-xooi6q75 through W-016 review
+and the next Nautobot controller qualification. It contains local profile,
+controller, inspection and discovery receipts, including the early failures.
+The evidence audit found no Git metadata or coverage errors. The workspace
+verifier covered 12 of 16 paths. Direct checks covered the inactive
+specification and pins, focused profile, lifecycle table and Nautobot JSON.
+Both affected Python suites and the shell substitute ran through their
+respective callers.
+
+### W-016 independent test changes
+
+[Methodology AC-029](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/PLAN.md#ac-029-simplify-the-engineering-workflow)
+identified two avoidable dependencies. Keep the supported web-health test
+bodies outside pinned programs and exercise them from the existing inactive
+regression. Use the real entrypoints and reject live use of the offline
+selector. Keep indexed modes mandatory for publication. Verify a new local
+executable, a missing file and a tracked non-executable separately.
+
+December 29. Moved 342 lines of qualification code into
+[web-health-paths.sh](../../Caddy/tests/web-health-paths.sh). The two
+operational scripts went from 11,508 to 11,185 lines. This separates test
+maintenance from operational hashes. It does not eliminate the test code.
+Checked the inactive manifest and both runner bindings. Both entrypoints
+rejected conflicting weekly selection with exit 64.
+
+Serving health and the focused runner passed on the host and network-isolated
+Debian. Host repository policies and application onboarding passed. The
+inactive regression now exercises standby-first order, node failure,
+recovery integrity and queue checks. Strict mode rejected the new executable
+before Git registration and rejected an incorrect mode in a disposable index.
+Local checks allow a new executable only while it is untracked, unignored
+and absent from HEAD. Publication checks stay strict.
+
+No activation, sealed bundle changes or native HA acceptance. The
+[notification owner](../2026-12-19-caddy-notification-integration/WORK.md)
+must bind the current programs before staging. The
+[methodology result](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#ac-029-workflow-simplification)
+owns the cross-project checks.

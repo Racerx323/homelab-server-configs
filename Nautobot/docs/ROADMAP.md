@@ -1,6 +1,17 @@
 # Nautobot roadmap and acceptance status
 
+For an existing installation, go directly to [sign-in](OPERATIONS.md#browser-access),
+[upgrades](OPERATIONS.md#application-upgrades), [backup incidents](OPERATIONS.md#nightly-protection-and-incident-response)
+or [isolated restore](OPERATIONS.md#on-demand-isolated-restore).
+Use the [deployment plan](NAUTOBOT_DEPLOYMENT_PLAN.md) for a new host.
+
 ## Current next action
+
+December 29. Prepare the [fresh interval](#fresh-observation-interval)
+for W-004. Recurring protection needs a dedicated verifier and live
+qualification on both proxies. Keep the existing sender until acceptance.
+
+### December 25 review
 
 December 25. [W-004](../manifests/workload-review.json) reconciled both
 December 8 controller starts and sampled writer recovery. All three
@@ -49,6 +60,44 @@ playbook passed isolated capture, retrieval and rejection checks.
 The historical gap remains. Both private archives reconciled and [terminal tags verified](../HISTORY.md#december-24-recurring-backup-correction). No replay. The December 25 reminder ran once and was retired.
 
 ## Pilot review
+
+### Fresh observation interval
+
+December 29. The pinned Pi 4 returned zero journal entries for December
+8 through 14. The oldest listed boot begins December 27. The retained
+controller directory has one daily result, with local checks passed
+and acceptance withheld. No independent seven-day archive was found
+there. Preserve the [producer receipts](#december-19-host-receipts).
+
+1. Before starting, review stage 5 and the [pilot procedure](OPERATIONS.md#production-pilot-observation).
+   Record inventory, images, configuration and recovery reference. Confirm
+   monitoring, retention, independent snapshot access and automatic
+   overnight collection. Aaron owns outage response. The start time remains
+   unset. Do not count the December observations toward this interval.
+2. Run [observe-pilot.py](../ansible/scripts/observe-pilot.py) baseline
+   against the admitted Pi 4. For each of seven consecutive 24-hour periods
+   collect the 03:20 Chicago timer trigger, invocation, journal and 04:05
+   freshness outcome. Both timers were present on December 29. Read the
+   daily result before the next cycle replaces state. Compare snapshots
+   independently, older trees, latches, service health and any alerts.
+3. Sample an ordinary inventory task outside backup and a natural scheduled
+   backup through writer recovery separately. Use five-second samples,
+   the fifteen-second gap limit and the resource thresholds in Operations.
+   Preserve failures. Missing proof leaves acceptance open. Resolve any
+   incident or material runtime change before starting a new interval.
+   No replay, timer changes or observation start occurred.
+
+### Recurring sender qualification
+
+December 29. Ten local tests passed including the proposed TLS sender
+and a separate localhost Ansible and user-service test. The [shared-edge
+checks](https://github.com/Racerx323/homelab-notification/blob/main/changes/2026-12-19-fleet-notification-security/RESULT.md#december-29-edge-checks)
+used disposable credentials. Neither live proxy had a dedicated recurring
+verifier. W-031 here refers to recurring protection. The workload ledger's
+W-031 is a completed test review. Require separate credential provisioning,
+both live edges, queue recovery and receipt before changing the sender.
+
+### Earlier pilot review
 
 December 19 review. [Host receipts](#december-19-host-receipts) cover
 the seven dates. Acceptance remains open. Seek archived timer, recovery

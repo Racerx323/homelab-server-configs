@@ -1088,3 +1088,41 @@ afterward. Eight controller tests passed. The controller still separates
 three-host staged renewal from six-host canonical installation. No
 six-host staged renewal or fresh host was exercised. Verify the next
 renewal scope and recovery on a disposable replacement before reuse.
+
+## December 29 managed renewal
+
+W-015. The first migration requires legacy files and rejects installed
+guards. It cannot exercise routine renewal. Use the existing six profiles
+and disposable CA to check staged input order, stop on drift and restore
+a valid managed generation after removing legacy certificate files from
+the lab. Stop at local service and controller evidence. Browser acceptance,
+live recovery and network trust remain separate.
+
+Nine controller and first-installation tests passed, including rejection
+of the old subset. Six fresh networkless Podman labs used the pinned
+Webmin package. Each served the managed leaf without legacy TLS files,
+rejected unrelated configuration drift and restored the previous managed
+generation with protected settings intact. Recovery used disposable
+trusted material. Never restore the retired fleet key. The six-host
+controller tests use simulated owner callbacks. The service checks
+exercise the real helper and MiniServ separately. No complete live
+wave, production systemd or browser acceptance follows.
+
+### Webmin source comparison
+
+Pinned SSH reads found the same IPv4 /22 and IPv6 ULA /64 on all six.
+SVMF alone showed a host bridge and two nftables masquerade rules.
+The other five showed neither in the host namespace. This count does
+not exclude user-space forwarding or upstream translation. The
+[bridge observation](#december-25-webmin-production-return) returned HTTP
+200 from a translated request. It did not establish an authenticated
+session or prove that every workload can reach every endpoint. Keep
+the routed IPv4 denial and workload decision separate.
+
+### First installation regression
+
+The separate six-host networkless systemd exercise passed. The original
+three TLS hosts recovered their disposable prior identity. The other
+three returned to a guarded stop with no listener. Neither case permits
+reuse of the retired production key. Webmin retains the two qualification
+logs in private edge-review-llkyyxzs until the next renewal review.

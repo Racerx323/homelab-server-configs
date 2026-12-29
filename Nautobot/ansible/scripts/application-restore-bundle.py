@@ -228,10 +228,7 @@ def render(bundle, approval, evidence, socket):
     verify(bundle,approval)
     controller = module(bundle/'workload_controller.py','restore_controller_render')
     controller.ROOT = ROOT  # Bundled helper location is not the repository root.
-    text = controller.render(bundle,approval,evidence,socket)
-    old = ROOT/'Nautobot/ansible/scripts/run-workload.py'
-    new = ROOT/FILES['application-restore-bundle.py']
-    return text.replace('Bounded Nautobot workload controller','Bounded Nautobot isolated restore controller').replace('RuntimeMaxSec=12000','RuntimeMaxSec=4500').replace(str(old)+' --bundle',str(new)+' execute --bundle').replace(' --resolve-doppler','')
+    return controller.render(bundle, approval, evidence, socket, operation='restore')
 
 
 def execute(bundle, approval, evidence):

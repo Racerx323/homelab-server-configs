@@ -135,7 +135,10 @@ class Controller(unittest.TestCase):
         self.assertEqual(events, [(action, host) for host in hosts for action in ('ready', 'verify')])
         owner.recover.assert_not_called()
         previous = issue('*.local.theama.co')[1]
-        plan = dict(self.plan, scope='current-wildcard', previous=previous.fingerprint(hashes.SHA256()).hex())
+        from renew_existing import LEGACY
+        legacy = [row for row in self.rows if row['host'] in LEGACY]
+        plan = dict(self.plan, targets=legacy, scope='current-wildcard',
+                    previous=previous.fingerprint(hashes.SHA256()).hex())
         send = Mock(return_value='installed')
         values = {controller.NEXT[k]: v for k, v in self.values.items()}
         values[controller.SECRETS[0]] = previous.public_bytes(serialization.Encoding.PEM)
@@ -149,13 +152,13 @@ class Controller(unittest.TestCase):
         owner.ready.side_effect = lambda host: dict(ready(host), served=[plan['previous']] * 2)
         self.assertEqual(controller.deploy(plan, owner, get=values.__getitem__, send=send),
                          list(controller.RENEWAL))
-        self.assertEqual(send.call_count, 3)
+        self.assertEqual(send.call_count, 6)
         with patch.object(owner, 'approve', return_value=False), self.assertRaisesRegex(ValueError, 'cancelled'):
             controller.deploy(plan, owner, get=Mock(side_effect=AssertionError), send=send)
         plan['previous'] = '0'*64
         with self.assertRaisesRegex(ValueError, 'rollback identity'):
             controller.deploy(plan, owner, get=values.__getitem__, send=send)
-        self.assertEqual(send.call_count, 3)
+        self.assertEqual(send.call_count, 6)
 
     def test_serial_admission_and_recovery(self):
         # Test callback decisions only. Never treat these values as host observations.

@@ -2,17 +2,22 @@
 
 ## Normal fleet access: browser HTTPS
 
-For hosts enrolled behind Caddy, the required access method is a standard browser URL through Caddy on
-port 443. Operators must not need an SSH session, tunnel, custom browser proxy
-or manually selected port for normal administration. Webmin retains application
-login; Caddy owns frontend TLS and client-network restrictions.
+Use the node's own HTTPS hostname on TCP 10000 from the trusted LAN.
+Check the certificate and the signed-in dashboard before administering a
+host. A login page alone cannot identify the intended node.
+Keep .51 read-only under [W-015](../../changes/2026-12-20-pihole-foundation/WORK.md#next-action).
 
-Use the accepted URL and account policy in the host inventory. Keep credentials, cookies and session tokens private.
+For Pi-hole use the [direct node links](#direct-pi-hole-administration).
+The other [LAN profiles](../configs/profiles/) select
+[svmf](https://svmf.local.theama.co:10000/),
+[Pi 4](https://j2-svpi4mf.local.theama.co:10000/),
+[ntp](https://ntp.local.theama.co:10000/) and
+[ntp1](https://ntp1.local.theama.co:10000/).
 
-Do not append `:10000` to an application's Caddy hostname. A name resolving to a
-Proxy VIP addresses that proxy node at port 10000, not the intended backend host.
-A reachable login page there does not identify the intended Webmin instance.
-Do not diagnose the target's password from rejection at that different endpoint.
+A separately enrolled Caddy host uses its dedicated HTTPS name on port
+443. Never append `:10000` to a proxy hostname. That can reach the proxy
+node's own Webmin instance. Follow the [proxy procedure](CADDY_ONBOARDING.md)
+only for a selected enrollment.
 
 ## Direct Pi-hole administration
 
@@ -152,15 +157,15 @@ flowchart LR
    then preferred after acceptance. Separate NTP peers. Verify real client sources and LAN isolation. Reject
    untrusted routing or NAT. Disable discovery on all six. Require console, SSH
    and verified root-only copies of settings, credentials and unit guards.
-2. The staged renewal scope covers only the three hosts below. The
-   six-host installation path uses canonical inputs. Stop before a
-   six-host staged renewal until the owner qualifies that scope.
-   For an existing wildcard renewal call `deploy(plan, owner)` with
-   `scope=current-wildcard`, the reviewed previous leaf fingerprint in
-   `previous` and the new fingerprint in `identity`. Use only pihole00,
-   pihole0 and svmf in that order. Set each target's `baseline` to the
-   reviewed SHA-256 of the raw MiniServ configuration. A mismatch stops
-   the wave before staging that host. Capture boot identity at admission.
+2. For managed renewal use [deploy(plan, owner)](../scripts/webmin_renew.py)
+   with `scope=current-wildcard`, the reviewed previous leaf fingerprint in
+   `previous` and the new fingerprint in `identity`. Use the six hosts in
+   `DESTINATIONS` order. Both Pi-hole nodes go first, standby before
+   preferred, followed by .50, .51, SVMF and the Pi 4. The first-migration
+   launcher above expects unmanaged hosts. Do not replay it for renewal.
+   Set each target's `baseline` to the reviewed SHA-256 of the raw MiniServ
+   configuration. A mismatch stops the wave before staging that host.
+   Capture boot identity at admission.
    The controller reads staged NEXT
    material after approval. Stop on a previous leaf or public key mismatch
    with the reviewed transition. The separate six-host plan requires
@@ -175,7 +180,7 @@ flowchart LR
    MiniServ baseline digest before stopping. Check the backup by content.
    In `stage` require the same boot and baseline after staging. Check runtime dependencies, peer health,
    maintenance conflicts and recovery. Under deployment authority stop
-   only the selected Webmin. Import [fleet-https.yaml](../ansible/fleet-https.yaml)
+   only the selected Webmin. For a new host import [fleet-https.yaml](../ansible/fleet-https.yaml)
    and verify staged files, effective unit and policy. The controller
    rechecks admission before sending the matched set via SSH stdin.
    The host validates a root-only generation and switches one config.

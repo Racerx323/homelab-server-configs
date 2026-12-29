@@ -85,7 +85,7 @@ def runtime(approval):
     return expected
 
 
-def render(bundle, approval, evidence, ssh_socket):
+def render(bundle, approval, evidence, ssh_socket, *, operation='workload'):
     name = identity(approval)
     bundle, evidence = safe_path(bundle), persistent_path(evidence)
     safe_path(ROOT)
@@ -93,10 +93,18 @@ def render(bundle, approval, evidence, ssh_socket):
     if evidence.exists():
         raise ValueError('evidence_already_exists')
     ssh_socket = safe_path(ssh_socket)
-    launcher = ROOT / 'Nautobot/ansible/scripts/run-workload.py'
+    if operation == 'workload':
+        description, seconds = 'workload', 12000
+        launcher, options = 'run-workload.py', ' --resolve-doppler'
+    elif operation == 'restore':
+        description, seconds = 'isolated restore', 4500
+        launcher, options = 'application-restore-bundle.py execute', ''
+    else:
+        raise ValueError('unknown_controller_operation')
+    command = f'{ROOT}/Nautobot/ansible/scripts/{launcher}'
     helper = Path(__file__).resolve()
     return f'''[Unit]
-Description=Bounded Nautobot workload controller
+Description=Bounded Nautobot {description} controller
 ConditionPathExists=!{evidence}/controller-started.json
 
 [Service]
@@ -104,7 +112,7 @@ Type=exec
 WorkingDirectory={ROOT}
 UMask=0077
 Restart=no
-RuntimeMaxSec=12000
+RuntimeMaxSec={seconds}
 TimeoutStopSec=45
 KillMode=control-group
 RuntimeDirectory={name}
@@ -113,7 +121,7 @@ RuntimeDirectoryPreserve=no
 Environment=SSH_AUTH_SOCK={ssh_socket}
 StandardOutput=null
 StandardError=null
-ExecStart=/usr/bin/python3 {launcher} --bundle {bundle} --approve {approval} --evidence {evidence} --resolve-doppler
+ExecStart=/usr/bin/python3 {command} --bundle {bundle} --approve {approval} --evidence {evidence}{options}
 ExecStopPost=/usr/bin/python3 {helper} --record-stop --approve {approval} --evidence {evidence}
 '''
 

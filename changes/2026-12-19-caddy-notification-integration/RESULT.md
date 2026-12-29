@@ -586,3 +586,20 @@ and wrong credentials, GET, query, extra path and other source were
 rejected. Four Notification pairing tests passed. [NTP W-018](../../../homelab-ntp/changes/2026-12-09-source-upgrades/RESULT.md#december-28-follow-up)
 retains sender evidence. No live verifier, route, backend delivery,
 HA transition or rollback was tested. Recheck identities at admission.
+
+## December 29 inactive bindings
+
+W-069. Both proxies reported the accepted 71-renewal revision, active
+Caddy and Keepalived, and five root:caddy 0640 account files. Neither
+had a mobile header or a recurring or NTP account. Nine Notification
+tests passed, including both sender scopes through the paired coordinator.
+The protected read-only checks matched both existing host deposits.
+No deposit, issuance, proxy write or route selection occurred.
+
+Caddy retains private edge-review-llkyyxzs through W-069 disposition.
+Both read-back records bind the inactive parent, runner, transaction,
+helper, paired coordinator and scope-specific prerequisites. The neutral
+specification has no scope. These records cannot authorize staging.
+Selecting .51 changes the manifest and runner binding. Review that
+delta before activation, require readback on both proxies and only
+then prepare .50 against its actual predecessor. Keep W-070 separate.

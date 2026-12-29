@@ -2,6 +2,15 @@
 
 ## Current position
 
+December 29. [W-016 offline regression](RESULT.md#w-016-independent-test-changes)
+passed on the host and Debian. Keep native paired recovery open.
+Use fresh bindings before any separately authorized staging.
+
+December 29. [W-016 shared web-health checks](RESULT.md#w-016-web-health-fixture)
+passed in isolation. The neutral stream remains inactive.
+
+December 29. [W-016 order verification](RESULT.md#w-016-order-verification) passed in isolation. [W-017 mapped](RESULT.md#w-017-replacement-inventory) the remaining replacement inputs. Native recovery remains open.
+
 December 28 CST. [Whole-component scope](PLAN.md#ac-009-whole-component-simplification)
 approved for repository simplification. [Procedure review](RESULT.md#december-28-routine-route-and-rebuild-review)
 covers both orders. W-016 and W-017 lead. W-013 and W-014 retain
@@ -33,10 +42,11 @@ responsible for live decisions. W-042 belongs to Nautobot.
 
 ## Next action
 
-W-016. [Ownership measurement and source selection](RESULT.md#december-28-ownership-and-artifact-review)
-now share the same inventory across the exercise. Verify routine primary-first
-exposure and standby-first maintenance in their paired environments. W-017 can independently map missing replacement
-inputs against the installation inventory. No live or selector changes.
+W-016. Keep the shared web-health substitute. Verify peer continuity and
+reverse recovery on a native pair during the next approved exercise. W-017 can independently
+verify the role-specific environment and external trust handoffs against
+the [replacement inventory](RESULT.md#w-017-replacement-inventory).
+Keep W-013 and W-014 holds. No live or selector changes.
 
 ## Independent work and holds
 
@@ -64,7 +74,7 @@ W-005. [Selector review](RESULT.md#december-25-evening-selector-review) retained
 | W-013 | AC-004 | In progress | Caddy. Verify W-008 repairs and W-004 independent recovery. Keep archived operations out of the implementation. Close on [paired proof](RESULT.md#qualification-before-implementation-acceptance). |
 | W-014 | AC-008 | Blocked | Caddy and Webmin. Real package upgrade and reversal passed under emulation. Native HA and release notification proof remain open. |
 | W-016 | AC-009 | In progress | P0 Caddy. Map every component group to supported operations and callers. Separate shared mechanics from exceptions. Compare routine and platform paths and verify both orders. W-003 owns removal. |
-| W-017 | AC-009, AC-006 | Open | P0 Caddy with DNS and Keepalived. Close the [installation gap](../../Caddy/docs/INSTALLATION.md). Prove disposable replacement from declared inputs, peer convergence, rejection and recovery without retired material. Keep hardware acceptance separate. |
+| W-017 | AC-009, AC-006 | In progress | P0 Caddy with DNS and Keepalived. Close the [installation gap](../../Caddy/docs/INSTALLATION.md). Prove disposable replacement from declared inputs, peer convergence, rejection and recovery without retired material. Keep hardware acceptance separate. |
 | W-018 | AC-009 | Open | P1 Caddy. Map repeated manifest fields to one owner. Verify derived views against both nodes, rendered differences, drift rejection and pin consumers before retiring duplicate maintenance. |
 | W-019 | AC-009 | Open | P2 Caddy. Consolidate guidance around architecture, installation and recovery, routine onboarding, operations and troubleshooting, and security and renewal. Rehearse the documented paths and verify historical links. |
 | W-020 | AC-009 | Open | P2 Caddy and evidence owners. Reconcile test outputs, local state, images, backups and shared receipts. Identify active users, retention triggers and recoverable copies. Hold inaccessible or unowned material. No automatic deletion. |
@@ -77,7 +87,7 @@ W-005. [Selector review](RESULT.md#december-25-evening-selector-review) retained
   "project": "caddy-workflow-modernization",
   "owner": "homelab-server-configs",
   "status": "in-progress",
-  "last_reconciled": "2026-12-28",
+  "last_reconciled": "2026-12-29",
   "next_action": "W-016",
   "blocked_by": [
     "W-003 historical selectors need verified retirement conditions",

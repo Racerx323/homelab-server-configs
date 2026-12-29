@@ -4,12 +4,12 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from renew_existing import FIRST, order, w
+from renew_existing import FIRST, LEGACY, order, w
 
 
 class Enrollment(unittest.TestCase):
     def test_scope(self):
-        for scope, hosts in [('current-wildcard', w.RENEWAL), ('first-wildcard', FIRST)]:
+        for scope, hosts in [('current-wildcard', LEGACY), ('first-wildcard', FIRST)]:
             targets = [dict(host=h, destination=w.DESTINATIONS[h]) for h in hosts]
             self.assertEqual(order(dict(scope=scope, targets=targets)), hosts)
             with self.assertRaises(ValueError):

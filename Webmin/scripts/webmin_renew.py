@@ -29,7 +29,7 @@ SECRETS = ('CADDY_TLS_CERT_PEM', 'CADDY_TLS_CA_BUNDLE_PEM', 'CADDY_TLS_PRIVATE_K
 
 
 NEXT = {key: key.replace('CADDY_TLS_', 'CADDY_TLS_NEXT_') for key in SECRETS}
-RENEWAL = ('j1-svpihole00', 'j1-svpihole0', 'j1-svmf')
+RENEWAL = tuple(DESTINATIONS)
 
 
 def require(ok, reason):

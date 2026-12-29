@@ -327,7 +327,11 @@ run_policy() {
             /bin/bash "$test_directory/conditional-validator-errexit-policy-regression.sh"
             ;;
         executable-modes)
-            /bin/bash "$test_directory/executable-wrapper-policy-regression.sh"
+            if [[ -n "${CI:-}${PRE_COMMIT:-}" ]]; then
+                /bin/bash "$test_directory/executable-wrapper-policy-regression.sh"
+            else
+                /bin/bash "$test_directory/executable-wrapper-policy-regression.sh" --working-tree
+            fi
             ;;
         remote-cwd)
             [[ -s "$shell_path" ]] || return 1

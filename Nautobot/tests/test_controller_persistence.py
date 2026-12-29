@@ -133,6 +133,10 @@ raise SystemExit(code)
             # temporary. Production renderer rejects volatile evidence paths.
             with patch.object(controller, 'persistent_path', side_effect=controller.safe_path):
                 unit = controller.render(root, 'a'*64, root/'evidence', root/'agent')
+                with self.assertRaisesRegex(ValueError, 'unknown_controller_operation'):
+                    controller.render(root, 'a'*64, root/'evidence', root/'agent', operation='other')
+            self.assertIn('run-workload.py --bundle', unit)
+            self.assertIn(' --resolve-doppler', unit)
             path = root/'test.service'; path.write_text(unit)
             result = subprocess.run(['systemd-analyze', 'verify', str(path)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)

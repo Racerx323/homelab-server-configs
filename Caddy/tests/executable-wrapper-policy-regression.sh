@@ -65,7 +65,9 @@ if ((${#tracked_shell_entrypoints[@]} == 0)); then
     exit 1
 fi
 
+[[ $# = 0 || ($# = 1 && "$1" = --working-tree) ]] || exit 64
 validated_entrypoint_count=0
+pending_entrypoint_count=0
 for tracked_shell_entrypoint in "${tracked_shell_entrypoints[@]}"; do
     absolute_entrypoint="$server_repository/$tracked_shell_entrypoint"
     if [[ ! -f "$absolute_entrypoint" ]]; then
@@ -93,6 +95,13 @@ for tracked_shell_entrypoint in "${tracked_shell_entrypoints[@]}"; do
             "$tracked_shell_entrypoint" |
             awk 'NR == 1 { print $1 }'
     )
+    if [[ "${1:-}" = --working-tree && -z "$index_mode" && "$working_tree_executable" = 1 ]] &&
+        [[ "$(git -C "$server_repository" ls-files --others --exclude-standard -- "$tracked_shell_entrypoint")" = "$tracked_shell_entrypoint" ]] &&
+        ! git -C "$server_repository" cat-file -e "HEAD:$tracked_shell_entrypoint" 2>/dev/null; then
+        printf 'executable_policy_pending_index=%s\n' "$tracked_shell_entrypoint"
+        ((pending_entrypoint_count += 1))
+        continue
+    fi
     if ! validate_executable_mode_contract \
         "$tracked_shell_entrypoint" \
         "$working_tree_executable" \
@@ -102,6 +111,7 @@ for tracked_shell_entrypoint in "${tracked_shell_entrypoints[@]}"; do
     ((validated_entrypoint_count += 1))
 done
 
+printf 'executable_policy_pending_count=%s\n' "$pending_entrypoint_count"
 printf 'executable_policy_regression_valid_fixture=true\n'
 printf 'executable_policy_regression_index_mode_0644_rejected=true\n'
 printf 'executable_policy_regression_working_tree_mode_0644_rejected=true\n'
