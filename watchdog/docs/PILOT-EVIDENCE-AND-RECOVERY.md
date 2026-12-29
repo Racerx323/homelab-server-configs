@@ -1,11 +1,8 @@
 # Pilot evidence path, recovery confirmations and deadlines
 
-Status: operator confirmations retained; the
-[controlled-panic review](CONTROLLED-PANIC-REVIEW.md) now defines the selected
-mechanism and revised separate acceptance stages. Historical deadline proposals
-are superseded by that contract. The revised observer has local qualification;
-native acceptance and independent reset attribution remain open.
-No new trigger is scheduled. Five minutes applies to NTP availability, not precision.
+The [controlled-panic review](CONTROLLED-PANIC-REVIEW.md) supersedes the
+deadline proposals below. The five-minute limit applies to NTP availability.
+See [pilot history](../HISTORY.md) for acceptance and attribution limits.
 
 ## Retained facts and confirmation status
 
@@ -120,11 +117,7 @@ and present hardware. Do not apply new-image files to the old card as an assumed
 rollback. Record restored service identity and client health before claiming
 recovery. No software rollback can be promised while the node is inaccessible.
 
-## Next decision
+## Future trials
 
-Approve the separately sealed executable review recorded in [history](../HISTORY.md)
-only after reviewing its exact hash and scope. Complete the fresh operator record
-at execution preflight; the prior planning confirmations are retained, not
-fabricated as current observations. No live recovery has occurred. No additional
-broad discovery or target contact is authorized by preparation. OBS-02/D1–D5 and
-bounded OBS-04 remain unchanged; OBS-09 has not started.
+The pilot authorization is consumed. Confirm fresh recovery coverage,
+attendance, operator observations and the approved scope before any new trial.

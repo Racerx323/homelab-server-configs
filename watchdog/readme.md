@@ -6,12 +6,9 @@ configuration changes, recovery qualification and ongoing drift review.
 This README is the governing component scope and safety contract. Record dated
 observations and operation outcomes in [HISTORY.md](HISTORY.md).
 
-**Status:** fleet policy and pilot contracts are defined. A read-only inspection
-controller and guarded one-use pilot panic/recovery runner are implemented.
-Fleet deployment automation and live recovery acceptance remain pending.
-`configs/` and `templates/` remain scaffolding; no fleet installation command exists.
-See the [controlled-panic contract](docs/CONTROLLED-PANIC-REVIEW.md) and
-[history](HISTORY.md) for qualification and exact execution-review status.
+The [J2 pilot](HISTORY.md) met its recovery prerequisite with a timing
+exception. Fleet deployment and hardware-expiry attribution remain open.
+No fleet installer exists. Do not replay the pilot.
 
 ## Ownership and inventory
 
@@ -99,12 +96,10 @@ are not a substitute for monitoring or service-specific health acceptance.
 | `docs/` | Proposed fleet policy/adoption and pilot recovery contracts |
 | `configs/` | Reserved for reviewed configuration and accepted mirrors |
 | `templates/` | Reserved for clearly identified reusable examples |
-| `scripts/` | Read-only recovery-readiness inspection; deployment automation pending |
+| `scripts/` | Read-only readiness inspection and guarded pilot recovery |
 
-Retain raw evidence privately. Commit only sanitized history and evidence
-references/hashes. Keep terminal operation definitions immutable and follow the
-repository's archival policy before removing consumed operation data. No prior
-operation is a reusable authorization.
+Keep raw receipts private. Preserve the [original outcomes](HISTORY.md)
+and required recovery inputs under [repository policy](../AGENTS.md#repository-state-and-history).
 
 ## Policy and recovery design
 
@@ -114,27 +109,11 @@ qualification, and explicit function-based host exceptions. It explains why the
 historical daemon install, load-reset thresholds, 15-second timeout and manual
 sendmail symlink are not fleet defaults. No policy values have been deployed.
 
-The [NTP pilot recovery contract](docs/PILOT-RECOVERY-CONTRACT.md) separates policy
-adoption, independent recovery and real hardware-expiry acceptance. It remains
-non-executable until native trigger/attribution facts, console/media recovery,
-maintenance timing and exact acceptance limits are established.
-
-The [readiness capture outcome](/home/aaron/code/.local-evidence/homelab-server-configs/current/watchdog-recovery-readiness-20261026-v1/outcome.md) accepts the completed passive snapshot.
-It confirms the vendor-owned systemd policy, but selected journal storage is
-volatile and no pstore records were present. Reset attribution and recovery remain
-unproved. The [independent evidence/recovery record](docs/PILOT-EVIDENCE-AND-RECOVERY.md)
-defines attended KVM notes plus off-node controller evidence, with optional video.
-Aaron confirms local attendance and a separately powered laptop/KVM. Normal-operation
-NTP outages must not exceed five minutes; longer deployment-test outages are allowed.
-The [native attribution analysis](docs/PILOT-RESET-ATTRIBUTION.md) identifies remaining
-source/runtime gaps before trigger selection and final timing.
-The capture receipt is consumed; no retry, persistence change or trigger is approved.
-The [native-input outcome](/home/aaron/code/.local-evidence/homelab-server-configs/current/watchdog-native-inputs-20261026-v1/outcome.md) accepts the completed passive capture; its
-receipt is consumed. The [exact-package assessment](/home/aaron/code/.local-evidence/homelab-server-configs/current/watchdog-package-assessment-20261026-v1/assessment.md) now resolves published
-source/config mapping and kexec build exclusion. Ordinary KVM visibility is operator-confirmed. The [debugger outcome](/home/aaron/code/.local-evidence/homelab-server-configs/current/watchdog-debugger-inputs-20261026-v1/outcome.md)
-resolves configured normal/early transport for the accepted snapshot. Next prepare
-one controlled panic watchdog-expiry execution/recovery review; no failure trigger
-is authorized or executed.
+The [pilot contract](docs/PILOT-RECOVERY-CONTRACT.md) separates adoption,
+service recovery and hardware attribution. Use the [evidence procedure](docs/PILOT-EVIDENCE-AND-RECOVERY.md)
+for attended recovery and the [reset analysis](docs/PILOT-RESET-ATTRIBUTION.md)
+for attribution limits. The [controlled-panic contract](docs/CONTROLLED-PANIC-REVIEW.md)
+requires fresh scope and preflight for any new trial.
 
 Offline qualification from this repository: `python3 -I -B watchdog/tests/test_recovery_readiness.py`.
 Preparation/checking requires the sibling `homelab-ntp` checkout because the controller

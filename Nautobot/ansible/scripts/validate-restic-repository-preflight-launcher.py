@@ -113,7 +113,7 @@ class ContractTests(unittest.TestCase):
         schema = json.loads(LAUNCHER.OPERATION_SCHEMA.read_text())
         branch = next(item for item in schema["oneOf"]
                       if item.get("title") == "Fresh read-only repository absence preflight")
-        validator = Draft202012Validator(branch)
+        validator = Draft202012Validator({**branch, "$defs": schema["$defs"]})
         original = fresh_definition()
         validator.validate(original)
         for section, key, value in (

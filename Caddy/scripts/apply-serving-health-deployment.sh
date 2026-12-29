@@ -3911,8 +3911,32 @@ produce_bounded_evidence() {
         "$payload_root/manifests/serving-health-production.tsv"
 }
 
+# Return both VRRP states and the VIP count in the caller's local variables.
+read_ownership_sample() {
+    local serving_health_addresses
+    serving_health_ipv4_state=$(
+        "$busctl_command" get-property org.keepalived.Vrrp1 \
+            /org/keepalived/Vrrp1/Instance/eth0/100/IPv4 \
+            org.keepalived.Vrrp1.Instance State |
+            sed -n 's/.*"\([^"]*\)".*/\1/p'
+    )
+    serving_health_ipv6_state=$(
+        "$busctl_command" get-property org.keepalived.Vrrp1 \
+            /org/keepalived/Vrrp1/Instance/eth0/101/IPv6 \
+            org.keepalived.Vrrp1.Instance State |
+            sed -n 's/.*"\([^"]*\)".*/\1/p'
+    )
+    serving_health_addresses=$("$ip_command" -o address show dev eth0)
+    serving_health_vip_count=0
+    grep -Fq ' 10.1.0.55/22 ' <<<"$serving_health_addresses" && serving_health_vip_count=$((serving_health_vip_count + 1))
+    grep -Fq ' 10.1.0.56/22 ' <<<"$serving_health_addresses" && serving_health_vip_count=$((serving_health_vip_count + 1))
+    grep -Fq ' fd36:5aa8:6971:1::55/128 ' <<<"$serving_health_addresses" && serving_health_vip_count=$((serving_health_vip_count + 1))
+    grep -Fq ' fd36:5aa8:6971:1::56/128 ' <<<"$serving_health_addresses" && serving_health_vip_count=$((serving_health_vip_count + 1))
+    return 0 # A non-owner can legitimately have no VIPs.
+}
+
 ownership_sample() {
-    local serving_health_ipv4_state serving_health_ipv6_state serving_health_addresses
+    local serving_health_ipv4_state serving_health_ipv6_state
     local serving_health_expected_state serving_health_expected_vips
     local serving_health_vip_count serving_health_attempt serving_health_stable=0
     local serving_health_sample_valid
@@ -3926,24 +3950,7 @@ ownership_sample() {
     : >"$evidence_root/ownership-samples.tsv"
     chmod 0600 "$evidence_root/ownership-samples.tsv"
     for ((serving_health_attempt = 1; serving_health_attempt <= ownership_attempts; serving_health_attempt++)); do
-        serving_health_ipv4_state=$(
-            "$busctl_command" get-property org.keepalived.Vrrp1 \
-                /org/keepalived/Vrrp1/Instance/eth0/100/IPv4 \
-                org.keepalived.Vrrp1.Instance State |
-                sed -n 's/.*"\([^"]*\)".*/\1/p'
-        )
-        serving_health_ipv6_state=$(
-            "$busctl_command" get-property org.keepalived.Vrrp1 \
-                /org/keepalived/Vrrp1/Instance/eth0/101/IPv6 \
-                org.keepalived.Vrrp1.Instance State |
-                sed -n 's/.*"\([^"]*\)".*/\1/p'
-        )
-        serving_health_addresses=$("$ip_command" -o address show dev eth0)
-        serving_health_vip_count=0
-        grep -Fq ' 10.1.0.55/22 ' <<<"$serving_health_addresses" && serving_health_vip_count=$((serving_health_vip_count + 1))
-        grep -Fq ' 10.1.0.56/22 ' <<<"$serving_health_addresses" && serving_health_vip_count=$((serving_health_vip_count + 1))
-        grep -Fq ' fd36:5aa8:6971:1::55/128 ' <<<"$serving_health_addresses" && serving_health_vip_count=$((serving_health_vip_count + 1))
-        grep -Fq ' fd36:5aa8:6971:1::56/128 ' <<<"$serving_health_addresses" && serving_health_vip_count=$((serving_health_vip_count + 1))
+        read_ownership_sample
         printf '%s\t%s\t%s\t%s\t%s\n' "$serving_health_attempt" \
             "$($date_command -u +%Y-%m-%dT%H:%M:%S.%NZ)" \
             "$serving_health_ipv4_state" "$serving_health_ipv6_state" "$serving_health_vip_count" \
@@ -4473,7 +4480,7 @@ controlled_exercise_service() {
 }
 
 controlled_exercise_ownership() {
-    local serving_health_ipv4_state serving_health_ipv6_state serving_health_addresses
+    local serving_health_ipv4_state serving_health_ipv6_state
     local serving_health_expected_state serving_health_expected_vips serving_health_vip_count
     local serving_health_attempt serving_health_stable=0
 
@@ -4495,24 +4502,7 @@ controlled_exercise_ownership() {
     : >"$evidence_root/exercise-ownership-samples.tsv"
     chmod 0600 "$evidence_root/exercise-ownership-samples.tsv"
     for ((serving_health_attempt = 1; serving_health_attempt <= ownership_attempts; serving_health_attempt++)); do
-        serving_health_ipv4_state=$(
-            "$busctl_command" get-property org.keepalived.Vrrp1 \
-                /org/keepalived/Vrrp1/Instance/eth0/100/IPv4 \
-                org.keepalived.Vrrp1.Instance State |
-                sed -n 's/.*"\([^"]*\)".*/\1/p'
-        )
-        serving_health_ipv6_state=$(
-            "$busctl_command" get-property org.keepalived.Vrrp1 \
-                /org/keepalived/Vrrp1/Instance/eth0/101/IPv6 \
-                org.keepalived.Vrrp1.Instance State |
-                sed -n 's/.*"\([^"]*\)".*/\1/p'
-        )
-        serving_health_addresses=$("$ip_command" -o address show dev eth0)
-        serving_health_vip_count=0
-        grep -Fq ' 10.1.0.55/22 ' <<<"$serving_health_addresses" && serving_health_vip_count=$((serving_health_vip_count + 1))
-        grep -Fq ' 10.1.0.56/22 ' <<<"$serving_health_addresses" && serving_health_vip_count=$((serving_health_vip_count + 1))
-        grep -Fq ' fd36:5aa8:6971:1::55/128 ' <<<"$serving_health_addresses" && serving_health_vip_count=$((serving_health_vip_count + 1))
-        grep -Fq ' fd36:5aa8:6971:1::56/128 ' <<<"$serving_health_addresses" && serving_health_vip_count=$((serving_health_vip_count + 1))
+        read_ownership_sample
         printf '%s\t%s\t%s\t%s\t%s\n' "$serving_health_attempt" \
             "$("$date_command" -u +%Y-%m-%dT%H:%M:%S.%NZ)" \
             "$serving_health_ipv4_state" "$serving_health_ipv6_state" \

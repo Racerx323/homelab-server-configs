@@ -97,12 +97,10 @@ consumer boundary. Do not create the replacement through that preset.
 
 Define a new separately reviewed and authorized key-creation operation using
 the B2 Native API with the exact seven-capability array, exact bucket-ID list,
-an unrestricted prefix represented as `null`, and no provider expiration. The
-consumed v1 contract in
-[`REPLACEMENT_KEY_CREATION.md`](REPLACEMENT_KEY_CREATION.md) is historical input,
-not an active operation. Store one-time values under temporary Doppler candidate
-names; canonical promotion remains a separate operation after authentication
-and compatibility acceptance.
+an unrestricted prefix represented as `null`, and no provider expiration. See the
+[terminal record](../HISTORY.md) for the original failed request and recovery.
+Store one-time values under temporary Doppler candidate names. Promote
+only after separate authorization, authentication and compatibility checks.
 
 Record the key name, bucket scope, prefix scope, expiration policy, and
 capability names. Reject a key with access to all buckets or with bucket,
@@ -166,8 +164,9 @@ After all readback gates pass:
 
 1. create or update `../manifests/accepted-live-state.yaml` with the accepted
    non-secret bucket identity and key policy;
-2. preserve the live operation and sanitized evidence manifest in an annotated
-   tag and component history;
+2. record significant results in component history and verify any
+   [required archive](../../AGENTS.md#repository-state-and-history), including
+   the provenance tags used by accepted state or Restic;
 3. retire the active B2 operation from the main branch; and
 4. hand the endpoint, bucket, unrestricted-prefix policy, and secret reference
    names to the

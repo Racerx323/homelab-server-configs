@@ -17,8 +17,8 @@ do not require every proxy target to repeat platform-deployment qualification.
 Use [application onboarding](APPLICATION_ONBOARDING.md#routine-release-sequence)
 for routine route additions and [operations](OPERATIONS.md) for platform changes.
 The [implementation boundary](APPLICATION_ONBOARDING.md#implementation-boundary) identifies accepted staged publications and the installed platform tools.
-Preserve terminal artifacts before replacing consumed inputs;
-do not reinterpret an old operation's approval as approval for the new order.
+Verify required recovery inputs before replacing consumed material.
+Do not reinterpret an old operation's approval as approval for the new order.
 
 ## Parallel registration and selection
 
@@ -29,7 +29,7 @@ branches. A held publication does not reserve the HA pair.
 ```text
 Registered changes A, B, … → qualify independently → select one reviewed graph
                                                        ↓
-New parent → refresh affected candidates ← accept or recover and archive
+New parent → refresh affected candidates ← accept or recover and reconcile
 ```
 
 1. Record each fragment change in [deployment-candidates.tsv](../manifests/deployment-candidates.tsv)
@@ -58,7 +58,7 @@ New parent → refresh affected candidates ← accept or recover and archive
    Require one attended owner of the pair, no competing execution,
    passing production-path checks and explicit approval for the exact
    selected runner. Hold on ambiguity. Selection never releases another
-   hold. Archive the outcome before another live operation. Rebase and
+   hold. Reconcile the outcome before another live operation. Rebase and
    requalify affected candidates before their selection.
 
 ## Window states
@@ -75,37 +75,33 @@ New parent → refresh affected candidates ← accept or recover and archive
 
 ## Close an operation
 
-Record the action and result together in `HISTORY.md`. Never reuse the
-consumed action or its authorization. Keep raw evidence private.
+Record the action and result together in `HISTORY.md`. Keep raw evidence
+private. Never replay an operation or reuse its authorization.
 
-### Failed and reconciled
+- **Accepted** — reconcile live identities, acceptance checks and recovery
+  inputs. Routine changes use normal Git history.
+- **Failed and reconciled** — record the failed phase, actual effects,
+  verified recovery or unchanged state, cleanup and next owner. Verify
+  readback of the private definition, runner identity and receipts.
+- **Manual intervention** — keep the hold, exact inputs, evidence and
+  recovery owner until effects and recovery are verified. A tag cannot
+  resolve an incident.
 
-For `failed-consumed`, record the failed phase, actual effects, verified
-recovery or unchanged state, cleanup and next owner. Preserve the executed
-definition, runner identity and receipts in private storage and verify
-readback before replacing them. A dedicated commit, annotated tag and
-remote publication are all optional. Existing published tags remain valid.
+While closeout remains incomplete, use `terminal-pending`. Record `Action:`
+with the identifier in backticks and `Status: terminal-pending; result: accepted.`
+in the same history entry, substituting `failed-consumed` or `manual-intervention`
+as appropriate. Use `archive_tag` of `-` and omit the Tag line unless an
+archive is required under “Repository state and history” in the root `AGENTS.md`.
 
-If closeout spans sessions, use `terminal-pending` with `archive_tag` set
-to `-` and omit the Tag line in the matching history entry. Record
-`Action:` followed by the identifier in backticks and
-`Status: terminal-pending; result: failed-consumed.` in that entry.
-After reconciliation, mark the failure closed and reset the consumed
-specification and registries. Move directly to `clean` or select a separately
-qualified successor with a fresh action. No intermediate commit is needed.
-Hold on uncertain effects or incomplete recovery. Use `manual-intervention`
-for unresolved incidents.
+For a required archive, set the planned tag in the registry and add
+`Tag:` followed by the same name in backticks and `(planned).` in history.
+Under publication authority, commit the exact definition and sanitized
+manifest, push the annotated tag and verify the remote tag and commit.
+Keep the reference in history.
 
-### Accepted or manual intervention
-
-1. Set the stream to `terminal-pending` with the action, result and planned
-   annotated tag. Record that tag in the same history entry.
-2. Commit the exact executed definition and sanitized evidence manifest.
-   Create, push and verify the annotated tag for that commit under the
-   applicable publication authority. Archival does not release any hold.
-3. After disposition, clear consumed inputs and repository evidence.
-   Retain the tag reference in history. Return to `clean` or register a
-   validated replacement in the next commit.
+After reconciliation and any required archival, reset consumed inputs and
+registries. Return to `clean` or select a separately qualified successor
+with a fresh action. Routine closeout needs no intermediate commit.
 
 ## Production-state equivalence
 
@@ -118,6 +114,13 @@ may construct isolated inputs, but they may not change production merely to
 match a narrower test assumption.
 
 ## Causal production-path evidence
+
+For the offline controlled exercise, compare source and installed hashes
+in [production artifacts](../manifests/production-artifacts.tsv). When they
+differ, set `CADDY_ACCEPTED_PUBLISHER_FIXTURE` and
+`CADDY_ACCEPTED_FINALIZER_FIXTURE` to absolute regular files from accepted
+history. The runner verifies installed hashes independently on both nodes.
+Never substitute candidate bytes or change accepted pins to pass a test.
 
 The neutral outer runner must stream the real transaction for every tested
 mode. It may not duplicate transaction behavior or write expected availability,

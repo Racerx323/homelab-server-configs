@@ -29,25 +29,14 @@ The launcher makes no host changes. Its Ansible command uses check mode, but
 the read-only command tasks still execute. Obtain separate read-only
 authorization before running `execute`.
 
-## Active convergence operation
+## Selecting an operation
 
-[The active manifest](../manifests/operation.yaml) defines the unready
-host-baseline convergence operation. See
-[the convergence procedure](../docs/OPERATIONS.md#retained-host-baseline-convergence-and-acceptance) for retained
-evidence, the completed 59/59 preflight, pending polling review and terminal
-acceptance. [The acceptance map](../docs/ROADMAP.md) separates
-those results from later workload and recovery gates.
-It does not rerun host-baseline v3 or install anything.
-
-```bash
-python3 Nautobot/ansible/scripts/run-host-convergence.py show-command
-```
-
-The reviewed Restic initialization definition is preserved unchanged in
-[the historical test contract](../tests/fixtures/restic-initialization-operation.yaml).
-The Restic launcher still loads only the active manifest and therefore rejects
-execution while convergence occupies the stream. A passed historical absence
-check is retained evidence, not permission to initialize or replay it.
+Check the [operation slot](../manifests/operation.yaml) before preparing
+a change. A clean slot authorizes no execution. Follow the
+[convergence procedure](../docs/OPERATIONS.md#retained-host-baseline-convergence-and-acceptance)
+for read-only verification and the [roadmap](../docs/ROADMAP.md) for open
+acceptance checks. The [Restic fixture](../tests/fixtures/restic-initialization-operation.yaml)
+cannot authorize initialization or establish current repository absence.
 
 ## Historical host-baseline implementation
 
@@ -57,161 +46,27 @@ must not be used to retry v3. A drift finding requires a reviewed definition of
 only the exact correction. The convergence path has no mutation or rollback
 sequence.
 
-## Storage diagnostic operation
+## Storage and recovery
 
-`playbooks/diagnose-storage.yaml` defines the read-only diagnostic that follows
-the host-baseline v3 storage incident. It records the USB/UAS topology and
-negotiated driver, kernel storage and power context, Raspberry Pi throttling
-state, extended SMART/NVMe health, and mounted ext4 metadata. It does not run a
-SMART self-test, filesystem check, repair, surface scan, USB reset, package or
-service change, or reboot.
-
-The diagnostic does not use Ansible's per-task become transport. It runs the
-play unprivileged, first proves `/usr/bin/sudo -n /usr/bin/true`, and then uses
-an exact reviewed `/usr/bin/sudo -n` argument vector for every remote command
-probe.
-The launcher self-test compares the complete ordered command set and rejects
-additional or altered probe commands.
-
-The corrected collector uses `tune2fs -l`, asks journalctl to suppress its
-no-entry marker, and independently removes that marker before counting event
-lines. These rules prevent an empty kernel query from being reported as one
-event.
-
-Review the definition and candidate bundle without contacting the host:
-
-```bash
-/bin/bash Nautobot/ansible/scripts/run-storage-diagnostic.sh show-bundle
-```
-
-After the operation is checkpoint-bound, marked authorization-ready, reviewed,
-and separately authorized with its exact bundle hash, the live command has this
-form:
-
-```bash
-/bin/bash Nautobot/ansible/scripts/run-storage-diagnostic.sh execute BUNDLE_SHA256
-```
-
-The launcher refuses a dirty worktree, an unready operation, or a bundle hash
-mismatch. It stores bounded raw evidence outside Git in a mode-0700
-`/tmp/nautobot-storage-diagnostic.*` directory and writes a sanitized summary.
-Collection does not decide whether to retain or roll back the converged
-host-baseline state. That decision requires operator review of the diagnostic
-and the observation requirements in the active operation. Any rollback,
-hardware remediation, filesystem repair, or later host-baseline acceptance is
-a separate operation and authorization.
-
-## Standalone host-baseline rollback
-
-`playbooks/rollback-host-baseline.yaml` defines the separately authorized
-rollback from the converged v3 host state to its evidence-backed pre-v3 state.
-It does not reuse the original apply-time rollback tasks because their change
-registers existed only in the original Ansible process.
-
-The standalone rollback restores the four service states observed before v3,
-removes the account, subordinate IDs, lingering state, and only the nine
-packages proven absent before v3. It preserves pre-existing `msmtp` and
-`dbus-user-session`, never runs APT autoremove, and reports dependency residue.
-Before mutation it requires a quiet storage window, exact root source, exact
-APT simulation, the expected account state, and local-recovery confirmation in
-the reviewed operation.
-
-Historical launcher inspection (requires its matching operation definition):
-
-```bash
-/bin/bash Nautobot/ansible/scripts/run-host-baseline-rollback.sh show-bundle
-```
-
-After separate read-only authorization, collect the fresh rollback preflight
-without entering the mutation block:
-
-```bash
-/bin/bash Nautobot/ansible/scripts/run-host-baseline-rollback.sh preflight
-```
-
-The preflight uses Ansible check mode, forces only its read commands to run,
-writes bounded local evidence, and ends the play before the first systemd,
-account, package, or reboot task.
-
-The eventual live command has this form, but must not be used until every
-operation blocker is cleared and the final bundle receives scoped approval:
-
-```bash
-/bin/bash Nautobot/ansible/scripts/run-host-baseline-rollback.sh execute BUNDLE_SHA256
-```
-
-Storage remediation, filesystem work, network changes, DNS changes, and a
-forward host-baseline reapply are outside this rollback operation.
-
-## JMicron UAS-quirk remediation
-
-`playbooks/apply-uas-quirk.yaml` and `scripts/run-uas-quirk.sh` define the
-single-host transport A/B test for JMicron `152d:0583`. The operation verifies
-the exact root device, bridge identity, current `uas` binding, active
-`/boot/firmware/cmdline.txt` hash, single-line formatting, and the retained
-rollback copy's exact hash before mutation. The corrected successor reuses
-that backup without overwriting it.
-
-Review the definition without host contact:
-
-```bash
-/bin/bash Nautobot/ansible/scripts/run-uas-quirk.sh show-bundle
-```
-
-The separately authorized read-only preflight is:
-
-```bash
-/bin/bash Nautobot/ansible/scripts/run-uas-quirk.sh preflight
-```
-
-After local-console recovery, backup, fresh preflight, checkpoint, and bundle
-gates are satisfied, the mutation command has this form:
-
-```bash
-/bin/bash Nautobot/ansible/scripts/run-uas-quirk.sh execute BUNDLE_SHA256
-```
-
-The playbook appends `usb-storage.quirks=152d:0583:u` without adding a newline,
-records mutation immediately, compares the exact bytes with the original plus
-the one reviewed token, reboots once, and requires `usb-storage` rather than
-`uas`. Post-reboot read checks do not inherit Ansible privilege escalation; the
-journal query uses explicit noninteractive sudo. A reachable acceptance
-failure restores the exact backup and reboots again.
-Failure to regain SSH requires local-console restoration. Immediate acceptance
-remains provisional until the corrected storage diagnostic and 24-hour soak
-pass; the rollback copy remains in place until terminal acceptance.
-
-If the first reboot does not restore SSH, use the confirmed local console and
-restore only the reviewed boot file:
-
-```bash
-sudo /usr/bin/cp --force --preserve=mode,ownership,timestamps -- \
-  /boot/firmware/cmdline.txt.nautobot-uas-quirk-v1.bak \
-  /boot/firmware/cmdline.txt
-/usr/bin/sha256sum /boot/firmware/cmdline.txt
-sudo /usr/sbin/reboot
-```
-
-The restored hash must be
-`c1e8648e70a13b54a7c0e9a3c030838cebdc478d88b8c938ebce67f980d6f22f`.
-After reboot, `/proc/cmdline` must omit the quirk, `/` must remain on
-`/dev/sda2`, and udev must again report `ID_USB_DRIVER=uas`. Retain the backup
-until terminal storage acceptance; do not delete it during immediate cleanup.
-
-## Shared host transport successor
-
-Future boot/USB transport operations use [host-storage](../../host-storage/README.md),
-selected explicitly in host inventory. The original UAS remediation playbook and
-runner remain historical artifacts with their original guards; do not rerun them
-as a fleet installer. Nautobot retains host-baseline and workload acceptance.
+Use the [storage decision](../docs/OPERATIONS.md#nautobot-storage-remediation-decision)
+for diagnosis and [host-storage](../../host-storage/README.md) for new transport
+changes. Keep the apply-time rollback tasks paired with the baseline playbook.
+The old standalone rollback assumed the exact pre-v3 service and package state.
+Never run it against a current deployment.
 
 ## Inactive runtime preparation
 
 `render-runtime.py` renders the desired-state Quadlets locally; see
 [operator procedures](../docs/OPERATIONS.md) for reviewed inputs, configuration
 and workload contracts. `run-runtime.py` and `playbooks/deploy-runtime.yaml`
-reject the current convergence operation. Local generation grants no deployment
+require a matching reviewed runtime operation. Local generation grants no deployment
 authorization and does not change the active operation.
+
+For migration continuation, bind both runners and the version 2 input
+manifest together. Each module supplies its source hash and the app and
+migration names for progress checks. Verify those names against Django
+before adopting new modules. Reject ambiguous mappings. Preserve the
+separate applied ledger and any existing sealed inputs.
 
 ### Focused native regression entrypoints
 

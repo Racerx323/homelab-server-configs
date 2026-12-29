@@ -7,7 +7,7 @@ Node A is the preferred owner. Node B is standby. Keepalived moves both DNS VIPs
 and both Caddy VIPs as one dual-stack service group.
 
 Current design and recovery rules live in
-[`docs/caddy_plan-v1.1.md`](docs/caddy_plan-v1.1.md). Check the [deployment stream](manifests/deployment-streams.tsv) for archive status.
+[`docs/caddy_plan-v1.1.md`](docs/caddy_plan-v1.1.md). Check the [deployment stream](manifests/deployment-streams.tsv) for window state.
 [History](HISTORY.md) distinguishes published archives from planned tags.
 
 ## Add a proxy target
@@ -50,7 +50,7 @@ The `homelab-network` repository owns network-controller configuration.
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Accepted as-built component and data-flow model |
 | [`docs/APPLICATION_ONBOARDING.md`](docs/APPLICATION_ONBOARDING.md) | Routine proxy-target onboarding, primary-first sequence, inputs and acceptance |
 | [`docs/PROJECT_HANDOFF-v1.md`](docs/PROJECT_HANDOFF-v1.md) | Versioned context and restart-safe prompt for follow-on Caddy projects |
-| [`docs/DEPLOYMENT_LIFECYCLE.md`](docs/DEPLOYMENT_LIFECYCLE.md) | Caddy operation-window states, terminal archival, and causal evidence |
+| [`docs/DEPLOYMENT_LIFECYCLE.md`](docs/DEPLOYMENT_LIFECYCLE.md) | Caddy operation-window states, closeout, and causal evidence |
 | [`docs/PROTOCOL_V2_RELEASE_LIFECYCLE.md`](docs/PROTOCOL_V2_RELEASE_LIFECYCLE.md) | Immutable release construction, transfer, activation, and bookkeeping |
 | [`docs/APPRISE_DELIVERY.md`](docs/APPRISE_DELIVERY.md) | Notification and persistent queue authority |
 | [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md) | Rebuild inputs and external recovery authority |

@@ -34,6 +34,12 @@ checks still run. CI's `Nautobot/tests/run-validation.py` runs the complete offl
 suite with `--all-files`; opt-in native runtime tests remain explicit. Neither
 local nor CI success establishes target capacity.
 
-Keep Caddy lifecycle checks scoped to Caddy. The readonly/local name-collision
-check currently resides under `Caddy/tests/` but is a shared shell-language safety
-check; its location does not make it a Nautobot deployment prerequisite.
+For changed shell files, run the shared collision check with explicit paths.
+
+```bash
+/bin/bash Caddy/tests/check-shell-readonly-local-collisions-v2.sh PATH_TO_CHANGED_SCRIPT
+```
+
+Without arguments this checks Caddy scripts and tests only. Keep its current
+path while the focused manifest, lifecycle inventory and receiver regression
+depend on it. Other components need no Caddy deployment setup.

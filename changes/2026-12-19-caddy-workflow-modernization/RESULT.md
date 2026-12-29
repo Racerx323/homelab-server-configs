@@ -1065,3 +1065,83 @@ and the evidence verifier passed. These cover standby-first inventory
 repair, containment, rollback failure and drift. They leave new issuance,
 independent alert coverage and real paired reversal open. Retain private
 fleet-advance-sEIFpdCv under Caddy through production review.
+
+## Whole-component baseline
+
+December 28, e43d647. AC-009 planning baseline only. The Caddy tree
+matched Git. The five existing edits elsewhere in the checkout were
+outside that inventory. Counts are physical lines, not Registry credits.
+
+| Group | Files | Lines | Review |
+| --- | ---: | ---: | --- |
+| Scripts | 23 | 15,916 | W-016 and W-017. Only 2,401 lines marked node-installable. |
+| Tests | 47 | 11,593 | W-005. Separate behavior, policy enforcement and runner self-tests. |
+| Docs and root | 20 | 4,805 | W-019. Keep operator paths short and historical evidence retrievable. |
+| Manifests | 27 | 1,020 | W-018. All 78 accepted identities matched the deployed columns in production-artifacts.tsv. Preserve independent checks. |
+| Configs, units, templates and proposals | 38 | 996 | W-016. Separate active inputs, rebuild dependencies and proposals even if bytes match. |
+| Total | 155 | 34,330 | Recount after each batch. |
+
+The transaction and outer runner account for 11,616 lines. Compare
+their shared mechanics first. A size count does not establish disuse.
+W-020 found 121 Caddy-named temporary entries, three local validation
+images and shared evidence. Some paths were inaccessible. No reclaimable
+size or disposal authority established. The [Registry measurement](../../../personal-codex-skills/changes/2026-12-15-code-registry-review/RESULT.md#capacity-reduction-review)
+remains independent. No production behavior changed.
+
+## December 28 routine route and rebuild review
+
+W-016. [Registration](../../Caddy/docs/DEPLOYMENT_LIFECYCLE.md) precedes
+[five routine steps](../../Caddy/docs/APPLICATION_ONBOARDING.md#routine-release-sequence).
+Prepare one candidate, check A, release the same child for replication,
+check B and finish acceptance before DNS. Check parent and certificate
+at preparation and admission because both can change. Reuse the reviewed
+fragment and original parent. Failure before exposure keeps B unchanged.
+A secondary rejection holds DNS and records both revisions. Uncertain
+recovery stops progression.
+
+W-017. [Platform work](../../Caddy/docs/caddy_plan-v1.1.md) has six stages,
+standby first and reverse recovery. A replacement still needs the declared
+[owners and inputs](../../Caddy/docs/INSTALLATION.md), including DNS,
+Keepalived, trust, service identities and queue recovery. No clean rebuild
+or native pair was demonstrated.
+
+W-019. Both planning prompts now reuse those guides. Documentation policy
+and its regression passed. Retain the shared collision checker at its
+required path while the workspace and Caddy selectors depend on it.
+
+December 28, W-019. [Repository retention](../../AGENTS.md#repository-state-and-history)
+now governs tag selection. The host policy suite passed after correcting
+a link outside the documentation fixture. All three pending outcomes can
+omit a tag. Mismatched history still fails. Incident holds and required
+archive verification remain independent of the pending state.
+
+December 28, W-019. The SSH self-test failed on obsolete instruction text.
+It now exercises capture and cleanup directly in the focused host suite.
+Systemd validation checks the units and worker independently of headings.
+Ordinary guide changes select four of ten Caddy policy hooks. Onboarding,
+reproducibility and all tracked non-Markdown inputs retain their selections.
+Repository and systemd host profiles passed. No live changes.
+
+## December 28 ownership and artifact review
+
+W-016. The transaction now reads both VRRP states and four VIPs in one
+function. Routine admission still rejects split families. The controlled
+exercise waits for its selected state, including Fault with zero VIPs.
+Keep the node checks at admission and before exposure. The controller
+can verify the release parent and order but cannot establish local TLS
+validity or actual ownership. Keep rollback tied to the original parent.
+
+The application harness expected a removed credential variable. It now
+uses the account and scope functions. The exercise also confused source
+and installed bytes. It now checks source first and uses separately
+retained publisher and finalizer files when deployed hashes differ.
+The reconciler matches the accepted inventory. Both offline exercise
+entrypoints passed, including stale preflight and reverse restoration.
+The inactive manifest and outer pins were refreshed. No live selector changed.
+
+The standard certificate container could not create a nested network
+namespace. Use the [previously qualified isolated setup](#certificate-path-reassessment)
+for that check only. All 22 scenarios passed on the final runner and the
+independent receipt check passed. The host profiles also passed. These
+results grant no live acceptance. Keep W-017 open for a clean replacement, paired
+convergence and recovery with external trust and notification inputs.

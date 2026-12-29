@@ -105,7 +105,7 @@ def read_safe(path,limit):
 
 def events(op):
     contract=json.loads((HOME/'migration-continuation-inputs.json').read_text())
-    known={tuple(k) for k in contract['known_migrations']};rows=[]
+    known=progress.migration_keys(contract);rows=[]
     path=EVIDENCE/'progress.jsonl'
     if not path.exists():return rows
     for line in read_safe(path,2*1024*1024).splitlines():
@@ -132,7 +132,7 @@ def receipt(op):
     require(v.get('error') in progress.FAILURES | {None,'continuation_failed'},'receipt_error')
     require(type(v['elapsed']) in (int,float) and 0<=v['elapsed']<=2100,'receipt_elapsed')
     for k in ('uid','memory_limit_bytes','swap_limit_bytes'): require(type(v.get(k)) is int,'receipt_limits')
-    known={tuple(k) for k in json.loads((HOME/'migration-continuation-inputs.json').read_text())['known_migrations']}
+    known=progress.migration_keys(json.loads((HOME/'migration-continuation-inputs.json').read_text()))
     require(all(isinstance(k,list) and len(k)==2 and tuple(k) in known for k in v.get('pending_before',[])),'receipt_plan')
     require(isinstance(v['steps'],dict) and set(v['steps'])<=set(dict(progress.STEPS)),'receipt_steps')
     for step in v['steps'].values():

@@ -17,7 +17,7 @@ reviewable without storing credentials or machine-specific secrets.
 | [Apache2](../Apache2/README.md) | Munin deployed; ntpviz candidate | Apache virtual hosts and access-control procedures. |
 | [Keepalived](../Keepalived/docs/keepalived-dual-stack-runbook.md) | Implemented | Dual-stack VIP configuration, health checks, and transition notifications. |
 | [msmtp](../msmtp/docs/msmtp-secrets-configuration.md) | Implemented | Fleet mail accounts, aliases, and secret handling. |
-| [`Webmin`](../Webmin/) | Scaffold | Reserved `configs`, `scripts`, and `templates` directories for future Webmin configuration. |
+| [Webmin](../Webmin/README.md) | Fleet administration | HTTPS, access controls, service limits and recovery. |
 | [`watchdog`](../watchdog/readme.md) | Defined; automation pending | Fleet policy, host exceptions and pilot recovery contract; deployment automation remains pending. |
 | [`Needrestart`](../Needrestart/) | Implemented | Runs a scheduled Debian `needrestart` scan and sends actionable notifications through a sendmail-compatible MTA. |
 
@@ -44,7 +44,7 @@ transport separately.
 │   ├── configs/         Reserved for service configuration
 │   ├── scripts/         Notification script and cron definition
 │   └── templates/       Reserved for templates
-├── Webmin/              Future Webmin configs, scripts, and templates
+├── Webmin/              Fleet administration and HTTPS recovery
 └── watchdog/            Fleet lifecycle documentation and deployment scaffolding
 ```
 

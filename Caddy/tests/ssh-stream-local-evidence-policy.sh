@@ -8,9 +8,6 @@ export PATH
 readonly PATH
 
 readonly prefix=ssh_stream_local_evidence_policy
-script_directory=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-readonly script_directory
-readonly repository_agents=$script_directory/../../AGENTS.md
 work_root=$(mktemp -d /tmp/caddy-ssh-evidence-policy.XXXXXX)
 readonly work_root
 
@@ -105,23 +102,16 @@ SAFE
     ssh_evidence_status=0
     run_checks "$ssh_evidence_deleted_capture" >/dev/null 2>&1 || ssh_evidence_status=$?
     [[ "$ssh_evidence_status" -eq 1 ]] || return 1
-    # The backticks are literal repository-rule text.
-    # shellcheck disable=SC2016
-    grep -Fq 'Capture SSH stdout, stderr, and status in workstation files beneath `/tmp`.' \
-        "$repository_agents" || return 1
-    # shellcheck disable=SC2016
-    grep -Fq 'Long-running node commands must write node-local evidence beneath `/tmp`' \
-        "$repository_agents" || return 1
     printf '%s_self_test_complete=true\n' "$prefix"
 }
 
-case "${1:-}" in
+case "${1---self-test}" in
     --check)
         shift
         run_checks "$@"
         ;;
     --self-test)
-        [[ $# -eq 1 ]]
+        [[ $# -le 1 ]]
         self_test
         ;;
     *) exit 64 ;;

@@ -644,28 +644,7 @@
             }
           }
         },
-        "provider_acceptance": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "accepted_live_state",
-            "operation",
-            "terminal_tag",
-            "archive_commit",
-            "definition_commit",
-            "bundle_sha256",
-            "result"
-          ],
-          "properties": {
-            "accepted_live_state": {"const": "backblaze-b2/manifests/accepted-live-state.yaml"},
-            "operation": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"},
-            "terminal_tag": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"},
-            "archive_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-            "definition_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-            "bundle_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-            "result": {"const": "s3_credential_compatibility_and_probe_cleanup_accepted"}
-          }
-        },
+        "provider_acceptance": {"$ref": "#/$defs/resticProvider"},
         "repository": {
           "const": {
             "provider": "backblaze_b2",
@@ -839,28 +818,7 @@
             }
           }
         },
-        "provider_acceptance": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "accepted_live_state",
-            "operation",
-            "terminal_tag",
-            "archive_commit",
-            "definition_commit",
-            "bundle_sha256",
-            "result"
-          ],
-          "properties": {
-            "accepted_live_state": {"const": "backblaze-b2/manifests/accepted-live-state.yaml"},
-            "operation": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"},
-            "terminal_tag": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"},
-            "archive_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-            "definition_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-            "bundle_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-            "result": {"const": "s3_credential_compatibility_and_probe_cleanup_accepted"}
-          }
-        },
+        "provider_acceptance": {"$ref": "#/$defs/resticProvider"},
         "repository": {
           "const": {
             "provider": "backblaze_b2",
@@ -1133,6 +1091,28 @@
     {"$ref": "recurring-schedule.schema.json"}
   ],
   "$defs": {
+    "resticProvider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accepted_live_state",
+        "operation",
+        "terminal_tag",
+        "archive_commit",
+        "definition_commit",
+        "bundle_sha256",
+        "result"
+      ],
+      "properties": {
+        "accepted_live_state": {"const": "backblaze-b2/manifests/accepted-live-state.yaml"},
+        "operation": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"},
+        "terminal_tag": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"},
+        "archive_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "definition_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "bundle_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "result": {"const": "s3_credential_compatibility_and_probe_cleanup_accepted"}
+      }
+    },
     "unresolvedIdentity": {
       "type": "object",
       "additionalProperties": false,

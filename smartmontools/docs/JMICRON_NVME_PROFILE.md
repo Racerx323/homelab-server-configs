@@ -29,21 +29,11 @@ is `usb-storage.quirks=152d:0583:u`; `u` means ignore UAS for that vendor/produc
 ID, as defined in the [kernel documentation](https://docs.kernel.org/admin-guide/kernel-parameters.html).
 It matches that USB ID, not an individual disk serial number.
 
-The original boot-file procedure and rollback are documented in
-[Nautobot's storage decision](../../Nautobot/docs/OPERATIONS.md#nautobot-storage-remediation-decision)
-and [Ansible operations](../../Nautobot/ansible/README.md#jmicron-uas-quirk-remediation).
-The retained implementation is
-[apply-uas-quirk.yaml](../../Nautobot/ansible/playbooks/apply-uas-quirk.yaml), with
-its guarded [runner](../../Nautobot/ansible/scripts/run-uas-quirk.sh).
-That procedure targets `/boot/firmware/cmdline.txt` on the pilot. It is a
-single-host remediation operation, not a fleet installer to rerun unchanged.
-
-For future operations, [host-storage](../../host-storage/README.md) owns the
-reusable transport role, profile, boot changes and recovery. Inventory selects
-`storage.root.transport_profile: rpi4-x872-usb-storage`; the shared profile owns
-the quirk token. The Nautobot paths above are retained historical implementation,
-not the entrypoint for new operations. This smartmontools profile owns SMART
-policy only; do not duplicate boot mutation in its installer.
+The [pilot history](../../Nautobot/docs/OPERATIONS.md#nautobot-storage-remediation-decision)
+explains the original workaround. Use [host-storage](../../host-storage/README.md)
+for new boot changes and recovery. The inventory profile
+`rpi4-x872-usb-storage` owns the quirk token. Keep boot mutation outside
+the SMART installer.
 
 Record topology and detected type before health collection:
 

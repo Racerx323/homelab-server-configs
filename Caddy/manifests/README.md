@@ -1,8 +1,8 @@
 # Caddy production manifests
 
-Read the window state from `deployment-streams.tsv`. For a failed-consumed
-operation, `archive_tag` may be `-`. Keep the definition and receipt until
-[closeout](../docs/DEPLOYMENT_LIFECYCLE.md#close-an-operation) is complete.
+Read the window state from `deployment-streams.tsv`. Use `-` for `archive_tag`
+when no tag is required. Preserve the definition, evidence and holds through
+[closeout](../docs/DEPLOYMENT_LIFECYCLE.md#close-an-operation).
 Production inventories can advance independently of pinned inputs.
 
 | File | Purpose |

@@ -1,11 +1,8 @@
 # NTP pilot watchdog adoption and recovery contract
 
-Status: accepted separation of recovery stages; revised observer implementation
-and full live recovery acceptance remain pending. The
-[single controlled-panic contract](CONTROLLED-PANIC-REVIEW.md) defines timing,
-evidence and restoration. The guarded runner is locally qualified; its sealed
-executable review requires separate exact-hash approval. Earlier unselected-trigger
-and implementation-pending handoffs below are historical; see [history](../HISTORY.md).
+See [pilot disposition](../HISTORY.md) for the October 30 exception and
+[controlled-panic contract](CONTROLLED-PANIC-REVIEW.md) for timing, evidence
+and restoration. Earlier planning assumptions below confer no authority.
 
 Owner: Aaron. Component: fleet [watchdog](../readme.md). Pilot: inventory host
 `j2-svntp1` only. Other hosts, controller policy, shared antenna power and primary

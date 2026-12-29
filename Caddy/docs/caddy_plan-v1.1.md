@@ -359,35 +359,14 @@ belong in [HISTORY.md](../HISTORY.md).
 
 The [checkpoint history](../HISTORY.md#repository-documentation-architecture-model-and-onboarding-checkpoints) records completion of the operator guides, LikeC4 model, and onboarding example. The [DNS record gate](APPLICATION_ONBOARDING.md#dns-record-gate) owns application forward records and the canonical proxy PTR. See the [stream registry](../manifests/deployment-streams.tsv) for current operation status.
 
-### Future reverse-proxy fragment generator project
+### Planning only
 
-The next planned Caddy repository project begins from
-[`FUTURE_REVERSE_PROXY_GENERATOR_PROMPT.md`](FUTURE_REVERSE_PROXY_GENERATOR_PROMPT.md).
-It must define a deterministic noninteractive renderer, its reviewed input
-schema, source-of-truth adapter, orchestration boundary, temporary-release
-validation, lifecycle transitions, and authorization boundaries before
-implementation begins.
-
-The prompt owns the project definition. Current operator
-documents and `Caddy/README.md` must not present the proposed generator as an
-accepted capability. The planning project must not select a backend, change
-DNS, contact a node, register a deployment successor, create an operation
-specification, or publish a release.
-
-### Future complete-installation project
-
-The separately planned complete-installation project does not design or
-authorize a clean-node installation. It must begin from
-[`FUTURE_COMPLETE_INSTALLATION_PROMPT.md`](FUTURE_COMPLETE_INSTALLATION_PROMPT.md).
-That prompt owns the future project definition. The current
-operator documents, `Caddy/README.md`, `APPRISE_DELIVERY.md`, and
-`REPRODUCIBILITY.md` must not link to it or present its proposed work as an
-accepted production capability.
-
-The future project remains definition-only until the operator accepts its
-dependency map, ownership model, interfaces, tests, and authorization
-boundaries. It is separate from the operator documentation, LikeC4, backend
-onboarding, and generic durable-notification work.
+The [fragment generator](FUTURE_REVERSE_PROXY_GENERATOR_PROMPT.md) and
+[complete installation](FUTURE_COMPLETE_INSTALLATION_PROMPT.md) prompts
+own their scope, dependencies and acceptance criteria. Keep both out of
+operator guides until accepted. Planning grants no authority to select
+a backend, change DNS, contact nodes, register a successor, prepare an
+operation, install or publish.
 
 ### Independent durable-notification framework planning
 

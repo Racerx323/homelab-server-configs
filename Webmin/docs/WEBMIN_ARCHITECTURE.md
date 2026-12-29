@@ -1,6 +1,6 @@
 # Webmin architecture
 
-This document governs Webmin-owned configuration and the drive-polling trial.
+This document governs Webmin-owned configuration and drive monitoring.
 It does not govern the storage stack, smartmontools packages or daemon,
 Munin, Nautobot, or Restic.
 
@@ -92,78 +92,13 @@ or pre-workload check alone does not establish acceptance or capacity. Native
 measurement on the intended host remains necessary; fixture tests establish
 configuration correctness only.
 
-## Authorized mitigation design
+## Drive monitoring
 
-The trial sets `collect_notemp=1` in Webmin's system-status configuration.
-This bypasses scheduled drive-temperature SMART collection for all drives.
-Disk-space reporting is a separate collection path. CPU-temperature collection
-is also separate, but its availability must be verified on each target.
-The setting does not disable manual SMART Drive Status queries or independent
-SMART callers.
-
-The existing setting is preferred for this trial because it avoids maintaining
-a local Webmin source patch. Losing scheduled drive temperatures is an explicit
-tradeoff. Package removal, upgrades, USB-driver changes, and service restarts
-are outside this mitigation.
-
-## Execution boundary
-
-The custom runner owns exact configuration comparison, atomic replacement,
-backup and rollback, and an observer that survives controller disconnection.
-It is a bounded diagnostic operation, not a general Webmin installer. Each
-execution uses a reviewed operation specification and hashes of its inputs.
-Only one operation may be active; observer repairs remain within that operation
-and preserve the invalid evidence they supersede.
-
-The observer collects existing history, kernel messages, filesystem counters,
-service identities, and ordinary disk activity. It does not issue SMART requests
-or generate storage workloads. A short execution trace verifies the Webmin
-query path. Neither successful service status nor missing kernel messages alone
-establishes adequate drive-health coverage.
-
-## Review and adoption
-
-Review two-hour and 24-hour checkpoints, including completed collection cycles,
-query suppression, storage errors, and the monitoring coverage that remains.
-Missing evidence or a failed probe requires review. A quiet checkpoint is an
-observation, not proof of hardware reliability.
-
-Only after the full observation and coverage review should the mitigation be
-recorded as accepted desired configuration in this component. Storage acceptance
-and Restic validation remain separate. Active operation state and raw evidence
-stay outside Git; procedures belong in [DRIVE_POLLING_TRIAL.md](DRIVE_POLLING_TRIAL.md).
-
-## Isolated patched-polling trial
-
-The approved next intervention tests Webmin's upstream reduced-temperature-query
-patch with smartmontools 7.4 unchanged. Remove only the temporary
-`collect_notemp=1` override after the exact patch is installed and the observer's
-execution trace is attached. This restores the default temperature behavior
-without resetting unrelated configuration.
-
-The patched trial uses continuous execution tracing and an automatic temperature
-shutoff on unexpected queries, storage events, or observer failure. It also
-disables temperature collection at the end of the bounded observation pending
-review. Exact source backups support rollback while collection stays disabled.
-
-Munin identity changes are retained for review and do not alone invalidate the
-new trial: its installed daily log rotation intentionally restarts the daemon.
-Service unavailability still fails the trial. Webmin and smartd identities remain
-strict checks. This revised rule does not rewrite earlier checkpoint results.
-
-See [PATCHED_POLLING_TRIAL.md](PATCHED_POLLING_TRIAL.md) for execution and reporting.
-Upgrading smartmontools is a separate intervention after reviewing patch results.
-
-## Repeated observation with the existing patch
-
-After separately reviewed package or kernel changes, a new bounded observation
-may retain the installed patch. The `start-existing` entrypoint binds the exact
-reviewed smartmontools version, running kernel, boot identity, source bytes and
-monitoring inputs. It changes only the temperature override; replacing sources
-is prohibited in this mode. The original patch-install entrypoint remains scoped
-to its 7.4 comparison. Repeated observations retain the same continuous query
-trace, two-hour/24-hour evidence requirements and automatic shutoff, and neither
-supersede historical results nor grant storage or workload acceptance.
+Use package-provided discovery and polling for new installations. Do not
+carry over the 2.670 source changes or the trial temperature override.
+For existing hosts, check [upgrade and recovery requirements](DISK_DISCOVERY_UPGRADES.md)
+before changing libraries or polling. Verify scheduled drive temperatures,
+disk usage and independent smartd coverage separately.
 
 ## Host transport ownership
 

@@ -247,9 +247,25 @@ See [original scope](https://github.com/Racerx323/personal-codex-skills/blob/mai
 - **Historical failures and payloads:** keep consumed definitions and evidence;
   cleanup requires verified ownership and separate scope. Historical controller
   interruption and credential-finalizer evidence limits remain recorded.
+- **Storage handoff.** Retired the old standalone diagnostic, UAS and
+  rollback launchers, playbooks and their self-tests. Use host-storage
+  for future transport work. Keep the baseline's inline rollback tasks.
 - **Validation cost:** W-019/W-020 record narrowed pre-commit selectors and the
-  repository-test audit. W-018 retains the remaining historical schema/manual
-  coupling review; no new framework or wholesale test deletion is proposed.
+  repository-test audit. W-018 now shares the upload tree definition and
+  provider acceptance across the two Restic preflights. Retain distinct
+  mutation scopes. The clean operation slot supersedes the old convergence
+  handoff. Check historical stage pins before preparing any successor.
+- **Migration continuation.** Version 2 derives progress identities from
+  the reviewed modules. All 493 keys and source hashes matched the earlier
+  manifest. The 423 applied rows and non-atomic exceptions remain separate.
+  Bind both verifiers and the manifest together for future operations.
+  Require native graph, source and cold-copy checks before continuation.
+- **December 28 test review.** The startup suite now shares one local Ansible
+  loop for start failure, terminal readiness and retry exhaustion. All three
+  stop before the next role. Both readiness failures preserve diagnostics.
+  The suite ran 49 tests with one optional wheel test skipped. Next compare
+  workload orchestration with session checks before retiring any overlap.
+  Keep real startup, backup, restore, credential and failure-path coverage.
 
 ## Record ownership
 

@@ -34,6 +34,20 @@ def require(ok, code):
         raise ValueError(code)
 
 
+def migration_keys(contract):
+    """The pinned modules use <package>.<app>.migrations.<name>."""
+    require(contract['schema_version'] == 2, 'migration_identifier')
+    keys = set()
+    for module in contract['module_sha256']:
+        parts = module.split('.')
+        require(len(parts) >= 3 and parts[-2] == 'migrations', 'migration_identifier')
+        key = (parts[-3], parts[-1])
+        require(key not in keys and all(re.fullmatch(r'[A-Za-z0-9_]{1,180}', v)
+                                        for v in key), 'migration_identifier')
+        keys.add(key)
+    return keys
+
+
 def validate_plan(executor, contract):
     """Uses Django's native loaded graph, history and forward plan, including Apps."""
     loader = executor.loader
@@ -44,9 +58,9 @@ def validate_plan(executor, contract):
     result = []
     for migration, backwards in plan:
         module = migration.__class__.__module__
-        require(not backwards and module in contract['modules'], 'unreviewed_migration')
+        require(not backwards and module in contract['module_sha256'], 'unreviewed_migration')
         source = Path(inspect.getsourcefile(migration.__class__))
-        require(hashlib.sha256(source.read_bytes()).hexdigest() == contract['modules'][module]['sha256'], 'migration_source_drift')
+        require('sha256:' + hashlib.sha256(source.read_bytes()).hexdigest() == contract['module_sha256'][module], 'migration_source_drift')
         require(migration.atomic or module in contract['reviewed_non_atomic'], 'non_atomic_migration')
         key = [migration.app_label, migration.name]
         require(all(re.fullmatch(r'[A-Za-z0-9_]{1,180}', s) for s in key), 'migration_identifier')
@@ -166,9 +180,7 @@ def continue_application(contract, evidence, token, runner=run, boundary=True):
         record = {'event': event, 'elapsed': round(time.monotonic()-start, 3), 'token': token, **values}
         with (evidence/'progress.jsonl').open('a') as f:
             f.write(json.dumps(record, sort_keys=True)+'\n'); f.flush(); os.fsync(f.fileno())
-    # Module keys supply known migration names; app labels are supplied by the reviewed ledger
-    # and static mapping, not arbitrary child output.
-    known = [tuple(k) for k in contract['known_migrations']]
+    known = migration_keys(contract)
     try:
         if boundary:
             require(Path('/sys/fs/cgroup/memory.max').read_text().strip() == '1610612736'

@@ -118,6 +118,14 @@ owner’s application, recovery and timer checks after TLS passes.
 Target the next reissue for all [installed hosts](../../changes/2026-12-20-pihole-foundation/RESULT.md#fleet-webmin-qualification).
 Use one shared wildcard for [direct fleet HTTPS](WEBMIN_ARCHITECTURE.md#direct-fleet-https).
 Keep provider issuance independent and retain manual renewal coverage.
+For a replacement, bind the host's managed HTTPS profile in
+[configure.yaml](../ansible/configure.yaml). Stage the
+[startup guard](../ansible/fleet-https.yaml) while stopped. Use the
+approved canonical generation. Never recover from the [retired MiniServ
+files](../../changes/2026-12-20-pihole-foundation/RESULT.md#wildcard-retirement-complete).
+If there is no eligible managed predecessor, keep independent access
+and use the guarded first-enrollment failure procedure in step 5.
+
 The [controller](../scripts/webmin_renew.py) requires an attended operation
 owner. No live adapter or execution approval accompanies this qualification.
 
@@ -144,7 +152,10 @@ flowchart LR
    then preferred after acceptance. Separate NTP peers. Verify real client sources and LAN isolation. Reject
    untrusted routing or NAT. Disable discovery on all six. Require console, SSH
    and verified root-only copies of settings, credentials and unit guards.
-2. For an existing wildcard renewal call `deploy(plan, owner)` with
+2. The staged renewal scope covers only the three hosts below. The
+   six-host installation path uses canonical inputs. Stop before a
+   six-host staged renewal until the owner qualifies that scope.
+   For an existing wildcard renewal call `deploy(plan, owner)` with
    `scope=current-wildcard`, the reviewed previous leaf fingerprint in
    `previous` and the new fingerprint in `identity`. Use only pihole00,
    pihole0 and svmf in that order. Set each target's `baseline` to the
@@ -180,16 +191,11 @@ flowchart LR
    the old shared key or replay installation. For later renewals
    invoke [webmin_tls.py](../scripts/webmin_tls.py) with `restore` and
    admitted host, boot, failed identity and original baseline on stdin.
-   Require a valid previous generation and no unrelated drift. For the first
-   migration of an existing wildcard service, verify fallback eligibility
-   again. Invoke `restore-legacy` with the same fields and the independently
-   admitted `previous` DER fingerprint, without key material. The helper
-   checks the prior local MiniServ files, restores the baseline under
-   guard and stages the previous pair under the LAN policy. Preserve
-   both backups. A restored reply describes the files only. Start under
-   the guard, run `running`, then repeat step 4 against the previous leaf.
-   Never mark recovery verified on a file result alone. If the prior
-   generation directory exists, reconcile it before taking further action.
+   Require a valid previous generation and no unrelated drift. For these six installations the legacy fallback is retired.
+   Never use `restore-legacy` or reconstruct the previous shared key.
+   After managed restoration, start under the guard, run `running`
+   and repeat step 4 with the eligible previous leaf. Reconcile any
+   existing generation before proceeding.
 
    For first enrollment without an eligible existing wildcard use
    `restore-held` with the same request fields. It restores

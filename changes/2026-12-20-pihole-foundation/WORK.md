@@ -2,6 +2,8 @@
 
 ## Current position
 
+December 28 CST. [W-015 mapping and listener removed](RESULT.md#december-28-follow-up). Keep .51 administration read-only pending release of the hold.
+
 [W-010 and W-017 retired the previous wildcard](RESULT.md#wildcard-retirement-complete).
 The .51 Webmin read-only restriction remains independent.
 
@@ -98,10 +100,10 @@ a demonstrated dependency and a review trigger.
 
 ## Next action
 
-W-015. Webmin owns the .51 theme token incident. Verify invalidation
-without disclosing the token. Aaron signed out. Preserve the read-only
-hold on .51 administration. Also verify external IPv4 denial and review
-SVMF source translation. No replay.
+W-015. [Removal confirmed](RESULT.md#december-28-follow-up). Maintain
+read-only .51 administration. Webmin and Network need a routed external
+IPv4 denial and SVMF workload trust decision before access acceptance.
+
 W-011. [Failover accepted](RESULT.md#w-011-failover-acceptance).
 W-005. [Package review](RESULT.md#december-25-evening-qualification) found daemon start hooks. Verify the no-listener controls and next attributable natural report after [cold return](RESULT.md#december-22-cold-return).
 Caddy verified the accepted archive and retains responsibility for integration. Use manual renewal under the
@@ -139,7 +141,7 @@ No review date or reminder until an observation has a defined trigger.
 | W-012 | High, Webmin | In progress | AC-002 and AC-003. [Inspection](RESULT.md#w-010-and-w-012-paired-review) found no fixed-address or TLS startup gate. Use the qualified W-014 guard, confirm network boundaries and require serial native acceptance. No deployment authority. |
 | W-013 | Medium, Webmin | Resolved | AC-002 [Bookworm trust qualification](RESULT.md#w-013-bookworm-trust-qualification) passed. W-012 retains ARM64 and production acceptance. |
 | W-014 | High, Webmin and Foundation | In progress | AC-002 and AC-003. [Offline qualification](RESULT.md#fleet-webmin-qualification) returned to W-012. Verify effective guards, recovery and rebuild on each target during approved enrollment. |
-| W-015 | High, Webmin | In progress | AC-002. All six installations migrated. [Additional three](RESULT.md#december-25-first-webmin-wildcard-installations) passed. [Six isolated profiles](RESULT.md#fleet-webmin-qualification) passed guarded staging. [Three production sign-ins passed](RESULT.md#december-25-webmin-production-return). Verify external IPv4 denial and review SVMF NAT. No permanent HTTP exception. |
+| W-015 | High, Webmin | In progress | AC-002. All six installations migrated. [Additional three](RESULT.md#december-25-first-webmin-wildcard-installations) passed. [Six isolated profiles](RESULT.md#fleet-webmin-qualification) passed guarded staging. [Three production sign-ins passed](RESULT.md#december-25-webmin-production-return). [Mapping removed](RESULT.md#december-28-follow-up). Verify routed denial, workload trust and replacement recovery. No permanent HTTP exception. |
 | W-016 | High, Caddy and Keepalived | Resolved | AC-002. [Startup exclusion reproduced and shorter interval qualified](RESULT.md#w-016-offline-interval-comparison). [Replacement and restoration passed offline](RESULT.md#w-016-replacement-qualification). [Consumed before activation](RESULT.md#w-016-release-attempt). [Release passed](RESULT.md#w-016-attended-release). [Dual-stack cold return passed](RESULT.md#december-22-cold-return). Evidence returned to W-005. |
 | W-017 | High, Apache | Resolved | [Old credentials retired](RESULT.md#wildcard-retirement-complete). [Permission corrected and offline transaction tested](RESULT.md#w-017-apache-key-containment). AC-002. [Automate direct SVMF replacement](../../Apache2/README.md#automated-wildcard-replacement) for W-010. [Native reload and rejection passed](RESULT.md#december-25-native-callback-checks). [Both sites passed production activation](RESULT.md#december-25-apache-activation). Retain evidence through coordinated retirement. |
 
@@ -224,11 +226,11 @@ offline gap. Live callbacks and acceptance remain with Webmin.
   "project": "pihole-foundation",
   "owner": "homelab-server-configs",
   "status": "in-progress",
-  "last_reconciled": "2026-12-25",
+  "last_reconciled": "2026-12-28",
   "next_action": "W-015",
   "blocked_by": [
     "W-005 awaits natural mail attribution and frontend convergence",
-    "W-015 .51 administration is read-only pending theme token disposition"
+    "W-015 .51 stays read-only. External IPv4 denial and SVMF NAT trust remain open"
   ],
   "decisions": [],
   "reviews": []

@@ -217,12 +217,12 @@ class Contracts(unittest.TestCase):
         elif operation['operation'].get('stage') == 'restic_repository_initialization':
             branch = next(item for item in SCHEMA['oneOf']
                           if item.get('title') == 'Reviewed standalone Restic initialization')
-            validate(branch, operation)
+            validate({**branch, '$defs': SCHEMA['$defs']}, operation)
             self.assertEqual(operation['authorization']['approval_record'], 'not_yet_granted')
         elif operation['operation'].get('stage') == 'repository_absence_preflight':
             branch = next(item for item in SCHEMA['oneOf']
                           if item.get('title') == 'Fresh read-only repository absence preflight')
-            validate(branch, operation)
+            validate({**branch, '$defs': SCHEMA['$defs']}, operation)
             self.assertFalse(operation['authorization']['mutation_authorized'])
             self.assertEqual(operation['repository']['initialized_state'], 'unknown')
         else:

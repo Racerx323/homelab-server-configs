@@ -131,7 +131,6 @@ deployment_window_stream_valid() {
             ;;
         terminal-pending)
             [[ "$deployment_window_action" != - && "$deployment_window_result" != - ]] || return 1
-            [[ "$deployment_window_result" = failed-consumed || "$deployment_window_tag" != - ]] || return 1
             [[ "$deployment_window_successor_status" = none && "$deployment_window_successor_action" = - ]] || return 1
             [[ "$(wc -l <"$deployment_window_coverage")" -eq 1 ]] || return 1
             awk -v action="$deployment_window_action" -v result="$deployment_window_result" -v tag="$deployment_window_tag" '

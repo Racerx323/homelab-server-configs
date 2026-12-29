@@ -12,8 +12,8 @@ readonly prefix=serving_health_deployment_outer
 credential_scope() {
     [[ ${1:-} = *-credential-only ]] && credential_account "${1%-credential-only}" >/dev/null
 }
-readonly transaction_sha256=7e7f059c79ff87e60704881eab35323461378fed9c0ad5f2ddf4cb97bfd7f91e
-readonly operation_sha256=a4434981f27a473fa03866ca84219d13464f8fe6ab6f1dbf1f1ea95ca6dcfd9f
+readonly transaction_sha256=e5d3efd0b4370a2cf1c1ac214dcb11f0eaaebb75d5dc8c9d8a3fbf3c510ac3aa
+readonly operation_sha256=44e1ed33d4174503de67284aa34741927d2b0f183775a9cded3295ae631180f6
 node_a_host=pi@10.1.0.53
 node_b_host=pi@10.1.0.54
 apprise_host=pi@10.1.3.83
@@ -2983,14 +2983,17 @@ SCP
                             >"$exercise_installed"
                     fi
                     ;;
-                *_protocol_v2_reconciler)
-                    git -C "$repository_root" show \
-                        d131b9d:Caddy/scripts/reconcile-release-v2.sh \
-                        >"$exercise_installed"
-                    ;;
                 *)
                     exercise_source_path=$workspace_root/$exercise_repository/$exercise_source
                     [[ "$(sha256sum "$exercise_source_path" | awk '{ print $1 }')" = "$exercise_source_hash" ]]
+                    if [[ "$exercise_source_hash" != "$exercise_deployed_hash" ]]; then
+                        case "$exercise_key" in
+                            *_protocol_v2_publisher) exercise_source_path=${CADDY_ACCEPTED_PUBLISHER_FIXTURE:?missing accepted publisher} ;;
+                            *_protocol_v2_finalizer) exercise_source_path=${CADDY_ACCEPTED_FINALIZER_FIXTURE:?missing accepted finalizer} ;;
+                            *) return 1 ;;
+                        esac
+                        [[ "$exercise_source_path" = /* && -f "$exercise_source_path" && ! -L "$exercise_source_path" ]]
+                    fi
                     install -m 0600 "$exercise_source_path" "$exercise_installed"
                     ;;
             esac

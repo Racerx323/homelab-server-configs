@@ -584,54 +584,46 @@ class Startup(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertIn(b'Startup candidate inactive', result.stdout)
 
-    def test_real_ansible_migration_failure_does_not_start_web(self):
+    def assert_startup_stops(self, terminal=None):
+        """Run the real include loop. None fails start, a bool fails readiness."""
         tasks = yaml.safe_load((ROOT/'Nautobot/ansible/playbooks/start-service-tasks.yaml').read_text())
-        # Run the actual include loop with a disposable systemctl boundary.
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory); log = root/'calls'
-            stub = root/'systemctl'
-            stub.write_text('#!/usr/bin/python3\nimport sys\nfrom pathlib import Path\np=Path('+repr(str(log))+')\np.write_text(p.read_text() + sys.argv[-1] + "\\n" if p.exists() else sys.argv[-1] + "\\n")\nraise SystemExit(1)\n')
-            stub.chmod(0o700)
-            # Replace only executable transport; preserve production task failure semantics.
-            tasks[0]['ansible.builtin.command']['argv'] = [str(stub), '{{ startup_role }}']
+            root = Path(directory)
+            log = root/'calls'
+            stub = root/'probe.py'
+            stub.write_text(
+                'import sys\n'
+                f'with open({str(log)!r}, "a") as log: print(sys.argv[1], file=log)\n'
+                f'print({json.dumps({"terminal": terminal})!r})\n'
+                'sys.exit(69)\n')
+            probe = ['/usr/bin/python3', str(stub)]
+            start, check = [task['ansible.builtin.command'] for task in tasks[:2]]
+            start['argv'] = probe + ['{{ startup_role }}'] if terminal is None else ['/bin/true']
+            check['argv'] = probe + ['check']
+            if terminal is False:
+                tasks[1]['retries'] = 0
             (root/'tasks.yaml').write_text(yaml.safe_dump(tasks))
-            play = [{'hosts': 'localhost', 'gather_facts': False, 'tasks': [{'ansible.builtin.include_tasks': 'tasks.yaml', 'loop': ['migration', 'web'], 'loop_control': {'loop_var': 'startup_role'}}]}]
-            (root/'play.yaml').write_text(yaml.safe_dump(play))
-            result = subprocess.run(['/bin/bash', str(ROOT/'tests/repository/run-with-ansible-local-temp.sh'), 'ansible-playbook', '-i', 'localhost,', '-c', 'local', str(root/'play.yaml')], capture_output=True, timeout=30)
+            play = {'hosts': 'localhost', 'gather_facts': False,
+                    'vars': {'startup_controller_evidence': str(root)},
+                    'tasks': [{'ansible.builtin.include_tasks': 'tasks.yaml',
+                               'loop': ['migration', 'web'], 'loop_control': {'loop_var': 'startup_role'}}]}
+            (root/'play.yaml').write_text(yaml.safe_dump([play]))
+            result = subprocess.run(['/bin/bash', str(ROOT/'tests/repository/run-with-ansible-local-temp.sh'),
+                                     'ansible-playbook', '-i', 'localhost,', '-c', 'local', str(root/'play.yaml')],
+                                    capture_output=True, timeout=30)
             self.assertEqual(result.returncode, 2)
-            self.assertEqual(log.read_text(), 'migration\n')
+            self.assertEqual(log.read_text(), 'migration\n' if terminal is None else 'check\n')
+            if terminal is not None:
+                self.assertEqual(json.loads((root/'readiness-migration.json').read_text()), {'terminal': terminal})
+
+    def test_real_ansible_migration_failure_does_not_start_web(self):
+        self.assert_startup_stops()
 
     def test_real_ansible_terminal_readiness_stops_without_retries(self):
-        tasks = yaml.safe_load((ROOT/'Nautobot/ansible/playbooks/start-service-tasks.yaml').read_text())
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory); log = root/'calls'
-            stub = root/'state.py'
-            stub.write_text('import json,sys\nfrom pathlib import Path\np=Path('+repr(str(log))+')\np.write_text(p.read_text()+"check\\n" if p.exists() else "check\\n")\nprint(json.dumps({"terminal":True}))\nsys.exit(69)\n')
-            tasks[0]['ansible.builtin.command']['argv'] = ['/bin/true']
-            tasks[1]['ansible.builtin.command']['argv'] = ['/usr/bin/python3',str(stub)]
-            (root/'tasks.yaml').write_text(yaml.safe_dump(tasks))
-            play = [{'hosts':'localhost','gather_facts':False,'vars':{'startup_controller_evidence':str(root)},'tasks':[{'ansible.builtin.include_tasks':'tasks.yaml','loop':['migration','web'],'loop_control':{'loop_var':'startup_role'}}]}]
-            (root/'play.yaml').write_text(yaml.safe_dump(play))
-            result = subprocess.run(['/bin/bash',str(ROOT/'tests/repository/run-with-ansible-local-temp.sh'),'ansible-playbook','-i','localhost,','-c','local',str(root/'play.yaml')],capture_output=True,timeout=30)
-            self.assertEqual(result.returncode,2)
-            self.assertEqual(log.read_text(),'check\n')
+        self.assert_startup_stops(terminal=True)
 
     def test_exhausted_readiness_preserves_evidence_and_blocks_next_role(self):
-        tasks = yaml.safe_load((ROOT/'Nautobot/ansible/playbooks/start-service-tasks.yaml').read_text())
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory); log = root/'calls'
-            stub = root/'state.py'
-            stub.write_text('import json,sys\nfrom pathlib import Path\np=Path('+repr(str(log))+')\np.write_text(p.read_text()+"check\\n" if p.exists() else "check\\n")\nprint(json.dumps({"terminal":False}))\nsys.exit(69)\n')
-            tasks[0]['ansible.builtin.command']['argv'] = ['/bin/true']
-            tasks[1]['ansible.builtin.command']['argv'] = ['/usr/bin/python3',str(stub)]
-            tasks[1]['retries'] = 0
-            (root/'tasks.yaml').write_text(yaml.safe_dump(tasks))
-            play = [{'hosts':'localhost','gather_facts':False,'vars':{'startup_controller_evidence':str(root)},'tasks':[{'ansible.builtin.include_tasks':'tasks.yaml','loop':['migration','web'],'loop_control':{'loop_var':'startup_role'}}]}]
-            (root/'play.yaml').write_text(yaml.safe_dump(play))
-            result = subprocess.run(['/bin/bash',str(ROOT/'tests/repository/run-with-ansible-local-temp.sh'),'ansible-playbook','-i','localhost,','-c','local',str(root/'play.yaml')],capture_output=True,timeout=30)
-            self.assertEqual(result.returncode,2)
-            self.assertEqual(log.read_text(),'check\n')
-            self.assertEqual(json.loads((root/'readiness-migration.json').read_text()),{'terminal':False})
+        self.assert_startup_stops(terminal=False)
 
     def test_native_phase_progress_contains_no_command_output(self):
         phases = []

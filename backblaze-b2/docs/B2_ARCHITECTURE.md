@@ -110,9 +110,9 @@ Keep raw provider output outside Git. A sanitized B2 manifest may record:
 - readback status, evidence hashes, and the acceptance decision.
 
 Store the latest accepted non-secret identity in
-`manifests/accepted-live-state.yaml`. Keep terminal outcomes in `HISTORY.md` and
-annotated tags; the accepted-live manifest is a current semantic identity, not
-an operation transcript.
+`manifests/accepted-live-state.yaml`. Keep significant outcomes in `HISTORY.md`.
+Preserve provenance tags referenced by accepted state and consumers under
+[repository policy](../../AGENTS.md#repository-state-and-history).
 
 Do not record account IDs, application-key IDs or values, object listings,
 billing details, or unrelated bucket names.

@@ -2,13 +2,13 @@
 
 Apply [repository rules](../AGENTS.md). Start with the requested outcome.
 Use [architecture](docs/caddy_plan-v1.1.md) for design and
-[history](HISTORY.md) for terminal operations. Preserve consumed artifacts.
+[history](HISTORY.md) for terminal operations. Preserve required recovery inputs.
 
 ## Choose the procedure
 
 | Outcome | Procedure and stopping point |
 | --- | --- |
-| Review, guidance or metadata | Check current evidence, links and affected policies. Stop there. No deployment graph, wrapper, fixture or live contact for definition alone. |
+| Review, guidance or metadata | Check current evidence, links and affected policies. Skip deployment setup for documentation. Use scoped read-only checks only when needed to establish the requested facts. |
 | Offline fragment | Follow the [lifecycle](docs/DEPLOYMENT_LIFECYCLE.md). Register and prepare against the accepted parent. Qualify only changed behavior and dependencies. No activation. |
 | Routine proxy addition | Follow [onboarding](docs/APPLICATION_ONBOARDING.md). Prepare once, activate and verify A, expose the same immutable release, then verify B independently. Hold DNS and HA acceptance until both pass. |
 | Platform, certificate or HA maintenance | Verify peer capacity. Accept standby B before changing preferred A. Never reload both together. |
@@ -21,6 +21,13 @@ Check TLS, existing routes, bounded convergence and recovery. Separate
 interactive application acceptance from service health. Operator delay
 alone does not justify rollback.
 
+For a failed local check, isolate the failing policy or service path, fix
+its source and rerun it before the affected profile. Reuse unchanged checks.
+For live trouble, first verify serving revision, peer ownership and route
+health. Keep a working route available during diagnosis. A secondary failure
+holds HA acceptance and dependent DNS changes. Apply the approved recovery
+branch without waiting for unrelated checks.
+
 ## Active deployment window
 
 Read the [lifecycle](docs/DEPLOYMENT_LIFECYCLE.md) before stream work.
@@ -31,24 +38,16 @@ Serialize live work across the HA pair and all checkouts. Preserve holds.
 
 Use neutral filenames. Keep operation IDs in registries, specifications,
 history, commits and tags. Run `tests/deployment-window-policy.sh --check`.
-Keep the selected definition through applicable closeout. For a reconciled
-failed-consumed attempt verify private evidence and record history. No
-dedicated publication is required for that outcome. Preserve publication
-requirements for other terminal archives. Keep archives outside current
-tests and inventories. Never replay a consumed operation.
+Keep the selected definition until [closeout](docs/DEPLOYMENT_LIFECYCLE.md#close-an-operation).
+Apply [repository retention rules](../AGENTS.md#repository-state-and-history).
+Keep archives outside current tests and inventories. Never replay a consumed operation.
 
 ## Authorization cadence
 
-For a live change present one bounded proposal with targets, order,
-effects, diagnostic and correction limits, window, acceptance, stops and
-recovery. Include preflight through final verification. Reuse existing
-authority for covered branches. Keep separately governed transfer, HA,
-failover and publication decisions explicit.
-
-For a deployment bind the reviewed outer runner SHA-256 to the complete
-pinned graph and readiness result. Supply the approved digest automatically.
-Stop on mismatch, expiry or an uncovered effect. Requalify the affected
-path before requesting only the changed decision. Keep receipts private.
+Use the [repository authorization rules](../AGENTS.md#definition-and-authorization).
+Keep transfer, HA, failover and publication decisions explicit. Bind the
+reviewed outer runner SHA-256 to the complete pinned graph and readiness
+result. Requalify affected paths after drift. Preserve exact attempt limits.
 
 ## Source boundaries
 
@@ -159,7 +158,7 @@ on SIGTERM, terminate their children, and leave no temporary or orphaned
 process residue.
 
 Fix neutral implementations in place before executing a defined operation.
-After execution, archive the terminal operation and define a successor only
+After execution, reconcile the outcome and define a successor only
 when live behavior must change.
 
 ## Caddy shell rules
@@ -175,9 +174,8 @@ when live behavior must change.
   remote command and remote-shell parsing. Replacing the transport branch with
   direct local commands, or invoking arguments directly without that
   serialization step, is prohibited.
-- Give mutation status, rollback, ownership, service state, and final acceptance
-  distinct decision records. Group ordinary observations in structured
-  evidence.
+- Preserve ownership transitions and observations for both nodes in the
+  transaction evidence.
 
 ## Live transaction rules
 
@@ -190,8 +188,12 @@ when live behavior must change.
 - Keep transaction-owned paths unique and clean up only exact validated paths.
   Roll back in reverse order.
 - Return status `125` when a mutation occurred and recovery cannot be proven. A
-  pre-mutation failure uses cleanup only.
-- Notification delivery failure remains non-blocking. Preserve queued
+  failed preflight permits only owned cleanup on the target. Diagnose and
+  correct maintained sources separately. Pause dependent HA changes until
+  recovery is verified. Continue unrelated qualification.
+- Routine notification delivery failure does not block service convergence.
+  Loss of required independent supervision follows the approved stop or
+  containment procedure. Preserve queued
   notifications and dead letters unless the transaction proves they belong to
   its test record.
 

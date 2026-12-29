@@ -142,6 +142,7 @@ repos:
         language: system
         pass_filenames: false
         files: ^(?:Caddy/|\.pre-commit-config\.yaml$)
+        exclude: &caddy_prose ^Caddy/(?:AGENTS|README|docs/(?!(?:APPLICATION_ONBOARDING|REPRODUCIBILITY)\.md$)[^/]+)\.md$
 
       - id: focused-validation-manifest-policy
         name: Validate focused Caddy test manifest
@@ -149,6 +150,7 @@ repos:
         language: system
         pass_filenames: false
         files: ^(?:Caddy/|\.pre-commit-config\.yaml$)
+        exclude: *caddy_prose
 
       - id: test-lifecycle-policy
         name: Validate Caddy test lifecycle inventory
@@ -156,6 +158,7 @@ repos:
         language: system
         pass_filenames: false
         files: ^(?:Caddy/|\.pre-commit-config\.yaml$)
+        exclude: *caddy_prose
 
       - id: template-lifecycle-policy
         name: Reject nonproduction Caddy template consumers
@@ -163,6 +166,7 @@ repos:
         language: system
         pass_filenames: false
         files: ^(?:Caddy/|\.pre-commit-config\.yaml$)
+        exclude: *caddy_prose
 
       - id: operator-documentation-policy
         name: Validate Caddy operator documentation contract
@@ -177,6 +181,7 @@ repos:
         language: system
         pass_filenames: false
         files: ^(?:Caddy/|\.pre-commit-config\.yaml$)
+        exclude: *caddy_prose
 
       - id: caddy-environment-v2-policy
         name: Validate minimal Caddy node environment
@@ -184,6 +189,7 @@ repos:
         language: system
         pass_filenames: false
         files: ^(?:Caddy/|\.pre-commit-config\.yaml$)
+        exclude: *caddy_prose
 
       - id: portable-awk-policy
         name: Reject non-portable awk interval expressions
@@ -303,29 +309,7 @@ repos:
         language: system
         pass_filenames: false
         files: >-
-          ^backblaze-b2/(?:docs/(?:MASTER_KEY_ROTATION(?:_PREFLIGHT)?|REPLACEMENT_KEY_CREATION|S3_COMPATIBILITY_PROBE)\.md|manifests/operation\.yaml|schemas/(?:operation|replacement-key-creation|s3-compatibility-probe)\.schema\.json)$
-
-      - id: backblaze-b2-replacement-key-creation
-        name: Validate Backblaze B2 replacement-key creation
-        entry: >-
-          /bin/bash
-          backblaze-b2/scripts/run-replacement-key-creation.sh
-          self-test
-        language: system
-        pass_filenames: false
-        files: >-
-          ^(?:\.pre-commit-config\.yaml|backblaze-b2/(?:docs/(?:CAPABILITY_REMEDIATION_DECISION|REPLACEMENT_KEY_CREATION)\.md|manifests/(?:desired-state|operation)\.yaml|schemas/(?:desired-state|operation|replacement-key-creation)\.schema\.json|scripts/(?:capability_remediation_preflight|protected_doppler_candidate_write|replacement_key_creation)\.py|scripts/run-replacement-key-creation\.sh|tests/(?:capability-remediation-preflight|replacement-key-creation)-regression\.py))$
-
-      - id: backblaze-b2-capability-remediation-preflight
-        name: Validate Backblaze B2 capability-remediation preflight
-        entry: >-
-          /bin/bash
-          backblaze-b2/scripts/run-capability-remediation-preflight.sh
-          self-test
-        language: system
-        pass_filenames: false
-        files: >-
-          ^(?:\.pre-commit-config\.yaml|backblaze-b2/(?:docs/(?:CAPABILITY_REMEDIATION_(?:DECISION|PREFLIGHT)|MANAGEMENT_CREDENTIAL_DECISION)\.md|manifests/operation\.yaml|schemas/operation\.schema\.json|scripts/(?:capability_remediation_preflight\.py|run-capability-remediation-preflight\.sh)|tests/capability-remediation-preflight-regression\.py))$
+          ^backblaze-b2/(?:docs/(?:MASTER_KEY_ROTATION(?:_PREFLIGHT)?|S3_COMPATIBILITY_PROBE)\.md|manifests/operation\.yaml|schemas/(?:operation|s3-compatibility-probe)\.schema\.json)$
 
       - id: backblaze-b2-s3-compatibility-probe
         name: Validate Backblaze B2 S3 compatibility probe
@@ -454,42 +438,6 @@ repos:
         pass_filenames: false
         files: >-
           ^Nautobot/ansible/(?:playbooks/host-baseline\.yaml|tasks/rollback-host-baseline\.yaml|scripts/run-host-baseline\.sh)$
-
-      - id: nautobot-storage-diagnostic-launcher
-        name: Validate Nautobot read-only storage diagnostic
-        entry: >-
-          /bin/bash tests/repository/run-with-ansible-local-temp.sh
-          /bin/bash Nautobot/ansible/scripts/run-storage-diagnostic.sh self-test
-        language: system
-        pass_filenames: false
-        files: >-
-          (?x)^(?:
-          \.pre-commit-config\.yaml
-          |Nautobot/ansible/(?:README\.md|playbooks/diagnose-storage\.yaml|scripts/run-storage-diagnostic\.sh)
-          |Nautobot/(?:manifests/operation\.yaml|tests/fixtures/restic-initialization-operation\.yaml)
-          |Nautobot/schemas/operation\.schema\.json
-          |inventory/prod/(?:groups/inventory_automation\.yaml|hosts/j2-svpi4mf\.yaml)
-          )$
-
-      - id: nautobot-host-baseline-rollback-launcher
-        name: Validate Nautobot standalone host-baseline rollback
-        entry: >-
-          /bin/bash tests/repository/run-with-ansible-local-temp.sh
-          /bin/bash Nautobot/ansible/scripts/run-host-baseline-rollback.sh self-test
-        language: system
-        pass_filenames: false
-        files: >-
-          ^(?:Nautobot/(?:docs/(?:NAUTOBOT_DEPLOYMENT_PLAN|OPERATIONS)\.md|(?:manifests/operation\.yaml|tests/fixtures/restic-initialization-operation\.yaml)|schemas/operation\.schema\.json|ansible/(?:README\.md|playbooks/rollback-host-baseline\.yaml|scripts/run-host-baseline-rollback\.sh))|inventory/prod/(?:hosts\.yaml|groups/inventory_automation\.yaml|hosts/j2-svpi4mf\.yaml))$
-
-      - id: nautobot-uas-quirk-launcher
-        name: Validate Nautobot JMicron UAS-quirk operation
-        entry: >-
-          /bin/bash tests/repository/run-with-ansible-local-temp.sh
-          /bin/bash Nautobot/ansible/scripts/run-uas-quirk.sh self-test
-        language: system
-        pass_filenames: false
-        files: >-
-          ^(?:Nautobot/(?:docs/OPERATIONS\.md|(?:manifests/operation\.yaml|tests/fixtures/restic-initialization-operation\.yaml)|schemas/operation\.schema\.json|ansible/(?:README\.md|playbooks/apply-uas-quirk\.yaml|scripts/run-uas-quirk\.sh))|inventory/prod/(?:hosts\.yaml|groups/inventory_automation\.yaml|hosts/j2-svpi4mf\.yaml))$
 
       - id: check-json
         name: Validate JSON with jq

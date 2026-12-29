@@ -12,7 +12,7 @@ the retained desired-state input when an explicitly scoped migration needs to
 prepare a candidate configuration; it is not installed, validated, or
 uninstalled as a production-node runtime artifact.
 
-No action-specific transaction is retained after its terminal archive. The
+No action-specific transaction is retained after closeout. The
 next successor is added only while its deployment window is `defined`. The
 generic installer cannot perform a migration of an existing production
 deployment.

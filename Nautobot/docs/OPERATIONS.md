@@ -257,6 +257,9 @@ hostname and SSH host key, compare the current configuration with the reviewed
 inputs, and capture the current boot ID at admission. Stop if the host reboots
 during the operation outside an approved reboot stage. Execute only the reviewed
 bundle and retain the outcome, including partial changes and cleanup failures.
+Use the [stage contract](NAUTOBOT_DEPLOYMENT_PLAN.md#execution-stages) for
+authorization. A failed check calls for diagnosis within the approved stage.
+Preserve independent backup protection while resolving a workload failure.
 
 Keep secret values in Doppler. Supply protected recovery or ownership inputs by
 explicit path and verified content identity. Preserve the independent logical
@@ -606,11 +609,13 @@ host transport section and the shared host-storage component. The earlier
 physical-path, power, bridge and UAS alternatives are historical investigation,
 not current deployment blockers or permission to change the host.
 
-The retained `run-storage-diagnostic.sh`, `run-uas-quirk.sh` and
-`run-host-baseline-rollback.sh` reproduce narrowly scoped historical contracts.
-Do not use them for a new fleet change; use host-storage's reviewed profile and
-operation lifecycle. Diagnose read-only first, preserve boot/transport identities,
-keep at least 75 seconds delayed-event observation after drive reads, and stop
+The original diagnostic, standalone v3 rollback and USB quirk operations
+were bound to historical IDs. Their sources remain at Git revision
+`e43d647a06a24583205e3ea3cb07a86a2667c7ae` under `Nautobot/ansible/`.
+For a new issue start with read-only journal and topology checks. Follow
+[host-storage](../../host-storage/docs/OPERATIONS.md) for transport and
+[smartmontools](../../smartmontools/README.md) for authorized drive reads.
+Preserve boot and transport identities, keep at least 75 seconds delayed-event observation after drive reads, and stop
 on reset, timeout or filesystem error. SMART limitations belong to smartmontools.
 
 Any recovery must bind the exact currently installed state, retained backups,

@@ -1,6 +1,77 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "One retained capture upload and full repository integrity qualification",
+  "$defs": {
+    "uploadTree": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "files",
+        "directories"
+      ],
+      "properties": {
+        "files": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "uid",
+              "gid",
+              "mode",
+              "sha256"
+            ],
+            "properties": {
+              "uid": {
+                "const": 999
+              },
+              "gid": {
+                "const": 985
+              },
+              "mode": {
+                "enum": [
+                  384,
+                  448
+                ]
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "directories": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "uid",
+              "gid",
+              "mode"
+            ],
+            "properties": {
+              "uid": {
+                "const": 999
+              },
+              "gid": {
+                "const": 985
+              },
+              "mode": {
+                "enum": [
+                  384,
+                  448
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -278,144 +349,8 @@
         }
       }
     },
-    "payload_tree": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "files",
-        "directories"
-      ],
-      "properties": {
-        "files": {
-          "type": "object",
-          "minProperties": 1,
-          "additionalProperties": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "uid",
-              "gid",
-              "mode",
-              "sha256"
-            ],
-            "properties": {
-              "uid": {
-                "const": 999
-              },
-              "gid": {
-                "const": 985
-              },
-              "mode": {
-                "enum": [
-                  384,
-                  448
-                ]
-              },
-              "sha256": {
-                "type": "string",
-                "pattern": "^[0-9a-f]{64}$"
-              }
-            }
-          }
-        },
-        "directories": {
-          "type": "object",
-          "minProperties": 1,
-          "additionalProperties": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "uid",
-              "gid",
-              "mode"
-            ],
-            "properties": {
-              "uid": {
-                "const": 999
-              },
-              "gid": {
-                "const": 985
-              },
-              "mode": {
-                "enum": [
-                  384,
-                  448
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    "qualification_tree": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "files",
-        "directories"
-      ],
-      "properties": {
-        "files": {
-          "type": "object",
-          "minProperties": 1,
-          "additionalProperties": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "uid",
-              "gid",
-              "mode",
-              "sha256"
-            ],
-            "properties": {
-              "uid": {
-                "const": 999
-              },
-              "gid": {
-                "const": 985
-              },
-              "mode": {
-                "enum": [
-                  384,
-                  448
-                ]
-              },
-              "sha256": {
-                "type": "string",
-                "pattern": "^[0-9a-f]{64}$"
-              }
-            }
-          }
-        },
-        "directories": {
-          "type": "object",
-          "minProperties": 1,
-          "additionalProperties": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "uid",
-              "gid",
-              "mode"
-            ],
-            "properties": {
-              "uid": {
-                "const": 999
-              },
-              "gid": {
-                "const": 985
-              },
-              "mode": {
-                "enum": [
-                  384,
-                  448
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
+    "payload_tree": {"$ref": "#/$defs/uploadTree"},
+    "qualification_tree": {"$ref": "#/$defs/uploadTree"},
     "services": {
       "type": "object",
       "additionalProperties": false,

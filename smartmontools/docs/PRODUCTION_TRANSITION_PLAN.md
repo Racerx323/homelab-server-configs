@@ -37,8 +37,7 @@ scope change, not an automatic fallback.
 
 ## Future baseline refresh and package review procedure
 
-The initial baseline and package-source review completed October 14. The current
-action is to wait and perform the October 28 package/upstream follow-up below.
+The initial baseline and package-source review completed October 14. See the [current package review](#follow-up-action-package-and-upstream-status).
 Use this procedure when a suitable package or new evidence warrants resuming
 deployment planning; it does not require another host inspection now.
 
@@ -150,9 +149,9 @@ is needed. The gates above apply if a suitable package becomes available.
 
 - [x] October 28, 2026: Debian package and upstream status reviewed; no suitable
   distribution upgrade found. See the result below.
-- [ ] Due November 11, 2026 (America/Chicago): review Debian package availability
-  and upstream issue #648. This is an operator follow-up recorded in the repository,
-  not an automated reminder or a target-side scheduled task.
+- [x] December 28, 2026. Completed the overdue November 11 review.
+- [ ] January 11, 2027 (America/Chicago). The smartmontools maintainer should
+  repeat this manual check and record versions, source behavior and decision.
 
 Use the October 14 [baseline review](PRODUCTION_BASELINE_REVIEW.md) as the
 comparison point. Check official trixie and trixie-backports ARM64 package/source
@@ -200,3 +199,19 @@ Private evidence: `/home/aaron/code/.local-evidence/smartd-follow-up-20261028/`,
 with refreshed release/issue metadata and revalidation receipts under
 `scheduled-review/`. This follow-up contacted only public package/upstream
 services; it issued no target commands, SMART queries, changes or notifications.
+
+### December 28 result
+
+Debian ARM64 binary and source indexes still list trixie 7.4-3 and
+trixie-backports 7.5-2~bpo13+1. Both InRelease files had a valid Debian 12
+archive signature. The local keyring lacked newer signing keys, so gpgv
+returned 2. Index and all four source tarball SHA-256 values matched.
+The 564-byte log definitions and Debian patch sets show no new backport
+of the required handling since the October review. [Upstream](https://github.com/smartmontools/smartmontools/releases/latest)
+still reports RELEASE_7_5. Issue #648 remains closed with an October 9 update.
+Keep the installed policy. No package or host change was attempted.
+
+The [completed comparison](CI_COMPARISON.md) now points to the published
+archive. The remote annotated tag and commit matched locally. All nine
+retired files matched the tagged scripts and tests byte for byte. Current
+monitoring, Pi-hole provisioning and the mail exception remain in scope.

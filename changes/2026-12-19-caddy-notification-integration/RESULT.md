@@ -567,3 +567,22 @@ Standby retired 25 inactive release trees, preferred 31 plus 14 obsolete outboun
 The standalone documentation test needed the archive link through Caddy history. The synchronization regression then counted the additional renewal check as a fourth ordinary release check. Its two-day leaf can demonstrate acceptance for ordinary releases and rejection for renewal. Add one 31-day leaf to prove renewal acceptance. Keep the one-day rejection and production thresholds unchanged. Stop at the real OpenSSL predicates and leave deployment authority unchanged.
 
 The documentation self-test and current synchronization host profile passed. Workspace verification covered all three correction paths without parse errors.
+
+## December 28 follow-up
+
+Pinned reads matched the 71-renewal revision and accepted manifest
+on both nodes. Both payload checks passed and the live Apprise fragment
+matched caddy-release-source.tsv. Both services were active. Only .53
+owned the web VIPs on both families. Both nodes had the five expected
+root:caddy 0640 account files and no NTP accounts.
+
+The deployment window reader prepared 69-ntp against that source.
+The first Podman invocation omitted stdin and supplied no test evidence.
+With stdin attached, native Caddy validated the full candidate with
+disposable TLS and import files in a networkless container. With a
+local success response substituted for the backend, each sender on
+each family passed eight cases. Correct POST succeeded. Crossed, absent
+and wrong credentials, GET, query, extra path and other source were
+rejected. Four Notification pairing tests passed. [NTP W-018](../../../homelab-ntp/changes/2026-12-09-source-upgrades/RESULT.md#december-28-follow-up)
+retains sender evidence. No live verifier, route, backend delivery,
+HA transition or rollback was tested. Recheck identities at admission.

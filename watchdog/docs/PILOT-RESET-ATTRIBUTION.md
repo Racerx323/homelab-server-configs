@@ -104,10 +104,6 @@ On availability failure, use the reviewed attended hold/recovery plan. A precisi
 failure alone does not justify shutdown, media swap or reinjection. Preserve the
 serving peer, antenna power, OBS-02/D1–D5 and bounded OBS-04; OBS-09 remains separate.
 
-The [focused confirmation review](/home/aaron/code/.local-evidence/homelab-server-configs/current/watchdog-debugger-inputs-20261026-v1/review.md) is now sealed/unexecuted. Its scope
-requires separate exact-hash execution approval; ordinary KVM confirmation did not
-authorize a debugger read, configuration change or failure injection.
-
 ## Accepted debugger confirmation — October 26, 2026
 
 The [approved snapshot](/home/aaron/code/.local-evidence/homelab-server-configs/current/watchdog-debugger-inputs-20261026-v1/outcome.md) captured empty normal kgdboc and no selected
@@ -116,5 +112,4 @@ the exact-package registration paths, this resolves the configured transport gap
 for that snapshot; no registration memory flag was directly read. Earlier pending
 inspection wording above is historical. Its receipt is consumed. Ordinary KVM
 identification is operator-confirmed; panic-time output remains test evidence.
-Next prepare the one-use controlled-panic expiry/recovery review with fresh
-preflight and timing. No trigger is authorized or recovery accepted here.
+See [pilot history](../HISTORY.md) for subsequent recovery and the timing exception.

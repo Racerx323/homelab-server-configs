@@ -602,7 +602,7 @@ Data and recovery acceptance requires:
 1. **Repository plan:** this document only.
 2. **Repository implementation:** reviewed Containerfile, Quadlets, templates,
    validators, tests, backup tooling, manifests, and proposed cross-repository
-   definitions; no live contact.
+   definitions. Keep live baseline collection separate from repository edits.
 3. **Host baseline:** package installation, service cleanup, SMART validation,
    service account, rootless Podman, and firewall prerequisites.
 4. **Dual-stack identity:** permanent ULA, host DNS, forward/reverse validation,

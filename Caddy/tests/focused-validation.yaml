@@ -393,6 +393,7 @@
         "Caddy/tests/accepted-live-hash-policy.sh",
         "Caddy/tests/accepted-live-hash-policy-regression.sh",
         "Caddy/tests/template-lifecycle-policy.sh",
+        "Caddy/tests/ssh-stream-local-evidence-policy.sh",
         "Caddy/tests/operator-documentation-policy.sh"
       ],
       "host_tests": [
@@ -403,6 +404,7 @@
         "Caddy/tests/deployable-successor-policy-regression.sh",
         "Caddy/tests/template-lifecycle-policy.sh",
         "Caddy/tests/test-lifecycle-policy.sh",
+        "Caddy/tests/ssh-stream-local-evidence-policy.sh",
         "Caddy/tests/operator-documentation-policy.sh"
       ],
       "debian_tests": [

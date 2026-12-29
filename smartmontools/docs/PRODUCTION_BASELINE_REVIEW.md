@@ -71,7 +71,7 @@ On October 14, the user selected retaining production unchanged while waiting
 for a suitable authenticated Debian package. Existing monitoring and alerts
 remain in place; custom-package preparation is not selected. The
 [follow-up action](PRODUCTION_TRANSITION_PLAN.md#follow-up-action-package-and-upstream-status)
-is due October 28 to review package availability and upstream issue #648.
+tracks package availability and upstream issue #648.
 
 Production-policy/state compatibility, any newly selected package's lifecycle,
 dependency simulation, alert coverage and permitted monitoring interruption remain

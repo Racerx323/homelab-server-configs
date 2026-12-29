@@ -15,6 +15,10 @@ read back both hashes before inserting the card. A partial save is not ready to
 boot: restore both original files and verify them, or leave the replacement card
 out. This is offline replacement media; the working server remains running.
 
+For Windows card preparation, the [boot-pair helper](../scripts/publish-boot-pair.ps1)
+checks the volume serial and file identities before writing. Use its restore
+phase only for the same reviewed pair. Unexpected contents require inspection.
+
 For the current Pi 4 / Uputronics revision 6.4 trial, the reviewed additions are
 UART enablement, I2C, `disable-bt`, GPIO18 PPS and RV3028. Remove only the serial
 login-console token; preserve `console=tty1`, root PARTUUID and all other boot

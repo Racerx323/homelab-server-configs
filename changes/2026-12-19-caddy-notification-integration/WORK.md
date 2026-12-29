@@ -2,6 +2,8 @@
 
 ## Current position
 
+December 28 CST. [W-069 passed isolated checks](RESULT.md#december-28-follow-up) on the renewed parent. No live selection.
+
 [71-renewal archived](RESULT.md#archive-and-production-baseline).
 [W-072 closed](RESULT.md#w-072-switch-maintenance-and-recovery).
 Both route proposals remain inactive.
@@ -49,13 +51,10 @@ Both nodes and the VIP passed. The attempt is consumed. [Terminal archive verifi
 
 ## Next action
 
-Qualify W-069 and W-070 separately against the refreshed parent.
-Neither candidate is selected for deployment.
-
-W-069. [NTP W-018](../../../homelab-ntp/changes/2026-12-09-source-upgrades/WORK.md)
-passed inactive host staging. Recheck the serving parent
-for .51 then .50. Use the staged primary-first publisher for the route.
-No change to the accepted fragment or to W-067.
+W-069. Bind the two inactive operations to the reviewed coordinator
+and outer runner before seeking authority. [Parent and route verified](RESULT.md#december-28-follow-up).
+Recheck both nodes at admission. Verify .51 on both before .50.
+Keep W-070 separate. Neither candidate is selected.
 
 [W-065 closed](RESULT.md#w-065-stream-retirement). Notification W-022 returned delivery proof. Monitoring W-021 retains production qualification.
 
@@ -240,7 +239,7 @@ in isolation. Native delivery remains a separate W-035 check.
   "project": "caddy-notification-integration",
   "owner": "homelab-server-configs",
   "status": "in-progress",
-  "last_reconciled": "2026-12-25",
+  "last_reconciled": "2026-12-28",
   "next_action": "W-069",
   "blocked_by": [],
   "decisions": [],

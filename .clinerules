@@ -1,3 +1,7 @@
+Read the repository root `AGENTS.md` and the applicable component
+`AGENTS.md` files before working here. Follow the inherited workspace
+discovery order where available. Tool availability grants no live authority.
+
 # vexp - Context-Aware AI Coding <!-- vexp v3.3.0 -->
 
 ## Context strategy: call run_pipeline ONCE at task start

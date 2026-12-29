@@ -1,187 +1,77 @@
 # Future reverse-proxy fragment generator project prompt
 
-Resume from the accepted Caddy/DNS production architecture and backend
-onboarding contract documented in `Caddy/docs/caddy_plan-v1.1.md` and
-`Caddy/docs/APPLICATION_ONBOARDING.md`. This task defines a deterministic,
-noninteractive reverse-proxy fragment generator. It does not authorize
-implementation, node contact, DNS changes, production mutation, release
-publication, or a Caddy deployment successor.
-
-## Objective
-
-Design a repository tool that reads one reviewed, non-secret application
-specification and renders one proposed `20-<application>.caddy` fragment into a
-protected temporary directory. The tool must validate the rendered fragment
-and a complete temporary Caddy release without writing to `Caddy/configs`, an
-active release, or a production inventory.
-
-Stop after the operator accepts the input schema, renderer interface,
-lifecycle transitions, test design, and authorization boundaries. Do not write
-the generator during this planning project.
-
-## Required discovery
-
-Start with the [supported template](../templates/reverse-proxy.caddy.example), [approval inventory](APPLICATION_ONBOARDING.md#approval-inventory), [accepted release sources](../manifests/caddy-release-source.tsv), and [protocol lifecycle](PROTOCOL_V2_RELEASE_LIFECYCLE.md). Trace the token allowlist, HTTP and HTTPS variants, validation commands, and lifecycle classifications through preparation, activation and rollback. Identify the transition from proposed source to defined input, accepted release, and accepted-live state.
-
-Record any decision that the current template or manifests cannot determine.
-Do not infer a backend endpoint, health response, authentication owner, TLS
-identity, trust root, network allowlist, or DNS requirement.
+First establish what the [routine onboarding procedure](APPLICATION_ONBOARDING.md)
+cannot do with the [supported template](../templates/reverse-proxy.caddy.example).
+Describe a deterministic noninteractive proposal tool only if it removes
+repeated work. Stop at design review. Do not implement, select an application,
+edit DNS, contact nodes, register a successor, define an operation or publish.
 
 ## Input contract
 
-Define a versioned specification with an exact key allowlist. Require:
+Use the [approval inventory](APPLICATION_ONBOARDING.md#approval-inventory)
+and [template contract](APPLICATION_ONBOARDING.md#template-contract) for one
+versioned specification with exact keys. Resolve owner, slug, ordering,
+FQDN, DNS intent, upstream addresses and protocol, balancing, Host,
+authentication, dual-stack client networks, active and passive health rules,
+timeouts, TLS identity, SNI and trust. Document unknowns instead of guessing.
 
-- application slug, owner, public FQDN, and fragment ordering category;
-- required application A and AAAA intent for the shared Proxy VIPs, plus the
-  invariant canonical PTR target `proxy.local.theama.co.` for both addresses;
-- backend protocol and exact upstream addresses;
-- single- or multi-backend availability and load-balancing policy;
-- backend `Host` behavior and authentication owner;
-- allowed IPv4 and IPv6 client networks;
-- active-health method, URI, expected status, interval, timeout, passes, and
-  failures;
-- passive-health window, failure count, and unhealthy status classes;
-- dial and response-header timeouts; and
-- HTTPS certificate identity, SNI, and system or release-local trust source.
-
-Reject unknown keys, duplicate values, unsafe names, invalid addresses,
-invalid CIDRs, control characters, binary data, secrets, symlinks, hard links,
-unbounded fields, and paths outside approved roots. Reject
-`tls_insecure_skip_verify`. Require separate proxy definitions for upstreams
-with different HTTPS identities or trust roots.
-
-Decide whether the specification remains a temporary reviewed input or becomes
-a tracked, non-secret source artifact. Define its lifecycle before choosing a
-repository path.
+Reject missing, unknown, duplicate, unsafe, binary, unbounded or secret
+values, invalid addresses and CIDRs, control characters, linked files,
+unapproved paths and disabled TLS verification. Separate upstreams with
+different identities or trust roots. Decide whether to retain the specification
+before proposing a repository path.
 
 ## Renderer contract
 
-Design one noninteractive entrypoint that:
-
-1. reads the exact specification version;
-2. proves that the application slug and public FQDN do not collide with current
-   fragments or site addresses;
-3. renders the supported template without executing specification content;
-4. writes one `20-<application>.caddy` file beneath a caller-provided,
-   protected `/tmp` directory;
-5. rejects unresolved or unapproved template tokens;
-6. preserves the shared dual-stack binds, access policy, health checks,
-   timeouts, backend Host contract, and default-deny ordering;
-7. renders HTTP without TLS directives and HTTPS with certificate verification,
-   SNI, and approved trust;
-8. produces deterministic bytes for the same inputs; and
-9. emits bounded paths, hashes, validation results, and review metadata without
-   exposing secrets or complete certificate material.
-
-The renderer must not edit `Caddy/configs`, `config-lifecycle.tsv`,
-`caddy-release-source.tsv`, accepted-live inventories, DNS repositories,
-deployment registries, or node files. It must not publish or activate a
-release.
+Validate identity and revision against [accepted sources](../manifests/caddy-release-source.tsv).
+Reject slug and site collisions. Render only approved tokens without evaluating
+input. Write exactly one deterministic `20-<application>.caddy` in a protected
+caller-provided directory under `/tmp`. Reject unresolved tokens. Preserve
+dual-stack binds, access and default-deny order, Host, health and timeout
+policy. Omit TLS for HTTP and verify HTTPS with approved trust and SNI.
+Return bounded paths, hashes and validation results without secrets or certificates.
 
 ## External inventory and orchestration boundary
 
-Evaluate Git-managed specifications, Nautobot, NetBox, and another approved
-source-of-truth system as possible owners of application intent. Keep the
-renderer independent of the selected product: an adapter must export the exact
-versioned specification, stable object identity, source revision, approval
-state, and provenance that the renderer validates.
-
-Define which system owns hosts, IP addresses, DNS intent, applications,
-upstreams, health contracts, authentication ownership, and TLS trust metadata.
-Reject two systems claiming authority for the same field. Keep secrets in the
-approved external secret system and expose references rather than secret
-values.
-
-Evaluate Ansible Core, AWX, Semaphore UI, Rundeck, and a purpose-built runner
-as orchestration options. The orchestrator may request rendering, validation,
-repository changes, and a separately authorized deployment. An inventory
-event or webhook must not publish a release or contact an HA node by itself.
-Require an operator approval boundary between desired-state change, generated
-proposal, reviewed repository change, deployment definition, and live
-authorization.
+Compare Git, Nautobot, NetBox and other approved inventory sources. Assign
+one owner per field. Require stable identity, revision, provenance and approval
+at the adapter boundary. Keep secrets external. Compare Ansible Core, AWX,
+Semaphore UI, Rundeck and a dedicated runner only against demonstrated needs.
+No webhook or inventory event may contact nodes or publish changes.
 
 ## Temporary-release validation
 
-Define how the tool assembles a complete temporary release from reviewed
-accepted sources, the rendered fragment, approved TLS test inputs, and any
-release-local backend CA. The design must:
-
-- preserve the accepted directory layout and imports;
-- reject missing, extra, linked, malformed, or unsafe inputs;
-- run Caddy adaptation and validation with the accepted production-compatible
-  Caddy version;
-- test both node-specific environment renderings;
-- prove the new hostname routes only through the shared Proxy VIP listeners;
-- prove denied clients receive `403` and unknown hostnames remain governed by
-  the existing `421` routes;
-- prove the proposed DNS intent contains the exact application A and AAAA
-  values, both shared addresses retain only the canonical
-  `proxy.local.theama.co.` PTR, and that canonical name resolves forward to
-  both addresses; and
-- leave no temporary files outside the exact caller-provided output root.
-
-Temporary validation does not create a protocol-v2 revision. The later live
-operation prepares reviewed release input, invokes the installed publisher,
-and collects production-path evidence under a separate authorization.
+Assemble the complete layout and imports from reviewed inputs, including
+approved TLS material and any local CA. Reject extra, missing, malformed or
+linked files. Adapt and validate both environments with a compatible Caddy.
+Verify shared VIP routing, denied clients (403), unknown hosts (421) and
+[DNS intent](APPLICATION_ONBOARDING.md#dns-record-gate), including A and AAAA,
+the single canonical PTR per address and matching forward resolution.
 
 ## Lifecycle and inventory transitions
 
-Define separate transitions for:
-
-1. a temporary specification and rendered proposal;
-2. a reviewed repository fragment associated with a defined deployment;
-3. an immutable protocol-v2 candidate;
-4. an accepted active release; and
-5. reconciled repository and accepted-live inventories.
-
-The design must state which actor updates each lifecycle record and at which
-acceptance boundary. It must prevent a generator from claiming that proposed
-bytes are installed or accepted. It must also define collision handling when a
-manual repository change or newer accepted release appears between rendering
-and deployment definition.
+Keep operator decisions distinct for intent, proposal, reviewed repository
+change, deployment definition and live authorization. Map actors and collision
+handling through the [immutable candidate, activation and recovery](PROTOCOL_V2_RELEASE_LIFECYCLE.md).
+Recheck parent and concurrent edits before promotion. Only accepted results
+can update live inventories. Temporary validation creates no revision.
 
 ## Test design
 
-Require production-path tests that execute the real future entrypoint and
-observe its filesystem effects. Cover:
-
-- valid HTTP and verified-HTTPS specifications;
-- one and several same-identity upstreams;
-- invalid names, addresses, CIDRs, health settings, timeouts, and TLS inputs;
-- unknown or missing keys, unresolved tokens, collisions, and unsafe paths;
-- deterministic rendering and exact output hashes;
-- Caddy adaptation and validation failures;
-- SIGTERM, interrupted writes, cleanup, and zero residue; and
-- proof that no production manifest, release, registry, DNS source, or node
-  changes during generation.
-
-Use bounded causal substitutes only where an external program is unavailable.
-Do not use prewritten results or emitted success labels as evidence.
+Exercise the real entrypoint with HTTP, verified HTTPS, one and multiple
+same-identity upstreams and each rejection boundary. Check repeatable hashes,
+validation failures, interrupted writes, SIGTERM, cleanup and zero changes
+outside the output root, including inventories, releases, DNS and nodes.
+Substitute only unavailable dependencies and observe effects directly.
 
 ## Required deliverables
 
-Stop after producing:
-
-- the accepted specification schema and examples without real backend data;
-- the proposed command-line and exit-status contract;
-- the rendering and temporary-release assembly design;
-- the lifecycle and inventory transition map;
-- the selected source-of-truth adapter and orchestration boundary;
-- the security, cleanup, and concurrency rules;
-- the production-path test and validation plan; and
-- explicit implementation, deployment-definition, and live-authorization
-  boundaries.
-
-Do not implement the generator, select an application, create DNS records,
-contact an HA node, register a deployment successor, create an operation
-specification, or mutate production during this planning project.
+Return a proposed schema with synthetic examples, CLI and exit statuses,
+rendering and temporary validation design, ownership and transition map,
+security, concurrency and cleanup rules, test plan and approval boundaries.
 
 ## Authentication resilience follow-up
 
-Read [the governing authentication contract](caddy_plan-v1.1.md#authentication-availability-contract)
-for accepted Pi-hole transport and monitor policy. Every authenticated
-application must satisfy the rejection/retry acceptance gate in
-[APPLICATION_ONBOARDING.md](APPLICATION_ONBOARDING.md). Generator definitions
-must preserve that gate; rendering valid syntax does not establish functional
-login acceptance. No new operation or live authorization follows from this
-repository work.
+Preserve the [authentication policy](caddy_plan-v1.1.md#authentication-availability-contract)
+and [login rejection and retry checks](APPLICATION_ONBOARDING.md#authentication-rejection-and-retry-gate).
+Syntax validation cannot establish login acceptance.

@@ -57,12 +57,21 @@ class Continuation(unittest.TestCase):
         result=app.run([sys.executable,'-c','import os;os.write(1,b"x"*10000000)'],5,p)
         self.assertEqual(result['error'],'output_limit')
 
+    def test_reviewed_module_keys_are_unambiguous(self):
+        contract = json.loads((ROOT/'Nautobot/manifests/migration-continuation-inputs.json').read_text())
+        keys = app.migration_keys(contract)
+        self.assertEqual(len(keys), len(contract['module_sha256']))
+        module = next(iter(contract['module_sha256']))
+        contract['module_sha256']['alias.' + module] = 'sha256:' + 'a' * 64
+        with self.assertRaisesRegex(ValueError, 'migration_identifier'):
+            app.migration_keys(contract)
+
     def test_native_plan_checks_real_producer(self):
         with tempfile.TemporaryDirectory() as tmp:
             source=Path(tmp)/'migration.py';source.write_text('pinned migration')
             migration=SimpleNamespace(app_label='users',name='0002_change',atomic=True)
             module=migration.__class__.__module__
-            contract={'modules':{module:{'sha256':hashlib.sha256(source.read_bytes()).hexdigest()}},'applied':[['users','0001_initial']],'reviewed_non_atomic':[]}
+            contract={'module_sha256':{module:'sha256:'+hashlib.sha256(source.read_bytes()).hexdigest()},'applied':[['users','0001_initial']],'reviewed_non_atomic':[]}
             loader=SimpleNamespace(check_consistent_history=lambda _:None,detect_conflicts=lambda:{},applied_migrations={('users','0001_initial')},graph=SimpleNamespace(leaf_nodes=lambda:[]))
             executor=SimpleNamespace(loader=loader,connection=object(),migration_plan=lambda _: [(migration,False)])
             with patch.object(app.inspect,'getsourcefile',return_value=str(source)):
@@ -86,7 +95,7 @@ class Continuation(unittest.TestCase):
                     i=len(calls);calls.append(argv);self.assertLessEqual(timeout,1800)
                     if i==1:observer.feed('stdout',(app.PLAN_PREFIX+json.dumps({'passed':True,'pending':[['users','0002_change']]})+'\n').encode())
                     return {'exit_status':1 if fail==i else 0,'error':None,'bytes':0}
-                result=app.continue_application({'known_migrations':[['users','0002_change']]},Path(tmp),'a'*64,run,False)
+                result=app.continue_application({'schema_version':2,'module_sha256':{'users.migrations.0002_change':'sha256:'+'a'*64}},Path(tmp),'a'*64,run,False)
                 self.assertEqual(result['passed'],fail is None)
                 self.assertEqual(len(calls),5 if fail is None else fail+1)
                 self.assertEqual(json.loads((Path(tmp)/'receipt.json').read_text()),result)
@@ -100,7 +109,7 @@ class Continuation(unittest.TestCase):
                     calls.append(argv)
                     if len(calls)==2 and payload is not None:p.feed('stdout',(app.PLAN_PREFIX+json.dumps(payload)+'\n').encode())
                     return {'exit_status':0,'error':None,'bytes':0}
-                r=app.continue_application({'known_migrations':[]},Path(tmp),'a'*64,run,False)
+                r=app.continue_application({'schema_version':2,'module_sha256':{}},Path(tmp),'a'*64,run,False)
                 self.assertFalse(r['passed']);self.assertFalse(r['migration_attempted']);self.assertEqual(len(calls),2)
                 self.assertNotIn('sentinel',(Path(tmp)/'receipt.json').read_text())
 

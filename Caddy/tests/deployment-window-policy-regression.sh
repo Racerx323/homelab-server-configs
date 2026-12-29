@@ -92,7 +92,7 @@ deployment_window_regression_record malformed_profile_rejected \
     deployment_window_regression_policy_rejects || exit 1
 mv "$profile_file.saved" "$profile_file"
 
-# Exercise untagged failure closeout without weakening other dispositions.
+# Pending outcomes must match history even without a planned archive.
 deployment_window_regression_write_registry terminal-pending 35 failed-consumed -
 deployment_window_regression_record conflicting_tag_rejected \
     deployment_window_regression_policy_rejects || exit 1
@@ -101,9 +101,11 @@ deployment_window_regression_record untagged_failure_accepts \
     deployment_window_regression_policy_accepts || exit 1
 for outcome in accepted manual-intervention; do
     deployment_window_regression_write_registry terminal-pending 35 "$outcome" -
-    sed -i "s/result: .*\./result: $outcome./" "$deployment_window_regression_root/Caddy/HISTORY.md"
-    deployment_window_regression_record "untagged_${outcome}_rejected" \
+    deployment_window_regression_record "mismatched_${outcome}_rejected" \
         deployment_window_regression_policy_rejects || exit 1
+    sed -i "s/result: .*\./result: $outcome./" "$deployment_window_regression_root/Caddy/HISTORY.md"
+    deployment_window_regression_record "untagged_${outcome}_accepts" \
+        deployment_window_regression_policy_accepts || exit 1
 done
 sed -i 's/result: manual-intervention\./result: failed-consumed./' "$deployment_window_regression_root/Caddy/HISTORY.md"
 deployment_window_regression_write_registry terminal-pending 35 failed-consumed -

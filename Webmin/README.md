@@ -11,24 +11,19 @@ remain unchanged until their own onboarding is accepted.
 Track the six direct HTTPS installations in the
 [Pi-hole Foundation ledger](../changes/2026-12-20-pihole-foundation/WORK.md#tasks-and-findings).
 W-010 covers renewal, W-012 and W-014 cover startup and access controls,
-and W-015 tracks per-host acceptance at reissue.
+and W-015 tracks routed denial, address translation and replacement
+recovery. Keep .51 read-only pending release of the hold.
 
-The [drive-polling trial procedure](docs/DRIVE_POLLING_TRIAL.md) describes the
-guarded configuration change, observation, and rollback.
-The [patched-polling procedure](docs/PATCHED_POLLING_TRIAL.md) covers the
-maintainer's reduced-query patch and an observation with temperatures enabled.
-
-The corrected October 4–5 passive observation [passed full evidence review](docs/DISK_DISCOVERY_OBSERVATION_RESULT.md)
-on October 6. The observer is inactive; monitoring remains enabled. The earlier
-incomplete run remains archived separately.
-
-> The drive-polling mitigation is a trial. A quiet observation does not accept
-> storage for production use or satisfy Nautobot and Restic acceptance checks.
+The Webmin 2.670 polling trials and disk discovery patches are retired.
+Use the [package upgrade and recovery checks](docs/DISK_DISCOVERY_UPGRADES.md).
+The [October observation](docs/DISK_DISCOVERY_OBSERVATION_STATUS.md) covers
+one host and version. Nautobot and Restic retain independent storage gates.
 
 Run the focused local checks from the repository root:
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s Webmin/tests -v
+tests/repository/run-with-ansible-local-temp.sh python3 -B -m unittest discover -s Webmin/tests -v
+node Webmin/tests/test_proxy_statistics_client.cjs
 git diff --check
 ```
 
@@ -61,10 +56,6 @@ or the workstation trust store. A missing CA package or empty store
 fails qualification. The older browser image lacks that package.
 Keep its other consumers independent of this lab.
 
-## Fleet browser onboarding
-
-For proxy deployments use the [fleet Webmin onboarding procedure](docs/CADDY_ONBOARDING.md) for backend selection, transport, Caddy publication, DNS and browser acceptance. The loopback profile and managed-settings editor preserve settings outside the selected keys.
-
 ## Small-host dashboard collection
 
 The proposed `system-status-small-host` profile sets only `collect_pkgs=0` in
@@ -84,7 +75,7 @@ Confirm authenticated dashboard behavior on each selected host under its intende
 
 ## Read-only proxy readiness
 
-`scripts/inspect-proxy-readiness.py --expected-hostname HOSTNAME` is the shared
+`scripts/inspect-proxy-readiness.py --expected-hostname HOSTNAME --interface INTERFACE` is the shared
 host-side collector for a separately approved inspection. Stream it over existing
 strict-host-key SSH with bounded privilege and private controller output; do not
 install it or run it across inventory automatically. It verifies exact hostname
@@ -101,17 +92,9 @@ require their own exact reviewed scope.
 The shared Caddy backend renderer and fictional input are documented in
 [onboarding](docs/CADDY_ONBOARDING.md#render-the-backend-profile). Its local
 qualification does not deploy a host or replace native browser acceptance.
-The readiness collector requires an explicit `--interface` alongside hostname.
 
-Full browser acceptance uses the foundation `browser-accept` phase after operator
-confirmation of authenticated canonical-hostname status content, combined with
-independent fixed-family client measurements for the direct-LAN profile. Login-page
-checks alone leave acceptance pending. The finish check retains its result and
-rejects a changed boot/service generation or failed native health; it does not
-repeat installation or the needrestart scan.
-
-For the direct-LAN profile, authenticate at its canonical hostname, not an IP
-literal: the configured post-login redirect changes the session origin.
-The foundation browser-finish phase combines that full-dashboard confirmation
-with independent controller-side fixed-family DNS/HTTP measurements and native
-service continuity. See the [owner acceptance contract](../foundation/docs/NTP-COMMISSIONING.md#canonical-hostname-and-independent-transport-acceptance).
+For direct LAN access sign in at the canonical hostname. An IP redirect
+changes session origin. Confirm authenticated dashboard content and run
+the [foundation browser acceptance phase](../foundation/docs/NTP-COMMISSIONING.md#canonical-hostname-and-independent-transport-acceptance).
+It checks both address families, boot and service continuity and native
+health without repeating installation. A login page alone leaves acceptance open.

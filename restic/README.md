@@ -12,15 +12,9 @@ an existing repository without creating cache or lock objects. Read
 
 The [Backblaze B2 component](../backblaze-b2/README.md) has accepted the
 provider bucket, application-key scope, and S3 object transaction for Restic
-transport. Repository initialization remains a separate, unimplemented
-operation. The reviewed initialization boundary is documented in
-[docs/REPOSITORY_INITIALIZATION.md](docs/REPOSITORY_INITIALIZATION.md). Its
-inactive consumer contract at
-`Nautobot/tests/fixtures/restic-initialization-operation.yaml` preserves historical password-reference and independent
-recovery references plus a passed repository-absence preflight. It remains
-unready until the host baseline is accepted, the initialization implementation
-is reviewed and checkpointed, a final bundle is calculated, and explicit live
-authorization is granted.
+transport. Use the [initialization contract](docs/REPOSITORY_INITIALIZATION.md)
+only for a new repository after a fresh absence check. Never replay the
+historical Nautobot fixture or infer absence from its preflight.
 
 ## Ownership
 
@@ -37,17 +31,10 @@ manifests.
 
 ## Layout
 
-The current files establish policy and the first repository-access contract:
-
-- `AGENTS.md`: scoped editing and execution rules;
-- `docs/RESTIC_ARCHITECTURE.md`: shared architecture authority;
-- `docs/READ_ONLY_PREFLIGHT.md`: lock-free, cache-free repository inspection;
-- `docs/REPOSITORY_INITIALIZATION.md`: one-time initialization and failure
-  boundaries; and
-- `.gitignore`: local cache, credential, runtime-data, and evidence exclusions.
-
-Add `configs/`, `scripts/`, `schemas/`, `manifests/`, or consumer-specific
-paths only when reviewed content exists.
+The [initialization helper](scripts/initialize-repository.py) records intent
+before mutation. The [canary producer](scripts/canary-backup.py) and
+[canary restore](scripts/restore-canary.py) exercise isolated repository
+access. A canary cannot establish application recoverability.
 
 ## Restic configuration boundary
 
@@ -60,15 +47,11 @@ time. Store none of those secret values in this repository.
 Set `RESTIC_CACHE_DIR` to an owned path outside Git for automated jobs. Restic
 otherwise follows the user's cache directory and keeps persistent cache data.
 
-No live Restic configuration or executable backup path exists in this
-directory yet.
-
 ## Application payload producer
 
-`scripts/application-backup.py` captures a consumer-defined application payload,
-verifies the initialized repository, uploads one identified snapshot and performs
-a full data check. Nautobot owns its six-part dataset and capture/consistency
-contract; see [the Nautobot procedure](../Nautobot/docs/OPERATIONS.md#application-backup-producer).
-The helper is a candidate, not a schedule or live authorization. Initialization,
-isolated restore and retention remain separate. Its regression suite is
-`python3 restic/tests/test_application_backup.py`.
+Use the [application producer](scripts/application-backup.py) with the
+[Nautobot capture contract](../Nautobot/docs/OPERATIONS.md#application-backup-producer).
+The [restore helper](scripts/application-restore.py) retrieves the six files
+for one full snapshot ID into new staging. Follow the
+[consumer recovery procedure](../Nautobot/docs/OPERATIONS.md#on-demand-isolated-restore)
+for independent acceptance. Keep retention and repair separately authorized.

@@ -1,9 +1,31 @@
 # Repository rules
 
-These rules apply across `homelab-server-configs`. A component may add a
-scoped `AGENTS.md` that refines its own architecture, deployment, validation,
-and history contracts. Component rules must preserve the authorization,
-ownership, evidence, and safety boundaries below.
+In Aaron’s workspace, apply the global engineering methodology in
+`~/.codex/AGENTS.md` and the shared tooling, discovery, evidence and runtime
+rules in `~/code/AGENTS.md`. Read missing instructions when starting inside
+this checkout. Follow this file and each applicable component `AGENTS.md`
+from the repository root to the affected paths. Where no component file
+exists, use this file and the service’s governing documents.
+
+Keep shared policy at its owner. Local rules specify service boundaries,
+concrete risks and checks. Explain the risk behind any stricter exception.
+If a required instruction is unavailable or authority conflicts, report the
+gap and hold only the affected work. These files grant no operational access.
+
+## Routine work and failure handling
+
+Start with the user’s outcome and the smallest check that determines the
+next action. For a routine fix, reproduce the issue, correct the maintained
+source and verify the affected path in the same session. Use the existing
+owner record for tracked work. Skip deployment preparation for ordinary
+maintenance. Extend a check only for a specific gap or changed dependency.
+
+On failure, preserve the observation and identify what actually changed.
+Keep healthy services running. Fix a broken verifier separately and use
+native observations to check service state. Continue authorized corrections
+through verification without a new handoff for each step. If blocked, state
+what remains safe, who can unblock the affected action and what would allow
+it to resume. Continue independent work.
 
 ## Architecture and records
 
@@ -60,37 +82,41 @@ including changes requested by application or host onboarding.
 - Store an operation identifier only in operation state, component history,
   commits, and tags. Do not put individual operation identifiers or outcomes
   in a governing architecture document.
-- Follow Caddy’s deployment lifecycle for a failed-consumed Caddy operation.
-  Its local failure record and verified private evidence suffice for closeout.
-  For other terminal outcomes, preserve the exact definition and sanitized
-  evidence manifest in a pushed annotated Git tag before removing consumed
-  operation data from the main branch. Record the disposition in component history.
+- Retain information for an identifiable operational need. Maintain current
+  production configuration, reproducible installation and verified recovery
+  inputs. For routine work use normal Git history. After upgrades preserve
+  accepted versions, configuration and recovery requirements.
+- Record significant decisions, outcomes, incidents and unresolved risks once
+  in the owning record. Keep actionable experimental findings and a concise
+  account of failures and recovery. For migrations and commissioning preserve
+  the recovery baseline and significant acceptance evidence.
+- Require an annotated tag only for an active consumer, an explicit release
+  milestone, a recovery requirement or an approved retention obligation.
+  Verify required archives before retiring their inputs. Preserve existing
+  tags and publication approval boundaries. Routine closeout needs no separate
+  archive commit, push or permanent evidence manifest.
+- Retire superseded patches, fixtures, procedures and consumed definitions
+  after reconciling effects, holds, dependencies and recovery. Confirm Git
+  history contains any committed material relied on for later reference.
+  Keep unique required evidence retrievable. Disposal needs separate authority.
 - Keep raw or sensitive evidence outside Git. A committed evidence manifest
   may contain sanitized decisions and required integrity references. Keep
   generated execution hashes private unless required by the history contract.
 
 ## Definition and authorization
 
-- Repository edits, operation definitions, focused tests, formatters, and
-  policy checks need no deployment authorization.
-- A definition-only task must not contact a live target unless the user has
-  explicitly requested or authorized a read-only inspection.
-- Read-only inspection does not authorize mutation. Report material drift and
-  re-evaluate the operation before requesting live authorization.
-- Require scoped authorization for every live stage that can install, remove,
-  transfer, publish, restart, reload, fail over, migrate, or otherwise mutate
-  production state.
-- Ask once for the reviewed operation. State the command, targets, permitted
-  stages and effects, correction classes, expiry, acceptance, recovery limits
-  and excluded stages. Keep exact stage gates for migrations, destructive or
-  access-sensitive changes and wherever the owner or runner requires them.
-- Bind each execution to a verified manifest of the specification and all
-  non-secret execution inputs. Where an exact digest is required, associate
-  the operator reply with that single reviewed bundle. Supply its SHA-256
-  from the approved private record without asking the operator to retype it.
-  Reject drift. Never use a fresh hash of current files as authorization.
-- Secrets are external inputs. Identify their references and required
-  properties without placing their values in Git, hashes, logs, or evidence.
+- Repository edits and local checks need no deployment approval. Use existing
+  authority for necessary read-only inspection within the requested outcome.
+  Respect explicit offline and no-contact limits. Verify target identity.
+  Read access grants no mutation. Reconcile material drift before proceeding.
+- Apply global operational authorization once per bounded outcome. Keep
+  production effects, transfers, publication and owner-specific gates explicit.
+  Reuse covered decisions. A new stage needs separate approval when its
+  service contract, risk or authority requires it.
+- For deployment bundles verify the reviewed specification and all non-secret
+  execution inputs. Supply required digests from the approved private record.
+  Reject drift and never modify sealed inputs or replay consumed operations.
+  Use external secret references and exclude values from Git and evidence.
 
 ## Execution and evidence
 
@@ -104,22 +130,18 @@ including changes requested by application or host onboarding.
 - Exercise the real producer and execution path in tests when its behavior is
   material. Do not fabricate command, transport, mutation, rollback,
   acceptance, or success results.
-- Keep evidence proportional to decisions. Give mutation status, convergence,
-  rollback, accepted state, and residue distinct records; group ordinary
-  observations instead of emitting one record per assertion.
-- Bound captured output, reject secrets and unsafe control data, and use exact,
-  mode-checked temporary paths. Clean up only paths whose ownership and scope
-  the operation has proved.
-- A pre-mutation failure performs cleanup only. Prefer correcting the maintained
-  source for the next authorized attempt. After mutation, a forward correction
-  may run only through an explicitly approved branch within service limits.
-  Honor mandatory rollback triggers and deadlines. Prove acceptance, prove
-  required rollback in reverse order, or report manual intervention and stop.
-  Changed inputs require a new reviewed and qualified
-  bundle. Only expressly covered routine corrections within remaining
-  attempts and limits can inherit approval. Record the delta and verified
-  identity. Exact gates and material changes require fresh approval.
-  Hold the rest of the fleet until acceptance and capacity are verified.
+- Keep decision evidence bounded. Distinguish mutation, convergence, recovery,
+  acceptance and residue in the same record where practical. Clean up only
+  verified operation-owned paths.
+- On preflight failure, diagnose the cause and clean up only owned staging. Correct
+  maintained sources within scope. After mutation, verify actual state before
+  choosing a covered forward correction or required recovery. Preserve rollback
+  triggers, order, deadlines and attempt limits. Requalify changes under the
+  global rules for correction, supervision and repeated failures.
+- Distinguish failed verification from service failure. If effects, recovery
+  or authority remain uncertain, stop affected changes and record the risk,
+  owner and release condition. Pause dependent rollout until acceptance and
+  peer capacity are verified. Continue independent authorized work.
 
 ## Validation
 
@@ -130,9 +152,10 @@ including changes requested by application or host onboarding.
   `tests/repository/run-with-ansible-local-temp.sh`. The helper owns only a
   unique, protected controller-side temporary directory; it must not add
   inventory, transport, privilege, orchestration, or deployment behavior.
-- Add a neutral regression when executable behavior or a durable safety
-  boundary changes. Current tests must exercise current entrypoints, not
-  archived operation implementations.
+- Reuse existing coverage. Add a focused regression for a changed behavior
+  or safety boundary when existing checks cannot settle it. Test current
+  entrypoints. Preserve required service checks.
+
 - Treat local checks as partial when they cannot exercise the authoritative
   parser, runtime, target architecture, or service manager. Record the live
   acceptance check that closes each remaining gap.
@@ -153,25 +176,6 @@ including changes requested by application or host onboarding.
   unprivileged program may omit `sudo -n` but must retain the other boundaries.
 - Capture SSH stdout, stderr, and status separately beneath a protected
   temporary directory. Bound and sanitize every captured stream.
-
-
-## vexp - Context-Aware AI Coding <!-- vexp v3.3.0 -->
-
-### Context strategy: call run_pipeline ONCE at task start
-If the task already names the files/symbols to touch, SKIP vexp. Otherwise one
-`run_pipeline({ "task": "..." })` returns ranked pivot files with line ranges and
-blast radius. Do NOT open files one by one to find your way around - every extra
-tool call costs a turn. Call it again ONLY when the task moves to a new area.
-`get_skeleton` for files to understand, not edit. `verify_done` before calling a
-multi-file task complete, then RUN the tests it names.
-
-### Query shape (do this)
-Anchor the task on real identifiers (ClassName, functionName) or file paths:
-`run_pipeline({ "task": "fix JWT expiry in AuthService.validateToken" })`
-
-vexp runs entirely on this machine, index in `.vexp/`;
-`run_pipeline` transmits nothing to any external service.
-On `status: "degraded"` or 0 pivots the index is still building - use your own tools.
-For literal string sweeps use your native search - do NOT route text sweeps through vexp.
-Repo SOURCE only: logs, dist/, node_modules/ and files outside the repo are NOT indexed.
-<!-- /vexp -->
+- Long-running remote operations need node-local progress and failure evidence
+  that survives an SSH disconnect. Use the component’s protected paths and
+  retain reviewed receipts under workspace evidence rules.

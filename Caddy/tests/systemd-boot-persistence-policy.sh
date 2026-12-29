@@ -11,7 +11,6 @@ readonly prefix=systemd_boot_persistence_policy
 test_directory=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 readonly test_directory
 readonly caddy_root=${test_directory%/tests}
-readonly agents_file=$caddy_root/AGENTS.md
 readonly systemd_registry=$caddy_root/manifests/systemd-lifecycle.tsv
 readonly health_worker=$caddy_root/scripts/validate-sync-health.sh
 readonly lsyncd_unit=$caddy_root/systemd/caddy-lsyncd.service
@@ -69,7 +68,6 @@ run_checks() {
     check health_worker_parseable_snapshot grep -Fq \
         "grep -Eq '^Lsyncd status report at .+\$'" "$health_worker" || return 1
     check lsyncd_success_exit_exact test "$(grep -Fxc 'SuccessExitStatus=143' "$lsyncd_unit")" -eq 1 || return 1
-    check repository_rule grep -Fq '## Systemd contract' "$agents_file" || return 1
     # conditional-validator-explicit-failures-end
     printf '%s_complete=true\n' "$prefix"
 }

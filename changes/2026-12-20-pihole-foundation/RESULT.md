@@ -1063,3 +1063,28 @@ Verified the previous leaf and matching key against the reviewed generation befo
 [W-028](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-028-wildcard-check-in) retired the January 4 definition after exact receipt comparison. W-010 and W-017 are resolved. Foundation retains the private fleet-advance-sEIFpdCv retirement receipts through the next renewal review.
 
 Workspace verification recognized nine of twelve paths with no parse or import errors. Direct deployment and inventory checks covered the remaining manifests. Shell checks, offline Webmin renewal, Markdown validation and the portfolio audit passed. The inactive baseline was subsequently published in 7b9bf93. [Final validation passed](../../../homelab-docs/changes/2026-12-19-engineering-portfolio/RESULT.md#december-26-pause-handoff).
+
+## December 28 follow-up
+
+The retained theme-recheck1 showed one mapping and port 555 on
+IPv4 loopback. Pinned inspection of j2-svntp1 now found zero
+websockets_ entries and only port 2947 on IPv4 loopback. Webmin was
+active since December 26. This satisfies the removal check without
+replaying the token, opening a session or attributing removal to logout.
+
+SVMF has masquerade rules and three workloads on notify-network
+(Apprise, Mailrise and the sidecar). The earlier bridge 200 demonstrates
+that source translation can confer LAN trust. Do not expand access.
+The workstation source 10.1.3.141 is inside the allowed /22. Webmin
+needs a genuinely routed external IPv4 client, a 403 and server-side
+proof of the untranslated source. Network and Webmin must confirm the
+workload trust boundary or require isolation before acceptance.
+
+[Rebuild review](../../Webmin/docs/OPERATIONS.md#fleet-certificate-replacement).
+configure.yaml enforces the named HTTPS profile. fleet-https.yaml
+stages the editor, policy, TLS helper and systemd drop-in while stopped.
+The guard checks the managed generation before startup and both sockets
+afterward. Eight controller tests passed. The controller still separates
+three-host staged renewal from six-host canonical installation. No
+six-host staged renewal or fresh host was exercised. Verify the next
+renewal scope and recovery on a disposable replacement before reuse.
