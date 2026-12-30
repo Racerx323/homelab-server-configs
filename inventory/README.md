@@ -251,6 +251,12 @@ The [production host record](prod/hosts/j2-svpi3bmf.yaml) identifies the Pi, its
 
 See the [installation and operations guide](../../homelab-monitoring-observability/uptime-kuma/docs/OPERATIONS.md) for rebuilding or maintaining the service and the [accepted result](../../homelab-monitoring-observability/changes/2026-11-09-uptime-kuma/RESULT.md) for workload limits. This host uses the shared notification services.
 
+## Server inventory ownership
+
+Git owns production inventory until the [first Nautobot transfer](../Nautobot/docs/ROADMAP.md#first-authority-transfer).
+Compare server identity and group membership first. Keep component,
+address and DNS changes separate. Exclude synthetic devices.
+
 ## Netdata selection
 
 The [service defaults](prod/groups/netdata.yaml) apply to host records with

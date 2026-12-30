@@ -968,11 +968,11 @@ if present. Both scopes require matching protected reference pipes and
 admission on each peer. Neither activates the proposed fragment. Stop
 on duplicate imports, uncertain writes or failed verification.
 
-The accepted fleet release requires all five readable verifiers with restricted
-sync access. Restoring the previous weekly release requires its three users including
-kuma-weekly. Reconcile the [sender checks](https://github.com/Racerx323/homelab-notification/blob/main/apprise-api/docs/FLEET_SENDERS.md#shared-monitoring-host)
+Restore the [six current verifiers and node-specific header](INSTALLATION.md#weekly-edge-prerequisite)
+on both proxies. For rollback, verify the imports required by the selected
+parent and preserve the other credentials. Reconcile the [sender checks](https://github.com/Racerx323/homelab-notification/blob/main/apprise-api/docs/FLEET_SENDERS.md#shared-monitoring-host)
 and select only a separately authorized operation. Keep private material
-out of the publication. Verify all five accounts during a fresh installation.
+out of the publication.
 
 ### NTP checker replacement
 
@@ -994,3 +994,20 @@ both nodes and the VIP before switching either client. On a new system
 provision all accounts for the selected release before validation.
 Return per-sender delivery to [NTP W-018](https://github.com/Racerx323/homelab-ntp/blob/main/changes/2026-12-09-source-upgrades/WORK.md).
 No removal of the HTTP listener follows from edge acceptance.
+
+### Nautobot recurring protection
+
+For new custody use the separate recurring-credential-only scope
+for the verifier pair. Never repeat staging for activation. The accepted release already carries the recurring import.
+Before serving, require exactly one matching file with the expected name,
+root:caddy ownership, mode 0640 and a verified peer match. The restricted
+sync process must remain unable to read it. The additional import belongs
+only in the Pi 4 matcher alongside weekly authentication. Verify both
+accounts separately and reject missing, swapped and invalid credentials.
+Keep the NTP candidate independent.
+The account is nautobot-recurring and its file is nautobot-recurring.users.
+Keep it outside the weekly wildcard. Preserve every installed peer, including
+either NTP account. Both nodes must admit the operation before handoff.
+Never supply a weekly password or mobile backend header. Keep the current
+sender active until custody, explicit route import, delivery and queue
+recovery are verified. A successful isolated check grants no live access.

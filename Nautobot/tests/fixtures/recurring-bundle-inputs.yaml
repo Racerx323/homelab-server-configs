@@ -83,7 +83,7 @@ schedule:
   rollback: [Local-only bundle test]
   external_inputs: [Local-only bundle test]
   unresolved_prerequisites: [Local-only bundle test]
-  later_stages: [remote snapshot deletion/prune, older or failed retained-payload disposal, monthly isolated restore operation and schedule, populated-media support, host reboot/outage recovery, workload/headroom and seven-day pilot acceptance, Caddy onboarding and authority migration]
+  later_stages: [remote snapshot deletion/prune, older or failed retained-payload disposal, monthly isolated restore operation and schedule, populated-media support, host reboot/outage recovery, workload/headroom and pilot evidence acceptance, Caddy onboarding and authority migration]
 recovery:
   schema_version: 1
   controller_timeout_seconds: 1800

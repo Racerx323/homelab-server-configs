@@ -12,8 +12,8 @@ readonly prefix=serving_health_deployment_outer
 credential_scope() {
     [[ ${1:-} = *-credential-only ]] && credential_account "${1%-credential-only}" >/dev/null
 }
-readonly transaction_sha256=c6084532d1197acdfb7d0755b0e3c42cb367416812604d79a1fdc4ca2331d500
-readonly operation_sha256=028c9fd1fc3ae7d2fcc11d36027afebb7020a594fb326edda64b658bae1ae5a4
+readonly transaction_sha256=7d58f3e735c97fc920ae19a1af2d637d7e7dc85de661ba726b2491f9fa4dcc96
+readonly operation_sha256=11e2b6f25211307313c855b9ddcf9b7872811d1c04a28152a8befa1c933cd7af
 node_a_host=pi@10.1.0.53
 node_b_host=pi@10.1.0.54
 apprise_host=pi@10.1.3.83
@@ -71,7 +71,8 @@ application_payload_fragment() {
     if grep -q $'^application_action\t' "$app_input"; then
         [[ "$(awk -F '\t' '$1=="application_action"{print $2}' "$app_input")" = replace &&
         ("$app_name" = 10-pihole-admin.caddy || "$app_name" = 20-apprise.caddy) &&
-        "$app_source" = "homelab-server-configs/Caddy/proposals/$app_name" ]] || return 1
+        ("$app_source" = "homelab-server-configs/Caddy/proposals/$app_name" ||
+        ("$app_name" = 20-apprise.caddy && "$app_source" = homelab-server-configs/Caddy/proposals/recurring/20-apprise.caddy)) ]] || return 1
     else
         [[ "$app_name" != 20-apprise.caddy ]] || return 1
         [[ "$app_source" =~ ^homelab-[a-z0-9-]+/([A-Za-z0-9_-]+/)+[2-7][0-9]-[a-z0-9-]+\.caddy$ ]] || return 1
@@ -1740,6 +1741,7 @@ credential_account() {
         reposync) printf '%s' windows-reposync ;;
         ntp51) printf '%s' ntp-release-51 ;;
         ntp50) printf '%s' ntp-release-50 ;;
+        recurring) printf '%s' nautobot-recurring ;;
         *) return 1 ;;
     esac
 }
@@ -1910,7 +1912,7 @@ EOF
     local wk_prior wk_index=0
     local wk_stage
     wk_phase=${operation_scope%-credential-only}
-    for wk_stage in weekly supervision kuma alerts reposync ntp51 ntp50; do
+    for wk_stage in weekly supervision kuma alerts reposync ntp51 ntp50 recurring; do
         wk_prior=$(credential_account "$wk_stage") || return 1
         wk_filename=$wk_prior.users
         if [[ "$wk_prior" = nautobot-weekly ]]; then wk_filename=apprise-weekly.users; fi
@@ -3668,7 +3670,7 @@ elif [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]]; then
     # Reject competing offline selectors before staging any payload.
     offline_kind=${CADDY_FLEET_OFFLINE_CHECK:-}
     case "$offline_kind" in
-        alerts | reposync | ntp51 | ntp50 | "") ;;
+        alerts | reposync | ntp51 | ntp50 | recurring | "") ;;
         *) exit 64 ;;
     esac
     case "${CADDY_SUPERVISION_OFFLINE_CHECK:-0}:${CADDY_KUMA_OFFLINE_CHECK:-0}:$offline_kind" in

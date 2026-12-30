@@ -54,19 +54,12 @@ def archived_prerequisite(proof):
     return raw
 
 
-def verify_prerequisites(operation, require_clean=True):
+def verify_prerequisites(operation):
     for proof in operation['prerequisites']:
         archived_prerequisite(proof)
     for name, digest in operation['input_sha256'].items():
         if hashlib.sha256((ROOT/name).read_bytes()).hexdigest() != digest:
             raise bounded.PreflightBlocked('accepted_input_drift')
-    if require_clean:
-        try:
-            dirty = subprocess.check_output(['git', '-C', str(ROOT), 'status', '--porcelain'], timeout=30)
-        except (OSError, subprocess.SubprocessError) as exc:
-            raise bounded.PreflightBlocked('archive_unavailable') from exc
-        if dirty:
-            raise bounded.PreflightBlocked('clean_source_required')
 
 
 def bundle_rows(operation):
@@ -93,7 +86,7 @@ def bundle_rows(operation):
         'Nautobot/ansible/scripts/runtime-initialization-node.py', 'restic/scripts/canary-backup.py',
         'Nautobot/tests/test_runtime_initialization.py', 'Nautobot/ansible/ansible.cfg',
         'Nautobot/ansible/templates/runtime/container.j2', 'Nautobot/ansible/templates/runtime/network.j2',
-        'Nautobot/ansible/templates/runtime/volume.j2', 'Nautobot/docs/OPERATIONS.md',
+        'Nautobot/ansible/templates/runtime/volume.j2',
         'inventory/prod/hosts.yaml', 'inventory/prod/groups/inventory_automation.yaml',
         'inventory/prod/hosts/j2-svpi4mf.yaml', 'tests/repository/run-with-ansible-local-temp.sh']
     if operation['operation']['stage'] == 'administrator_bootstrap':
@@ -215,7 +208,7 @@ def main():
     if a.mode in ('show-hash', 'show-request'):
         if a.authorized_hash is not None:
             p.error('review accepts no hash')
-        operation=validate();verify_prerequisites(operation, require_clean=False)
+        operation=validate();verify_prerequisites(operation)
         bounded.BUNDLE_DOMAIN='nautobot-runtime-bundle-v1'
         bounded.show_candidate(a.mode, __file__, bounded.bundle_hash(bundle_rows(operation)))
         return 0

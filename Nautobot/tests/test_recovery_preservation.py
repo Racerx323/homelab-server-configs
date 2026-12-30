@@ -72,7 +72,7 @@ class PreparationTests(unittest.TestCase):
             root=Path(directory)
             op={'schema_version':1,'operation':{'state':'definition','stage':'recovery_preservation','id':'nautobot-recovery-preservation-v1','target':'j2-svpi4mf','authorization_ready':False,'source_commit':'a'*40},
                 'plan_sha256':bundle.sha(repo/'Nautobot/docs/NAUTOBOT_DEPLOYMENT_PLAN.md'),'accepted_state_sha256':bundle.sha(repo/'Nautobot/manifests/accepted-live-state.yaml'),
-                'ci_success_commit':None,'root':'/tmp/nautobot-preservation.'+'a'*32,'token':'a'*32,
+                'root':'/tmp/nautobot-preservation.'+'a'*32,'token':'a'*32,
                 'baseline_collected_at':datetime.now(timezone.utc).isoformat(),'boot_id':'00000000-0000-4000-8000-000000000000',
                 'artifact_sha256':{'/var/lib/nautobot/runtime/nautobot_config.py':'a'*64},'app_image_id':'sha256:'+'b'*64,
                 'image_ids':{r:'sha256:'+'b'*64 for r in ('postgresql','redis','web','worker','scheduler')},

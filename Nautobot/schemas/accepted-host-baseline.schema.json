@@ -994,7 +994,7 @@
         "notification_duplicates_reported",
         "monthly_restore_accepted",
         "populated_media_accepted",
-        "seven_day_pilot_accepted",
+        "expansion_pilot_accepted",
         "remote_retention_deletion_enabled",
         "logical_reference_capture_deployed",
         "monitoring_owner",
@@ -1053,7 +1053,7 @@
         "notification_duplicates_reported": {"const": false},
         "monthly_restore_accepted": {"const": false},
         "populated_media_accepted": {"const": false},
-        "seven_day_pilot_accepted": {"const": false},
+        "expansion_pilot_accepted": {"const": false},
         "remote_retention_deletion_enabled": {"const": false},
         "logical_reference_capture_deployed": {"const": false}
       }

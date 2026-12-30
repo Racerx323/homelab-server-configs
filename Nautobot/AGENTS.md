@@ -73,7 +73,9 @@ writer state before deciding whether recovery is needed.
    preconditions. Do not mutate during baseline collection.
 3. Define one operation with the plan revision, target, stage, source commit,
    exact non-secret inputs, ordered mutations, acceptance checks, and rollback
-   boundary.
+   boundary. Use the commit as the baseline and bind reviewed local changes
+   by content. Preserve historical tag consumers. Publication and unrelated
+   checkout changes do not decide local qualification.
 4. Validate rendering, syntax, target architecture, idempotence, secret
    absence, failure handling, and recovery-sensitive behavior locally where
    possible.

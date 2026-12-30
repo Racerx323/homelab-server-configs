@@ -80,19 +80,26 @@ def run(op):
     before = services()
     metadata(STATE)
     previous = json.loads(STATE.read_bytes())
-    require(digest(STATE.read_bytes()) == op['failed_state'] and idle(), 'prior_state')
-    check_previous(previous)
-    failed = BASE/'staging'/op['failed_root']/'application-capture-result.json'
-    metadata(failed)
-    require(digest(failed.read_bytes()) == op['failed_capture'], 'incident_drift')
+    extra = op.get('purpose') == 'additional_backup'
+    prior_hash = op['completed_state'] if extra else op['failed_state']
+    require(digest(STATE.read_bytes()) == prior_hash and idle(), 'prior_state')
+    if extra:
+        require(previous['phase'] == 'complete' and previous['exit_status'] == 0
+                and previous['configuration_sha256'] == expected['supervisor.json'], 'healthy_cycle_required')
+    else:
+        check_previous(previous)
+        failed = BASE/'staging'/op['failed_root']/'application-capture-result.json'
+        metadata(failed)
+        require(digest(failed.read_bytes()) == op['failed_capture'], 'incident_drift')
     config = RUNTIME/'supervisor.json'
     node = RUNTIME/'scripts/recurring_node.py'
     original = config.read_bytes()
     old_node = node.read_bytes()
     require(digest(original) == expected['supervisor.json']
             and digest(old_node) == expected['scripts/recurring_node.py'], 'source_drift')
-    candidate = (HERE/'recurring_node.py').read_bytes()
-    require(digest(candidate) == op['diagnostic_sha256'], 'diagnostic_drift')
+    if not extra:
+        candidate = (HERE/'recurring_node.py').read_bytes()
+        require(digest(candidate) == op['diagnostic_sha256'], 'diagnostic_drift')
     dated = window(json.loads(original), op['day'], op['hour'])
     raw = (json.dumps(dated, sort_keys=True)+'\n').encode()
     require(in_window(dated, datetime.now(ZONE)), 'outside_window')
@@ -103,20 +110,23 @@ def run(op):
     for name, data in [('original.json', original), ('original.py', old_node)]:
         with (HERE/name).open('xb') as stream:
             stream.write(data)
-    require(boot.read_text() == admitted and idle() and digest(STATE.read_bytes()) == op['failed_state'],
+    require(boot.read_text() == admitted and idle() and digest(STATE.read_bytes()) == prior_hash,
             'admission_changed')
-    result = launch(node, config, candidate, raw, old_node, original, boot, admitted, op['probe'])
+    if extra:
+        result = capture(config, raw, original, boot, admitted)
+    else:
+        result = launch(node, config, candidate, raw, old_node, original, boot, admitted, op['probe'])
     updated = dict(expected)
-    if result.returncode == 0:
+    if not extra and result.returncode == 0:
         updated['scripts/recurring_node.py'] = digest(candidate)
     check_runtime(updated)
     after = services()
     require(all(before['nautobot-'+r+'.service'] == after['nautobot-'+r+'.service']
                 for r in ('postgresql','redis')), 'data_restart')
-    require(result.returncode == 0 and digest(failed.read_bytes()) == op['failed_capture'], 'cycle_failed')
+    require(result.returncode == 0 and (extra or digest(failed.read_bytes()) == op['failed_capture']), 'cycle_failed')
     state = json.loads(STATE.read_bytes())
     root = Path(state['root'])
-    require(root.parent == BASE/'staging' and root != failed.parent and
+    require(root.parent == BASE/'staging' and root != Path(previous['root']) and (extra or root != failed.parent) and
             state['configuration_sha256'] == digest(raw), 'cycle_identity')
     h = op['hour']
     receipt = inspect_receipts(root, state, op['day'], True, window=(time(h,30), time(h,50), time(h+1,30)))
@@ -141,23 +151,28 @@ def launch(node, config, candidate, raw, old_node, original, boot, admitted, app
     try:
         quarantine(approved)
         require(boot.read_text() == admitted and idle(), 'admission_changed')
-        replace(config, digest(original), raw)
-        try:
-            result = subprocess.run(['/usr/bin/systemctl', '--user', 'start', PREFIX+'.service'],
-                                    timeout=2000, capture_output=True)
-        finally:
-            # Never change the binding while recovery can still be using it.
-            deadline = clock.monotonic()+315
-            while not idle() and clock.monotonic() < deadline:
-                clock.sleep(2)
-            require(boot.read_text() == admitted and idle() and
-                    json.loads(STATE.read_bytes())['phase'] in ('complete','failed','recovered_failure'),
-                    'manual_reconciliation')
-            replace(config, digest(raw), original)
-            keep = result is not None and result.returncode == 0 and json.loads(STATE.read_bytes())['phase'] == 'complete'
+        result = capture(config, raw, original, boot, admitted)
+        keep = result.returncode == 0 and json.loads(STATE.read_bytes())['phase'] == 'complete'
     finally:
         if not keep and idle() and config.read_bytes() == original and boot.read_text() == admitted:
             replace(node, digest(candidate), old_node)
+    return result
+
+
+def capture(config, raw, original, boot, admitted):
+    replace(config, digest(original), raw)
+    try:
+        result = subprocess.run(['/usr/bin/systemctl', '--user', 'start', PREFIX+'.service'],
+                                timeout=2000, capture_output=True)
+    finally:
+        # Never change the binding while recovery can still be using it.
+        deadline = clock.monotonic()+315
+        while not idle() and clock.monotonic() < deadline:
+            clock.sleep(2)
+        require(boot.read_text() == admitted and idle() and
+                json.loads(STATE.read_bytes())['phase'] in ('complete','failed','recovered_failure'),
+                'manual_reconciliation')
+        replace(config, digest(raw), original)
     return result
 
 

@@ -104,8 +104,13 @@ def send_direct(contract,payload):
     finally: conn.close()
 
 
-def notify(state_directory, event, contract, sender=send_direct, now=None):
-    """Persist transition before direct delivery; retry without changing backup state."""
+def notify(state_directory, event, contract, sender=None, now=None):
+    """Persist transitions and never downgrade a selected HTTPS transport."""
+    if sender is None:
+        if contract.get('method') == 'authenticated_apprise':
+            from recurring_https import send as sender
+        else:
+            sender = send_direct
     require(event in ('failure','recovery','missed'), 'notification_event')
     protected(state_directory, True)
     now=time.time() if now is None else now

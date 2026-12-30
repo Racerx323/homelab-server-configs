@@ -182,6 +182,16 @@ deployment_window_streams_valid() {
 }
 
 # Registrations never change the runner, its pinned inputs or the live window.
+deployment_proposal() {
+    local proposal_action=$1 proposal_fragment=$2
+    local directory=$deployment_window_repository_root/Caddy/proposals
+    local variant=${proposal_action#*-}
+    if [[ "$variant" =~ ^[a-z][a-z0-9-]*$ && -f "$directory/$variant/$proposal_fragment" ]]; then
+        directory=$directory/$variant
+    fi
+    printf '%s/%s\n' "$directory" "$proposal_fragment"
+}
+
 deployment_window_candidates() {
     local root=$deployment_window_repository_root
     local registry=$root/Caddy/manifests/deployment-candidates.tsv
@@ -203,7 +213,7 @@ deployment_window_candidates() {
     while IFS=$'\t' read -r version action owner change fragment proposed parent; do
         [[ "$version" != schema_version ]] || continue
         [[ -z "$selected" || "$selected" = "$action" ]] || continue
-        source=$root/Caddy/proposals/$fragment
+        source=$(deployment_proposal "$action" "$fragment") || return 1
         deployment_window_regular_file "$root/$owner" || return 1
         [[ "$(realpath -e "$root/$owner")" = "$root/$owner" ]] || return 1
         deployment_window_regular_file "$source" || return 1
@@ -246,7 +256,9 @@ deployment_window_prepare() (
     done <"$base"
     [[ -f "$output/Caddyfile" && -z "$(tail -c 1 "$base")" ]] || return 1
     [[ "$change:$found" = add:0 || "$change:$found" = replace:1 ]] || return 1
-    install -Dm0600 "$root/Caddy/proposals/$fragment" "$output/conf.d/$fragment" || return 1
+    local proposal
+    proposal=$(deployment_proposal "$action" "$fragment") || return 1
+    install -Dm0600 "$proposal" "$output/conf.d/$fragment" || return 1
     [[ "$(sha256sum "$output/conf.d/$fragment" | cut -d' ' -f1)" = "$proposed" ]] || return 1
     printf '%s\n' "$output" || return 1
     trap - EXIT

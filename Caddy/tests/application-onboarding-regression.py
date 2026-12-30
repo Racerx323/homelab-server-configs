@@ -53,7 +53,7 @@ GRAPH_FILES += ['Caddy/manifests/' + name for name in ['serving-health-operation
     'deployable-successor-coverage.tsv', 'current-live-state.tsv',
     'serving-health-production.tsv', 'accepted-live-artifacts.tsv', 'production-artifacts.tsv']]
 GRAPH_FILES += ['../homelab-monitoring-observability/uptime-kuma/proposals/20-uptime-kuma.caddy',
-                'Caddy/proposals/20-apprise.caddy', 'Webmin/proposals/30-webmin-example.caddy']
+                'Caddy/proposals/20-apprise.caddy', 'Caddy/proposals/recurring/20-apprise.caddy', 'Webmin/proposals/30-webmin-example.caddy']
 
 
 def source_graph():
@@ -188,7 +188,8 @@ def definition_check():
     if recipe.get('application_action') != 'withdraw':
         if weekly_route(recipe):
             assert recipe['application_installed_validator_sha256'] == release.digest(REPO/'Caddy/scripts/validate-caddy-isolated.sh')
-            assert recipe['application_fragment_source'] == 'homelab-server-configs/Caddy/proposals/20-apprise.caddy'
+            assert recipe['application_fragment_source'] in ('homelab-server-configs/Caddy/proposals/20-apprise.caddy',
+                'homelab-server-configs/Caddy/proposals/recurring/20-apprise.caddy')
             assert recipe['application_probe_path'] == 'notify/apprise'
             assert recipe['application_http_status'] == '403'
         else:
@@ -797,7 +798,7 @@ def provision_imports(private, role, replacement):
         kuma.write_bytes(b'kuma-weekly ' + unique.encode() + b'\n')
         kuma.chmod(0o640)
         shutil.chown(kuma, group='caddy')
-        for account_name in ('kuma-alerts', 'windows-reposync', 'ntp-release-50', 'ntp-release-51'):
+        for account_name in ('kuma-alerts', 'windows-reposync', 'ntp-release-50', 'ntp-release-51', 'nautobot-recurring'):
             entry = private/(account_name+'.users')
             unique = crypt.crypt(os.urandom(32).hex(), crypt.mksalt(crypt.METHOD_BLOWFISH, rounds=4096))
             entry.write_text(account_name+' '+unique+'\n')
@@ -852,13 +853,16 @@ def check_native_imports():
     admin = re.search(r'^private_admin_check\(\) \{\n.*?^\}', source, re.M|re.S)[0]
     script = admin + '\n' + guard + """
 systemctl_command=/usr/bin/systemctl
-certificate_setting() { echo apprise.local.theama.co; }
+certificate_setting() {
+    if [[ $1 = application_fragment_source ]]; then echo "$fragment_source" ; else echo apprise.local.theama.co ; fi
+}
 application_withdrawal() { return 1; }
 application_replacement() { return 0; }
 sync_user=caddy-sync
 runuser_command=/usr/sbin/runuser
 node_role=$1
 mode=$2
+fragment_source=$3
 application_weekly_import
 """
     if subprocess.run(['id', 'caddy-sync'], capture_output=True).returncode:
@@ -867,8 +871,9 @@ application_weekly_import
     private.parent.mkdir(exist_ok=True)
     provision_imports(private, 'node-a', True)
     header = private/'apprise-edge.header'
-    def verify(role, expected, mode='application-trial-admit'):
-        result = subprocess.run(['bash','-euc',script,'guard',role,mode], capture_output=True, timeout=10)
+    def verify(role, expected, mode='application-trial-admit', recurring=False):
+        source_path = 'homelab-server-configs/Caddy/proposals/' + ('recurring/' if recurring else '') + '20-apprise.caddy'
+        result = subprocess.run(['bash','-euc',script,'guard',role,mode,source_path], capture_output=True, timeout=10)
         assert result.returncode == expected and not result.stderr, (role, result.returncode)
         assert all(line.startswith((b'admin_peer ', b'admin_listener_status ')) for line in result.stdout.splitlines())
     verify('node-a', 0)
@@ -897,12 +902,13 @@ application_weekly_import
     extra.touch()
     verify('node-a', 1)
     extra.unlink()
-    for account in ('kuma-alerts', 'windows-reposync', 'ntp-release-50', 'ntp-release-51'):
+    for account in ('kuma-alerts', 'windows-reposync', 'ntp-release-50', 'ntp-release-51', 'nautobot-recurring'):
         entry = private/(account+'.users')
         saved = private/(account+'.saved')
         entry.rename(saved)
         verify('node-a', 1)
-        verify('node-a', 0 if account.startswith('ntp-release-') else 1, 'application-trial-resume')
+        verify('node-a', int(not account.startswith('ntp-release-')), recurring=True)
+        verify('node-a', int(not account.startswith('ntp-release-')), 'application-trial-resume')
         saved.rename(entry)
     kuma.write_bytes(b'x' + kuma.read_bytes()[1:])
     verify('node-a', 1)
@@ -939,6 +945,12 @@ def replacement_tests():
                           application_previous_sha256=release.digest(parent), application_fragment_sha256=release.digest(candidate),
                           application_fqdn=host+'.local.theama.co', application_probe_path=path, application_http_status=status)
             check_replacement(recipe, parent, candidate)
+            if host == 'apprise':
+                recurring = candidate.parent/'recurring'/candidate.name
+                source = str(recurring.relative_to(REPO.parent))
+                check_replacement(recipe | {'application_fragment_source': source}, parent, candidate, accept=False)
+                check_replacement(recipe | {'application_fragment_source': source,
+                    'application_fragment_sha256': release.digest(recurring)}, parent, recurring)
             for key, value in [('application_previous_sha256','0'*64), ('application_fragment_sha256','0'*64),
                                ('application_fqdn','other.local.theama.co'), ('application_http_status','204'),
                                ('application_probe_path','status'), ('application_fragment_source','other/'+parent.name)]:
@@ -961,6 +973,7 @@ def payload_tests():
         for source in ('homelab-monitoring-observability/netdata/proposals/20-netdata.caddy',
                        'homelab-monitoring-observability/uptime-kuma/proposals/20-uptime-kuma.caddy',
                        'homelab-server-configs/Caddy/proposals/20-apprise.caddy',
+                       'homelab-server-configs/Caddy/proposals/recurring/20-apprise.caddy',
                        'homelab-server-configs/Caddy/proposals/10-pihole-admin.caddy',
                        'homelab-server-configs/Webmin/proposals/30-webmin-example.caddy'):
             target = workspace/source

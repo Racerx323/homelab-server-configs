@@ -1126,3 +1126,135 @@ three TLS hosts recovered their disposable prior identity. The other
 three returned to a guarded stop with no listener. Neither case permits
 reuse of the retired production key. Webmin retains the two qualification
 logs in private edge-review-llkyyxzs until the next renewal review.
+
+## December 29 foundation readback
+
+W-005 and W-006. The initial SSH account failed. The inventory account
+and pinned keys confirmed both hosts. An initial package query stopped
+on absent unattended-upgrades. The complete readback confirmed Webmin
+jobs at 03:57 preferred and 07:51 standby, with completed APT upgrades
+at those times December 26 and 28. Both caches showed zero pending
+security candidates and zero untrusted upgrade candidates. Insecure and
+downgrade-to-insecure repository settings were off. Neither host showed a
+reboot marker. Neither effective APT configuration listed an automatic
+reboot directive. Neither root crontab contained a direct reboot or
+shutdown command. This does not prove cache freshness, historical security
+coverage or exclude indirect reboot paths. Check effective installer policy
+before changing automation.
+
+Both hosts run msmtp 1.8.23-1 with the sbin link. Only standby has the lib
+link. No listening TCP socket on 25, 465 or 587. Preserve both working
+frontends pending a package installation with verified start prevention,
+link recovery and natural report attribution. No mail submitted.
+
+W-015. Use the [routed check](../../Webmin/docs/OPERATIONS.md#verify-routed-denial).
+The known proxy, Parent and monitoring sources are inside the trusted
+prefix. No authorized routed external client was identified among them.
+Neither a LAN request nor local isolation qualifies. Keep .51 read-only.
+
+## December 29 routed check and mail readiness
+
+W-015. Network confirmed Default, VLAN 200 and VLAN 400 on the controller.
+Aaron’s phone on VLAN 200 used different DNS and could not resolve the
+Webmin name. No terminal was available for a scoped address override.
+The .51 logs showed no request from that phone. The trusted LAN control
+returned HTTPS 200 with normal certificate validation. One new LAN log
+entry recorded 401. Neither observation establishes external denial.
+
+Keep .51 read-only. Network needs an existing routed client that can
+preserve the canonical TLS name, for example a laptop on VLAN 200 with
+a per-request address override. Correlate HTTP 403 and the original
+client IPv4 on the host. If upstream policy blocks connection, record
+that separately. Never change gateway rules or DNS to force this result.
+
+W-005 and W-006. Both hosts had no msmtpd unit, override, init script,
+local daemon account, policy-rc.d or listener on 25 or 8025. The minimal
+simulation installed and configured only ARM64 msmtp-mta 1.8.23-1 on
+each. No reboot-named timer or direct reboot reference appeared in the
+Webmin module settings or update.pl. Indirect package actions remain
+unproven. Preserve the [package controls](#december-25-evening-qualification).
+Absent start prevention makes an unattended installation unsafe.
+Qualify start denial and reversal before a separate standby-first change.
+Keep natural delivery attribution open. No host writes or sends.
+
+## December 29 gateway review
+
+W-015. Aaron reports that VLAN 200 uses external DNS and only VLAN 1
+uses Pi-hole/Unbound. The phone could not resolve the private name.
+The independent read-only UniFi review covered 101 policies. For the
+Internal zone pair the ordered exceptions allow Default to IoT and
+established or related return traffic, then reject IoT to Default for
+both IP families and all protocols before system allow. No schedule or
+TCP 10000 translation was present. Both NAT rules concern UDP time.
+This resolves the VLAN 200 policy question for .51. No packet arrival,
+Webmin 403 or universal isolation across other networks is claimed.
+Retire the laptop test. Keep the independent .51 administration hold.
+
+## December 29 mail guard
+
+W-005. In an isolated Bookworm container the first guard missed
+parenthesized actions and the inert init stub returned 44. Strip the
+optional parentheses before matching start or restart for msmtpd and
+msmtpd.service only. With that correction invoke-rc.d --disclose-deny
+returned 101 for both actions and deb-systemd-invoke reported both
+denied. The policy allowed stop and an unrelated start. No package
+was installed. At installation recheck the package hooks and absence
+of an existing policy, scope the temporary guard to this transaction,
+remove only our unchanged guard on every exit and verify frontend links,
+unit state and absence of SMTP listeners before proceeding to the peer.
+Bounded journal checks since December 25 found cron activity without
+attributable msmtp or needrestart delivery. Keep natural receipt open.
+
+## December 29 Webmin release
+
+Aaron released the .51 Webmin administration hold after mapping removal
+and the [gateway review](#december-29-gateway-review). Normal trusted-LAN
+HTTPS administration resumes under the usual change controls. The release
+changes no host settings or network policy. Renewal remains separate.
+
+## December 29 mail installation review
+
+W-005. Both hosts ran DNS, Unbound, Caddy and Keepalived with no SMTP
+listeners, existing service policy or override. Only standby has the lib
+link. Both minimal simulations still add only msmtp-mta 1.8.23-1 arm64.
+The bounded journal query since December 25 found no msmtp, msmtpd or
+needrestart events. Installation remains pending. Use the
+[guard](#december-29-mail-guard) standby first. Stop on package drift,
+unexpected service activation or degraded peer health.
+
+## December 29 maintained frontend guard
+
+W-005. The [package procedure](../../msmtp/docs/PIHOLE.md#frontend-package-convergence)
+now uses a repository-owned guard. In disconnected Bookworm the exact
+template denied msmtpd start and restart in invoke-rc.d and
+deb-systemd-invoke, while allowing stop and an unrelated service.
+Package installation and attributable natural delivery remain open.
+
+## December 29 mail frontend acceptance
+
+W-005. Aaron approved guarded installation on both nodes, standby first.
+The [frontend helper](../../msmtp/scripts/pihole_frontend.py) verified
+the reviewed ARM64 package and installed only msmtp-mta 1.8.23-1.
+Standby passed before preferred began. No service restart or VIP change
+was observed. All 884 sampled DNS and HTTPS requests passed during the
+two installations. Each node retained its boot identity.
+
+Both Debian helpers logged start denial on each host. Independent checks
+found no guard residue, msmtpd disabled and inactive, no TCP 25 or 8025
+listener and both package-owned links resolving to /usr/bin/msmtp.
+The client, aliases and configuration matched their approved inputs,
+including the named Mailgun account. Sudo uses the sbin frontend.
+Root and Munin default and explicit Apprise checks selected Mailrise
+on 8025 in pretend mode. No external credentials or test delivery were
+needed. Natural delivery remains open with W-040. Foundation retains
+private pihole-frontend-20261229 admission, link metadata, installation,
+sampling and verification receipts through attribution and archive review.
+
+## December 29 natural mail attribution
+
+W-005. [Notification W-040](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#december-29-natural-package-reports)
+matched two real Webmin reports per host to APT history, Mailrise route
+acceptance and host-specific Discord messages. This completes the outstanding
+enrollment attribution. The [frontend installation](#december-29-mail-frontend-acceptance)
+was later. Check the next report-producing event as a post-change check.
+A quiet scan or a controlled test cannot substitute for that observation.

@@ -5,7 +5,7 @@
 Use the node's own HTTPS hostname on TCP 10000 from the trusted LAN.
 Check the certificate and the signed-in dashboard before administering a
 host. A login page alone cannot identify the intended node.
-Keep .51 read-only under [W-015](../../changes/2026-12-20-pihole-foundation/WORK.md#next-action).
+Use the same trusted-LAN procedure for .51.
 
 For Pi-hole use the [direct node links](#direct-pi-hole-administration).
 The other [LAN profiles](../configs/profiles/) select
@@ -18,6 +18,20 @@ A separately enrolled Caddy host uses its dedicated HTTPS name on port
 443. Never append `:10000` to a proxy hostname. That can reach the proxy
 node's own Webmin instance. Follow the [proxy procedure](CADDY_ONBOARDING.md)
 only for a selected enrollment.
+
+### Verify routed denial
+
+Check the gateway policy from each relevant source zone to the target
+network. Verify membership, rule order, new versus return traffic, address
+families, exceptions and translation for TCP 10000. Record scope and date
+in [W-015](../../changes/2026-12-20-pihole-foundation/RESULT.md#december-29-gateway-review).
+A gateway rejection prevents a Webmin response. DNS failure alone says
+nothing about direct IP access. Keep the host allowlist and trusted HTTPS
+checks. Recheck after policy, routing or translation changes.
+
+If an existing route permits traffic through to Webmin and host enforcement
+is in question, check the original source and denial there. Investigate
+unexpected access. Never open a route for this test.
 
 ## Direct Pi-hole administration
 

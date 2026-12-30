@@ -28,7 +28,6 @@ FILES = {
     'accepted.yaml': 'Nautobot/manifests/accepted-live-state.yaml',
     'recurring.yaml': 'Nautobot/manifests/recurring-protection.yaml',
     'PLAN.md': 'Nautobot/docs/NAUTOBOT_DEPLOYMENT_PLAN.md',
-    'OPERATIONS.md': 'Nautobot/docs/OPERATIONS.md',
     'ansible-temp.sh': 'tests/repository/run-with-ansible-local-temp.sh',
 }
 GENERATED = {'operation.json', 'accepted.json', 'inventory.ini', 'ansible.cfg', 'controller.json'}

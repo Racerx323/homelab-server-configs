@@ -12,7 +12,7 @@ nautobot.setup()
 from django.apps import apps
 from django.core.management import call_command
 from django.db import transaction
-from workload_adapter import DjangoStore, apply, replace, plan
+from workload_adapter import DjangoStore, apply, replace, plan, retire
 from workload_jobs import PilotImport
 
 call_command('migrate', interactive=False, verbosity=0)
@@ -119,6 +119,27 @@ after = rows()
 assert PilotImport().run(new, ownership=second['receipt']) == second
 assert rows() == after, 'replacement_repeat_writes'
 perform({'action':'disable', 'registration':registration})
+
+
+def verify_preserved():
+    assert unowned(second['receipt']) == unowned_before, 'retirement_unrelated_rows_changed'
+
+
+def fail_after_removal():
+    verify_preserved()
+    if not apps.get_model('dcim.device').objects.filter(pk__in=second['receipt']['objects'].values()).exists():
+        raise ValueError('postcondition')
+
+
+try:
+    retire(new, DjangoStore(), second['receipt'], fail_after_removal)
+    raise AssertionError('retirement_committed')
+except ValueError as error:
+    assert str(error) == 'postcondition'
+assert rows() == after, 'retirement_rollback'
+assert retire(new, DjangoStore(), second['receipt'], verify_preserved) == second['counts']
+assert rows() == unowned_before, 'retirement_incomplete'
+print('NATIVE_RETIREMENT_PASS')
 print('NATIVE_REPLACEMENT_RESULT=' + json.dumps({'passed': True, 'checks': [
     'atomic_replacement', 'rollback_after_delete', 'drift_refusal',
     'unowned_cascade_refusal', 'generic_relation_refusal', 'extra_metadata_refusal',

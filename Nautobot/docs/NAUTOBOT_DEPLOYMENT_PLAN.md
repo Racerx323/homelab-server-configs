@@ -60,7 +60,7 @@ Pin these initial application versions:
 - Nautobot DNS Models `2.3.0`;
 - PostgreSQL `17`;
 - Redis `7.4`; and
-- Semaphore UI `2.18.29` only after the Nautobot acceptance and soak gates.
+- Semaphore UI `2.18.29` only after the Nautobot pilot and recovery checks.
 
 Resolve and record architecture-specific image digests before implementation.
 Do not deploy mutable tags such as `latest`.
@@ -387,7 +387,7 @@ and an explicit ownership-document update.
 
 ## Semaphore boundary
 
-After seven accepted days of Nautobot-only operation, define Semaphore UI as a
+After acceptance of the Nautobot pilot, define Semaphore UI as a
 separate deployment stage. Use version `2.18.29`, a pinned ARM64 artifact or
 image digest, a separate database and database user, and the Nautobot Ansible
 inventory plugin.
@@ -508,7 +508,7 @@ remain with their current owners.
 Measure import duration, host headroom and service health. Compare the export
 to the reviewed source projection for every host, repeat the import to verify
 zero changes, and refuse unmanaged collisions. Record any unmapped fields.
-Schedule production inventory work outside backup execution. Measure headroom for each workload separately during the seven-day pilot.
+Schedule production inventory work outside backup execution. Measure headroom for each workload separately during pilot qualification.
 Caddy onboarding can proceed during the observation interval.
 
 #### Historical synthetic trial scope
@@ -594,8 +594,13 @@ Data and recovery acceptance requires:
 - all secrets absent from Git and bounded evidence;
 - successful Backblaze upload, full `restic check --read-data`, and isolated
   full restore; and
-- seven days of stable pilot operation before authority migration or Semaphore
-  installation.
+- one independently verified scheduled backup cycle with existing trend,
+  workload and recovery evidence before authority migration or Semaphore
+  installation. A single run without the supporting evidence is insufficient.
+  Reuse representative evidence for unchanged conditions. Investigate failures
+  and repeat affected checks after material changes. The scheduled cycle
+  exercises protection and recovery directly. Elapsed days alone establish
+  neither. See [pilot observation](OPERATIONS.md#production-pilot-observation).
 
 ## Execution stages
 
@@ -612,7 +617,7 @@ Data and recovery acceptance requires:
 6. **Caddy onboarding:** reviewed DNS intent, route, immutable release, and
    separately authorized production publication.
 7. **Authority migration:** one data domain at a time after reconciliation.
-8. **Semaphore:** separately accepted after the Nautobot soak period.
+8. **Semaphore:** separately accepted after pilot acceptance.
 
 Do not combine these stages into one authorization. Before every live stage,
 collect a read-only baseline, present the exact inputs and hashes, state the

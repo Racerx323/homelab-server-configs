@@ -1,0 +1,91 @@
+---
+- name: Rehearse one candidate on a disposable copy of the accepted restore
+  hosts: restore_target
+  gather_facts: false
+  become: true
+  vars:
+    worker: '{{ restore_scripts }}/upgrade_runtime.py'
+    monitor: '{{ restore_token }}-host-monitor.service'
+  tasks:
+    - name: Confine the trial to one new operation on the admitted host
+      ansible.builtin.assert:
+        that:
+          - candidate_authorized | default(false) | bool
+          - inventory_hostname == 'j2-svpi4mf'
+          - ansible_play_hosts_all | length == 1
+          - restore_context == 'target'
+          - restore_token is match('^nautobot-restore-[a-f0-9]{24}$')
+          - restore_root == '/var/lib/nautobot/restore-tests/' + restore_token
+          - restore_monitor_scripts is match('^/tmp/nautobot-restore-monitor-[a-f0-9]{24}$')
+    - name: Reuse exclusive staging, input readback, host and timer admission
+      ansible.builtin.include_tasks: restore-stage.yaml
+    - name: Monitor production independently during candidate qualification
+      block:
+        - name: Start the existing bounded host monitor
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/systemd-run
+              - '--unit={{ monitor }}'
+              - --property=Type=exec
+              - --property=RuntimeMaxSec=4200
+              - /usr/bin/python3
+              - -B
+              - '{{ restore_monitor_scripts }}/restore_host_monitor.py'
+              - --trial
+              - --token
+              - '{{ restore_token }}'
+              - --admission
+              - '{{ restore_monitor_scripts }}/admission.json'
+          changed_when: true
+          register: started
+        - name: Require initial host observation
+          ansible.builtin.wait_for:
+            path: '/run/{{ restore_token }}-monitor/sample.json'
+            timeout: 30
+        - name: Run as the service owner with cleanup independent of SSH
+          ansible.builtin.command:
+            chdir: /var/lib/nautobot
+            argv:
+              - /usr/sbin/runuser
+              - --user
+              - nautobot
+              - --
+              - /usr/bin/env
+              - HOME=/var/lib/nautobot
+              - XDG_RUNTIME_DIR=/run/user/999
+              - DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/999/bus
+              - /usr/bin/systemd-run
+              - --user
+              - --wait
+              - '--unit={{ restore_token }}-candidate.service'
+              - --property=Type=exec
+              - --property=UMask=0077
+              - --property=RuntimeMaxSec=3600
+              - --property=TimeoutStopSec=180
+              - --property=LimitCORE=0
+              - '--property=ExecStopPost=/usr/bin/python3 -B {{ worker }} cleanup {{ restore_token }}'
+              - /usr/bin/python3
+              - -B
+              - '{{ worker }}'
+              - run
+              - '{{ restore_token }}'
+          changed_when: true
+        - name: Allow storage to settle before accepting monitoring
+          ansible.builtin.pause:
+            seconds: 75
+        - name: Require continuous host observation
+          ansible.builtin.command:
+            argv: [/usr/bin/systemctl, is-active, '{{ monitor }}']
+          changed_when: false
+      always:
+        - name: Stop only the monitor started by this operation
+          ansible.builtin.command:
+            argv: [/usr/bin/systemctl, stop, '{{ monitor }}']
+          when: started is defined and started is succeeded
+          changed_when: true
+        - name: Collect private trial and recovery receipts
+          ansible.builtin.fetch:
+            src: '{{ restore_root }}/{{ item }}'
+            dest: '{{ restore_evidence }}/{{ item }}'
+            flat: true
+          loop: [before.json, progress.jsonl, transition.jsonl, unchanged.json, cleanup.json, trial.json]

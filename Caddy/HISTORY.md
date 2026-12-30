@@ -3,6 +3,22 @@
 Each entry records a terminal outcome. Follow the listed tag for published
 archives. Reconciled failures may retain their executed inputs privately.
 
+## December 29 recurring route
+
+Action: `20261229-recurring-route`
+
+Accepted on both peers with the weekly route preserved. See
+[paired activation](../changes/2026-12-19-caddy-notification-integration/RESULT.md#paired-activation).
+Sender delivery remains with Nautobot.
+
+## December 29 inactive recurring pairing
+
+Action: `20261229-recurring-pair`
+
+Both proxies verified the new recurring credential and retained the
+accepted release. All payload dispositions passed. No route was activated.
+See the [installation record](../changes/2026-12-19-caddy-notification-integration/RESULT.md#recurring-installation).
+
 ## December 25 wildcard renewal
 
 Action: `71-renewal`

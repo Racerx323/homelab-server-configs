@@ -1,8 +1,67 @@
 # Nautobot deployment history
 
 This file is the concise terminal-operation index for the Nautobot deployment.
-Raw evidence remains outside Git. Annotated tags preserve each terminal
-operation definition and its sanitized evidence manifest.
+Raw evidence stays private. Keep annotated tags for releases and
+consumers that require them.
+
+## December 29 isolated restore
+
+Aaron confirmed attendance and approved one `nautobot-application-restore-v4` stage
+on j2-svpi4mf. [Source and CI](https://github.com/Racerx323/homelab-server-configs/actions/runs/52645779846)
+passed. The controller started at 18:31 CST. It restored the [additional
+capture](#december-29-post-retirement-backup) in isolation with Nautobot
+3.2.3 and DNS Models 2.3.0. All six sections, complete logical comparison,
+native checks, migration ledger and directory-only media passed.
+
+Ansible and controller exited zero. Ten receipts matched independent
+readback. The admitted boot, all five production container identities
+and startup times held. The backup timer remained active. The isolated
+containers, volume, temporary credentials and controller runtime were
+absent after cleanup. The temporary unit was retired. The consumed
+definition remains private and the operation slot is neutral.
+
+Nautobot owns `nautobot-w042-restore-yucp97a1` and retained host payloads
+through upgrade and recovery review. Disposal needs separate authority.
+This closes only predecessor restoration. [W-042](docs/ROADMAP.md#w-042-recovery-sequence)
+retains candidate migration, access, Jobs and production recovery.
+
+## December 29 post-retirement backup
+
+Aaron approved one additional capture on j2-svpi4mf. The guarded run
+completed from 17:32:04 to 17:37:58 CST. Web initially refused connections
+during restart, then returned HTTP 200. All five services were active.
+Independent readback verified six sections, logical reference, new snapshot,
+resume before upload, disposal, freshness and all 32 runtime files.
+The next timer events remained December 30 at 03:20 and 04:05 CST.
+W-042 retains the private receipt in `nautobot-extra.94H2UCN6/postflight`
+through restore and upgrade review. This supplies rehearsal input only.
+
+## December 29 ARM64 qualification
+
+The corrected operation verified the private predecessor and passed
+on j2-svpi4mf. The isolated image contains Nautobot 3.3.2 and DNS Models
+3.1.0. Both command checks passed with the packaged configuration and
+temporary application and metrics directories. The worker verified the
+OCI contents. Independent readback matched the archive digest and both
+terminal receipts. The watchdog confirmed stop after 51 samples with
+a peak of 59.4 °C. All five production units and the backup timer were
+active, HTTP health returned 200 and no system unit remained failed.
+
+Nautobot owns private receipt nautobot-332-qualified.2IpJr8JE. Retain
+the bundle, worker result and matching isolated archive through restore,
+upgrade and recovery acceptance. Never replay either build. No production
+image was loaded. No GitHub publication was needed.
+
+## December 29 ARM64 command discovery
+
+The 3.3.2 and DNS Models 3.1.0 image built and passed version and
+dependency checks. Startup help tried to create the Git directory on a
+read-only filesystem. The watchdog confirmed the stop. The two failed
+units had no main process, the five production services and protection
+timer stayed active, and HTTP health returned 200. The private Nautobot
+receipt nautobot-332-native.DMmH3LMo retains the consumed bundle,
+worker commands and result through successor acceptance. No publication
+or production image load occurred.
 
 ## December 24 recurring backup correction
 
@@ -867,3 +926,9 @@ publication files and 33 bundle members before clearing the consumed operation.
 The tag retains the exact definition and sanitized result; raw baseline, logical
 reference and source readback remain hash-bound outside Git.
 Accepted identity: `monthly_restore` in `manifests/accepted-live-state.yaml`.
+
+## December 29 synthetic inventory retirement
+
+The [approved cleanup](docs/ROADMAP.md#retained-synthetic-workload) removed
+the original pilot inventory. Independent readback verified the seven
+servers and complete membership. Keep the consumed receipt for audit.

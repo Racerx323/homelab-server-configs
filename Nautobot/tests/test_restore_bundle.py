@@ -96,6 +96,33 @@ class DeliveryTests(unittest.TestCase):
 
 
 class FrozenTests(unittest.TestCase):
+    def test_validation_binds_only_reviewed_sources_and_suite(self):
+        import hashlib
+        import qualified_sources
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root/'worker'
+            source.write_bytes(b'original')
+            tests = root/'Nautobot/tests'
+            tests.mkdir(parents=True)
+            suite = tests/'test_recovery_preservation.py'
+            suite.write_text('raise SystemExit(1)')
+            manifest = {'files': {'worker': hashlib.sha256(source.read_bytes()).hexdigest()}}
+            args = root, {'worker': 'worker'}, manifest, 'preservation', {'authorization_ready': True}
+            with self.assertRaises(subprocess.CalledProcessError):
+                qualified_sources.qualify(*args, freeze=True)
+            with self.assertRaisesRegex(ValueError, 'validation_identity'):
+                qualified_sources.qualify(*args, freeze=False)
+            suite.write_text('raise SystemExit(0)')
+            qualified_sources.qualify(*args, freeze=True)
+            (root/'OPERATIONS.md').write_text('unrelated prose')
+            qualified_sources.qualify(*args, freeze=False)
+            source.write_bytes(b'drift')
+            with self.assertRaisesRegex(ValueError, 'source_drift'):
+                qualified_sources.qualify(*args, freeze=False)
+
+
     def test_freeze_rejects_rehashed_runtime_redirection_and_extra_files(self):
         import shutil
         import yaml
@@ -126,7 +153,7 @@ class FrozenTests(unittest.TestCase):
                 'id':'nautobot-application-restore-v1','target':'j2-svpi4mf','authorization_ready':False,'source_commit':'a'*40},
                 'token':token,'root':'/var/lib/nautobot/restore-tests/'+token,'monitor_root':'/tmp/nautobot-restore-monitor-'+'a'*24,
                 'attended_window':{'start':'2026-11-24T17:00:00-06:00','end':'2026-11-24T19:00:00-06:00'},
-                'ci_success_commit':None,'restic_version':schema['properties']['restic_version']['const'],
+                'restic_version':schema['properties']['restic_version']['const'],
                 'boundaries':schema['properties']['boundaries']['const'],
                 'baseline':{'collected_at':baseline['collected_at'],'sha256':bundle.sha(inputs/'baseline.json'),
                     'boot_id':baseline['boot_id'],'services':services,'artifact_sha256':{'/var/lib/nautobot/runtime/nautobot_config.py':'a'*64}}}
@@ -205,6 +232,30 @@ class MonthlyTests(unittest.TestCase):
         wrong = dict(current,host='wrong')
         with self.assertRaisesRegex(ValueError,'baseline_identity'): preflight.assess(wrong,expected)
         with self.assertRaisesRegex(ValueError,'artifact_drift'): preflight.assess(current,dict(expected,artifact_sha256={'missing':'a'*64}))
+
+    def test_trial_pid_observation_survives_store_contention_and_rejects_exit(self):
+        import subprocess
+        monitor = bundle.module(SCRIPTS/'restore_host_monitor.py','trial_monitor')
+        with subprocess.Popen(['sleep','30']) as child:
+            def inspect(argv):
+                calls.append(argv)
+                if len(calls) > 2:
+                    raise TimeoutError('store busy')
+                return f'nautobot-web {child.pid}'
+
+            calls = []
+            reader = monitor.TrialReader('cursor', runner=inspect, roles=('web',))
+            try:
+                self.assertEqual(reader.container_pids(), reader.container_pids())
+                self.assertEqual(len(calls), 2)
+                child.terminate()
+                child.wait(timeout=3)
+                with self.assertRaisesRegex(ValueError, 'service_changed'):
+                    reader.container_pids()
+            finally:
+                reader.close()
+                if child.poll() is None:
+                    child.terminate()
 
     def test_monitor_pins_admitted_boot_and_service_invocation(self):
         import copy

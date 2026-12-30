@@ -14,11 +14,26 @@ The original filename and link checks below protect migration and recovery.
 Do not reproduce the old cron name or local links as host profiles.
 
 Use the [fleet installation procedure](msmtp-secrets-configuration.md)
-for package-owned sendmail on both rebuilds. For existing local links,
-[Foundation W-005](../../changes/2026-12-20-pihole-foundation/WORK.md)
-owns convergence. Review package effects and recovery before replacement.
-Verify both link chains, sudo, Munin and the named external account after
-any package change. Do not add a compatibility link by hand.
+for package-owned sendmail on both rebuilds. [W-005 acceptance](../../changes/2026-12-20-pihole-foundation/RESULT.md#december-29-mail-frontend-acceptance)
+covers both hosts. The original enrollment helper enforces pre-migration
+link states. Never replay it on the converged pair.
+
+## Frontend package convergence
+
+The [W-005 helper](../scripts/pihole_frontend.py) handles the original local-link migration only. For an approved transaction,
+start on standby. Verify the peer, DNS, VIP and HTTPS before and after
+each node. Save existing link metadata and targets. Stop if the simulation
+changes another package, an SMTP listener exists, msmtpd is enabled or
+overridden, or any policy-rc.d entry already exists, including a symlink.
+
+Install the [temporary guard](../../foundation/templates/deny-msmtpd-starts)
+as root-owned executable /usr/sbin/policy-rc.d exclusively for the reviewed
+msmtp-mta installation without recommends. On every exit remove only the
+unchanged guard that this transaction installed. Confirm package ownership
+of both links, resolution to /usr/bin/msmtp, disabled and inactive msmtpd,
+no new SMTP listener, intact aliases and a working mail route. Stop before
+the peer on any failure. Preserve uncertain package state for review.
+Do not replay a report to simulate natural delivery.
 
 ## Installation decision
 
@@ -28,8 +43,8 @@ secret migration or service restart is part of this profile.
 
 | Check | Required evidence before use |
 | --- | --- |
-| Executable and ownership | Verify installed package, architecture and version, integrity of the package-owned binary, both link chains and owners, alternatives, diversions and actual PATH under each sender. Require sbin sendmail to resolve to /usr/bin/msmtp. Review the standby lib link and preferred absence separately, especially the effective sudo mailer. No bad-password test. |
-| Fleet difference | Both sbin links are locally managed. Record each target and metadata. Use the package-owned frontend on rebuild. Preserve local links only during migration. Never overlay an existing MTA. If ownership must change, review package simulation, conflicts, maintainer scripts, automatic service starts and recovery separately. Verify msmtpd absent or disabled and no incoming listener. |
+| Executable and ownership | Verify installed package, architecture and version, integrity of the package-owned binary, both link chains and owners, alternatives, diversions and actual PATH under each sender. Require sbin sendmail to resolve to /usr/bin/msmtp. Verify the lib link on both hosts and the effective sudo mailer. No bad-password test. |
+| Fleet difference | Both hosts use msmtp-mta for the sbin and lib links. Use the package-owned frontend on rebuild. Preserve local links only during migration. Never overlay an existing MTA. If ownership must change, review package simulation, conflicts, maintainer scripts, automatic service starts and recovery separately. Verify msmtpd absent or disabled and no incoming listener. |
 | Credentials | Compare effective directives locally without printing them. Verify the lookup, all ancestor permissions, secret owner/group, allowed readers, ACLs, overrides and service confinement. Keep the existing protected file, reader set and named Mailgun TLS account. Do not invoke either account helper. Even pretend mode can execute passwordeval. Never run an unreviewed lookup or use the real Mailgun credential to test selection. |
 | Consumers | Check root and user configuration precedence, environment, forwarding, alias maps, package hook overrides, cron and Webmin PATH. Resolve external callers first. An external address alone still uses the default route. Require explicit Mailgun selection for unrelated email. Check sender overrides as well as recipient arguments. |
 | Producer | Verify the existing list-only policy, cgroup and transient-unit support, Python, timeout, flock, guard paths and permissions, cron, single daily job and sufficient headroom for the [fleet guard](../../foundation/scripts/observe-needrestart.py). Do not change restart policy or enable the optional session mail hook. |
@@ -129,7 +144,7 @@ any earlier standby receipt.
 | --- | --- | --- |
 | Host | j1-svpihole00 | j1-svpihole0 |
 | Original cron file under /etc/cron.d | needrestart_check | needrestart only |
-| Sendmail | Preserve both links | Preserve sbin link and absence of /usr/lib/sendmail |
+| Sendmail before W-005 only | Both links were local | Only the sbin link existed |
 | Webmin package job, Chicago time | 07:51 | 03:57 |
 | Changed paths | Eight | Nine including removal of the legacy filename |
 

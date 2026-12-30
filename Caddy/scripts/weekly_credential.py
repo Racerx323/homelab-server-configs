@@ -299,7 +299,8 @@ def supervision_phase(parent, group, phase, stream):
     scope, action = phase.split("-", 1)
     accounts = {"supervision": "monitoring-supervision", "kuma": "kuma-weekly",
                 "alerts": "kuma-alerts", "reposync": "windows-reposync",
-                "ntp51": "ntp-release-51", "ntp50": "ntp-release-50"}
+                "ntp51": "ntp-release-51", "ntp50": "ntp-release-50",
+                "recurring": "nautobot-recurring"}
     _require(scope in accounts and action in ("preflight", "stage", "verify"))
     account = accounts[scope]
     name = account + ".users"
@@ -314,13 +315,16 @@ def supervision_phase(parent, group, phase, stream):
             candidate = identity + ".users"
             if key == scope:
                 required = action == "verify"
+            elif key == "recurring" or (scope == "recurring" and key in ("ntp51", "ntp50")):
+                # Either stream may be staged first. Validate any existing peer.
+                required = candidate in entries
             elif scope in ("ntp51", "ntp50"):
                 # Stage .51 first. Both require the complete accepted fleet.
                 required = key != "ntp50"
             elif key in ("ntp51", "ntp50"):
                 required = False
             elif key in ("alerts", "reposync"):
-                required = scope in ("alerts", "reposync") and candidate in entries
+                required = scope in ("alerts", "reposync", "recurring") and candidate in entries
             else:
                 required = scope != "supervision"
             _require([x for x in entries if x.startswith(candidate)] == ([candidate] if required else []))

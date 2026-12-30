@@ -21,7 +21,6 @@ FILES={
     'ansible.cfg':'Nautobot/ansible/ansible.cfg',
     'ansible-temp.sh':'tests/repository/run-with-ansible-local-temp.sh',
     'PLAN.md':'Nautobot/docs/NAUTOBOT_DEPLOYMENT_PLAN.md',
-    'OPERATIONS.md':'Nautobot/docs/OPERATIONS.md',
     'accepted-state.yaml':'Nautobot/manifests/accepted-live-state.yaml',
 }
 

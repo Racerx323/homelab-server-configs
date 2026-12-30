@@ -17,7 +17,7 @@
     "acceptance"
   ],
   "properties": {
-    "schema_version": {"const": 1},
+    "schema_version": {"const": 2},
     "kind": {"const": "inactive_workload_contract"},
     "execution_authorized": {"const": false},
     "plan_stage": {"const": 5},
@@ -181,14 +181,20 @@
         "full_application_restore_required_separately",
         "logout_and_reboot_survival_required_separately",
         "dual_stack_and_exposure_required_separately",
-        "seven_day_stable_pilot_required_before_authority_or_semaphore"
+        "independently_verified_scheduled_backup_cycles",
+        "trend_evidence_required",
+        "workload_evidence_required",
+        "recovery_evidence_required"
       ],
       "properties": {
         "scope": {"const": "synthetic_pilot_workload_only"},
         "full_application_restore_required_separately": {"const": true},
         "logout_and_reboot_survival_required_separately": {"const": true},
         "dual_stack_and_exposure_required_separately": {"const": true},
-        "seven_day_stable_pilot_required_before_authority_or_semaphore": {"const": true}
+        "independently_verified_scheduled_backup_cycles": {"type": "integer", "const": 1},
+        "trend_evidence_required": {"const": true},
+        "workload_evidence_required": {"const": true},
+        "recovery_evidence_required": {"const": true}
       }
     },
     "audit_submission": {"enum": ["pairs", "single_batch"]}

@@ -5,10 +5,25 @@ For an existing installation, go directly to [sign-in](OPERATIONS.md#browser-acc
 or [isolated restore](OPERATIONS.md#on-demand-isolated-restore).
 Use the [deployment plan](NAUTOBOT_DEPLOYMENT_PLAN.md) for a new host.
 
+## Current position
+
+The [deployment plan](NAUTOBOT_DEPLOYMENT_PLAN.md) owns acceptance.
+This roadmap is the work ledger. [History](../HISTORY.md) and the dated
+results below hold evidence. W-042 verified [isolated predecessor restoration](../HISTORY.md#december-29-isolated-restore). Production still serves that version.
+
+## Next action
+
+W-042. Keep the predecessor serving. Qualify the [local checkpoint and retention
+design](#checkpoint-and-retention-design) before qualifying another release.
+All three production attempts and both ARM64 trials are consumed.
+W-006. Select the [first inventory consumer](#first-authority-transfer) independently.
+W-031. Qualify a dedicated recurring sender on both proxies.
+
 ## Current next action
 
-December 29. Prepare the [fresh interval](#fresh-observation-interval)
-for W-004. Recurring protection needs a dedicated verifier and live
+Follow the [portfolio next action](#next-action) for W-042, W-006 and W-031.
+Keep Git authoritative until Aaron approves cutover.
+Defer Semaphore. See the [duration review](#duration-review). Recurring protection needs a dedicated verifier and live
 qualification on both proxies. Keep the existing sender until acceptance.
 
 ### December 25 review
@@ -61,33 +76,94 @@ The historical gap remains. Both private archives reconciled and [terminal tags 
 
 ## Pilot review
 
+### Duration review
+
+December 29. Aaron approved replacing seven consecutive days with
+[one independently verified scheduled cycle](OPERATIONS.md#production-pilot-observation)
+plus trend, workload and recovery evidence. This tests the actual
+protection path without restarting a week for a missing journal.
+Record limitations on recurrence. Preserve restore, workload and
+incident requirements. No pilot launch or expansion authorized.
+
+The inactive workload contract now uses schema version 2. The contract
+validator, 18 operation tests and 25 orchestration tests passed. Missing
+supporting evidence and a changed cycle requirement fail validation.
+The recurring schedule does not establish pilot acceptance.
+
+W-031. Five local credential tests and 22 binding tests passed after
+rerunning with localhost RPC and socket access. The first sandbox runs
+failed on those facilities. The dedicated recurring verifier and paired
+live delivery remain open. Keep the weekly identity separate.
+
 ### Fresh observation interval
 
-December 29. The pinned Pi 4 returned zero journal entries for December
-8 through 14. The oldest listed boot begins December 27. The retained
-controller directory has one daily result, with local checks passed
-and acceptance withheld. No independent seven-day archive was found
-there. Preserve the [producer receipts](#december-19-host-receipts).
+W-004 and W-006. Reuse the December 25
+independent check first. Correlate its trigger, snapshot and freshness with
+[retained trends](#december-19-host-receipts), separate lookup and backup
+measurements and independent recovery evidence. Verify that the baseline
+still represents the target. Use [observe-pilot.py](../ansible/scripts/observe-pilot.py)
+only for missing observations. Withhold acceptance on unresolved incidents
+or missing evidence. No replay or new timer.
 
-1. Before starting, review stage 5 and the [pilot procedure](OPERATIONS.md#production-pilot-observation).
-   Record inventory, images, configuration and recovery reference. Confirm
-   monitoring, retention, independent snapshot access and automatic
-   overnight collection. Aaron owns outage response. The start time remains
-   unset. Do not count the December observations toward this interval.
-2. Run [observe-pilot.py](../ansible/scripts/observe-pilot.py) baseline
-   against the admitted Pi 4. For each of seven consecutive 24-hour periods
-   collect the 03:20 Chicago timer trigger, invocation, journal and 04:05
-   freshness outcome. Both timers were present on December 29. Read the
-   daily result before the next cycle replaces state. Compare snapshots
-   independently, older trees, latches, service health and any alerts.
-3. Sample an ordinary inventory task outside backup and a natural scheduled
-   backup through writer recovery separately. Use five-second samples,
-   the fifteen-second gap limit and the resource thresholds in Operations.
-   Preserve failures. Missing proof leaves acceptance open. Resolve any
-   incident or material runtime change before starting a new interval.
-   No replay, timer changes or observation start occurred.
+The December 8–14 journals were unavailable on December 29. The retained
+controller directory had one daily result with acceptance withheld. Preserve
+that historical gap. The earlier interval below used the superseded rule.
+
+### First authority transfer
+
+W-006, December 29. Start with server identity and group membership.
+The accepted December 7 ownership receipt matched its recorded digest.
+A read-only production export matched all 105 original values across
+seven device UUIDs. The pilot series was [removed](#retained-synthetic-workload). Select
+by the seven owned UUIDs only. Never infer ownership from a name or
+combine migration with [fixture retirement](#retained-synthetic-workload).
+
+Compared with current production YAML, 101 values match. The only
+differences are components missing from Nautobot. Git lists git on both
+NTP nodes, munin-node on the Pi 3 and apache2 on SVMF. Keep components
+in Git while reconciling these and the five accepted Netdata profiles.
+A desired profile alone cannot establish installation.
+
+1. Compare the seven UUIDs, inventory keys, names and complete group
+   sets against Git. This comparison passed December 29. Repeat at cutover.
+2. Ansible inventory resolved identical target sets for all six groups
+   and ten memberships from production YAML and a disposable projection
+   of the verified export. This checked membership only. Keep connection
+   variables in Git. The [membership report](../ansible/scripts/inventory_membership.py)
+   matched a fresh post-cleanup export. Next select the first consumer
+   for an approved membership cutover. Stop on duplicate or missing identities, changed
+   groups or extra targets. Keep Git authoritative until Aaron approves
+   cutover. Retain the prior mapping for recovery and move subsequent
+   membership edits to Nautobot at cutover.
+3. Reconcile functions, components and OS separately. Leave addresses,
+   DNS, application intent and proxy configuration with their owners.
+
+Use the December 25 W-033 cycle for scheduled protection, December 7
+and 8 measurements for separate workload headroom, retained daily
+trends and the isolated restore for recovery. Check intervening changes
+against those measurements before switching. Investigate specific gaps
+or incidents only. No new calendar interval or overlapping load test.
+
+Defer [Semaphore](https://github.com/semaphoreui/semaphore-docs/blob/main/docs/getting-started/README.md)
+until a recurring job needs delegated execution or a shared run history.
+A template could let another operator run the same inventory check with
+controlled access and view its output. Existing timers already schedule
+jobs. A second service adds ARM64 release checks, database and inventory
+plugin maintenance, credentials, TLS, backups, restore tests, monitoring
+and competing load on the Pi 4. Revisit with a named operator and job.
+Inventory migration can proceed independently.
 
 ### Recurring sender qualification
+
+The queue now selects TLS for an explicit authenticated contract. The
+December 29 isolated test used the default queue entry point for failure
+and recovery with direct delivery forbidden. Both reached the TLS sink.
+The installed schedule still selects direct delivery. The schedule bundle
+accepts only that contract. Prepare a reviewed transition that includes
+recurring_https.py, the authenticated endpoint, user-service LoadCredential
+for recurring-password and preservation of queue state. Test the actual
+replacement and recovery on a disposable service before switching. Do
+not change the installed backup schedule during credential staging.
 
 December 29. Ten local tests passed including the proposed TLS sender
 and a separate localhost Ansible and user-service test. The [shared-edge
@@ -143,8 +219,9 @@ later accepted sections supersede them only within their stated scope.
 | Logical-reference promotion | November 10 scheduled snapshot/reference pair accepted and archived; acceptance recorded November 10 CST (November 11 UTC). | Preserve independently captured reference and provenance for each selected restore pair. |
 | Isolated restore | November 24 isolated restore of the accepted November 10 pair passed and is archived. | Complete. Select a new snapshot/reference pair if another drill is requested. |
 | Production workload | Seven-device production import and export comparison passed December 7. | Review the remaining stage-5 headroom and pilot criteria. |
-| Caddy and seven-day pilot | The published route, DNS and controller browser login passed. Seven-day pilot acceptance remains open. | Resolve seven-day continuity and independent recovery evidence. Retain the two measured phases. |
-| Authority migration and Semaphore | Not accepted. | Exact data-domain reconciliation, explicit ownership cutover and required soak remain gates. |
+| Caddy and pilot | The published route, DNS and controller browser login passed. Pilot acceptance remains open. | Apply the [approved evidence review](#duration-review) before expansion. |
+| Authority migration | Comparison in progress. | [First transfer](#first-authority-transfer) requires pilot review and approved ownership cutover. |
+| Semaphore | Deferred. | Revisit for a concrete operational need. |
 
 Full stage 5 remains open. None of the completed backup or restore stages needs
 replay to prepare the remaining work. Retained-payload cleanup is separate and is
@@ -153,14 +230,38 @@ not a prerequisite without a demonstrated capacity need.
 ## Retained synthetic workload
 
 The December 7 synthetic trial timed out during replacement and rolled back.
-All 3,518 retained objects matched on readback. The inventory import uses its
-own host keys and leaves that dataset in place. Both workload failures are
+W-006 completed the separate inventory removal on December 29. Preserve
+the verified result below. Both workload failures remain
 indexed in [HISTORY](../HISTORY.md).
+
+The read-only comparison matched the archived fixture digest, 3,518
+distinct UUIDs, controlled fields and membership. These cover 500 devices,
+2,000 interfaces, 500 addresses, 500 address assignments, ten locations,
+two prefixes and one each of namespace, status, role, location type,
+manufacturer and device type. The only additional relationships observed
+were the seven expected content-type bindings. No synthetic DNS view,
+zones or records were found. Preserve the unrelated DNS view, the seven
+real servers and their references. The three disabled pilot Job definitions
+and 32 Job results are execution history outside the inventory receipt.
+Preserve that history and backups.
+
+Aaron approved one [retirement](OPERATIONS.md#retire-synthetic-inventory).
+The December 29 backup added one snapshot. Capture, upload, integrity
+and freshness passed. No restore of that snapshot was performed.
+The transaction committed once. Independent readback found zero of the
+3,518 UUIDs, seven real devices, all 105 values unchanged, six groups
+and ten assignments matching Git. Boot continuity held, five services
+were running and HTTPS health returned 200. Do not replay the candidate.
+All 21 workload tests and repository hooks passed. The disposable
+Nautobot database verified removal, rollback on a failed postcondition
+and preservation of unrelated rows. These tests do not measure production
+duration. Nautobot owns the private nautobot-retirement-20261229 candidate
+and its execution, verification and test receipts through archive review.
 
 ## Historical synthetic workload comparison
 
 Aaron agreed this synthetic profile on November 4. It is a test envelope, not a
-discovered production inventory. [The operator procedure](OPERATIONS.md#pilot-workload-profile-and-seven-day-observation)
+discovered production inventory. [The operator procedure](OPERATIONS.md#pilot-workload-profile-and-observation)
 owns execution and observation details.
 
 | Dimension | Historical accepted test | November synthetic profile |
@@ -180,31 +281,604 @@ establish ARM64 timing or target capacity. Target headroom and pilot stability r
 
 ## W-042 application update assessment
 
-December 20, 2026. The [checker](../ansible/scripts/check-releases.py)
-passed offline qualification for discovery and combined alerts. The
-installed timer and sender remain unchanged. The [weekly sender handoff](https://github.com/Racerx323/homelab-notification/blob/main/changes/2026-12-19-fleet-notification-security/WORK.md#tasks-and-findings)
-tracks W-015 separately. No release was selected. The
-[operation record](../manifests/operation.yaml) remains clean.
+December 29. Selected [Nautobot 3.3.2 and DNS Models 3.1.0](../proposals/application-upgrade.json)
+for rehearsal on Python 3.12. Retain PostgreSQL and Redis. Weekly
+discovery ran December 28. [Weekly delivery](https://github.com/Racerx323/homelab-notification/blob/main/changes/2026-12-19-fleet-notification-security/WORK.md#tasks-and-findings)
+is independent. The [operation record](../manifests/operation.yaml) remains neutral.
 
-**Next independent action.** Select the release combination before
-building. The application-only path below passed 15 image, 11 bundle,
-nine application restore and 17 recurring protection checks locally.
-Another 17 release-check tests passed. These checks qualify the
-procedure only. Bind a selected ARM64 build and rehearse the actual
-migration, retained data and rollback before live use. Keep the service pilot gates in place.
+The workstation build passed dependency checks, the DNS collision
+check and post_upgrade. All seven device UUIDs and 105 values matched
+through migration and predecessor recovery from a disposable dump.
+All disposable containers and the network were removed.
+The first combined run reversed the Redis and PostgreSQL arguments
+and stopped at database readiness. Cleanup passed. Named image options
+then passed the full command. Retain private Nautobot receipts
+nautobot-w042-dp9e4xpz through the first production upgrade and recovery
+review. The native build playbook now binds the boot at admission and
+checks continuity before watchdog startup and acceptance. Its former
+reference to a missing operation field would have blocked admission. The ARM64
+context was prepared and the registry configuration verified Python 3.12.16. The [corrected ARM64 build](../HISTORY.md#december-29-arm64-qualification)
+passed after the first worker stopped at command discovery. Reuse the
+verified native archive. The [isolated predecessor restore](../HISTORY.md#december-29-isolated-restore) passed. The [ARM64 trial](#december-30-attended-trial) later verified candidate recovery. DNS Models changes zone uniqueness and the registrar
+URL field. Production had no zones or registrars at review. Preserve
+the existing view when comparing restored data.
+
+### December 29 restore preparation
+
+P1. Nautobot owns the [restore source change](https://github.com/Racerx323/homelab-server-configs/commit/3612872416fa111c60b824bf907ad3df1c797c62).
+The previous verifier recognized only the original archived snapshots.
+The new path checks the additional capture against its independent readback
+and the accepted recurring deployment. The eleven receipt hashes and ARM64
+archive matched on the target. No backup replay or database retrieval.
+
+The first baseline comparison used the backup member list alone. It
+omitted six runtime scripts. Five matched accepted startup and the sixth
+matched the historical migration continuation. The complete seventeen
+artifacts passed the existing verifier. The five image IDs matched the
+load receipt. Recheck service identity and continuity at admission.
+
+The disposable workstation run verified a new dump, candidate migration
+and predecessor recovery, then removed its containers and network. The
+failure tests covered capture, migration, changed dump, failed restore and
+recovery drift. They cannot establish a production write block. The live
+launcher still needs a guarded capture without early writer restart and
+a tested production recovery path. Do not use the scheduled backup guard
+to resume a predecessor after migration.
+
+Nautobot retains private `nautobot-w042-restore-yucp97a1` for restore
+inputs, baseline and workstation results through upgrade and recovery
+review. The [restore procedure](OPERATIONS.md#on-demand-isolated-restore)
+checks the predecessor first. Its existing boundary excludes worker and
+scheduler startup. Candidate migration, login and Jobs need subsequent
+qualification. Keep the production operation neutral during preparation.
+
+### December 29 dispatch and recovery
+
+P1. On the workstation the existing seven-device import now runs the
+[readiness Job](../ansible/scripts/startup-job-probe.py) on a private
+two-process worker. A disposable account authenticated on the original
+release, on 3.3.2 with DNS Models 3.1.0 and again after restoring the
+checkpoint. The Job finished and the worker reported no active, reserved
+or scheduled tasks at each check. Inventory and DNS view comparisons
+matched. The disposable network and containers were removed. Keep
+`dispatch` with the private restore evidence through recovery review.
+
+The [first-install loader](../ansible/scripts/image-load-node.py) requires
+empty container and volume lists. It cannot stage a candidate alongside
+the active deployment. Keep that protection. The [restore contract](../schemas/application-restore.schema.json)
+excludes worker and scheduler startup. Neither the restore approval nor
+the CI branch authorizes candidate staging. The December 30 trial used a
+separate rootless runtime for the verified ARM64 archive, pinned database
+and Redis images, a fresh copy of the verified data and its own cleanup
+guard. Preserve the production store and the original retained files.
+Use a dedicated test account and readiness Job. Compare DNS views,
+zones, inventory, queue state and recovery against the same predecessor.
+The production launcher must hold writes across the migration and
+restore the exact checkpoint on failure. Never use the initial loader
+or restore operation for that purpose.
+
+### December 30 attended trial
+
+W-042, P1. Aaron confirmed one isolated candidate attempt from 09:50
+through 12:00 CST on j2-svpi4mf, latest admission 10:45. No production
+change or retry. Seven remote inputs matched the accepted private hashes.
+The workstation verified separate Podman storage, image export and import,
+a loopback-only database connection, mapped application media writes and
+container cleanup. This checks the runtime contract only. It cannot establish
+ARM64 capacity. The worker uses a disposable application user and limited
+swap. Monitor startup, the phase log and recovery independently. Keep the
+normal timers and five serving containers unchanged. Retain private
+`nautobot-w042-arm64-trial.1Uh8FLPL` for Nautobot through recovery review.
+
+The controller started at 09:50 CST. Admission and initial monitoring
+passed. During the first image export, the three-second Podman PID query
+timed out. The guard interrupted export after 20 seconds. No database,
+migration, checkpoint or Job ran. Cleanup confirmed no trial containers
+or environment remained. The postcheck found the same boot, five running
+container IDs, image IDs and start times, zero restarts and HTTP 200.
+Continuous observation failed. Retain the failed receipt, staged files
+and copied payload for review. The attempt is consumed.
+
+The export and observer both used the production Podman store. Lock
+contention is plausible but unproven. Check whether kernel process handles
+can keep the five admitted identities under observation during export.
+Verify exit detection and service drift without changing the three-second
+command limit or 15-second coverage limit. Recheck the entire isolated
+path before another attempt. Aaron owns a fresh attended window.
+The controller must report production readback even on a monitor stop.
+
+Aaron approved a separate second trial on December 30 from 10:00
+until 12:00 CST, latest admission 10:45. Same scope and stops. Retain
+`nautobot-w042-arm64-second.ou81DcMR` for Nautobot through recovery
+review. The trial monitor resolves container PIDs twice before export
+and follows kernel process handles alongside the existing systemd,
+cgroup, kernel and resource checks. An exit stops the trial even if a PID
+is reused. Endpoint comparison runs independently after monitor failure.
+
+A workstation export passed 69 process observations and detected exit.
+The target supported handles for all five serving processes. The new
+bundle changes only the token, window, monitor selection, PID observation
+and failure readback. All seven retained inputs matched again. Tests
+covered service drift, boot changes, staging, monitoring and recovery.
+
+#### Trial result and procedure reassessment
+
+At 10:00 CST the second operation passed admission. The logical database
+matched. The predecessor, candidate and restored predecessor each passed
+login with a disposable account, HTTP health, migration checks, a controlled
+Job and worker queue checks. All seven inventory identities and exported
+values matched. DNS views matched and zones remained empty. Pilot media
+remained directory-only. The candidate phase took 187 seconds and the
+recovered predecessor check took 96 seconds. No production migration.
+
+The worker exited zero. Automatic cleanup failed when Podman tried to
+remove PostgreSQL before Redis released its network namespace. Redis and
+the disposable environment were gone. The SSH controller stalled and
+ultimately returned unreachable after its waiting client was closed.
+The frozen cleanup action removed the single verified remaining anchor.
+Independent readback confirmed no trial containers, volumes or test
+environment. The six receipts, host monitor and endpoint comparison
+confirmed recovery, the same boot, five unchanged production containers,
+active protection timer and HTTP 200. The monitor stopped after settling.
+The controller failed. Do not count this as unattended cleanup acceptance.
+
+Both failures involved lifecycle assumptions around Podman. Monitoring
+must survive export and teardown must respect network dependencies.
+The maintained cleanup now includes dependents and verifies both lists.
+A local shared-network pair passed teardown. The SSH change bounds lost
+connections without a shared master. Transport cause remains uncertain.
+No third attempt. Retain both consumed bundles and private target stores
+until authorized retirement. Use the successful transitions for release
+review. Before another live bundle, verify the entire affected workflow
+including observer loss, ordered cleanup, receipt retrieval and recovery.
+
+[Release transaction](../ansible/scripts/release_transaction.py) now
+verifies the producer snapshot delta, integrity, six sections and retained
+logical reference. Local failure checks distinguish failed checkpoint,
+interrupted migration, changed recovery inputs, failed recovery and a
+post-open failure. On the workstation PostgreSQL 17 recovered a pinned
+dump into a new database, swapped the names atomically and preserved
+the failed database. A disposable runtime user service stayed masked
+through stop. The recurring lease excludes concurrent backup and recovery.
+Keep production blocked until the actual host controls
+prove traffic exclusion, startup protection and matched data recovery.
+
+### December 29 operating friction
+
+W-042, P1. The December 29 CI run passed. Three launchers compared
+declared commit IDs without verifying the result. Restore, preservation
+and reboot now run local stage tests at ready freeze and bind their
+inputs. Four launchers no longer reject unrelated checkout changes.
+Fourteen source lists omit operating prose. Exact archived prerequisites,
+approved content, the reviewed plan and current host checks remain.
+Preserve prior frozen bundles with their original launchers.
+
+The weekly checker now selects two Nautobot hooks and the restore
+launcher selects three. Full validation runs each configured local
+command once. During earlier publication an inherited Git environment
+redirected a fixture into the main checkout. The worktree setting was
+corrected and the fixture now clears inherited Git variables. Keep
+historical installer, image and runtime consumers until a replacement
+proves the same archive and recovery checks. No deletion or republishing.
+
+[Trial preparation](OPERATIONS.md#attended-arm64-candidate-trial) reuses
+the accepted restore metadata, native image receipt and logical comparison.
+Private assembly and Ansible syntax passed. Invalid approval and expired
+window both stopped before transport. The first local health probe lacked
+a configured test host. The disposable run stopped before migration and
+cleanup passed. Only the fixture received a local host setting.
+The corrected AMD64 run passed login, native health, inventory, DNS,
+asynchronous dispatch and idle queues through migration and recovery.
+All four cleanup checks passed. Nautobot retains private
+`nautobot-w042-trial-xdjn9x2l` through upgrade and recovery review.
+The separate store, admitted boot, cleanup unit, copied payload and
+resource limits still require native observation. The offline validation
+runner completed 585 tests including 17 skips. The configuration, schema,
+syntax, private storage and secret checks passed. Keep scheduler
+acceptance, write exclusion and conditional production recovery open.
 
 ### W-042 recovery sequence
 
-For an application-only refresh keep the existing database and queue
-versions. Bind the shared web, worker and scheduler image to the same
-ARM64 identity. Use [image checks](../tests/test_image_build.py), then
-[restore bundle checks](../tests/test_restore_bundle.py) and the
-[isolated application restore](../tests/test_application_restore.py).
-Before migration prove database and media retrieval from one approved
-snapshot, preserve the predecessor and check worker queue state.
-After migration verify login, DNS Models and a disposable job. On an
-incompatible schema restore the matched data and predecessor together.
-Local tests passed on December 25. They do not qualify a selected image.
+1. [Predecessor restoration passed](../HISTORY.md#december-29-isolated-restore).
+   Preserve the exact additional capture and its reference. Never replay
+   the consumed restore or select the earlier pre-retirement snapshot.
+2. [ARM64 migration and predecessor recovery passed](#december-30-attended-trial).
+   Preserve the cleanup failure and independent recovery evidence.
+3. The [production launcher](../ansible/scripts/run-release.py) is locally
+   qualified. Use the [attended procedure](OPERATIONS.md#attended-production-release)
+   only with a separate production decision. The rehearsal snapshot cannot
+   serve as the rollback point.
+
+#### December 30 production review
+
+Nautobot owns W-042, P1. The first AMD64 release probe stopped before
+migration because the metrics directory was read-only. Cleanup passed.
+With the deployed temporary metrics mount, the disposable run passed
+baseline, migration, login, health, controlled Job, queue and inventory
+checks, PostgreSQL 17 recovery from the exact dump, predecessor checks
+and ordered cleanup. This used a local account and disposable broker.
+The production scheduler did not run. Its implementation resolved in the
+probe. Actual scheduler operation requires serving readback.
+
+The local suite passed. Focused checks covered checkpoint failure,
+partial drain, interrupted migration and metadata replacement, changed
+recovery input, failed recovery, lost observer, timer drift, post-open
+reconciliation and one-use rejection. Both plays rejected a local target
+without changes. The launcher rejected altered input. Read-only host checks
+matched installed backup hashes and discovery pins. Five services were
+active with zero restarts. Four timers were enabled.
+
+Retain private review `nautobot-w042-release.6CrR8DXx` through release
+and recovery review. It binds the reviewed second trial, candidate,
+operator window and sources. Aaron explicitly approved one attended production upgrade and conditional
+recovery on j2-svpi4mf for December 30 from 12:00 to 16:00 CST.
+Aaron requested immediate start. The revised 11:28 to 15:28 CST window
+superseded noon without dispatch of the original bundle. Only the window,
+cutoff and one-use token changed. Retain the revised review, decision,
+controller and readbacks in the same private record under `early`.
+
+#### December 30 production stop
+
+W-042, P1. The 11:28 CST production attempt failed and is consumed.
+Staging, admission and image load passed. During writer shutdown the
+scheduler timed out. The journal confirms systemd killed conmon and the
+scheduler with SIGKILL. Podman still reported running
+after both scheduler and conmon PIDs had disappeared. The scheduler
+cgroup was absent. The stop command returned success. Web stopped,
+the worker drained and stopped, then the inactive-state check failed.
+The partial-drain guard refused to unmask the failed scheduler.
+All three writers were unavailable. No checkpoint, upload, migration,
+release file replacement or database restore occurred.
+
+Aaron explicitly authorized immediate recovery of the unchanged
+predecessor. Readback confirmed the admitted boot, data service
+invocations, original files, zero database clients and no credential
+residue. The initial readback consumed the rest of the SSH input at
+the database query. Removing interactive stdin restored command
+delivery. Podman sync still reported running. Forced removal of the
+verified dead container reported missing conmon exit status. A fresh
+inspection showed exited with zero PIDs. Ordinary removal by the same
+full ID succeeded without volume removal. Reset only the failed unit,
+removed the three operation masks and requested original service startup.
+
+Recovery passed separately. At 11:38 CST the original services started.
+All five image identities matched and restart counters were zero.
+The readiness checks initially failed during startup. Worker readiness,
+scheduler startup, web startup and internal HTTP 200 followed. At 11:41
+both backend addresses and workstation HTTPS returned 200 with TLS
+verification on the HTTPS route after initial 503s. All four timer
+invocations and unit hashes matched. No controller replay, database
+restore, volume removal, reboot or production release change.
+The read-only operation monitor has a four-hour limit and remains
+separate from writer recovery. Verify expiry before staging retirement.
+
+#### December 30 writer stop qualification
+
+Nautobot, W-042, P1. A disposable active Quadlet lost its Podman
+stop handler when masked. This explains why relying on a masked unit
+to stop the scheduler was unsafe. The failed production unit's loaded
+handler was not captured. The corrected [release transaction](../ansible/scripts/release_transaction.py)
+checks the stop handler and admitted writer identities. It stops and
+checks the scheduler before web, then drains and stops the worker.
+Only after all three containers are absent does it install persistent
+masks. Checkpoint and migration still require the full block.
+
+The workstation's Podman 4.9.3 generator required the user configuration
+directory and PodmanArgs for the entrypoint. These test adaptations leave
+the target Quadlets unchanged. An initial sleep process exited 137
+despite a successful stop command. The corrected path detected the
+failed unit, checked the original invocation, zero PIDs and no container,
+cleared that failure and resumed the same image. A stale container
+instead requires manual reconciliation before restart. The regression
+checked that this stops before web shutdown or checkpoint.
+
+The [native test](../tests/release_stop_local.py) passed Celery Beat
+shutdown and restart using the local predecessor image, in-memory broker
+and no network. A start while masked failed as required. The adverse
+case also passed. All 15 focused tests passed. Retain the private
+`writer-stop` receipts under the production review reference through
+recovery review. Local qualification excludes ARM64, production Jobs
+and the live manager. The following live result supersedes the local readiness decision.
+
+#### December 30 production migration and recovery
+
+W-042, P1. Upgrade failed. Automatic recovery passed. Retain private
+`nautobot-w042-writer-release.aENsdNLW` for Nautobot through recovery
+review. Aaron approved one corrected production upgrade and conditional
+recovery on j2-svpi4mf, December 30 11:58–15:58 CST. Dispatch at 11:59
+consumed it. Only writer handling, tests, window, cutoff and token changed.
+Fifteen tests, syntax, bundle and host checks passed. No replay.
+
+At 12:04 CST scheduler and web stopped cleanly. Worker drain and stop
+passed by 12:05. Writer masks, fresh checkpoint and verification passed.
+Migration started at 12:07:31. The migration container exited 1 and the
+controller recorded failure at 12:09:36. The preserved failed database
+has 498 migration records versus 481 on the predecessor. Candidate
+acceptance and release metadata refresh did not run.
+
+The exact checkpoint restored at 12:09:54. Logical identity and media
+matched. The predecessor passed isolated login, Job, queue and inventory
+checks before reopening at 12:12:05. Serving readback passed at 12:14:58.
+The controller exited 1 to preserve the failed upgrade. The new monitor
+exited successfully. Independent checks confirmed Nautobot 3.2.3 and DNS
+Models 2.3.0, five original images, zero restarts, unchanged data service
+invocations, boot, artifacts, backup binding and four timers. No release
+helpers, writer masks or transient checkpoint credentials remained.
+Both backend addresses returned 200. Workstation HTTPS recovered from
+503 to 200 with verified TLS at 12:15. Check the next scheduled backup
+separately. Retain both databases, checkpoint, candidate and prior
+staging pending separately authorized retirement.
+
+#### December 30 procedure reassessment
+
+Nautobot owns W-042, P1. Hold new bundles and approval requests.
+The export monitor, helper cleanup, masked scheduler stop and migration
+failures span one objective. Each review credited the most recent fix
+without checking the next command and its error path through recovery.
+The generic runner closed both temporary streams on failure. The release
+container disabled logging. An outer log could only retain the generic
+exception. The failed database adds 17 migration rows, ending at
+virtualization 0031 at 12:09:26 CST. Only `post_upgrade` writes migrations
+in this sequence. A recorded migration cannot distinguish a later migration,
+a signal or a subsequent management task. The failed database has both new DNS tables
+and permission rows for the new DNS and archive models. The exact
+error remains unknown.
+
+| Transition | Evidence and limit |
+| --- | --- |
+| Export and rehearsal | The second ARM64 copy migrated and restored. It used a writable application container and isolated credentials. Cleanup needed intervention. |
+| Admission through checkpoint | Production demonstrated monitoring, ordered stops, fencing and a new verified checkpoint on the corrected attempt. The local probe substitutes a client count for real fencing and skips the lease and upload. |
+| Migration and checks | Production used a read-only container with temporary writable mounts and the actual database. Local seeded data and workstation images cannot establish compatibility with that state. |
+| Recovery and reopening | Production restored and reopened the predecessor. Failed recovery containment and post-open failure handling have simulated coverage. Never restore automatically after opening. |
+| Candidate acceptance | Candidate metadata installation, service reopening, discovery refresh and the next backup remain unproved together. Source identity and syntax checks cannot establish those outcomes. |
+
+During local verification, Podman exited 125 creating the baseline
+container. The saved error showed its database write hit the 4 MiB file
+limit. That differs from production exit 1. The release runner now bounds
+each output stream directly for image loading, broker creation and application
+probes. It saves the command marker, status, timing and redacted output
+before cleanup. The controller identified the failed upgrade and serving
+predecessor from the retained production result without replaying it.
+The 19 focused checks include timeout, output overflow, native file writes,
+cleanup after failure, private receipt readback and recovery status.
+
+The successful workstation candidate and failed production database
+each recorded 498 migrations. All 17 new names matched in order.
+The candidate runs cache clearing, path tracing, static collection,
+stale type removal and other tasks after migration. The records cannot
+show which tasks completed. The workstation seed omits production history.
+
+Both disposable restores passed. With only the local database set to
+read-only, the real probe recorded `post_upgrade`, exit 1 and the
+rejected ALTER TABLE statement. The original receipt matched after
+restoration, predecessor checks and helper removal. Final cleanup
+passed. This deliberate failure tests diagnostics only. Full local
+validation passed with its configured skips. Retain the private
+`nautobot-w042-diagnostics` receipts under Nautobot ownership until
+the release review and separately authorized retirement.
+
+#### December 30 checkpoint comparison
+
+Nautobot, W-042, P1. The old launcher limited every file its child
+processes could write to 4 MiB. A networkless test confirmed Podman passed
+that limit into the application. Two packaged source maps are about 8 and
+13 MiB. With the limit, Django static collection failed with errno 27.
+With the corrected pipe capture it copied 1,928 files. Both used the same
+candidate and 256 MiB temporary static directory. Changing the directory
+size would leave the per-file limit in place.
+
+Aaron authorized streaming the retained pre-upgrade dump into an isolated
+workstation database. No production passwords or environment files were
+needed. The initial input failed validation before restore. Moving the
+digest check ahead of container startup verified the complete stream.
+PostgreSQL used temporary memory storage and fresh local credentials.
+Only the disposable admin password was replaced in the restored data.
+
+| Observation | Migration rows | Expired sessions | Job results | Content types | Permissions |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Checkpoint before migration | 481 | 2 | 35 | 204 | 818 |
+| Retained failed production database | 498 | 2 | 35 | 212 | 842 |
+| Disposable migration with inherited file limit reproduced inside the app | 498 | 2 | 35 | 212 | 842 |
+| Corrected migration before the test Job | 498 | 0 | 35 | 212 | 842 |
+
+The restricted run exited 1 inside `post_upgrade` at `collectstatic` with
+“File too large”. It matched all 17 new production migrations in order.
+The full local migration histories matched across both paths. The original
+production exception was lost. This is a reproduced cause consistent with
+the retained evidence, not a recovered production traceback.
+
+The host uses ARM64 and the workstation uses AMD64. Configuration and Job
+source files matched by hash. The app ran as UID 999 with a read-only root,
+the release mounts, 1,536 MiB memory limit, two CPUs and 256-process limit.
+The earlier ARM64 rehearsal used a different launcher and a writable root.
+The service and system manager defaults on the host allow unrestricted
+file sizes. The corrected runner bounds each output pipe separately.
+
+Four rendered Quadlets and three metadata files matched host hashes.
+Local installation and reversal verified all seven files and a temporary
+backup binding. In a network-disabled user namespace the discovery playbook
+refused a mismatched prior digest before writes and refreshed both files
+with matching digests. The test used local transport and a private directory.
+The first configuration check rejected a path without a supported extension.
+The successful run used the release configuration.
+
+The candidate passed inventory, versions, DNS, login, health, worker,
+readiness Job, queue and logical database checks. The failed run and the
+successful run each restored the local checkpoint into a new database.
+The logical comparisons covered table contents, definitions and sequences
+before the predecessor probes could write. The test exercised the real
+database swap and verification in isolation. The launcher’s decisions
+on failed restore, observer loss and post-open failures retain separate
+test coverage.
+
+Predecessor verification, diagnostic readback and cleanup passed.
+No test containers, networks, secrets or private image store remained.
+All four host timers retained their unit hashes and invocations. The five
+services were active. Local validation passed with configured skips,
+including all 20 focused release tests. The workspace verifier covered
+the five changed paths. The evidence audit found no coverage gaps.
+Nautobot retains private `nautobot-w042-limit-comparison-kwkswhjs`
+through release review and separately authorized retirement.
+
+The installed recurring helper still limits native files for other calls.
+Its identity checks and logical reads do not collect static files. The
+restore streams dump bytes to PostgreSQL, which writes in its own process.
+A large Podman store write can still fail and shared helper errors remain
+generic. Keep that risk with Nautobot when reviewing the remaining command
+paths. No installed backup service changed.
+
+#### December 30 corrected release review
+
+W-042, P1. Nautobot reviewed the corrected launcher against the serving
+predecessor from 13:12 to 13:15 CST. The six changed inputs match the
+checkpoint comparison record. Three affect execution or reporting and
+three are tests. The release archive, five running images, 17 service
+artifacts and 32 backup runtime files matched. The five services showed
+zero restarts. All backend health checks and workstation TLS passed.
+Seven devices, no DNS zones, no media files and idle queues matched the
+pilot. Four timers were scheduled. The backup and recovery services were
+idle after success. The notification timer remains in service.
+
+The old process limit no longer reaches the release application, temporary
+broker or image loader. Their captured streams still fail at 4 MiB each.
+The shared backup helper retains a per-file limit on other calls. Its
+largest observed Podman database file was below that limit at review.
+A failure can still interrupt a backup or recovery. The logical comparison
+and capture ceilings apply independently of free disk space.
+
+| Measurement | December 30 observation | Current boundary |
+| --- | ---: | ---: |
+| Serialized database rows | 4,948 | 1,000,000 |
+| Serialized row data | 31.55 MiB | 256 MiB |
+| Previous checkpoint logical scans | 4.59 and 4.69 seconds | 20 seconds per scan |
+| Previous checkpoint custom dump | 4.98 MiB | 1 GiB |
+| Local retained payloads | 20.24 MiB | 8 GiB including the next capture allowance |
+
+Nautobot owns a P1 follow-up before inventory expansion. Compare measured
+growth and duration with the capture and restore bounds, review shared
+process limits and prove early warning and recovery on larger inputs.
+No automatic growth adjustment or advance warning was demonstrated.
+Keep this open after release acceptance. The pilot still requires empty
+media and exactly seven devices.
+
+The offline launcher verified the reviewed bundle. Both playbook syntax
+checks and 20 focused tests passed. Aaron owns the decision for one
+attended attempt from 13:15 to 17:15 CST on December 30. Begin staging by
+14:30 and verify at least 150 minutes remain at dispatch. Reserve the last
+hour for recovery. Recheck readiness at admission. A missed window or
+changed candidate requires a new review. The decision and outcome follow below.
+
+Only live execution can establish candidate service activation, external
+access, timer continuity through the change, discovery refresh and the
+next scheduled backup. Keep the original failures and both databases.
+Retain the private `nautobot-w042-review-4rMVW63o` receipts under Nautobot
+ownership through release review and separately authorized retirement.
+
+#### December 30 checkpoint timeout
+
+W-042, P1. Aaron approved the corrected release and conditional recovery.
+The 13:17 CST launch consumed the decision. The monitored scheduler,
+web and worker stops passed. Capture began at 13:24:43. The producer
+started upload at 13:25:38. Restic reported repeated “internal incident”
+errors reading a repository index. Upload eventually exited zero and
+one new snapshot appeared by 13:29:23. Only about 20 seconds of the
+shared 300-second budget remained for the full repository read.
+The producer recorded an integrity command timeout at 13:29:44.
+Verification was incomplete at reopening. See the independent readback below.
+
+The migration never started. No database restore or pin change occurred.
+The launcher verified the unchanged predecessor and reopened at 13:29:50.
+Serving readback passed at 13:32:43. The controller exited 1 and the
+monitor exited successfully. External HTTPS returned 503 during startup
+and 200 with verified TLS at 13:33:40. All five original images, runtime
+hashes, backup and discovery pins, boot, data service invocations and
+timers matched. Checks found zero restarts, empty queues, seven devices,
+481 migrations and no helper, mask or transient credential residue.
+Retain the new snapshot, payload and private review evidence with the
+earlier attempts. No replay or automatic deletion.
+
+The verifier indexed an exit status that the timed-out producer could
+never record. A local correction now reports the producer phase and
+recognized reason first. Missing evidence still blocks migration. The
+consumed bundle remains unchanged. The backup helper itself discards
+temporary command errors. The read-only observation captured the index
+retries while the command was running.
+
+#### Checkpoint and retention design
+
+December 30, W-042, P1. An independent read-only check on j2-svpi4mf
+matched the one added snapshot among 63 to its repository, host, tag
+and path. All six streamed files matched the retained payload and receipt
+hashes. The full repository read passed in 16.31 seconds. No locks were
+visible before or after. This establishes availability at readback only.
+It does not establish the cause of the index errors or prove an application
+restore. Nautobot owns private evidence `nautobot-w042-integrity-uF7Jdx8p`
+and the earlier review through release review and authorized retirement.
+
+The release used the installed template's 300 seconds for one combined
+operation. The scheduled path budgets capture and upload separately.
+Host receipts show the following elapsed seconds. The split upload starts
+with a completed local capture. Its first column excludes capture time.
+
+| Host observations | Before upload | Upload and listing | Integrity and close |
+| --- | ---: | ---: | ---: |
+| 57 successful split uploads | 4.07–8.83 | 5.22–16.95 | 4.93–25.93 |
+| Earlier combined success | 31.23 | 10.69 | 19.35 |
+| December 30 timeout | 54.44 | 225.60 | 20.10 interrupted |
+
+Seven index retries preceded successful publication. Combining the observed
+delay and initial work with the longest successful final interval would
+take 305.97 seconds. A December 2 upload also exhausted its budget without
+a new snapshot. Neither observation supports a fixed increase.
+
+Aaron clarified that W-042 covers failed migration recovery. I incorrectly
+made disk loss a release requirement. The automatic restore already reads
+the private local dump. Scheduled protection owns off-host recovery.
+The previous release shared the nightly host and tag. The retention preview
+groups by host and tags with seven daily, five weekly and twelve monthly
+points. A disposable Restic 0.16.4 preview with an older day present
+selected the later same-tag attempt over the morning backup. A different
+tag left the morning selection intact. This was a local policy test.
+No live deletion or retention change occurred. Protect previously mixed
+points during any later cleanup review.
+
+The workstation updater now requests capture only. Verification binds
+the producer receipt, payload, logical reference and original images.
+The existing 300-second ceiling now covers local production of the files,
+including dump validation. No remote retry or full repository read runs
+under that clock. On the Pi, 53 successful capture-only receipts using
+logical references and the same ceiling took 22.99–24.30 seconds from
+request through completion (median 23.40). These observations support
+current use, without establishing a growth limit or total downtime.
+Review actual capture duration and bytes from scheduled receipts
+before release and after growth. Hold on inadequate margin against the
+configured budget, section sizes, free space or remaining recovery time.
+Shared preparation still resolves credentials and checks the Restic binary.
+The repository service incident and recurring upload retry budget remain
+separate follow-up for Nautobot protection at the next scheduled review.
+
+Local checks passed for capture and rejection of drift, replay, mixed
+receipts and insufficient recovery time. The disposable PostgreSQL
+rehearsal migrated from 481 to 498 entries, validated the candidate and
+restored the original state. A forced read-only failure preserved the
+diagnostic through recovery and cleanup. The rehearsal uses a direct
+dump. The capture test substitutes the section commands. Verify the
+handoff with the real section commands before another production review.
+
+Retain prior uploaded snapshots and local payloads. Keep the new local
+checkpoint through verified recovery or acceptance. After success,
+verify a backup with candidate metadata and test isolated restore before
+considering retirement of the predecessor. Do not automatically delete
+on either outcome. Reconcile the December 31 03:20 CST scheduled capture
+and 04:05 freshness independently. No successor, cleanup or live change
+authorized. W-042 remains open.
+
+### Upgrade readiness before inventory cutover
+
+W-006 continues read-only comparisons. Git owns membership until the
+first consumer decision after upgrade and recovery qualification.
+The [workstation rehearsal](OPERATIONS.md#application-upgrade-rehearsal)
+uses the reviewed inventory export and cannot close the production check.
 
 ### Component coverage and gaps
 
@@ -238,7 +912,7 @@ Host packages stay under fleet APT maintenance.
    remain unverified for this revision.
 2. **Release qualification.** Reuse [image qualification](../ansible/playbooks/qualify-image.yaml)
    and [isolated restore](OPERATIONS.md#on-demand-isolated-restore).
-   No reviewed end-to-end upgrade of a selected combination was found.
+   The selected pair passed the inventory rehearsal. The [isolated predecessor restore](../HISTORY.md#december-29-isolated-restore) passed. The [ARM64 trial](#december-30-attended-trial) later verified candidate recovery.
    Bind pinned ARM64 images, wheel and dependency hashes, configuration
    and prior accepted identities. Rehearse against a disposable restored
    copy, including migration failure, populated media, restored serving,
@@ -273,7 +947,11 @@ Host packages stay under fleet APT maintenance.
 ## Operational follow-ups
 
 W-031 is open for Nautobot recurring protection, separate from the
-weekly checker. December 25. Ten local notification checks passed including the existing
+weekly checker. December 29. The [paired route](../../changes/2026-12-19-caddy-notification-integration/RESULT.md#paired-activation)
+is live. Preserve the current sender until the service binding, controlled
+HTTPS delivery, destination receipt and queue recovery are verified.
+
+December 25. Ten local notification checks passed including the existing
 user service and a disposable TLS failure and recovery pair. The first
 test patched the global connection class, breaking its constructor.
 The corrected test substitutes only the candidate connection binding.
@@ -321,7 +999,7 @@ See [original scope](https://github.com/Racerx323/personal-codex-skills/blob/mai
 The [master plan](NAUTOBOT_DEPLOYMENT_PLAN.md) owns architecture and acceptance;
 [OPERATIONS](OPERATIONS.md) owns repeatable procedures; manifests own desired,
 accepted and active state. HISTORY owns terminal outcomes. CHECKPOINT is navigation
-only. The [work ledger](../manifests/workload-review.json) records findings and closure evidence. W-004 tracks the production workload and pilot.
+only. The [workload ledger](../manifests/workload-review.json) records findings and closure evidence. W-004 tracks the production workload and pilot.
 
 The pre-audit roadmap at commit `7617734` retains detailed historical narratives;
 current instructions do not require private preparation notes or approval files.
@@ -359,7 +1037,7 @@ original timer triggers, continuous operation or recovery. Seek archived
 manager journals and compare older trees and latches. Verify repository
 and snapshot identity under the approved credential boundary and
 reconcile any state-change alerts with recipient evidence. Keep the
-seven-day gate open.
+historical seven-day result incomplete. Use the [current criterion](#duration-review) for expansion.
 
 Private evidence `overdue-20261219.yLvCgh5Y` contains the bounded producer and
 journal checks. Nautobot retains them through pilot disposition.
@@ -370,24 +1048,42 @@ Rotation planning allows a week of lead time. The minute cutoff below rounds the
 
 ## Portfolio reviews
 
-```json
-[
-  {
-    "task": "Rotation",
-    "due": "2027-01-06",
-    "kind": "review",
-    "resume": "2027-01-06T09:00-06:00",
-    "reminder": "verified",
-    "owner": "Aaron",
-    "step": "Arrange credential rotation before the deadline",
-    "evidence": "Protected credential procedure and provider expiry",
-    "deadline": "2027-01-13T15:17-06:00"
-  }
-]
-```
+W-043. Rotation remains with Aaron. The [portfolio summary](#portfolio) owns the scheduled review.
 
 ## Weekly sender readiness
 
 Before the December 22 replacement, [Notification W-015](https://github.com/Racerx323/homelab-notification/blob/main/changes/2026-12-19-fleet-notification-security/RESULT.md#weekly-sender-dns-return) was on hold. On j2-svpi4mf the checker was idle, timer enabled and active, next trigger December 28 at 09:49:51 CST. The loaded service had no drop-ins or pending reload and zero typed credential bindings. The protected password and both edge verifier files already exist. Preserve them. Metadata cannot establish a password match.
 
 The service user initially received NXDOMAIN for apprise.local.theama.co. Both VIPs passed independent TLS 1.3 verification with the intended hostname. After [the approved DNS update](https://github.com/Racerx323/homelab-dns/blob/main/Unbound/docs/host-record-deployment.md#apprise-weekly-sender-readiness), service-user resolution and TLS passed for both VIPs. No DNS override for service use. [Replacement accepted](https://github.com/Racerx323/homelab-notification/blob/main/changes/2026-12-19-fleet-notification-security/RESULT.md#december-22-weekly-acceptance) on December 22 against W-030. The checker and service changed. Timer, manifests and delivery history matched. One controlled check reached all three destinations. The timer resumed. Use the [replacement procedure](OPERATIONS.md#weekly-checker-transport) for later approved changes. Never reuse the consumed record.
+
+## Portfolio
+
+```json
+{
+  "schema": 1,
+  "owner": "homelab-server-configs",
+  "project": "nautobot",
+  "status": "in-progress",
+  "last_reconciled": "2026-12-30",
+  "next_action": "W-042",
+  "blocked_by": [
+    "W-042 needs end-to-end proof that the real capture commands produce a verified local checkpoint usable for recovery before another production review.",
+    "W-031 needs dedicated credentials and paired delivery before replacing the existing sender.",
+    "W-006 keeps Git authoritative until Aaron approves membership cutover."
+  ],
+  "decisions": [],
+  "reviews": [
+    {
+      "task": "W-043",
+      "due": "2027-01-06",
+      "kind": "review",
+      "resume": "2027-01-06T09:00-06:00",
+      "reminder": "verified",
+      "owner": "Aaron",
+      "step": "Arrange credential rotation before the deadline",
+      "evidence": "Protected credential procedure and provider expiry",
+      "deadline": "2027-01-13T15:17-06:00"
+    }
+  ]
+}
+```

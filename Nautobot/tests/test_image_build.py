@@ -65,22 +65,33 @@ class ImageBuildTests(unittest.TestCase):
             (root/'input/requirements.lock').write_text('tampered')
             with self.assertRaises(ValueError): launcher.verify(root, digest)
 
-    def test_explicit_predecessor_refuses_unarchived_execution(self):
+    def test_private_predecessor_requires_matched_stopped_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
-            bundle=Path(tmp)/'candidate'
-            digest=launcher.prepare(bundle)
-            prior=json.loads((bundle/'predecessor.json').read_text())
-            with patch.object(launcher.subprocess,'check_output',side_effect=subprocess.CalledProcessError(128,['git'])), patch.object(launcher.tempfile,'TemporaryDirectory') as stage:
-                with self.assertRaises(subprocess.CalledProcessError):launcher.execute(bundle,digest)
-                stage.assert_not_called()
-            definition=b'operation';terminal=b'evidence'
-            prior.update(operation_sha256=hashlib.sha256(definition).hexdigest(), terminal_evidence_sha256=hashlib.sha256(terminal).hexdigest())
-            (bundle/'predecessor.json').write_text(json.dumps(prior))
-            with patch.object(launcher.subprocess,'check_output',side_effect=[b'tag',definition,terminal,b'abc\n',b'abc refs/tags/'+prior['tag'].encode()+b'\n']):
-                launcher.require_predecessor_archive(bundle)
-            for outputs in [[b'commit'],[b'tag',b'wrong'],[b'tag',definition,b'wrong-evidence'],[b'tag',definition,terminal,b'abc',b'']]:
-                with patch.object(launcher.subprocess,'check_output',side_effect=outputs), self.assertRaises(ValueError):
-                    launcher.require_predecessor_archive(bundle)
+            root = Path(tmp)
+            old = root/'bundle'
+            digest = launcher.prepare(old)
+            spec = json.loads((old/'spec.json').read_text())
+            with self.assertRaisesRegex(ValueError, 'private_predecessor_required'):
+                launcher.execute(old, digest)
+            new = root/'new'
+            new.mkdir()
+            result = root/'result.json'
+            result.write_text(json.dumps(dict(passed=False, stop_confirmed=True, runtime_accepted=False)))
+            prior = dict(id=spec['id'], operation_sha256=launcher.sha(old/'operation.yaml'),
+                         bundle_sha256=digest, result_sha256=launcher.sha(result))
+            def bind():
+                (new/'predecessor.json').write_text(json.dumps(prior))
+                (new/'spec.json').write_text(json.dumps(dict(host=spec['host'], id='123456789abc', predecessor=prior)))
+            bind()
+            with patch.object(launcher.subprocess, 'check_output', side_effect=AssertionError('unexpected Git call')):
+                launcher.require_predecessor_archive(new, root)
+            result.write_text(json.dumps(dict(passed=False, stop_confirmed=False, runtime_accepted=False)))
+            with self.assertRaisesRegex(ValueError,'predecessor_drift'):
+                launcher.require_predecessor_archive(new, root)
+            prior['result_sha256'] = launcher.sha(result)
+            bind()
+            with self.assertRaisesRegex(ValueError,'unsafe_predecessor'):
+                launcher.require_predecessor_archive(new, root)
 
     def test_extra_bundle_content_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -280,6 +291,12 @@ class ImageBuildTests(unittest.TestCase):
             result=json.loads((root/'work/worker-result.json').read_text())
             self.assertEqual(result['oci_manifest_digest'],'sha256:'+manifesthash)
             self.assertFalse(result['runtime_accepted'])
+            help_calls = [c for c in calls if '--help' in c]
+            self.assertEqual(len(help_calls), 3)
+            for call in help_calls:
+                for arg in ('--network=none', '--read-only', 'PROMETHEUS_MULTIPROC_DIR=/tmp',
+                            'NAUTOBOT_ROOT=/tmp/nautobot', 'NAUTOBOT_CONFIG=/opt/nautobot/nautobot_config.py'):
+                    self.assertIn(arg, call)
             build=next(c for c in calls if 'build' in c)
             self.assertIn('--cgroup-parent=/system.slice/nautobot-image-fixture.service/build',build)
             self.assertNotIn('--cgroup-parent=/system.slice/nautobot-image-fixture.service',build)

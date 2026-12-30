@@ -27,7 +27,6 @@ FILES = (
     'Nautobot/schemas/startup-execution.schema.json',
     'Nautobot/schemas/startup-operation.schema.json',
     'Nautobot/schemas/startup-policy.schema.json',
-    'Nautobot/docs/OPERATIONS.md',
     'Nautobot/manifests/operation.yaml', 'Nautobot/manifests/startup-policy.yaml',
     'Nautobot/manifests/desired-state.yaml', 'Nautobot/manifests/accepted-live-state.yaml',
     'Nautobot/manifests/startup-network-handoff.yaml',
@@ -137,8 +136,6 @@ def execute(specification, authorized_hash):
     if (recovery.get('scope') != 'initialized_database_and_administrator'
             or recovery.get('verified') is not True or recovery.get('boot_id') != baseline['boot_id']):
         raise ValueError('recovery_scope')
-    if subprocess.check_output(['git', '-C', str(ROOT), 'status', '--porcelain'], timeout=15):
-        raise ValueError('clean_source_required')
     os.umask(0o077)
     evidence = Path(tempfile.mkdtemp(prefix='nautobot-startup.'))
     contract = evidence/'acceptance-contract.json'

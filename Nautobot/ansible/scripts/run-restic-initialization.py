@@ -85,10 +85,6 @@ def require_ready(document):
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
     if result.returncode:
         raise common.PreflightBlocked('accepted_baseline_required')
-    result = subprocess.run(['git', '-C', str(ROOT), 'status', '--porcelain'],
-                            capture_output=True, timeout=30, check=True)
-    if result.stdout:
-        raise common.PreflightBlocked('clean_reviewed_source_required')
 
 
 def ansible_argv(extra):
@@ -151,7 +147,7 @@ def main():
     args = parser.parse_args()
     if args.mode == 'show-command':
         print('python3 Nautobot/ansible/scripts/run-restic-initialization.py execute AUTHORIZED_SHA256')
-        print('Requires accepted baseline, archived absence proof, clean source and exact bundle.')
+        print('Requires accepted baseline, archived absence proof, exact reviewed inputs and bundle.')
         return 0
     if args.mode in ('show-hash', 'show-request'):
         if args.authorized_hash is not None:

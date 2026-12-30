@@ -2,16 +2,9 @@
 
 ## Current position
 
-December 29. [W-016](../2026-12-19-caddy-workflow-modernization/RESULT.md#w-016-web-health-fixture)
-changed the transaction, specification and runner after the
-[W-069 review](RESULT.md#december-29-inactive-bindings). The old bindings
-are historical. The stream remains inactive.
-
-December 28 CST. [W-069 passed isolated checks](RESULT.md#december-28-follow-up) on the renewed parent. No live selection.
-
-[71-renewal archived](RESULT.md#archive-and-production-baseline).
-[W-072 closed](RESULT.md#w-072-switch-maintenance-and-recovery).
-Both route proposals remain inactive.
+[Recurring activation](RESULT.md#paired-activation) passed. W-070 has both
+machine identities staged. Qualify the sidecar and the mobile site before
+publication. Nautobot owns its separate sender switch.
 
 ## Previous positions
 
@@ -56,9 +49,9 @@ Both nodes and the VIP passed. The attempt is consumed. [Terminal archive verifi
 
 ## Next action
 
-W-069. Prepare the .51 selection for separate review when the edge window opens. Rebind the transaction, selected specification and runner before staging. [Parent and route verified](RESULT.md#december-28-follow-up).
+W-069. Follow [candidate separation](RESULT.md#december-29-candidate-separation). Prepare the .51 selection for separate review when the edge window opens. Rebind the transaction, selected specification and runner before staging. [Parent and route verified](RESULT.md#december-28-follow-up).
 Recheck both nodes at admission. Verify .51 on both before .50.
-Keep W-070 separate. Neither candidate is selected.
+Keep [W-070 browser and Android](RESULT.md#december-29-browser-candidate) separate. Neither candidate is selected. Preserve the active recurring import in each change.
 
 [W-065 closed](RESULT.md#w-065-stream-retirement). Notification W-022 returned delivery proof. Monitoring W-021 retains production qualification.
 
@@ -82,11 +75,12 @@ Link proof back to each requesting owner for independent acceptance.
 | W-030 | AC-003 | Resolved | [Deployment](RESULT.md#revision-3-live-results), [rebuild and exception](RESULT.md#december-22-follow-up) and [archive verification](RESULT.md#w-030-terminal-publication) complete. Notification W-034 retains listener control. |
 | W-060 | AC-006 | Resolved | Caddy and msmtp. [Both independent Mailgun receipts confirmed](RESULT.md#revision-3-live-results). [Recovery qualified offline](RESULT.md#w-030-rebase-evidence). |
 | W-059 | AC-005 | Resolved | Caddy verified [worker outcomes](RESULT.md#revision-3-live-results), [independent inspection](RESULT.md#december-22-follow-up) and offline uncertainty handling. No automatic paging claim. |
-| W-061 | AC-007 | Resolved | [Dormant pair retired on B then A](RESULT.md#december-22-follow-up). Keep recovery files protected and excluded from rebuilds. |
+| W-061 | AC-007 | Resolved | [Dormant pair retired on B then A](RESULT.md#december-22-follow-up). Keep recovery files protected and excluded from rebuilds. See [cleanup handoff](../2026-12-10-caddy-cleanup/WORK.md#current-position). |
 | W-062 | AC-003 | Resolved | Caddy, high. [Manual acceptance](RESULT.md#w-062-attended-acceptance), [terminal publication and replacement checks](RESULT.md#w-062-archive-and-replacement). Preserve exit 125. No replay. |
 | W-063 | AC-003 | Resolved | Caddy, high. [Bounded standby verification and paired finish](RESULT.md#w-063-standby-finalization) qualified offline. Retain original 125. |
 | W-064 | AC-003 | Resolved | Caddy, medium. [Validator-only exception](RESULT.md#w-064-validator-assessment). Both serving staples verified. Recheck isolated cache handling on the next receiver change. |
 | W-068 | AC-008 | Resolved | [Guidance and drift checks passed](RESULT.md#december-25-ha-preflight). Caddy and Keepalived maintainers, P2. [Recurring parser exit 143](RESULT.md#w-068-recurring-keepalived-parser-check) can derail HA validation. Use the shared preflight for the next HA change. |
+| W-073 | AC-008 | Resolved | Caddy P1. [Paired activation](RESULT.md#paired-activation) passed. Nautobot owns live delivery and recovery. |
 | W-072 | AC-002 | Resolved | [Switch outage and four successful tests](RESULT.md#w-072-switch-maintenance-and-recovery). Aaron directed disposal without replay. |
 | W-070 | AC-008 | In progress | Caddy P1. [Mobile route](RESULT.md#w-070-mobile-registration) for Notification W-045. Require both role credentials, routed denial, existing route continuity and peer checks before DNS. |
 | W-069 | AC-008 | In progress | Caddy P1. Return both node and VIP route evidence to NTP W-018 before sender cutover. Qualify rejected requests and preserve existing callers. |

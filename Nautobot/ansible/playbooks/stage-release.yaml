@@ -1,0 +1,75 @@
+---
+- name: Stage one reviewed Nautobot production release and admit the host
+  hosts: restore_target
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Require a single production target
+      ansible.builtin.assert:
+        that:
+          - inventory_hostname == 'j2-svpi4mf'
+          - ansible_host == '10.1.2.170'
+          - ansible_user == 'ama'
+          - ansible_play_hosts_all | length == 1
+          - token is match('^nautobot-release-[a-f0-9]{24}$')
+          - reviewed is match('^[a-f0-9]{64}$')
+    - name: Reserve the unique root-owned staging directory
+      ansible.builtin.command:
+        argv: [/usr/bin/mkdir, '-m', '0700', '/run/{{ token }}']
+      changed_when: true
+    - name: Stage reviewed public code and private operation inputs
+      ansible.builtin.copy:
+        src: '{{ playbook_dir }}/{{ item.key }}'
+        dest: '/run/{{ token }}/{{ item.key }}'
+        owner: root
+        group: nautobot
+        mode: "{{ '0644' if item.key in probes else '0640' }}"
+      loop: '{{ files | dict2items }}'
+      loop_control:
+        label: '{{ item.key }}'
+    - name: Read back all inputs before executing staged code
+      ansible.builtin.stat:
+        path: '/run/{{ token }}/{{ item.key }}'
+        checksum_algorithm: sha256
+      register: staged
+      loop: '{{ files | dict2items }}'
+      loop_control:
+        label: '{{ item.key }}'
+    - name: Require exact bytes and ownership
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg
+          - item.stat.uid == 0
+          - item.stat.checksum == item.item.value
+      loop: '{{ staged.results }}'
+      loop_control:
+        label: '{{ item.item.key }}'
+    - name: Check host, service, backup timer, artifacts and boot at admission
+      ansible.builtin.command:
+        argv: [/usr/bin/python3, -B, '/run/{{ token }}/restore_preflight.py', '/run/{{ token }}/operation.json']
+      changed_when: false
+    - name: Allow the service account to read its admission
+      ansible.builtin.file:
+        path: '/run/{{ token }}/admission.json'
+        group: nautobot
+        mode: '0640'
+    - name: Allow service account traversal only after successful admission
+      ansible.builtin.file:
+        path: '/run/{{ token }}'
+        group: nautobot
+        mode: '0750'
+    - name: Observe the persistent data services independently of the SSH connection
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/systemd-run
+          - '--unit={{ token }}-monitor'
+          - --property=Type=exec
+          - --property=RuntimeMaxSec=14430
+          - /usr/bin/python3
+          - -B
+          - '/run/{{ token }}/release_monitor.py'
+      changed_when: true
+    - name: Require a first sample before dispatch
+      ansible.builtin.wait_for:
+        path: '/run/{{ token }}/sample.json'
+        timeout: 20

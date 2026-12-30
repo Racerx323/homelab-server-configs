@@ -94,7 +94,14 @@ class Qualification(unittest.TestCase):
         with patch.dict(os.environ, CREDENTIALS_DIRECTORY=str(self.root), SSL_CERT_FILE=str(cert)), \
                 patch.object(secure, 'HTTPSConnection', side_effect=connect):
             self.assertEqual(node.run(self.op, self.root, lambda: {}, sender=secure.send), 0, self.receipt())
-        self.assertEqual([r[2] for r in self.requests],
+            live_path = self.root/'queue'
+            live_path.mkdir(mode=0o700)
+            with patch.object(delivery, 'send_direct', side_effect=AssertionError('unexpected downgrade')):
+                for event in ('failure', 'recovery'):
+                    self.assertTrue(delivery.notify(live_path, event, self.op['notification']))
+            self.assertEqual(len(self.requests), 4)
+            self.assertNotEqual(self.requests[2][1], self.requests[3][1])
+        self.assertEqual([r[2] for r in self.requests[:2]],
                          [self.op['messages'][e]['message'] for e in ('failure','recovery')])
         self.assertFalse(self.receipt()['accepted'])
 

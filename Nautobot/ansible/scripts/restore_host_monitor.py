@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import select
 import time
 
 import workload_sampler as sampler
@@ -21,9 +22,36 @@ def assess_admission(sample, admission):
                         'admission_service_changed')
 
 
+class TrialReader(sampler.Reader):
+    """Resolve twice before export, then follow the same kernel processes."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.handles = []
+        self.poll = select.poll()
+
+    def container_pids(self):
+        if not self.handles:
+            self.pids = super().container_pids()
+            sampler.require(set(self.pids) == {'nautobot-'+r for r in self.roles}, 'service_coverage')
+            for value in self.pids.values():
+                sampler.require(int(value) > 1, 'container_pid')
+                fd = os.pidfd_open(int(value))
+                self.handles.append(fd)
+                self.poll.register(fd, select.POLLIN)
+            sampler.require(super().container_pids() == self.pids, 'service_changed')
+        sampler.require(not self.poll.poll(0), 'service_changed')
+        return self.pids
+
+    def close(self):
+        while self.handles:
+            os.close(self.handles.pop())
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--token', required=True)
+    parser.add_argument('--trial', action='store_true')
     parser.add_argument('--admission', type=Path, required=True)
     args = parser.parse_args()
     if os.getuid() != 0 or not re.fullmatch('nautobot-restore-[a-f0-9]{24}', args.token):
@@ -32,7 +60,7 @@ def main():
     root = Path('/run')/(args.token+'-monitor')
     root.mkdir(mode=0o755)  # Refuse retained state; parent /run is root-owned.
     cursor = sampler.run(['/usr/bin/journalctl', '-n', '0', '--show-cursor', '--no-pager']).strip().split('-- cursor: ')[-1]
-    reader = sampler.Reader(cursor)
+    reader = TrialReader(cursor) if args.trial else sampler.Reader(cursor)
     contract = {'sampling':{'maximum_gap_seconds':15},
                 'stop_criteria':{'mem_available_below_bytes':1536*1024**2,'temperature_above_celsius':80}}
     first = previous = None
@@ -56,6 +84,9 @@ def main():
         value = sampler.failure_receipt(error)
         with (root/'failure.json').open('x') as stream: json.dump(value,stream)
         raise
+    finally:
+        if isinstance(reader, TrialReader):
+            reader.close()
 
 
 if __name__ == '__main__': main()

@@ -16,6 +16,12 @@ from jsonschema import Draft202012Validator, ValidationError
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
 
+original_read = Path.read_text
+def fixture_read(path, *args, **kwargs):
+    if path == ROOT/'Nautobot/manifests/operation.yaml':
+        return 'schema_version: 1\noperation: {state: clean, authorization_ready: false}\n'
+    return original_read(path, *args, **kwargs)
+
 
 
 def startup_operation_fixture():
@@ -536,7 +542,7 @@ class Startup(unittest.TestCase):
             if name == 'run-startup':
                 return types.SimpleNamespace(prepare=lambda path: (None, None, None, 'a' * 64))
             return original_load(name)
-        with tempfile.TemporaryDirectory() as directory, patch.object(assembly, 'load', side_effect=local_load):
+        with tempfile.TemporaryDirectory() as directory, patch.object(assembly, 'load', side_effect=local_load), patch.object(Path, 'read_text', fixture_read):
             root = Path(directory)
             baseline = root/'baseline.json'
             baseline.write_text(json.dumps({'accepted': True, 'host': 'j2-svpi4mf',
@@ -729,11 +735,6 @@ class Startup(unittest.TestCase):
             call.assert_not_called()
 
     def test_archived_baseline_review_records_logging_delta_and_preserves_storage(self):
-        original_read = Path.read_text
-        def fixture_read(path, *args, **kwargs):
-            if path == ROOT/'Nautobot/manifests/operation.yaml':
-                return 'schema_version: 1\noperation: {state: clean, authorization_ready: false}\n'
-            return original_read(path, *args, **kwargs)
         with tempfile.TemporaryDirectory() as directory, patch.object(Path, 'read_text', fixture_read):
             report = preparation.prepare(Path(directory)/'rendered')
             self.assertFalse(report['execution_authorized'])

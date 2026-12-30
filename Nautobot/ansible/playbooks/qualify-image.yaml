@@ -33,7 +33,7 @@
       ansible.builtin.assert:
         that:
           - build_identity.results[0].stdout == build_spec.host
-          - build_identity.results[1].stdout == build_spec.boot_id
+          - build_identity.results[1].stdout is match('^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$')
           - build_identity.results[2].stdout == 'aarch64'
           - "(build_identity.results[3].stdout | split(':'))[2:4] == ['999', '985']"
           - "(build_identity.results[3].stdout | split(':'))[5] == '/var/lib/nautobot'"
@@ -115,6 +115,14 @@
         owner: root
         group: nautobot
         mode: '0750'
+    - name: Bind the watchdog to this admission
+      ansible.builtin.copy:
+        content: "{{ {'boot_id': build_identity.results[1].stdout} | to_json }}"
+        dest: "{{ build_root }}/admitted-boot.json"
+        owner: root
+        group: root
+        mode: '0600'
+        force: false
     - name: Create root-owned inputs and evidence
       ansible.builtin.file:
         path: "{{ build_root }}/{{ item }}"
@@ -157,6 +165,12 @@
           - "nautobot-image-{{ build_spec.predecessor.id }}.service"
           - "nautobot-image-watch-{{ build_spec.predecessor.id }}.service"
       changed_when: true
+    - name: Check admission continuity before startup
+      ansible.builtin.command:
+        argv: [cat, /proc/sys/kernel/random/boot_id]
+      register: current_build_boot
+      changed_when: false
+      failed_when: current_build_boot.stdout != build_identity.results[1].stdout
     - name: Load and start only the watchdog
       ansible.builtin.systemd_service:
         daemon_reload: true
@@ -170,6 +184,12 @@
       until: build_watch_state.stdout in ['inactive', 'failed']
       retries: 570
       delay: 5
+    - name: Check admission continuity before acceptance
+      ansible.builtin.command:
+        argv: [cat, /proc/sys/kernel/random/boot_id]
+      register: current_build_boot
+      changed_when: false
+      failed_when: current_build_boot.stdout != build_identity.results[1].stdout
     - name: Read bounded terminal result
       ansible.builtin.slurp:
         src: "{{ build_root }}/evidence/result.json"

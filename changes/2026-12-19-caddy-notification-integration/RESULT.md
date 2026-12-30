@@ -603,3 +603,129 @@ specification has no scope. These records cannot authorize staging.
 Selecting .51 changes the manifest and runner binding. Review that
 delta before activation, require readback on both proxies and only
 then prepare .50 against its actual predecessor. Keep W-070 separate.
+
+## December 29 candidate separation
+
+W-069 and W-070. Both deployment policies passed in the inactive stream.
+Four offline Notification pairing tests passed against the current checkout.
+[Role readback](../2026-12-19-caddy-workflow-modernization/RESULT.md#december-29-replacement-comparison)
+confirmed the existing five verifier names per node. No selection or issuance.
+
+| Scope | Input to review | Required return |
+| --- | --- | --- |
+| W-069 | Existing .51 deposit only. Bind current runner, selected spec and transaction to the actual parent. | Verify both proxies and VIP, denial and caller continuity before .50 or sender activation. |
+| W-070 | Per-proxy backend headers for [W-045](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#december-29-access-boundaries). | Verify LAN access and routed isolation before publishing DNS. No NTP or weekly credential reuse. |
+| Nautobot W-031 | Dedicated recurring sender verifier. | Require paired evidence, independent revocation and delivery before retiring the existing sender. |
+
+No prepared selection can survive an intervening parent or runner change.
+
+## December 29 browser candidate
+
+W-070. Aaron requested browser and Android management. The generated
+mobile site matched the registered proposal before the change. Refreshed
+only the proposed fragment and its source pin against the same parent.
+Both offline preparations passed. W-069 replaced only 20-apprise.caddy
+in its nine-file tree. W-070 added only 21-apprise-mobile.caddy in its
+ten-file tree. Removed both disposable trees. No active selection.
+
+[Notification W-045](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#december-29-browser-qualification)
+owns application and routed checks. Recheck the active parent and renderer
+before selection. Neither the mobile nor weekly verifier can serve as the
+Nautobot recurring identity. The current weekly wildcard is reserved.
+The recurring route needs an explicit separate verifier import and paired
+credential admission before a future deployment.
+
+## December 29 recurring import
+
+[Notification qualification](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#december-29-shared-verifier)
+passed with both versions of the weekly route. Keep the dedicated
+nautobot-recurring.users import outside the weekly wildcard. The paired
+staging tools still need independent file handling and validation before
+provisioning. Neither W-069 nor W-070 includes this change. Both stay
+inactive. Recheck the parent after any serving change.
+
+## December 29 paired recurring staging
+
+The first coordinator checks caught stale transaction and verifier pins.
+Updated the inactive helper, transaction, specification and outer runner
+bindings together. Both isolated nodes passed the recurring handoff and
+the two NTP, alerts and repository sync cases. Host and Debian serving
+checks passed. Rebind future selections to the new parent. No secret
+issuance, sender installation, serving change or live staging occurred.
+Next pair protected source and sender reads, then review the explicit
+recurring import independently of W-069 and W-070.
+
+## December 29 browser state and sender custody
+
+W-070. Updated the inactive mobile proposal and its source pin. W-069
+and W-070 prepared independently against the current parent. The
+[paired checks](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#december-29-management-and-recurring-qualification)
+used disposable inputs. Keep the recurring import separate. Neither
+client route nor verifier was activated.
+
+## December 29 live readiness
+
+The controller resolved the existing Apprise VIP on both families but
+returned no addresses for the mobile hostname. The serving operation
+remains inactive. W-070 needs the mobile backend header, sidecar,
+paired route and DNS before browser and phone acceptance. The recurring
+verifier needs its own operation. The sender store passed owner and
+token checks. Both live proxies passed the recurring preflight. Notification
+[verified first issuance](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#december-29-recurring-issuance).
+Repeat both admissions in the selected operation before installing any
+verifier. No stage, route or sender change occurred.
+
+## Recurring installation
+
+December 29. The regression dispatcher omitted the recurring scope.
+Corrected it and verified the four registered decisions, the deployment
+window and authorization readiness. Both proxies matched the accepted
+release. Aaron approved one inactive installation. The controller admitted
+both peers, installed the Pi password exclusively and staged and verified
+the separate verifier on .53 then .54. The controller and every transfer
+and disposition receipt reported zero. A separate comparison matched the
+sender store. Both proxies retained the accepted release, root:caddy 0640
+verifiers and active Caddy and Keepalived. The outer shell summary reported
+one despite the recorded zero transaction status. Reconciled from the
+private receipts and live readback without replay.
+
+Keep the private Notification receipt recurring-pair.r6kBDrKV through
+[delivery acceptance](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#recurring-custody).
+The stream returned to neutral. Import the exact recurring verifier only
+in the Pi 4 matcher before changing the sender. Keep weekly access and
+the current queue operational.
+
+## Recurring route
+
+The current parent and both live Apprise fragments matched. Both selected
+leaves cover the mobile hostname and had more than one day remaining.
+The deployment registry now distinguishes the recurring replacement
+from the pending NTP replacement of the same file. The two replacements
+and mobile addition prepared independently. Host and Debian validation,
+payload creation and mismatched proposal rejection passed. The live
+credential check now selects the recurring verifier for this replacement.
+
+Selected 20261229-recurring-route from 73-recurring against the December 26
+parent. Only the recurring import changes. The credential check must reject
+a missing selected verifier while allowing the unrelated NTP pair to be
+absent. Check paired success and failed secondary recovery before admission. Keep activation and sender migration separate.
+The accepted release and both DNS records remain unchanged.
+
+## Paired activation
+
+December 29. Isolated primary finalization failed with the literal private
+import. The existing wildcard convention allows restricted validation.
+Privileged admission enforces the exact file, permissions and account.
+Paired success, secondary recovery, native import rejection and eleven
+evidence rejection cases passed. Aaron authorized one live release.
+All 20 phase statuses passed, including both monitor cycles, dual-stack
+403 on both nodes and the VIP, readbacks and disposal. Both manifests
+matched. Keep private record `recurring-route.XKkrf8A1` through W-073
+recovery review. The command wrapper reported failure after recording
+exit zero. Independent readback confirmed acceptance. Never replay.
+Only the recurring import changed. The weekly matcher and weekly verifier
+remain present. [Nautobot](../../Nautobot/docs/ROADMAP.md#operational-follow-ups)
+owns delivery. NTP and mobile proposals now use the new parent.
+[Mobile custody](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#mobile-machine-credentials)
+passed separately. Require exactly one protected header per role before
+serving. No client or DNS acceptance yet.

@@ -28,7 +28,6 @@ FILES = {
     'operation.yaml': 'Nautobot/manifests/operation.yaml',
     'schema.json': 'Nautobot/schemas/recurring-prerequisites.schema.json',
     'PLAN.md': 'Nautobot/docs/NAUTOBOT_DEPLOYMENT_PLAN.md',
-    'OPERATIONS.md': 'Nautobot/docs/OPERATIONS.md',
 }
 
 

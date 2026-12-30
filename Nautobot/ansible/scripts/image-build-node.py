@@ -148,13 +148,16 @@ def worker(root, spec):
                '--security-opt=no-new-privileges', '--entrypoint=python3', image_id]
     code = ("import importlib.metadata as m,json; "
             "v={p:m.version(p) for p in ['nautobot','nautobot-dns-models']}; "
-            "assert v=={'nautobot':'3.2.3','nautobot-dns-models':'2.3.0'},v; print(json.dumps(v))")
+            "print(json.dumps(v))")
     versions = json.loads(capture(run+['-c', code], 60))
-    if versions != {'nautobot':'3.2.3','nautobot-dns-models':'2.3.0'}:
+    if versions != spec.get('versions', {'nautobot':'3.2.3','nautobot-dns-models':'2.3.0'}):
         raise RuntimeError('package_version_mismatch')
     capture(run+['-m', 'pip', 'check'], 60)
     # Command discovery only: no migrations, servers, Jobs or database instances.
-    help_run = run[:-2]+['--entrypoint=nautobot-server', image_id]
+    help_run = run[:-2]+['--env', 'NAUTOBOT_ROOT=/tmp/nautobot',
+                        '--env', 'NAUTOBOT_CONFIG=/opt/nautobot/nautobot_config.py',
+                        '--env', 'PROMETHEUS_MULTIPROC_DIR=/tmp',
+                        '--entrypoint=nautobot-server', image_id]
     for args in [['--help'], ['start', '--help'], ['celery', '--help']]:
         capture(help_run+args, 60)
     archive = root/'work/image.oci.tar'

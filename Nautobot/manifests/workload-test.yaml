@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 kind: inactive_workload_contract
 execution_authorized: false
 plan_stage: 5
@@ -89,4 +89,7 @@ acceptance:
   full_application_restore_required_separately: true
   logout_and_reboot_survival_required_separately: true
   dual_stack_and_exposure_required_separately: true
-  seven_day_stable_pilot_required_before_authority_or_semaphore: true
+  independently_verified_scheduled_backup_cycles: 1
+  trend_evidence_required: true
+  workload_evidence_required: true
+  recovery_evidence_required: true

@@ -205,6 +205,22 @@ def replace(dataset, store, replacement):
     return result
 
 
+def retire(dataset, store, receipt, verify_inventory):
+    """Remove only the reviewed fixture. A failed postcondition rolls back all groups."""
+    nodes = plan(dataset)
+    require(len(receipt['objects']) == len(set(receipt['objects'].values())), 'duplicate_identity')
+    with store.transaction(True):
+        store.lock_owned(nodes, receipt)
+        before = apply(dataset, store, receipt=receipt)
+        verify_inventory()
+        store.delete_owned(nodes, receipt)
+        for label in before['counts']:
+            ids = [receipt['objects'][n['key']] for n in nodes if n['model'] == label]
+            require(not store.model(label)._base_manager.filter(pk__in=ids).exists(), 'fixture_remaining')
+        verify_inventory()
+    return before['counts']
+
+
 class DjangoStore:
     def __init__(self):
         import nautobot

@@ -35,7 +35,13 @@ New parent → refresh affected candidates ← accept or recover and reconcile
 1. Record each fragment change in [deployment-candidates.tsv](../manifests/deployment-candidates.tsv)
    with a distinct action, owner ledger, add or replace intent, proposal
    basename and SHA-256 pins for the proposal and accepted release source
-   table. Keep proposals under `Caddy/proposals`. The execution graph
+   table. Keep proposals under `Caddy/proposals`. For two independent
+   changes to the same fragment, the action suffix can select its own
+   directory. For example, `73-recurring` selects
+   `recurring/20-apprise.caddy` while `69-ntp` uses the top-level file.
+   The recipe still verifies the exact proposal and parent. Reconcile
+   the other proposal against the new parent after either is accepted.
+   The execution graph
    already has its own registration. Never duplicate its action.
 2. From the repository root run
    `/bin/bash Caddy/tests/deployment-window-policy.sh --check`.

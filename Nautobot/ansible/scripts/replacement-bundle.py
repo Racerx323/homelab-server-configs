@@ -33,18 +33,24 @@ def validate(root):
     accepted = yaml.safe_load((root/'accepted.yaml').read_text())['recurring_logical_promotion']
     check = transport.require
     check(op == json.loads((root/'runtime/operation.json').read_bytes()), 'identity')
-    check(set(op) == {'operation', 'day', 'hour', 'runtime_sha256', 'diagnostic_sha256',
-                      'failed_capture', 'failed_state', 'controller_timeout_seconds', 'failed_root', 'probe'}, 'scope')
+    common = {'operation', 'day', 'hour', 'runtime_sha256', 'controller_timeout_seconds'}
+    extra = op.get('purpose') == 'additional_backup'
+    fields = {'purpose','completed_state'} if extra else {
+        'diagnostic_sha256','failed_capture','failed_state','failed_root','probe'}
+    check(set(op) == common | fields, 'scope')
     check(op['operation'] == dict(state='pending', stage=transport.STAGE, execution_enabled=True,
                                   authorization_ready=True, source_commit=op['operation']['source_commit'],
                                   target='j2-svpi4mf') and re.fullmatch('[0-9a-f]{40}', op['operation']['source_commit']),
           'operation')
     check(op['runtime_sha256'] == accepted['runtime_sha256'] and
           accepted['status'] == 'first_scheduled_cycle_accepted', 'baseline')
-    check(op['diagnostic_sha256'] == transport.sha(root/'runtime/recurring_node.py'), 'diagnostics')
-    check(all(re.fullmatch('[0-9a-f]{64}', op[k]) for k in ('failed_capture', 'failed_state')), 'incident')
     check(date.fromisoformat(op['day']).isoformat() == op['day'] and type(op['hour']) is int
           and 7 <= op['hour'] <= 21 and op['controller_timeout_seconds'] == 3000, 'window')
+    if extra:
+        check(re.fullmatch('[0-9a-f]{64}', op['completed_state']), 'completed_state')
+        return op
+    check(op['diagnostic_sha256'] == transport.sha(root/'runtime/recurring_node.py'), 'diagnostics')
+    check(all(re.fullmatch('[0-9a-f]{64}', op[k]) for k in ('failed_capture', 'failed_state')), 'incident')
     check(re.fullmatch(r'nautobot-recurring\.[a-z0-9_]+', op['failed_root']), 'failed_root')
     probe = op['probe']
     check(set(probe) == {'name','device','inode','size','mtime_ns'} and probe['size'] == 0

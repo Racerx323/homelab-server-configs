@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Freeze preparation or launch a separately authorized, published preservation."""
+"""Freeze preparation or launch a separately authorized preservation."""
 import argparse
+import runpy
 from datetime import datetime, timezone
 import hashlib
 import importlib.util
@@ -35,7 +36,7 @@ FILES = {
     'qualified-image.json': 'Nautobot/manifests/qualified-image.json',
     'requirements.lock': 'Nautobot/container/requirements.lock',
     'PLAN.md': 'Nautobot/docs/NAUTOBOT_DEPLOYMENT_PLAN.md',
-    'OPERATIONS.md': 'Nautobot/docs/OPERATIONS.md',
+    'qualified_sources.py': 'Nautobot/ansible/scripts/qualified_sources.py',
     'accepted-state.yaml': 'Nautobot/manifests/accepted-live-state.yaml',
     'ansible.cfg': 'Nautobot/ansible/ansible.cfg',
     'ansible-temp.sh': 'tests/repository/run-with-ansible-local-temp.sh',
@@ -74,6 +75,8 @@ def freeze(op_path, destination, backup_path, source_path):
     (destination/'backup-sources.json').write_text(json.dumps(sources,sort_keys=True)+'\n')
     (destination/'inventory.ini').write_text('[inventory_automation]\nj2-svpi4mf ansible_host=10.1.2.170 ansible_user=ama\n')
     manifest={'schema_version':1,'files':{p.name:sha(p) for p in sorted(destination.iterdir())},'source_commit':op['operation']['source_commit']}
+    runpy.run_path(str(Path(__file__).with_name('qualified_sources.py')))['qualify'](
+            ROOT, FILES, manifest, 'preservation', op['operation'], freeze=True)
     (destination/'bundle.json').write_text(json.dumps(manifest,sort_keys=True)+'\n')
     verify(destination,sha(destination/'bundle.json'),executing=False)
     return sha(destination/'bundle.json')
@@ -115,11 +118,8 @@ def verify(bundle,approval,executing=True):
         if active!=op or op['operation']['authorization_ready'] is not True: raise ValueError('operation_not_active')
         age=(datetime.now(timezone.utc)-datetime.fromisoformat(op['baseline_collected_at'])).total_seconds()
         if not 0<=age<=86400: raise ValueError('baseline_expired')
-        commit=op['operation']['source_commit']
-        if op['ci_success_commit']!=commit: raise ValueError('ci_not_reviewed')
-        for name,source in FILES.items():
-            data=subprocess.run(['git','show',commit+':'+source],cwd=ROOT,capture_output=True,check=True,timeout=10).stdout
-            if hashlib.sha256(data).hexdigest()!=manifest['files'][name]: raise ValueError('uncommitted_source')
+        runpy.run_path(str(Path(__file__).with_name('qualified_sources.py')))['qualify'](
+            ROOT, FILES, manifest, 'preservation', op['operation'], freeze=False)
     return manifest,op
 
 

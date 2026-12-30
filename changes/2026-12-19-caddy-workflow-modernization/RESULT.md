@@ -1287,3 +1287,28 @@ No activation, sealed bundle changes or native HA acceptance. The
 must bind the current programs before staging. The
 [methodology result](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#ac-029-workflow-simplification)
 owns the cross-project checks.
+
+## December 29 replacement comparison
+
+W-016 through W-020. Both role renders were 0640 and matched their own
+accepted deployed digest, rejected the opposite role by comparison and
+matched the installed bytes over pinned SSH. The initial account choice
+failed authentication. The inventory account succeeded. Both current
+files were root:caddy-tls 0640. The environment self-test and both
+deployment policy checks passed. Both services were active through the
+readback on each node. No native recovery exercise occurred.
+
+All 78 production keys matched the accepted digest and action with no
+extra accepted key. Use the production mapping for paths and ownership.
+Keep accepted identities independent. The renderer still hardcodes the
+deployment roles. Check its outputs against the inventory before changing
+either. The [rebuild guide](../../Caddy/docs/REPRODUCIBILITY.md#required-external-inputs)
+now delegates the full verifier list to installation.
+
+Both private directories were root:caddy 0750. All five expected verifier
+files and each edge header were root:caddy 0640. Both worker inputs matched root:pi 0640 on each host. No secret read or custody
+claim. Verify the worker, peer SSH trust and protected TLS recovery from
+their owners before relying on a replacement. No ignored Caddy files
+surfaced in the checkout. Tests, docs and manifests are maintained inputs.
+External images, backups and private receipts remain outside that check.
+No retirement or selector change.

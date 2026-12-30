@@ -69,7 +69,8 @@ class Initialization(unittest.TestCase):
             self.assertEqual(json.loads((root/'admitted-boot.json').read_text()), admitted)
 
     def test_prerequisite_uses_exact_archive_without_main_copy(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        clean = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, clean, clear=True):
             root = Path(tmp)
             def git(*args):
                 return subprocess.check_output(['git', '-C', str(root),
@@ -107,10 +108,10 @@ class Initialization(unittest.TestCase):
             root = Path(tmp); (root/'input').write_bytes(b'current')
             operation = {'prerequisites': [], 'input_sha256': {'input': hashlib.sha256(b'current').hexdigest()}}
             with patch.object(launcher, 'ROOT', root):
-                launcher.verify_prerequisites(operation, require_clean=False)
+                launcher.verify_prerequisites(operation)
                 (root/'input').write_bytes(b'drift')
                 with self.assertRaisesRegex(launcher.bounded.PreflightBlocked, 'accepted_input_drift'):
-                    launcher.verify_prerequisites(operation, require_clean=False)
+                    launcher.verify_prerequisites(operation)
 
     def test_runtime_contracts_do_not_pin_historical_boots(self):
         for stage in ('runtime-initialization', 'runtime-continuation',

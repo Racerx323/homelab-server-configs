@@ -133,12 +133,9 @@ These inputs are deliberately absent from Git:
 - TLS certificate, chain, and private key material supplied from Doppler.
 - The `caddy-sync` SSH private keys, peer public keys, and `known_hosts` trust.
   The repository contains the forced-command template, not key material.
-- A separate [weekly verifier](APPLICATION_ONBOARDING.md#apprise-weekly-sender)
-  on each proxy. Restore it from approved custody before loading the edge.
-  If unavailable, stop for coordinated credential recovery. Release replication
-  and rollback cannot restore this file.
-- The [supervision verifier and node-specific edge header](INSTALLATION.md#weekly-edge-prerequisite)
-  on both proxies. Restore them separately from the replicated fragment.
+- Restore the [complete verifier set and node-specific header](INSTALLATION.md#weekly-edge-prerequisite)
+  from approved custody on each proxy. Release replication and rollback
+  cannot supply them. Stop for coordinated recovery if custody is missing.
 - Apprise API configuration and credentials owned by `homelab-notification`.
 - Network and firewall configuration owned by `homelab-network`.
 

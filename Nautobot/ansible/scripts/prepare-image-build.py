@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import tempfile
@@ -29,7 +30,6 @@ FILES = {
     'desired.yaml':'Nautobot/manifests/desired-state.yaml',
     'operation.yaml':'Nautobot/manifests/operation.yaml',
     'operation.schema.json':'Nautobot/schemas/image-build.schema.json',
-    'PROCEDURE.md':'Nautobot/docs/OPERATIONS.md',
     'run-with-ansible-local-temp.sh':'tests/repository/run-with-ansible-local-temp.sh',
     'launcher.py':'Nautobot/ansible/scripts/prepare-image-build.py',
 }
@@ -62,6 +62,11 @@ def verify(bundle, expected):
 
 
 def prepare(destination):
+    with tempfile.TemporaryDirectory(prefix='native-build-') as work:
+        return assemble(destination, Path(work))
+
+
+def assemble(destination, work):
     if ROOT is None:
         raise ValueError('prepare_requires_repository_checkout')
     from jsonschema import Draft202012Validator
@@ -81,13 +86,37 @@ def prepare(destination):
         raise ValueError('baseline_provenance')
     if hashlib.sha256(git('show', baseline['terminal_tag']+':Nautobot/manifests/terminal-evidence.yaml')).hexdigest() != baseline['terminal_evidence_sha256']:
         raise ValueError('baseline_evidence')
-    for name, digest in operation['build']['input_sha256'].items():
-        if sha(ROOT/'Nautobot/container'/name) != digest:
-            raise ValueError('stale_build_input')
+    spec = operation['build']
+    files = FILES.copy()
     desired = yaml.safe_load((ROOT/FILES['desired.yaml']).read_text())
-    if desired['images']['nautobot_base']['reference'] != operation['build']['base_image']:
-        raise ValueError('desired_base_drift')
-    evidence = json.loads((ROOT/FILES['input-evidence.json']).read_text())
+    if spec['base_image'] != desired['images']['nautobot_base']['reference']:
+        candidate = json.loads((ROOT/'Nautobot/proposals/application-upgrade.json').read_text())
+        repo = 'networktocode/nautobot'
+        arm = candidate['base']['arm64']
+        if spec['base_image'] != 'docker.io/'+repo+'@'+arm:
+            raise ValueError('desired_base_drift')
+        scripts = ROOT/'Nautobot/ansible/scripts'
+        version = runpy.run_path(str(scripts/'check-releases.py'))['database_version']
+        python = version(repo, arm, 'PYTHON_VERSION')
+        if not python.startswith(candidate['python_tag']+'.'):
+            raise ValueError('base_python_drift')
+        context = work/'context'
+        runpy.run_path(str(scripts/'prepare-upgrade.py'))['prepare'](context, 'arm64')
+        for name in ('Containerfile', 'requirements.lock'):
+            files['input/'+name] = context/name
+        spec['versions'] = {k: candidate[k] for k in ('nautobot','nautobot-dns-models')}
+        if spec.get('predecessor'):
+            if not re.fullmatch('[0-9a-f]{12}', spec['predecessor']['id']):
+                raise ValueError('unexpected_prior_identity')
+        evidence_path = work/'input-evidence.json'
+        evidence_path.write_text(json.dumps(dict(candidate=candidate, python=python,
+            base_manifest_sha256=arm.split(':')[1], platform=dict(os='linux',architecture='arm64'),
+            validation_test_sha256=sha(ROOT/FILES['test_image_build.py'])), sort_keys=True))
+        files['input-evidence.json'] = evidence_path
+    for name, digest in spec['input_sha256'].items():
+        if sha(ROOT/files['input/'+name]) != digest:
+            raise ValueError('stale_build_input')
+    evidence = json.loads((ROOT/files['input-evidence.json']).read_text())
     if 'sha256:'+evidence['base_manifest_sha256'] != operation['build']['base_image'].split('@')[1]:
         raise ValueError('registry_manifest_drift')
     if evidence['platform'] != {'os':'linux','architecture':'arm64'}:
@@ -96,7 +125,7 @@ def prepare(destination):
         raise ValueError('validation_test_drift')
     predecessor = operation['build'].get('predecessor')
     destination.mkdir(mode=0o700)
-    for name, source in FILES.items():
+    for name, source in files.items():
         p = ROOT/source
         if p.is_symlink() or not p.is_file():
             raise ValueError('unsafe_source')
@@ -120,31 +149,33 @@ def prepare(destination):
     return digest
 
 
-def require_predecessor_archive(bundle):
+def require_predecessor_archive(bundle, receipt=None):
     prior = json.loads((bundle/'predecessor.json').read_text())
     if prior is None:
+        if receipt is not None:
+            raise ValueError('unexpected_predecessor')
         return
-    git = lambda *args: subprocess.check_output(
-        ['git','-C',prior['repository'],*args], stderr=subprocess.PIPE, timeout=20)
-    tag = prior['tag']
-    if git('cat-file','-t',tag).strip() != b'tag':
-        raise ValueError('predecessor_annotated_archive_required')
-    definition = git('show',tag+':Nautobot/manifests/operation.yaml')
-    if hashlib.sha256(definition).hexdigest() != prior['operation_sha256']:
-        raise ValueError('predecessor_archive_definition')
-    terminal = git('show',tag+':Nautobot/manifests/image-qualification-failure.json')
-    if hashlib.sha256(terminal).hexdigest() != prior['terminal_evidence_sha256']:
-        raise ValueError('predecessor_archive_evidence')
-    tag_id = git('rev-parse',tag).decode().strip()
-    published = git('ls-remote','--tags','origin','refs/tags/'+tag).decode().split()
-    if published != [tag_id,'refs/tags/'+tag]:
-        raise ValueError('predecessor_archive_not_published')
+    if receipt is None or receipt.is_symlink() or not receipt.is_dir():
+        raise ValueError('private_predecessor_required')
+    old = receipt/'bundle'
+    verify(old, prior['bundle_sha256'])
+    definition = old/'operation.yaml'
+    result = receipt/'result.json'
+    if sha(definition) != prior['operation_sha256'] or result.is_symlink() or sha(result) != prior['result_sha256']:
+        raise ValueError('predecessor_drift')
+    previous = yaml.safe_load(definition.read_text())['build']
+    current = json.loads((bundle/'spec.json').read_text())
+    status = json.loads(result.read_text())
+    if (previous['id'] != prior['id'] or previous['id'] == current['id']
+            or previous['host'] != current['host'] or current['predecessor'] != prior
+            or status.get('passed') is not False or status.get('stop_confirmed') is not True
+            or status.get('runtime_accepted') is not False):
+        raise ValueError('unsafe_predecessor')
 
 
-def execute(bundle, digest):
-    # The literal digest is external execution authorization. Preparation is not.
+def execute(bundle, digest, receipt=None):
     verify(bundle, digest)
-    require_predecessor_archive(bundle)
+    require_predecessor_archive(bundle, receipt)
     with tempfile.TemporaryDirectory(prefix='nautobot-image-execute.') as tmp:
         snapshot = Path(tmp)/'bundle'
         shutil.copytree(bundle, snapshot)
@@ -176,6 +207,7 @@ def main():
     p.add_argument('mode', choices=['prepare','verify','execute'])
     p.add_argument('bundle', type=Path)
     p.add_argument('hash', nargs='?')
+    p.add_argument('--prior-receipt', type=Path)
     a = p.parse_args()
     if a.mode == 'prepare':
         prepare(a.bundle.resolve())
@@ -184,8 +216,10 @@ def main():
             p.error('exact SHA-256 authorization required')
         if a.mode == 'verify':
             verify(a.bundle.resolve(), a.hash)
+            if a.prior_receipt is not None:
+                require_predecessor_archive(a.bundle.resolve(), a.prior_receipt)
         else:
-            raise SystemExit(execute(a.bundle.resolve(), a.hash))
+            raise SystemExit(execute(a.bundle.resolve(), a.hash, a.prior_receipt))
 
 
 if __name__ == '__main__':

@@ -1,5 +1,11 @@
 # Caddy cleanup work ledger
 
+## Current position
+
+2026-12-29 review. Cleanup closed with retained limitations. [Integration W-061](../2026-12-19-caddy-notification-integration/WORK.md) retired the dormant pair. [Modernization W-014 and W-017](../2026-12-19-caddy-workflow-modernization/WORK.md) own native paired recovery and clean installation proof. Neither is accepted by this closeout. See the [plan](PLAN.md) and [result](RESULT.md).
+
+## Execution history
+
 The [plan](PLAN.md) defines acceptance. The Caddy history records the terminal operation. The active stream registry owns deployment status.
 
 - AC-1. Reproduced a cross-entry history match. The policy now requires the action, result and planned tag in the same entry. The positive and split-entry regressions passed.
@@ -23,3 +29,23 @@ The [plan](PLAN.md) defines acceptance. The Caddy history records the terminal o
 - Full clean-node recovery remains open. The package-set digest after the Caddy upgrade is unknown. The bootstrap creates a bootstrap link and stages lighttpd desired state. An isolated arm64 pair still needs recoverable package and Pi-hole inputs, protected TLS and reciprocal SSH trust, active lighttpd tree verification, publication of the accepted immutable release, and service, dual-stack, notification and VIP acceptance. No production host was contacted.
 
 - AC-8 follow-up. The bootstrap validator now records the local Caddy CLI build. Template and authentication tests qualify the binary installed in their fixture. Both passed in isolated containers. The per-node package, executable and running-service observation procedure is linked from Quick Start. Both architecture labels are version-independent. The lifecycle regression, shell checks, documentation checks and LikeC4 validation passed. Production version evidence remains dated to its observation.
+
+## Next action
+
+None.
+
+## Portfolio
+
+```json
+{
+  "schema": 1,
+  "owner": "homelab-server-configs",
+  "project": "caddy-cleanup",
+  "status": "resolved",
+  "last_reconciled": "2026-12-29",
+  "next_action": null,
+  "blocked_by": [],
+  "decisions": [],
+  "reviews": []
+}
+```

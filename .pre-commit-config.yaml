@@ -352,7 +352,7 @@ repos:
         entry: python3 Nautobot/tests/test_restore_bundle.py
         language: system
         pass_filenames: false
-        files: ^Nautobot/(ansible/(scripts/(application-restore-bundle|restore_.*)\.py|playbooks/restore-.*\.yaml)|tests/test_restore_bundle\.py|schemas/application-restore\.schema\.json)$
+        files: ^Nautobot/(ansible/(scripts/(qualified_sources|application-restore-bundle|restore_.*)\.py|playbooks/restore-.*\.yaml)|tests/test_restore_bundle\.py|schemas/application-restore\.schema\.json)$
       - id: nautobot-restore-syntax
         name: Validate full application restore Ansible syntax
         entry: >-
@@ -400,6 +400,7 @@ repos:
           python3 Nautobot/ansible/scripts/validate-host-convergence.py
         language: system
         pass_filenames: false
+        exclude: &nautobot_focused ^Nautobot/(?:ansible/(?:scripts/(?:check-releases|prepare-upgrade|application-restore-bundle|upgrade_runtime|run-release|release_node|release_monitor|release_probe|release_transaction|qualified_sources)\.py|playbooks/qualify-upgrade\.yaml)|tests/upgrade_native\.py)$
         files: ^(?:Nautobot/(?:ansible/|scripts/|schemas/|container/|tests/(?!test_[^/]+\.py$)|manifests/(?!.*(?:-review\.json$)))|Nautobot/ansible/scripts/validate\-host\-convergence\.py$|tests/repository/run-with-ansible-local-temp\.sh$|\.pre-commit-config\.yaml$)
 
       - id: nautobot-deferred-restic-schema
@@ -464,43 +465,48 @@ repos:
         entry: /bin/bash tests/repository/run-with-ansible-local-temp.sh python3 Nautobot/tests/test_runtime.py
         language: system
         pass_filenames: false
+        exclude: *nautobot_focused
         files: ^(?:(?:Nautobot|restic)/(?:ansible/|scripts/|schemas/|container/|tests/(?!test_[^/]+\.py$)|manifests/(?!.*(?:-review\.json$)))|Nautobot/tests/test_runtime\.py$|tests/repository/run-with-ansible-local-temp\.sh$|\.pre-commit-config\.yaml$)
       - id: restic-initialization-contracts
         name: Validate Restic initialization and cleanup failures
         entry: /bin/bash tests/repository/run-with-ansible-local-temp.sh python3 restic/tests/test_initialization.py
         language: system
         pass_filenames: false
+        exclude: *nautobot_focused
         files: ^(?:(?:Nautobot|restic)/(?:ansible/|scripts/|schemas/|container/|tests/(?!test_[^/]+\.py$)|manifests/(?!.*(?:-review\.json$)))|restic/tests/test_initialization\.py$|tests/repository/run-with-ansible-local-temp\.sh$|\.pre-commit-config\.yaml$)
       - id: restic-canary-contracts
         name: Validate canary upload integrity and cleanup failures
         entry: /bin/bash tests/repository/run-with-ansible-local-temp.sh python3 restic/tests/test_canary_backup.py
         language: system
         pass_filenames: false
+        exclude: *nautobot_focused
         files: ^(?:(?:Nautobot|restic)/(?:ansible/|scripts/|schemas/|container/|tests/(?!test_[^/]+\.py$)|manifests/(?!.*(?:-review\.json$)))|restic/tests/test_canary_backup\.py$|tests/repository/run-with-ansible-local-temp\.sh$|\.pre-commit-config\.yaml$)
       - id: restic-restore-contracts
         name: Validate isolated canary restore containment and cleanup
         entry: /bin/bash tests/repository/run-with-ansible-local-temp.sh python3 restic/tests/test_canary_restore.py
         language: system
         pass_filenames: false
+        exclude: *nautobot_focused
         files: ^(?:(?:Nautobot|restic)/(?:ansible/|scripts/|schemas/|container/|tests/(?!test_[^/]+\.py$)|manifests/(?!.*(?:-review\.json$)))|restic/tests/test_canary_restore\.py$|tests/repository/run-with-ansible-local-temp\.sh$|\.pre-commit-config\.yaml$)
       - id: nautobot-application-backup
         name: Nautobot application backup producer
         entry: python3 restic/tests/test_application_backup.py
         language: system
         pass_filenames: false
+        exclude: *nautobot_focused
         files: ^(restic/|Nautobot/ansible/|Nautobot/tests/)
       - id: nautobot-reboot-persistence
         name: Validate bounded reboot persistence
         entry: tests/repository/run-with-ansible-local-temp.sh python3 Nautobot/tests/test_reboot_persistence.py
         language: system
         pass_filenames: false
-        files: ^(?:Nautobot/(?:ansible/|scripts/|schemas/|container/|tests/(?!test_[^/]+\.py$)|manifests/(?!.*(?:-review\.json$)))|Nautobot/tests/test_reboot_persistence\.py$|tests/repository/run-with-ansible-local-temp\.sh$|\.pre-commit-config\.yaml$)
+        files: ^(?!Nautobot/(?:ansible/(?:scripts/(?:check-releases|prepare-upgrade|application-restore-bundle|upgrade_runtime|release_transaction)\.py|playbooks/qualify-upgrade\.yaml)|tests/upgrade_native\.py)$)(?:Nautobot/(?:ansible/|scripts/|schemas/|container/|tests/(?!test_[^/]+\.py$)|manifests/(?!.*(?:-review\.json$)))|Nautobot/tests/test_reboot_persistence\.py$|tests/repository/run-with-ansible-local-temp\.sh$|\.pre-commit-config\.yaml$)
       - id: nautobot-recovery-preservation
         name: Validate recovery preservation preparation
         entry: python3 Nautobot/tests/test_recovery_preservation.py
         language: system
         pass_filenames: false
-        files: ^Nautobot/(ansible/(scripts/(recovery_probe|preservation-node|preservation-backup|preservation-bundle|workload_sampler)\.py|playbooks/preserve-application\.yaml)|manifests/recovery-preservation\.yaml|schemas/(recovery-preservation|preservation-execution)\.schema\.json|tests/(test_recovery_preservation|preservation_native|qualify-preservation-local)\.py)
+        files: ^Nautobot/(ansible/(scripts/(qualified_sources|recovery_probe|preservation-node|preservation-backup|preservation-bundle|workload_sampler)\.py|playbooks/preserve-application\.yaml)|manifests/recovery-preservation\.yaml|schemas/(recovery-preservation|preservation-execution)\.schema\.json|tests/(test_recovery_preservation|preservation_native|qualify-preservation-local)\.py)
       - id: nautobot-logical-database
         name: Validate logical database comparison
         entry: python3 Nautobot/tests/test_logical_database.py
@@ -548,6 +554,7 @@ repos:
         entry: python3 Nautobot/tests/test_recurring_payload.py
         language: system
         pass_filenames: false
+        exclude: *nautobot_focused
         files: ^(?:Nautobot/(?:ansible/|scripts/|schemas/|container/|tests/(?!test_[^/]+\.py$)|manifests/(?!.*(?:-review\.json$)))|Nautobot/tests/test_recurring_payload\.py$|tests/repository/run-with-ansible-local-temp\.sh$|\.pre-commit-config\.yaml$)
       - id: nautobot-recurring-bindings
         name: Validate recurring rootless commands credentials and notifications
@@ -578,7 +585,7 @@ repos:
         entry: python3 Nautobot/tests/test_cycle_readback.py
         language: system
         pass_filenames: false
-        files: ^Nautobot/(ansible/scripts/inspect-recurring-cycle\.py|tests/test_cycle_readback\.py)
+        files: ^Nautobot/(ansible/scripts/(?:inspect-recurring-cycle|application-restore-bundle|qualified_sources)\.py|tests/test_cycle_readback\.py)
       - id: nautobot-recovery-timer-qualification
         name: Validate recovery and timer qualification boundaries
         entry: python3 Nautobot/tests/test_recovery_qualification.py
@@ -626,30 +633,35 @@ repos:
         entry: /bin/bash tests/repository/run-with-ansible-local-temp.sh python3 Nautobot/tests/test_database_inspection.py
         language: system
         pass_filenames: false
+        exclude: *nautobot_focused
         files: ^(?:Nautobot/(?:ansible/|scripts/|schemas/|container/|tests/(?!test_[^/]+\.py$)|manifests/(?!.*(?:-review\.json$)))|Nautobot/tests/test_database_inspection\.py$|tests/repository/run-with-ansible-local-temp\.sh$|\.pre-commit-config\.yaml$)
       - id: nautobot-administrator-bootstrap
         name: Validate administrator bootstrap and independent cleanup
         entry: /bin/bash tests/repository/run-with-ansible-local-temp.sh python3 Nautobot/tests/test_administrator_bootstrap.py
         language: system
         pass_filenames: false
+        exclude: *nautobot_focused
         files: ^Nautobot/(?:ansible/|schemas/|manifests/|tests/(?:test_administrator_bootstrap\.py|fixtures/(?:runtime-operation-inputs\.yaml|nautobot-cli-parser\.json|CLI_PARSER_PROVENANCE\.md|DJANGO-LICENSE\.txt))|docs/OPERATIONS\.md)
       - id: nautobot-application-startup
         name: Validate inactive application startup and recovery boundaries
         entry: /bin/bash tests/repository/run-with-ansible-local-temp.sh python3 Nautobot/tests/test_application_startup.py
         language: system
         pass_filenames: false
+        exclude: *nautobot_focused
         files: ^(?:Nautobot/(?:ansible/|scripts/|schemas/|container/|tests/(?!test_[^/]+\.py$)|manifests/(?!.*(?:-review\.json$)))|Nautobot/tests/test_application_startup\.py$|tests/repository/run-with-ansible-local-temp\.sh$|\.pre-commit-config\.yaml$)
       - id: nautobot-runtime-continuation
         name: Validate retained migration continuation and guarded failure paths
         entry: /bin/bash tests/repository/run-with-ansible-local-temp.sh python3 Nautobot/tests/test_runtime_continuation.py
         language: system
         pass_filenames: false
+        exclude: *nautobot_focused
         files: ^(?:Nautobot/(?:ansible/|scripts/|schemas/|container/|tests/(?!test_[^/]+\.py$)|manifests/(?!.*(?:-review\.json$)))|Nautobot/tests/test_runtime_continuation\.py$|tests/repository/run-with-ansible-local-temp\.sh$|\.pre-commit-config\.yaml$)
       - id: nautobot-runtime-initialization
         name: Validate private runtime initialization and failure boundaries
         entry: /bin/bash tests/repository/run-with-ansible-local-temp.sh python3 Nautobot/tests/test_runtime_initialization.py
         language: system
         pass_filenames: false
+        exclude: *nautobot_focused
         files: ^(?:Nautobot/(?:ansible/|scripts/|schemas/|container/|tests/(?!test_[^/]+\.py$)|manifests/(?!.*(?:-review\.json$)))|Nautobot/tests/test_runtime_initialization\.py$|tests/repository/run-with-ansible-local-temp\.sh$|\.pre-commit-config\.yaml$)
       - id: nautobot-operation-contract-regressions
         name: Validate inactive operation prerequisites and status provenance
@@ -658,11 +670,19 @@ repos:
         pass_filenames: false
         files: ^Nautobot/(?:schemas/|manifests/|tests/test_operation_contracts\.py)
 
+      - id: nautobot-upgrade-contracts
+        name: Validate candidate image pins and build admission
+        entry: python3 -B -m unittest discover -s Nautobot/tests -p test_application_upgrade.py
+        language: system
+        pass_filenames: false
+        files: ^Nautobot/(?:ansible/scripts/(?:prepare-upgrade|upgrade_runtime|run-release|release_node|release_monitor|release_probe|release_transaction|startup-job-probe|restore_payload|logical_database)\.py|ansible/playbooks/(?:qualify-image|qualify-upgrade|stage-release|refresh-release|restore-stage)\.yaml|proposals/application-upgrade\.json|tests/(?:test_application_upgrade|upgrade_native|release_local|release_stop_local|qualify-workload-local)\.py)
+
       - id: nautobot-image-build-contracts
         name: Validate bounded image qualification
         entry: python3 Nautobot/tests/test_image_build.py
         language: system
         pass_filenames: false
+        exclude: *nautobot_focused
         files: ^Nautobot/(?:ansible/|container/|schemas/|manifests/|tests/(?:test_image_build\.py|fixtures/image-build-operation\.yaml)|docs/OPERATIONS\.md)
 
       - id: nautobot-credential-contracts
@@ -670,6 +690,7 @@ repos:
         entry: python3 Nautobot/tests/test_credentials.py
         language: system
         pass_filenames: false
+        exclude: *nautobot_focused
         files: ^(?:Nautobot/(?:ansible/|scripts/|schemas/|container/|tests/(?!test_[^/]+\.py$)|manifests/(?!.*(?:-review\.json$)))|Nautobot/tests/test_credentials\.py$|tests/repository/run-with-ansible-local-temp\.sh$|\.pre-commit-config\.yaml$)
 
       - id: nautobot-image-load-contracts
@@ -677,6 +698,7 @@ repos:
         entry: python3 Nautobot/tests/test_image_load.py
         language: system
         pass_filenames: false
+        exclude: *nautobot_focused
         files: ^(?:Nautobot/(?:ansible/|scripts/|schemas/|container/|tests/(?!test_[^/]+\.py$)|manifests/(?!.*(?:-review\.json$)))|Nautobot/tests/test_image_load\.py$|tests/repository/run-with-ansible-local-temp\.sh$|\.pre-commit-config\.yaml$)
 
       - id: nautobot-configuration-auth-contracts
@@ -684,4 +706,5 @@ repos:
         entry: python3 Nautobot/tests/test_configuration_auth.py
         language: system
         pass_filenames: false
+        exclude: *nautobot_focused
         files: ^(?:Nautobot/(?:ansible/|scripts/|schemas/|container/|tests/(?!test_[^/]+\.py$)|manifests/(?!.*(?:-review\.json$)))|Nautobot/tests/test_configuration_auth\.py$|tests/repository/run-with-ansible-local-temp\.sh$|\.pre-commit-config\.yaml$)

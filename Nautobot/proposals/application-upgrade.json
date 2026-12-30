@@ -1,0 +1,10 @@
+{
+  "nautobot": "3.3.2",
+  "python_tag": "3.12",
+  "base": {
+    "arm64": "sha256:49f27a8640f14d96371a47fd6155c415c3acc01857b762424a3494f464fbc02e",
+    "amd64": "sha256:dd580838b9cc0be683e60c4fb224e9171482a05214bf873c450a8baaf58197f3"
+  },
+  "nautobot-dns-models": "3.1.0",
+  "wheel_sha256": "2107b2891f952fcff9def4948a0bec17fd4e69a7bba1b9028eca04cf6158499e"
+}

@@ -12,7 +12,6 @@
     "preparation_sha256",
     "members_sha256",
     "logical_sha256",
-    "ci_success_commit",
     "restic_version",
     "baseline",
     "boundaries",
@@ -87,17 +86,6 @@
     "logical_sha256": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
-    },
-    "ci_success_commit": {
-      "anyOf": [
-        {
-          "type": "null"
-        },
-        {
-          "type": "string",
-          "pattern": "^[a-f0-9]{40}$"
-        }
-      ]
     },
     "restic_version": {
       "const": "restic 0.18.0 compiled with go1.24.4 on linux/arm64"

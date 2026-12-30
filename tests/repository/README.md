@@ -31,7 +31,7 @@ Pre-commit selects checks for changed inputs. Nautobot behavioral checks retain
 conservative executable/schema/shared-helper coverage, but roadmap edits and
 unrelated test files no longer select all behavioral suites. Documentation/link
 checks still run. CI's `Nautobot/tests/run-validation.py` runs the complete offline
-suite with `--all-files`; opt-in native runtime tests remain explicit. Neither
+suite once per unique local system command from the hook configuration; opt-in native runtime tests remain explicit. Neither
 local nor CI success establishes target capacity.
 
 For changed shell files, run the shared collision check with explicit paths.

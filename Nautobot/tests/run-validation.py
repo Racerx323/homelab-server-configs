@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Local validation entry point; no remote operations or containers."""
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 import os
@@ -14,13 +15,21 @@ def run(argv):
 
 if __name__ == '__main__':
     config = yaml.safe_load((ROOT / '.pre-commit-config.yaml').read_text())
-    hooks = [h['id'] for repo in config['repos'] for h in repo['hooks']
-             if h['id'].startswith('nautobot-') and h['id'] != 'nautobot-candidate-contracts']
-    for hook in hooks:
-        run(['pre-commit', 'run', hook, '--all-files'])
-    for script in ('Nautobot/ansible/scripts/validate-contracts.py',
-                   'Nautobot/ansible/scripts/validate-memory-controller.py',
-                   'Nautobot/ansible/scripts/validate-package-cleanup.py',
-                   'Nautobot/tests/test_runtime.py', 'restic/tests/test_initialization.py', 'restic/tests/test_canary_backup.py',
-                   'restic/tests/test_canary_restore.py'):
-        run(['/bin/bash', 'tests/repository/run-with-ansible-local-temp.sh', sys.executable, script])
+    # Local system hooks already declare complete argv. Run each unique
+    # contract once without re-scanning the Git index for every invocation.
+    commands = {}
+    for repo in config['repos']:
+        for h in repo['hooks']:
+            if not (h['id'].startswith('nautobot-') or h['id'] in {
+                    'restic-initialization-contracts', 'restic-canary-contracts', 'restic-restore-contracts'}):
+                continue
+            if (repo['repo'] != 'local' or h['language'] != 'system'
+                    or h.get('pass_filenames', True) or h.get('args')):
+                raise ValueError('review changed hook contract: ' + h['id'])
+            commands[tuple(shlex.split(h['entry']))] = h['id']
+    for argv, name in commands.items():
+        print(name, flush=True)
+        run(argv)
+    for script in ('validate-contracts.py', 'validate-memory-controller.py', 'validate-package-cleanup.py'):
+        run(['/bin/bash', 'tests/repository/run-with-ansible-local-temp.sh', sys.executable,
+             'Nautobot/ansible/scripts/' + script])

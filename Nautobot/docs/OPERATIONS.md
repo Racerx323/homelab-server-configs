@@ -63,20 +63,41 @@ previously sealed commands, credential boundaries and recovery procedures.
    which commands restore the previous release, and whether the database must
    also be restored. Defer the release or approve the exact versions, commands,
    maintenance window and rollback procedure.
-5. **Establish the recovery checkpoint.** Before changing production, create or
-   verify a sufficiently recent, restorable backup. Record the snapshot ID and
-   matching logical reference, previous image digests and configuration. Confirm
-   the rollback commands against this checkpoint, including data restoration if
-   the previous application cannot use the migrated database. If the checkpoint
-   cannot be verified, defer the upgrade.
-6. **Upgrade.** During the approved window, execute the tested commands for
-   this release, including writer controls, image changes, migrations and restart.
-7. **Validate.** Check PostgreSQL, Redis, web, worker and scheduler health.
-   Verify login, Job execution and readiness for the next scheduled backup.
-8. **Close.** If validation passes, record the accepted versions and digests.
-   If validation fails, follow the approved rollback procedure and repeat all
-   step 7 checks against the restored release. Close after verifying and recording
-   the recovered state. If any check still fails, keep the incident open.
+5. **Create the recovery checkpoint automatically.** The approved production
+   upgrade must perform this step on every run. Leave the normal timers
+   unchanged and exclude concurrent backup or maintenance runs. Block new
+   writes, drain active Jobs and stop writers. Capture the database and media
+   together in the private, per-attempt staging directory. Run the producer
+   in capture-only mode. Check the dump format and table of contents, all
+   six file hashes, logical reference and predecessor image identities.
+   Pin the capture receipt digest. Keep the configured capture deadline
+   within the forward window. Abort on insufficient recovery time.
+   Do not publish this checkpoint to the recurring repository or run its
+   full read while writers wait. The shared preparation still stages
+   credentials and checks the local Restic version. Verify secret cleanup.
+   Never allow the scheduled recovery guard to reopen writers during migration.
+6. **Upgrade under the same write restriction.** If capture or verification
+   fails, abort before mutation and verify the unchanged release resumes.
+   Otherwise record the migration boundary before invoking the first command
+   that could change persistent state. Apply the rehearsed release.
+7. **Validate before reopening.** Verify PostgreSQL, Redis, web, worker and
+   scheduler health, login, inventory, DNS Models, media and controlled Job
+   execution. Isolate ordinary traffic and queued work during these checks.
+8. **Recover or accept.** On failure before persistent changes, restore the
+   previous images and configuration and verify the original data. Once
+   migration may have started, keep writers stopped and restore the pinned
+   database and media with the previous images and configuration. Reconcile
+   queues and any side effects before repeating step 7. If recovery cannot
+   be verified, keep writes blocked and escalate. Record the failed upgrade
+   separately from recovery. Reopen only the verified release. After reopening,
+   reconcile any new writes before considering a destructive restore.
+   After candidate acceptance verify a normal backup with the new version
+   and image metadata, remote integrity and the expected logical reference.
+   Use the next scheduled cycle or a separately authorized
+   [additional backup](#additional-backup-after-a-successful-cycle).
+   Keep the local point until recovery is verified or the new backup and
+   required isolated restore pass. Retire it only under cleanup authority.
+   No failed attempt should create a new recurring snapshot.
 
 For a local discovery preview, run from the repository root:
 
@@ -86,6 +107,118 @@ For a local discovery preview, run from the repository root:
 
 Preview uses the repository baseline. The weekly user service also verifies the
 running containers on j2-svpi4mf before sending.
+
+### Attended production release
+
+Keep the current release serving until [W-042](ROADMAP.md#w-042-recovery-sequence)
+records qualification and Aaron approves the exact bundle. Use the
+[workstation launcher](../ansible/scripts/run-release.py) from the server
+repository. The production path supports only this directory-only pilot.
+A new media object, a nonempty queue or an unexpected device requires review.
+
+1. Prepare a new bundle under a private absolute directory. Supply the
+   reviewed second trial directory with its independent recovery receipts
+   and pin preview. Use timezone-aware start and end times three to four
+   hours apart. Allow at least 150 minutes at dispatch and keep clear of
+   backup, freshness and release discovery. Reserve the last hour for recovery.
+   Keep the manifest digest in private review storage.
+2. Review the target, plan, source, proposal, backup and discovery metadata,
+   archive, timer boundaries and recovery branches together. Compare the
+   bundle with the independently reviewed digest. Check the protected
+   administrator credential provider and the responder's availability.
+   A preview or passing check grants no live authority.
+3. Bind Aaron's explicit approval to one private decision file. Include
+   `manifest_sha256`, `token`, `host` set to `j2-svpi4mf`, `approved` set to
+   true and `action` set to `attended production upgrade and conditional recovery`.
+   Run the last command once. Stay connected and reachable through readback.
+   A failed launch consumes the attempt. Never resend it after a disconnect.
+
+```bash
+python3 -B Nautobot/ansible/scripts/run-release.py "$bundle" --prepare "$trial_evidence" "$start" "$end" >"$private_review"
+python3 -B Nautobot/ansible/scripts/run-release.py "$bundle" --check "$private_review"
+# After approval only
+python3 -B Nautobot/ansible/scripts/run-release.py "$bundle" --decision "$decision"
+```
+
+```mermaid
+flowchart TD
+    A[Admit and monitor] --> B[Stop writers then block starts]
+    B --> C{Fresh local checkpoint verified?}
+    C -->|No| D[Verify unchanged predecessor]
+    C -->|Yes| E[Migrate and test with private broker]
+    E -->|Pass| F[Verify pins and open candidate]
+    E -->|Fail| G[Restore exact checkpoint and verify predecessor]
+    D --> H[Resume verified predecessor]
+    G --> H
+    G -->|Recovery uncertain| I[Keep writers blocked]
+    F --> J[Verify serving state and refresh discovery]
+```
+
+The launcher stages with Ansible. A node-local service holds the backup
+and recovery locks. The host monitor follows PostgreSQL and Redis through
+the planned writer stops. Forward transitions require a fresh sample and
+controller response. Keep the generated Podman stop handler loaded.
+Stop the scheduler first. Verify an inactive, successful unit, zero
+process IDs and no matching Podman container before stopping web.
+Apply the same check to web, drain Jobs and stop the worker. Only then
+mask all three units. Masking an active Quadlet removes its stop handler.
+Check the service masks, stopped writers, closed
+listeners, idle broker and database clients before migration. The release
+probe uses the actual database, a loopback broker, temporary media and
+no published ports. Only the controlled worker runs during validation.
+The scheduler starts with normal service after the opening boundary.
+
+Check the adjacent private attempt directory and the node's
+`protection/staging/nautobot-recurring.<token>` under the service home.
+For capture failures check `application-capture-result.json` and any
+`capture-failure.json` alongside controller output. Match the checkpoint
+and recovery receipts by `checkpoint_id`. For a failed application probe, inspect the private `probe_<mode>.json`
+on the node and the corresponding receipt in controller `stdout`.
+Check the last command marker, container status or timeout, elapsed
+seconds, truncation and redacted output tails. Treat them as sensitive.
+Read `stderr` for separate launcher and cleanup exceptions. A missing
+receipt leaves the cause open. Never repeat the attempt to collect it.
+A recovered predecessor still means the upgrade failed.
+
+On interruption verify the admitted boot, service unit, masks, helpers,
+checkpoint, database names and latest durable phase before intervening.
+If a stop fails, leave later writers alone. Before checkpointing, the
+launcher can clear a failed unit only for the recorded stop of the same
+invocation with zero main and control PIDs and no matching container.
+Verify the unchanged predecessor and resume stopped services. A stale
+container, changed identity or partial mask requires manual reconciliation.
+Never remove masks on uncertain recovery. A failed migration preserves
+the failed database beside the restored one. Retain the originals and
+receipts through recovery review. After `opening`, reconcile new writes
+and correct serving or discovery failures without automatic restore.
+Check both discovery files against the backup metadata, verify the next
+scheduled capture and reconcile the desired state, schema, image record,
+build inputs and accepted state before declaring the release complete.
+Retire staging and failed databases only under separate authority.
+
+For an isolated migration diagnosis, check the file size limit inherited
+by the application. Keep output bounds on the capture pipes. An inherited
+process limit also applies to Django's static files and Podman's database.
+
+Use the [local release check](../tests/qualify-workload-local.py) with
+`--release-check`, the reviewed inventory and immutable workstation images.
+The default uses synthetic data. Only with specific authorization for the
+transfer, supply `--checkpoint-sha256` from the retained checkpoint receipt
+and stream the corresponding custom dump on standard input. Keep the
+stream out of files and logs. The diagnostic compares the old file limit
+and corrected path using a disposable internal network, temporary
+PostgreSQL storage and fresh credentials. Check logical restoration,
+the original failure receipt and removal of all helpers and the network.
+Keep target service activation and public readback separate.
+
+For local shutdown qualification use the immutable workstation predecessor
+image and a local image providing `sleep`. The test uses user Quadlets,
+Celery Beat with an in-memory broker and no container network. It checks
+masking, a clean stop, blocked restart, failed stop and recovery.
+
+```bash
+python3 -B Nautobot/tests/release_stop_local.py "$predecessor_id" "$sleep_image_id"
+```
 
 ### Interpreting the repository checker
 
@@ -135,7 +268,7 @@ preview, reminder state and upstream queries.
 Coordinate [edge verifier installation](../../Caddy/docs/APPLICATION_ONBOARDING.md#apprise-weekly-sender)
 before the first run. For rotation, pause scheduled delivery under the
 approved procedure, confirm no active checker, replace both edge verifiers
-and the sender file, then verify a separately approved delivery before
+and the sender file, then verify the required test delivery before
 resuming. Hold on disagreement. Never fall back to an old revoked password.
 
 Run `/usr/bin/python3 -IB Nautobot/ansible/scripts/check-releases.py --check-endpoint`
@@ -169,7 +302,7 @@ A nonempty text rendering from `systemctl show` can represent an empty
 array. Stop on any unexplained binding. Verify the new binding again
 after reload. Never read credential contents for this check.
 
-Use the [replacement playbook](../ansible/playbooks/replace-release-check.yaml) against the accepted W-030 edge after separate operation review. Bind weekly_before to the six private SHA-256 values in playbook order (checker, service, timer, desired state, qualified image, last.json), weekly_after to the two reviewed replacements, weekly_boot to the admitted boot and weekly_deadline to the approved Unix deadline. Set weekly_admission to approved-replacement only inside the authorized window after checking the next trigger, DNS, TLS, safe parent directories and backups. Verify the effective systemd unit and no concurrent runs. The play stops the enabled timer and leaves it paused on success or after a failed update. Inspect any interrupted operation before recovery. Require the operator to confirm the installed pair, loaded credential, state and next calendar occurrence before a separately covered controlled run and timer start. Persistent timers can catch up immediately. Confirm the previous hashes and empty binding after recovery. Keep the backup through acceptance.
+Use the [replacement playbook](../ansible/playbooks/replace-release-check.yaml) against the accepted W-030 edge after separate operation review. Bind weekly_before to the six private SHA-256 values in playbook order (checker, service, timer, desired state, qualified image, last.json), weekly_after to the two reviewed replacements, weekly_boot to the admitted boot and weekly_deadline to the approved Unix deadline. Set weekly_admission to approved-replacement only inside the authorized window after checking the next trigger, DNS, TLS, safe parent directories and backups. Verify the effective systemd unit and no concurrent runs. The play stops the enabled timer and leaves it paused on success or after a failed update. Inspect any interrupted operation before recovery. Require the operator to confirm the installed pair, loaded credential, state and next calendar occurrence before the required delivery test and authorized timer start. Persistent timers can catch up immediately. Confirm the previous hashes and empty binding after recovery. Keep the backup through acceptance.
 
 For replacement, use a separately reviewed maintenance operation. Preserve
 the previous files, timer settings and delivery state. Verify no run is
@@ -177,7 +310,7 @@ active before pausing the timer. Replace only reviewed inputs. Never clear
 state to force a message or rerun the fresh installer over an existing unit.
 After the approved replacement require exactly one matching typed credential binding. Confirm unchanged timer, manifests and reminder state before the controlled run. On failure stop the timer, preserve possible delivery and restore only the saved script and unit under approved recovery. Reload the user manager and verify previous bindings and timer state. Keep dispatch paused if a retry could duplicate a submission or restore an unauthorized route. Never rewind delivery history.
 
-Under separate host and send approvals verify DNS and TLS as the service
+Use the approved host change and standing authority for required tests on the existing route. Verify DNS and TLS as the service
 user, then confirm HTTP 200, journal and reminder state, receipt on email,
 Discord and Pushover, and the next enabled timer run. A quiet check does
 not prove delivery. On failure retain the journal, stop promotion and
@@ -284,31 +417,70 @@ OS distribution, OS release and installed RAM in MiB (a JSON integer). All 15 co
 The production entrypoint creates the reviewed reference objects and custom field together with the devices in one atomic transaction. It refuses a collision with any proposed new reference. Retain
 the first import's key-to-UUID receipt for the read-only repeat.
 
-### Pilot workload profile and seven-day observation
+### Pilot workload profile and observation
 
 Use a normal inventory task and a scheduled backup to measure their separate
 effects on the deployment host. The [historical workload comparison](ROADMAP.md#historical-synthetic-workload-comparison)
 records what the earlier synthetic trials covered.
 
+### Compare membership before cutover
+
+Use [inventory_membership.py](../ansible/scripts/inventory_membership.py)
+in the Nautobot shell to obtain snapshot() in a read-only transaction.
+Pass only its JSON array on stdin to the same script on the controller,
+with the verified server inventory import result path as its argument.
+It checks UUIDs, keys and names against the receipt and compares group
+targets with production YAML. Investigate any discrepancy before using
+the report. Keep connection variables and component selection in Git.
+
+### Retire synthetic inventory
+
+Use the reviewed retained dataset and ownership receipt from the failed
+replacement, plus the accepted real inventory export. Verify all input
+identities independently. Check host identity, service and backup health,
+recent recoverable snapshot and absence of concurrent changes. Stop on
+a backup conflict, unknown relationship or mismatch.
+
+Use the workload adapter's retirement operation in one attended database
+transaction. Lock the receipt-owned rows, compare the complete fixture and
+verify the real export before and after native deletion. Require the exact
+approved counts, no remaining owned UUIDs and an unchanged real export.
+Never select by name or use replacement to empty the fixture. Any failed
+transaction check must roll back. On lost contact reconcile commit state
+before doing anything else. After commit repeat the inventory and service
+checks independently. Preserve audit history and backups. Escalate any
+recovery requiring production restore separately.
+
 ### Production pilot observation
 
-Start the seven-day observation only after reviewing stage-5 readiness and recording
-the pilot's inventory baseline, images/configuration, recovery reference and start time.
-Record seven consecutive 24-hour periods with daily read-only checks of application
-health, failed units, backup/freshness/integrity receipts, cleanup, notifications and
-resource/storage evidence. Aaron owns existing host/user-manager outage monitoring
-and credential rotation. Missing evidence is an incomplete observation; an incident
-or material runtime change requires resolution and a new stable interval. Do not
-count elapsed time alone or waive a failed backup because a later one passed.
+Before authority migration or Semaphore, review stage 5 and identify the
+inventory, images, configuration and recovery reference. Use retained
+records first. Match one normal scheduled cycle to that baseline.
+
+1. Correlate the 03:20 Chicago timer, service invocation and journal with
+   the producer receipt and 04:05 freshness result. Verify capture, writer
+   recovery, health, upload, integrity, cleanup, latches and alerts.
+2. Independently verify repository, snapshot, host, tag and path. Check
+   retained trends for recurring failures, capacity pressure and service
+   interruptions. Reconcile any failure even if a later backup succeeded.
+3. Confirm both workload measurements below and applicable independent
+   restore evidence. Record the decision and gaps in the workload ledger.
+   Preserve the separate full restore and authority cutover requirements.
+
+Missing evidence holds expansion. Use the next normal cycle only when
+retained evidence is insufficient. Resolve incidents and recheck affected
+evidence after a material change. Aaron owns outage monitoring and rotation.
+No fixed observation duration or manual nightly attendance is required.
 
 For the production inventory pilot, keep inventory work outside the nightly backup
-window and confirm protection is idle before starting. Within the recorded seven-day interval, measure inventory headroom during an
+window and confirm protection is idle before starting. Use representative retained measurements
+when unchanged. Otherwise measure inventory headroom during an
 ordinary inventory task and backup headroom during an ordinary scheduled cycle. The combined load belonged to the historical synthetic profile.
 Sample the representative workload and recovery every five seconds,
 with no gap over 15 seconds. Require at least 1.5 GiB memory available, no OOM or
 throttling, no persistent swap growth, no sustained temperature above 80 C and zero
 failed units. Daily summaries cannot replace these measured phases. Report missing
-metrics and existing storage/IPv6 limitations explicitly. Seven-day acceptance,
+metrics and existing storage/IPv6 limitations explicitly. Pilot acceptance,
 authority migration, Caddy onboarding and Semaphore retain their own stage boundaries.
 
 Use the [resource sampler](../ansible/scripts/workload_sampler.py) for scoped host
@@ -351,6 +523,21 @@ and obtain separate authority for quarantine. Never exclude the directory or
 discard other media. A preflight failure has no writer pause and may leave
 an empty run. Verify invocation continuity, guard status and original runtime
 before considering a new operation.
+
+### Additional backup after a successful cycle
+
+For a fresh recovery point between scheduled runs, use the replacement
+launcher below with `purpose: additional_backup` and bind `completed_state`
+to the reviewed complete state digest. Supply the operation, accepted runtime
+hashes, controller timeout, Chicago date and hour. Omit failed capture,
+probe and adapter replacement fields. Freeze and verify as below.
+Obtain approval for the writer pause. Keep the regular timers enabled.
+
+The launcher temporarily selects a daytime window and starts the installed
+guarded service once. Preserve the binding if recovery is unresolved.
+After settlement verify the standing configuration, next timers, services,
+HTTP health, snapshot identity, logical reference and freshness. Retain the
+private receipt. A manual run cannot prove a scheduled trigger.
 
 ### Attended replacement after writer recovery
 
@@ -538,16 +725,35 @@ and credential cleanup; failure or interrupted supervision cannot imply cleanup.
 `--baseline`, `--members` and `--logical` paths. The destination must be new.
 The operation must bind the preparation file through `preparation_sha256`;
 freeze refuses a mismatch before creating the destination.
-It includes the operation, all execution sources, plan, procedures, accepted and
+It includes the operation, execution sources, plan revision, accepted and
 preparation manifests, private baseline/reference and exact member map. It binds
 accepted preservation or archived recurring-promotion provenance and deterministically generates runtime,
 retrieval and inventory inputs. Secret values are never frozen or hashed.
 `verify --bundle DIRECTORY --approve SHA256` additionally checks current operation
-identity, committed execution sources, reviewed CI and baseline freshness.
+identity, reviewed execution files, stage test results and baseline freshness.
+Restore, reboot and preservation run the [affected tests](../ansible/scripts/qualified_sources.py)
+when freezing a ready operation. Retain their output with the private review.
+The approved manifest binds the source and test digests. A failed test stops
+preparation. Changed execution inputs or test files require requalification.
+The source commit identifies the starting revision. Local fixes can qualify
+before publication. The reviewed plan stays frozen with the operation.
+Review any subsequent policy change for applicability before dispatch.
+Repository CI remains an independent integration check.
 For a recurring snapshot, supply `--source-evidence` with the exact independently
 accepted readback. The verifier checks its accepted hash, specification identity,
 capture/upload section hashes, full-integrity result and reference/dump binding.
 Keep historical bundles unchanged.
+
+For an additional capture, use `source.kind` of `additional_backup`.
+Keep the accepted recurring deployment tag, commit and repository ID.
+Pin the exact later snapshot, six section hashes, payload path, logical
+reference and independently reviewed `postflight_sha256` in preparation.
+Pass a private JSON object to `--source-evidence`. Its `postflight` is the
+unaltered UTF-8 readback and `files` maps the eleven receipt names to
+their original UTF-8 contents. Preserve whitespace. Supply the same
+logical reference bytes to `--logical`. Refuse a mismatch or missing
+receipt. This path verifies restore inputs only. It cannot replace the
+fresh checkpoint required during a production upgrade.
 
 Bind `attended_window.start` and `attended_window.end` as timezone-aware timestamps.
 Admission requires at least 4,500 seconds remaining, idle primary/recovery services,
@@ -631,3 +837,87 @@ in [qualify_replacement_cursor.py](../tests/qualify_replacement_cursor.py).
 Require the saved private cursor to exclude a prior event and include a
 later one. Stop before mutation on missing or malformed capture. Routine
 nightly runs do not exercise this playbook.
+
+## Native build after a stopped failure
+
+Use the private receipt directory with the original bundle and result.json
+from the stopped worker. Bind the prior operation, bundle and result hashes
+and prior build ID in the new definition. Pass --prior-receipt DIRECTORY
+to verify and execute. Ordinary failures do not require publication.
+The launcher verifies the private bundle and stopped outcome. The play
+checks the same result on the Pi, both failed units and absence of their
+control groups. Stop on drift. Only an approved successor may clear those
+two failed markers. Never replay an old operation.
+
+Keep command discovery read-only. Use the packaged configuration and
+direct temporary Nautobot storage and Prometheus files to the existing
+in-memory /tmp mount. Production paths and runtime settings stay unchanged.
+
+## Application upgrade rehearsal
+
+From the server repository use a private scratch destination that does
+not exist. Supply the approved wheel and seven-server CSV. Use local
+immutable predecessor, PostgreSQL and Redis image IDs. The proposed
+AMD64 base must already be available by digest in rootless Podman.
+
+```bash
+python3 -B Nautobot/ansible/scripts/prepare-upgrade.py "$destination" --arch amd64 --wheel "$wheel" --rehearse "$inventory" --app-image "$app" --postgres-image "$postgres" --redis-image "$redis"
+```
+
+The command compares registry and PyPI metadata with the proposed pins,
+builds without network access and runs an isolated migration and restore.
+Require exit zero, `test/upgrade.json` and successful `test/cleanup.json`.
+Review `test/transition.jsonl` for checkpoint creation, migration and
+predecessor recovery. The disposable test checks the dump before restore
+and uses an isolated account and worker for login, Job and queue checks.
+It always restores the predecessor after exercising the candidate.
+Preserve the first error if recovery fails. A local checkpoint cannot
+stand in for the production database and media checkpoint.
+A seed result alone proves only import. Keep output private. For ARM64
+context preparation use a new destination, --arch arm64 and --wheel
+without --rehearse or local image IDs. Neither path deploys or reads a live
+database. See [W-042](ROADMAP.md#w-042-application-update-assessment)
+for the production rehearsal and recovery requirements.
+
+### Attended ARM64 candidate trial
+
+Use the [upgrade launcher](../ansible/scripts/prepare-upgrade.py) from the
+repository root with a new private bundle path. Supply the accepted restore
+receipt directory, qualified ARM64 build directory, reviewed inventory CSV
+and timezone-aware window. Compare the build and snapshot against their
+independent receipts before approval. Keep the release decision separate.
+
+```bash
+python3 -B Nautobot/ansible/scripts/prepare-upgrade.py trial "$bundle" \
+  --restore "$restore" --build "$build" --inventory "$inventory" --window "$start" "$end"
+```
+
+Review the bundle, one attempt, 75-minute attendance, available space,
+timer exclusion, guard and recovery together. Keep the reviewed digest
+private. Only after authorization run the same launcher with
+`trial "$bundle" --approve "$reviewed_digest"`. Stop on uncertain state.
+Never reuse a consumed bundle or a predecessor approval.
+
+```mermaid
+flowchart LR
+    A[Verify restore and build] --> B[Check host and timer]
+    B --> C[Copy into separate store]
+    C --> D[Compare logical data]
+    D --> E[Checkpoint and migrate]
+    E --> F[Recover predecessor]
+    F --> G[Check cleanup and production]
+```
+
+The [trial play](../ansible/playbooks/qualify-upgrade.yaml) reuses restore
+admission and the host monitor. The rootless worker exports pinned images
+read-only, loads the candidate into a fresh store and restores a copied
+dump. Only directory-only pilot media is eligible. The worker checks
+the logical reference before login or Job writes. A failed checkpoint
+stops migration. After migration begins the trial must attempt recovery
+from that checkpoint, even after success. A guard failure takes priority
+and stops the disposable runtime. No scheduler or production writer runs
+in the trial. Review the controller log, phase receipts, automatic cleanup,
+service identities, health and admitted boot independently. If interrupted,
+inspect the operation units, owned store and retained receipts before any
+intervention. Keep the isolated store and protected copies through recovery
+review. Retirement requires separate authority.

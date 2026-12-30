@@ -99,7 +99,7 @@ synthetic_workload:
     - logout_and_reboot_persistence
     - application_restore
     - caddy_onboarding
-    - seven_day_stable_pilot_before_authority_or_semaphore
+    - verified_cycle_and_supporting_evidence_before_authority_or_semaphore
 logout_persistence:
   state: accepted
   scope: PAM_session_logout_only
@@ -603,7 +603,7 @@ recurring_schedule:
   notification_duplicates_reported: false
   monthly_restore_accepted: false
   populated_media_accepted: false
-  seven_day_pilot_accepted: false
+  expansion_pilot_accepted: false
   remote_retention_deletion_enabled: false
   logical_reference_capture_deployed: false
   monitoring_owner: Aaron; existing monitoring unchanged

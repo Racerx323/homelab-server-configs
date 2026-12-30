@@ -35,7 +35,7 @@
         "id": {"type": "string", "pattern": "^[0-9a-f]{12}$"},
         "host": {"const": "j2-svpi4mf"},
         "base_image": {
-          "const": "docker.io/networktocode/nautobot@sha256:5273234a7589f92084d159711feb48ac69da027de9854426857ae3afc88a5aa7"
+          "enum": ["docker.io/networktocode/nautobot@sha256:5273234a7589f92084d159711feb48ac69da027de9854426857ae3afc88a5aa7", "docker.io/networktocode/nautobot@sha256:49f27a8640f14d96371a47fd6155c415c3acc01857b762424a3494f464fbc02e"]
         },
         "input_sha256": {
           "type": "object",
@@ -50,22 +50,28 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "repository",
-            "tag",
             "operation_sha256",
             "bundle_sha256",
             "id",
-            "result_sha256",
-            "terminal_evidence_sha256"
+            "result_sha256"
           ],
           "properties": {
-            "repository": {"const": "/home/aaron/code/homelab-server-configs"},
-            "tag": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"},
-            "operation_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-            "bundle_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-            "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"},
-            "result_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-            "terminal_evidence_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+            "operation_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "bundle_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{12}$"
+            },
+            "result_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
           }
         }
       }

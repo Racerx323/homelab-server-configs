@@ -78,6 +78,9 @@ class ProtectionTests(unittest.TestCase):
                 self.assertEqual((node.read_bytes(),self.path.read_bytes()),(b'old',original))
             module.atomic(state,dict(phase='complete'))
             with patch.object(subprocess,'run',return_value=subprocess.CompletedProcess([],0)):
+                with patch.object(replacement,'quarantine',side_effect=AssertionError('unexpected quarantine')):
+                    self.assertEqual(replacement.capture(self.path,b'dated',original,boot,'same').returncode,0)
+                    self.assertEqual((node.read_bytes(),self.path.read_bytes()),(b'old',original))
                 self.assertEqual(launch().returncode,0)
                 self.assertEqual((node.read_bytes(),self.path.read_bytes()),(b'new',original))
                 node.write_bytes(b'old')

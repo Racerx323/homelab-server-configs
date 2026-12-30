@@ -1,0 +1,51 @@
+---
+- name: Align weekly discovery with the verified serving candidate
+  hosts: restore_target
+  gather_facts: false
+  become: true
+  vars:
+    directory: /usr/local/share/nautobot-release
+    pins: [desired-state.yaml, qualified-image.json]
+  tasks:
+    - name: Require an independently checked serving receipt for this operation
+      ansible.builtin.assert:
+        that:
+          - inventory_hostname == 'j2-svpi4mf'
+          - ansible_host == '10.1.2.170'
+          - ansible_user == 'ama'
+          - ansible_play_hosts_all | length == 1
+          - token is match('^nautobot-release-[a-f0-9]{24}$')
+          - serving | default(false) | bool
+    - name: Read current discovery pins
+      ansible.builtin.stat:
+        path: '{{ directory }}/{{ item }}'
+        checksum_algorithm: sha256
+      register: current
+      loop: '{{ pins }}'
+    - name: Stop on drift before changing either pin
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg
+          - item.stat.uid == 0
+          - item.stat.mode == '0644'
+          - item.stat.checksum == prior[item.item]
+      loop: '{{ current.results }}'
+    - name: Install the two nonsecret release manifests
+      ansible.builtin.copy:
+        src: '{{ playbook_dir }}/{{ item }}'
+        dest: '{{ directory }}/{{ item }}'
+        owner: root
+        group: root
+        mode: '0644'
+      loop: '{{ pins }}'
+    - name: Verify installed discovery files
+      ansible.builtin.stat:
+        path: '{{ directory }}/{{ item }}'
+        checksum_algorithm: sha256
+      register: installed
+      loop: '{{ pins }}'
+    - name: Require the same release as recurring capture
+      ansible.builtin.assert:
+        that:
+          - item.stat.checksum == files[item.item]
+      loop: '{{ installed.results }}'

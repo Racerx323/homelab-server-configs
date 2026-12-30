@@ -87,7 +87,7 @@ class RebootTests(unittest.TestCase):
                   'id': 'nautobot-reboot-persistence-v1', 'target': 'j2-svpi4mf',
                   'authorization_ready': False, 'source_commit': 'a'*40},
                   'plan_sha256': bundle.sha(repo/bundle.FILES['PLAN.md']),
-                  'accepted_state_sha256': bundle.sha(accepted_path), 'ci_success_commit': None,
+                  'accepted_state_sha256': bundle.sha(accepted_path),
                   'root': '/tmp/nautobot-reboot.'+'a'*32, 'token': 'a'*32,
                   'baseline_collected_at': datetime.now(timezone.utc).isoformat(),
                   'boot_id': '00000000-0000-4000-8000-000000000000',

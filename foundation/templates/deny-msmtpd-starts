@@ -1,0 +1,8 @@
+#!/bin/sh
+# Temporary during the Pi-hole frontend transaction only.
+# invoke-rc.d can parenthesize the action when the runlevel is unknown.
+action=${2#\(}
+case "${1#--}:${action%\)}" in
+    msmtpd:start | msmtpd:restart | msmtpd.service:start | msmtpd.service:restart) exit 101 ;;
+esac
+exit 0

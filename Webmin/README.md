@@ -10,8 +10,8 @@ for that distinction.
 Track the six direct HTTPS installations in the
 [Pi-hole Foundation ledger](../changes/2026-12-20-pihole-foundation/WORK.md#tasks-and-findings).
 W-010 covers renewal, W-012 and W-014 cover startup and access controls,
-and W-015 tracks routed denial, address translation and replacement
-recovery. Keep .51 read-only pending release of the hold.
+and W-015 tracks gateway isolation, address translation and replacement
+recovery. Normal trusted-LAN administration applies to .51.
 
 The Webmin 2.670 polling trials and disk discovery patches are retired.
 Use the [package upgrade and recovery checks](docs/DISK_DISCOVERY_UPGRADES.md).

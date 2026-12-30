@@ -6,7 +6,6 @@
     "operation",
     "plan_sha256",
     "accepted_state_sha256",
-    "ci_success_commit",
     "root",
     "token",
     "baseline_collected_at",
@@ -61,17 +60,6 @@
     "accepted_state_sha256": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
-    },
-    "ci_success_commit": {
-      "oneOf": [
-        {
-          "type": "string",
-          "pattern": "^[0-9a-f]{40}$"
-        },
-        {
-          "type": "null"
-        }
-      ]
     },
     "root": {
       "type": "string",

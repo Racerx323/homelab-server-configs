@@ -54,10 +54,18 @@ class DocumentationContracts(unittest.TestCase):
         hooks = [h for repository in config['repos'] for h in repository['hooks']
                  if h['id'].startswith(('nautobot-', 'restic-'))]
         def selected(path):
-            return {h['id'] for h in hooks if re.search(h.get('files', ''), path)}
+            return {h['id'] for h in hooks if re.search(h.get('files', ''), path)
+                    and not re.search(h.get('exclude', '^$'), path)}
         self.assertEqual(selected('Nautobot/docs/ROADMAP.md'), {'nautobot-documentation-contracts'})
         self.assertIn('nautobot-workload-orchestration', selected('Nautobot/ansible/scripts/workload_adapter.py'))
         self.assertNotIn('nautobot-reboot-persistence', selected('Nautobot/tests/test_workload_orchestration.py'))
+        for script, affected in {
+            'check-releases': {'release-check'},
+            'application-restore-bundle': {'restore-bundle', 'cycle-readback'},
+            'qualified_sources': {'restore-bundle', 'cycle-readback', 'reboot-persistence', 'recovery-preservation'},
+        }.items():
+            self.assertEqual(selected(f'Nautobot/ansible/scripts/{script}.py'),
+                             {'nautobot-' + name for name in affected | {'documentation-contracts'}})
         for hook in hooks:
             for path in re.findall(r'(?:Nautobot|restic)/tests/test_[A-Za-z0-9_]+\.py', hook['entry']):
                 self.assertIn(hook['id'], selected(path), path)

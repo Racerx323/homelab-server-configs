@@ -4,7 +4,7 @@
   "execution_authorized": false,
   "record_roles": {
     "plan": "docs/NAUTOBOT_DEPLOYMENT_PLAN.md",
-    "procedure": "docs/OPERATIONS.md#pilot-workload-profile-and-seven-day-observation",
+    "procedure": "docs/OPERATIONS.md#pilot-workload-profile-and-observation",
     "work_ledger": "manifests/workload-review.json",
     "result": "nautobot-mixed-workload-v1-failed:Nautobot/terminal/workload; private raw evidence remains hash-bound"
   },
@@ -86,7 +86,7 @@
       "pilot_start": "2026-12-07T23:00:58Z. Baseline inventory: seven devices and eight references from nautobot-server-inventory-import-v1-accepted. Recovery reference: nautobot-application-restore-v3-accepted. On j2-svpi4mf all 15 application_startup artifacts matched. PostgreSQL, Redis, web, worker and scheduler were active, the protection timer was active and HTTP health returned 200. Image digests: postgres e2fddda1fea39c634dccdae58dba5448eb3efb85aaa4054cf45cbed28f35d296, redis f263147977eb1178e361aba3af435b45175eb59ba136ce28a9479b163b4f8323, application ceb4d6dfa82db1e70d472c01260d980d9e7497d9c8185d6bd7716e5d377856bf. MemAvailable 6448064 KiB, zero swap used, 913362520 KiB available on root. First daily readback due December 8 at 17:00:58 CST; earliest seven-day review December 14 at 17:00:58 CST.",
       "dns_publication_request": "Prepared archive 64841d6b94bd6ae9d116ebb21a13510a0a57112e4dd2999a906abec37219ab69 from both verified live fragments. Only two local-data lines are appended. Archive verification and offline native syntax validation passed for both expanded configurations with a local public root DS and logfile directory. All five live phases passed. Both resolvers accepted the candidate and .53 held all four VIPs at final acceptance. Controller Chromium verified ordinary DNS, trusted TLS 1.3, admin login and logout on December 7.",
       "dns_readiness_2026_12_07": "Both resolver captures completed with stable configuration and successful native checks. All 16 Nautobot A/AAAA probes returned NXDOMAIN, all 32 proxy/uptime controls matched, and canonical proxy PTR definitions were present. All four services were running on each node. Node .53 held all four linked VIPs. The live fragments were byte-identical (SHA-256 b59cb3829e2089b9c3321ed5ab7f935d35da5f3fe939b1d787bf7bb7ca76b13a). The tracked fragment has identical non-comment directives and multiplicities, with ordering and whitespace differences. Build the publication candidate by adding only the reviewed A and AAAA records to the captured live bytes. Bind the exact original for rollback and recheck ownership at admission.",
-      "next_action": "December 29. Prepare the fresh seven-day interval in docs/ROADMAP.md#fresh-observation-interval. Historical triggers remain unverified. Keep lookup and backup phases separate. December 7 read-only GET /health/ with the Nautobot Host header returned HTTP 200 from both proxy nodes to both backend addresses. On December 7 Aaron approved the Caddy fragment (SHA-256 99ccea6d49e534a584918bc702428383b975af6e7ab357ba9c3d3876e5508524) and DNS intent (SHA-256 7458180bd265253563b78c4374b83678160d8a3e6217fb2eb8324ea2e1644f79). Paired Caddy operation 20261207-nautobot-route is defined against the November 23 accepted release. Definition and payload checks passed. December 7 at 17:15 CST: both proxies selected the bound release and matched its manifest. Node A supplied the hash-verified installed reconciler for offline qualification. The first local run lacked Kuma upstream addresses in its isolated network; after correcting that, the owner-route case exposed rejection of health/ by the transaction parser. The revised qualification binds the owner probe to its fragment and exercises the trailing slash, primary-first activation, secondary acceptance and recovery. All 19 paired qualification scenarios passed, including the owner route on both nodes and the VIP. Authorization-ready evidence verification passed in the owning rootless Podman namespace. Caddy execution approval identity 6a96d5d95f2e02cac243de85e6266cf8e6d7b1c61e67cfa2152b977306ef6a50; production route accepted December 7 with six HTTPS 200 checks, equal manifests and runner exit zero. DNS publication passed. Browser login and logout passed from the controller. Pilot stability remains pending."
+      "next_action": "December 29. Review W-033 and retained workload, trend and restore evidence for the first W-006 transfer. No new week. Review docs/ROADMAP.md#duration-review first. Aaron approved one independently verified scheduled cycle with trend, workload and recovery evidence before expansion. Historical triggers remain unverified. Keep lookup and backup phases separate. December 7 read-only GET /health/ with the Nautobot Host header returned HTTP 200 from both proxy nodes to both backend addresses. On December 7 Aaron approved the Caddy fragment (SHA-256 99ccea6d49e534a584918bc702428383b975af6e7ab357ba9c3d3876e5508524) and DNS intent (SHA-256 7458180bd265253563b78c4374b83678160d8a3e6217fb2eb8324ea2e1644f79). Paired Caddy operation 20261207-nautobot-route is defined against the November 23 accepted release. Definition and payload checks passed. December 7 at 17:15 CST: both proxies selected the bound release and matched its manifest. Node A supplied the hash-verified installed reconciler for offline qualification. The first local run lacked Kuma upstream addresses in its isolated network; after correcting that, the owner-route case exposed rejection of health/ by the transaction parser. The revised qualification binds the owner probe to its fragment and exercises the trailing slash, primary-first activation, secondary acceptance and recovery. All 19 paired qualification scenarios passed, including the owner route on both nodes and the VIP. Authorization-ready evidence verification passed in the owning rootless Podman namespace. Caddy execution approval identity 6a96d5d95f2e02cac243de85e6266cf8e6d7b1c61e67cfa2152b977306ef6a50; production route accepted December 7 with six HTTPS 200 checks, equal manifests and runner exit zero. DNS publication passed. Browser login and logout passed from the controller. Pilot stability remains pending."
     },
     {
       "id": "W-005",
@@ -110,12 +110,12 @@
     },
     {
       "id": "W-006",
-      "state": "Deferred",
-      "issue": "Caddy onboarding, seven-day pilot and real-inventory authority coverage",
-      "closure": "Stage-5 readiness review, owner-controlled stage-6 approval and a recorded seven-day interval; compare actual inventory before authority migration",
+      "state": "In progress",
+      "issue": "Caddy onboarding, pilot acceptance and real-inventory authority coverage",
+      "closure": "Stage-5 readiness review, owner-controlled stage-6 approval and one independently verified scheduled backup cycle with trend, workload and recovery evidence; compare actual inventory before authority migration",
       "owner": "Aaron",
       "reason": "Separate acceptance scopes; elapsed scheduled-backup uptime and synthetic counts are insufficient.",
-      "follow_up": "docs/ROADMAP.md stage-5 gap review; docs/OPERATIONS.md pilot workload profile and seven-day observation"
+      "follow_up": "docs/ROADMAP.md#first-authority-transfer. Ansible matched six groups and ten memberships across seven owned devices. December 29 approved retirement committed once. Zero of 3518 UUIDs remain. All 105 real values unchanged. Fresh membership report matched Git. Continue read-only comparisons. Disposable migration and recovery passed. The corrected W-042 native build passed. The additional post-retirement snapshot passed independent verification. Verify isolated restore and upgrade before the first consumer decision per docs/ROADMAP.md#upgrade-readiness-before-inventory-cutover. Four component deltas stay separate. Keep Git authoritative pending approval."
     },
     {
       "id": "W-007",
@@ -204,10 +204,10 @@
       "issue": "Main-branch records and OPERATIONS mix historical attempts with reusable procedures; source inventories bind broad documentation and test trees",
       "closure": "Classify retained definitions, reusable sources and evidence; propose targeted archival/consolidation without breaking consumed identities.",
       "acceptance": "AC-A03",
-      "evidence": "See documentation_audit.findings for exact consumers, evidence limits and smallest remediation.",
+      "evidence": "December 29. Fourteen source inventories no longer bind OPERATIONS. Reviewed plan revisions and executable inputs remain protected. Local stage checks replace declared CI IDs for restore, preservation and reboot. See W-042 in docs/ROADMAP.md.",
       "owner": "Aaron",
-      "reason": "Current exact-bundle rules bind governing/manual source; removing historical executable schemas or changing bundle provenance needs a bounded consumer review beyond the portable-input and trigger fixes. No active operation needs replay.",
-      "follow_up": "docs/ROADMAP.md operational follow-ups; retain tagged historical identities."
+      "reason": "Retain accepted archives and fresh-install recovery consumers until their replacements pass. W-042 removed operating prose from new bundle identities.",
+      "follow_up": "Review remaining archived installer consumers before retirement. Keep annotated tag checks for build, loading, initialization and startup. Reopen only for a concrete replacement."
     },
     {
       "id": "W-019",

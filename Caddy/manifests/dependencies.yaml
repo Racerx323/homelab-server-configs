@@ -172,6 +172,12 @@ external_inputs:
     path: /etc/caddy/private/kuma-alerts.users
     nodes: [node-a, node-b]
     repository_policy: external only, excluded from release replication
+  apprise_nautobot_recurring_verifier:
+    source: dedicated Nautobot recurring sender custody
+    contract: Caddy/docs/APPLICATION_ONBOARDING.md#nautobot-recurring-protection
+    path: /etc/caddy/private/nautobot-recurring.users
+    nodes: [node-a, node-b]
+    repository_policy: external only, excluded from release replication
   apprise_windows_reposync_verifier:
     source: dedicated windows-reposync sender custody
     contract: Caddy/docs/APPLICATION_ONBOARDING.md#dashboard-and-repository-sync-credentials

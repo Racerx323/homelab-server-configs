@@ -2,12 +2,13 @@
 
 ## Current position
 
-December 29. [W-015 managed renewal](RESULT.md#december-29-managed-renewal) passed local checks on six profiles. Keep .51 read-only.
+[Mail frontend installation accepted on both nodes](RESULT.md#december-29-mail-frontend-acceptance). [W-005 natural mail attributed](RESULT.md#december-29-natural-mail-attribution).
 
-December 29 CST. [W-015 removal verified December 28](RESULT.md#december-28-follow-up). Keep .51 read-only pending the routed denial test.
+December 29. [W-015 managed renewal](RESULT.md#december-29-managed-renewal) passed local checks on six profiles. [Aaron released the .51 hold](RESULT.md#december-29-webmin-release).
+
+December 29 CST. [W-015 removal verified December 28](RESULT.md#december-28-follow-up).
 
 [W-010 and W-017 retired the previous wildcard](RESULT.md#wildcard-retirement-complete).
-The .51 Webmin read-only restriction remains independent.
 
 ## Earlier handoffs
 
@@ -56,7 +57,7 @@ W-017. Mocks could not show which leaf Apache serves after a graceful reload. [O
 
 December 25. Aaron chose manual renewal. [ACME is a watch item](RESULT.md#w-025-manual-renewal).
 
-December 22. W-005 received the preferred scheduled review. [Cold startup passed](RESULT.md#december-22-cold-return). Natural mail attribution remains open.
+December 22. W-005 received the preferred scheduled review. [Cold startup passed](RESULT.md#december-22-cold-return). Natural mail attribution was pending at that review.
 
 December 21, 2026 CST. [W-008 accepted on pihole00](RESULT.md#w-008-standby-acceptance).
 Both single-use boot operations are consumed.
@@ -88,26 +89,17 @@ integrated the five-second rebuild inputs locally. The [weekly edge](../2026-12-
 
 ## Mail frontend convergence
 
-December 21. W-005 owns both locally managed sendmail frontends.
-The [fleet target](../../msmtp/docs/PIHOLE.md#fleet-target) applies to
-both hosts. Both sbin links resolve to msmtp. Only standby has the lib
-link. Package upgrades and rebuilds could otherwise leave different paths.
-APT simulation on each proposed msmtp-mta and libsecret-tools with no
-removals or upgrades. The cache-only check could not fetch archives.
-Before a separate package change, review the minimal install, maintainer
-scripts, service starts, link ownership and restoration. Verify consumers
-and delivery on standby first, then preferred. Keep W-040 independent
-while the existing senders resolve correctly. Any lasting exception needs
-a demonstrated dependency and a review trigger.
+December 29. [Both nodes converged](RESULT.md#december-29-mail-frontend-acceptance).
+Use the [fleet installation procedure](../../msmtp/docs/PIHOLE.md#fleet-target)
+for replacements. [W-005 attribution complete](RESULT.md#december-29-natural-mail-attribution).
 
 ## Next action
 
-W-015. Verify the managed controller with the attended owner at the next authorized renewal. [Removal confirmed](RESULT.md#december-28-follow-up). Maintain
-read-only .51 administration. Webmin and Network need a routed external
-IPv4 denial before access acceptance. [SVMF isolation verified](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#december-29-svmf-webmin-isolation).
+W-015. Verify the managed controller with the attended owner at the next authorized renewal. [Removal confirmed](RESULT.md#december-28-follow-up). Normal .51 administration may resume. [Gateway review](RESULT.md#december-29-gateway-review) resolved VLAN 200 isolation. Recheck on network change. [SVMF isolation verified](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#december-29-svmf-webmin-isolation).
 
 W-011. [Failover accepted](RESULT.md#w-011-failover-acceptance).
-W-005. [Package review](RESULT.md#december-25-evening-qualification) found daemon start hooks. Verify the no-listener controls and next attributable natural report after [cold return](RESULT.md#december-22-cold-return).
+W-006. [Paired readback](RESULT.md#december-29-foundation-readback) leaves indirect reboot paths and security history open.
+
 Caddy verified the accepted archive and retains responsibility for integration. Use manual renewal under the
 [W-025 decision](../../../homelab-docs/docs/ssls-wildcard-renewal-review.md).
 
@@ -133,7 +125,7 @@ No review date or reminder until an observation has a defined trigger.
 | W-002 | High, Foundation and Needrestart | Resolved | AC-002 [offline qualification](RESULT.md#w-002-offline-qualification) complete. W-008 proved standby enforcement. W-011 retains preferred verification. W-005 retains paired acceptance. |
 | W-003 | High, Webmin | Resolved | AC-002 [assessment](RESULT.md#w-003-webmin-access-assessment) complete. W-009 assessed direct access. |
 | W-004 | High, Foundation and watchdog | Open | AC-002. Review 15-second daemon ownership, load thresholds and recovery. Record host-specific adoption or qualify a correction before relying on reset coverage. |
-| W-005 | High, Foundation | Blocked | AC-003. Both mail enrollments passed controlled checks. [December 22 review](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#december-22-scheduled-review) confirmed scheduled launches. Cold return passed. Await natural report attribution and reproducible installation guidance. [Converge both mail frontends](#mail-frontend-convergence) before closing fleet parity. |
+| W-005 | High, Foundation | Resolved | AC-003. Both mail enrollments passed controlled checks. [December 22 review](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#december-22-scheduled-review) confirmed scheduled launches. Cold return passed. [Frontend convergence passed](#mail-frontend-convergence). [Four reports attributed](RESULT.md#december-29-natural-mail-attribution). |
 | W-006 | High, Foundation | Open | AC-001 and AC-002. Verify effective package trust, security update history and reboot controls. Preserve unrelated automation and return Caddy dependencies to its updater owner. |
 | W-007 | Medium, Monitoring | Open | AC-001 and AC-002. Verify Munin master polling and explicit plugin assignment before replacing any reader. Both proxies are enrolled. Follow the [Netdata pilot decision](../../../homelab-monitoring-observability/changes/2026-12-14-netdata/WORK.md#current-position) and review each further host individually. SMART delivery remains with W-040. |
 | W-008 | High, Foundation | Resolved | AC-002 [standby accepted](RESULT.md#w-008-standby-acceptance). Retain recovery material until disposition. No replay. |
@@ -143,7 +135,7 @@ No review date or reminder until an observation has a defined trigger.
 | W-012 | High, Webmin | In progress | AC-002 and AC-003. [Inspection](RESULT.md#w-010-and-w-012-paired-review) found no fixed-address or TLS startup gate. Use the qualified W-014 guard, confirm network boundaries and require serial native acceptance. No deployment authority. |
 | W-013 | Medium, Webmin | Resolved | AC-002 [Bookworm trust qualification](RESULT.md#w-013-bookworm-trust-qualification) passed. W-012 retains ARM64 and production acceptance. |
 | W-014 | High, Webmin and Foundation | In progress | AC-002 and AC-003. [Offline qualification](RESULT.md#fleet-webmin-qualification) returned to W-012. Verify effective guards, recovery and rebuild on each target during approved enrollment. |
-| W-015 | High, Webmin | In progress | AC-002. All six installations migrated. [Additional three](RESULT.md#december-25-first-webmin-wildcard-installations) passed. [Six isolated profiles](RESULT.md#fleet-webmin-qualification) passed guarded staging. [Three production sign-ins passed](RESULT.md#december-25-webmin-production-return). [Mapping removed](RESULT.md#december-28-follow-up). Verify routed denial. Notification W-029 owns the SVMF isolation recheck. No permanent HTTP exception. |
+| W-015 | High, Webmin | In progress | AC-002. All six installations migrated. [Additional three](RESULT.md#december-25-first-webmin-wildcard-installations) passed. [Six isolated profiles](RESULT.md#fleet-webmin-qualification) passed guarded staging. [Three production sign-ins passed](RESULT.md#december-25-webmin-production-return). [Mapping removed](RESULT.md#december-28-follow-up). [VLAN 200 gateway isolation verified](RESULT.md#december-29-gateway-review). Notification W-029 owns the SVMF isolation recheck. No permanent HTTP exception. |
 | W-016 | High, Caddy and Keepalived | Resolved | AC-002. [Startup exclusion reproduced and shorter interval qualified](RESULT.md#w-016-offline-interval-comparison). [Replacement and restoration passed offline](RESULT.md#w-016-replacement-qualification). [Consumed before activation](RESULT.md#w-016-release-attempt). [Release passed](RESULT.md#w-016-attended-release). [Dual-stack cold return passed](RESULT.md#december-22-cold-return). Evidence returned to W-005. |
 | W-017 | High, Apache | Resolved | [Old credentials retired](RESULT.md#wildcard-retirement-complete). [Permission corrected and offline transaction tested](RESULT.md#w-017-apache-key-containment). AC-002. [Automate direct SVMF replacement](../../Apache2/README.md#automated-wildcard-replacement) for W-010. [Native reload and rejection passed](RESULT.md#december-25-native-callback-checks). [Both sites passed production activation](RESULT.md#december-25-apache-activation). Retain evidence through coordinated retirement. |
 
@@ -230,10 +222,7 @@ offline gap. Live callbacks and acceptance remain with Webmin.
   "status": "in-progress",
   "last_reconciled": "2026-12-29",
   "next_action": "W-015",
-  "blocked_by": [
-    "W-005 awaits natural mail attribution and frontend convergence",
-    "W-015 .51 stays read-only. Routed external IPv4 denial remains open"
-  ],
+  "blocked_by": [],
   "decisions": [],
   "reviews": []
 }

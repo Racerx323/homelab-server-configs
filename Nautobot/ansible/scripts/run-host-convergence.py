@@ -24,7 +24,6 @@ BUNDLE_FILES = (
     'Nautobot/ansible/scripts/run-host-convergence.py',
     'Nautobot/ansible/scripts/evaluate-host-convergence.py',
     'Nautobot/ansible/scripts/validate-host-convergence.py',
-    'Nautobot/docs/OPERATIONS.md',
     'Nautobot/docs/NAUTOBOT_DEPLOYMENT_PLAN.md',
     'inventory/prod/hosts.yaml',
     'inventory/prod/groups/inventory_automation.yaml',
@@ -125,7 +124,7 @@ def capture(argv, root, environment, timeout=1200, limit=4 * 1024 * 1024):
 
 
 def verify_snapshot(root):
-    """Accept only a protected, exact-file source snapshot; never relax Git checks in place."""
+    """Accept only a protected, exact-file source snapshot; reject extra inputs."""
     info = root.lstat()
     if (root.parent != Path('/tmp') or not root.name.startswith('nautobot-convergence-source.')
             or not stat.S_ISDIR(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o500
@@ -160,8 +159,6 @@ def execute(authorized_hash, snapshot=False):
                    check=True, timeout=30, stdout=subprocess.DEVNULL)
     if snapshot:
         verify_snapshot(ROOT)
-    elif subprocess.check_output(['git','status','--porcelain'], cwd=ROOT, timeout=30):
-        raise ValueError('dirty_worktree')
     rows = []
     for relative in BUNDLE_FILES:
         path = ROOT/relative

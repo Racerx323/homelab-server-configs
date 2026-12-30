@@ -1244,9 +1244,11 @@ application_weekly_import() {
         "$runuser_command" -u "$sync_user" -- test ! -r "$supervisor_path" || return 1
         "$runuser_command" -u caddy -- grep -Eq '^monitoring-supervision [$]2b[$]12[$][./A-Za-z0-9]{53}$' "$supervisor_path" || return 1
         local import_account import_path
-        local -a import_accounts=(kuma-weekly kuma-alerts windows-reposync) import_matches
+        local -a import_accounts=(kuma-weekly kuma-alerts windows-reposync nautobot-recurring) import_matches
         if [[ ${1:-candidate} != restored && ${mode:-} != application-trial-resume ]]; then
-            import_accounts+=(ntp-release-50 ntp-release-51)
+            if [[ "$(certificate_setting application_fragment_source)" != homelab-server-configs/Caddy/proposals/recurring/20-apprise.caddy ]]; then
+                import_accounts+=(ntp-release-50 ntp-release-51)
+            fi
         fi
         for import_account in "${import_accounts[@]}"; do
             import_path=/etc/caddy/private/$import_account.users
@@ -1335,12 +1337,21 @@ application_paired_change() {
 application_replacement_contract() {
     local replacement_name
     replacement_name=$(application_fragment) || return 1
-    [[ "$(certificate_setting application_fragment_source)" = "homelab-server-configs/Caddy/proposals/$replacement_name" ]] || return 1
+    local replacement_source
+    replacement_source=$(certificate_setting application_fragment_source) || return 1
+    if [[ "$replacement_source" = homelab-server-configs/Caddy/proposals/recurring/20-apprise.caddy ]]; then
+        [[ "$replacement_name" = 20-apprise.caddy ]] || return 1
+    else
+        [[ "$replacement_source" = "homelab-server-configs/Caddy/proposals/$replacement_name" ]] || return 1
+    fi
     case "$replacement_name" in
         20-apprise.caddy)
-            # Bind the accepted fleet route and the proposed NTP senders.
-            [[ "$(certificate_setting application_previous_sha256)" = 213f406b25ae00afdd84ba375d7c17de85831419f8bf9c28ebdc6ec90b94dde8 &&
-            "$(certificate_setting application_fragment_sha256)" = 9945b037d2f41eeaf7cf52f66b00aad2f9fdf65a57d2cb3c3b1875e7279135b9 &&
+            local replacement_digest=412bcb534a79864293501e6b04595a3d4902e0673e292f9948a3dc318cc68db3
+            if [[ "$replacement_source" = homelab-server-configs/Caddy/proposals/recurring/20-apprise.caddy ]]; then
+                replacement_digest=620e3c61b5f7e175c03dc484c65dcd08b21dc8c251a382109c515d0fe68868f5
+            fi
+            [[ "$(certificate_setting application_previous_sha256)" = 620e3c61b5f7e175c03dc484c65dcd08b21dc8c251a382109c515d0fe68868f5 &&
+            "$(certificate_setting application_fragment_sha256)" = "$replacement_digest" &&
             "$(certificate_setting application_fqdn)" = apprise.local.theama.co &&
             "$(certificate_setting application_probe_path)" = notify/apprise &&
             "$(certificate_setting application_http_status)" = 403 ]]
@@ -5971,7 +5982,7 @@ production_path_test() {
         expiry_transaction_test
         return
     fi
-    if [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]] || grep -Eq '^scope: (weekly|supervision|kuma|alerts|reposync|ntp51|ntp50)-credential-only$' "$serving_health_repo_root/Caddy/manifests/serving-health-operation.yaml"; then
+    if [[ "${CADDY_WEEKLY_OFFLINE_CHECK:-0}" = 1 ]] || grep -Eq '^scope: (weekly|supervision|kuma|alerts|reposync|ntp51|ntp50|recurring)-credential-only$' "$serving_health_repo_root/Caddy/manifests/serving-health-operation.yaml"; then
         weekly_transaction_test
         return
     fi
@@ -7094,7 +7105,7 @@ weekly_transaction() {
     [[ "$weekly_node" = node-a || "$weekly_node" = node-b ]]
     [[ "$weekly_revision" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$ && "$weekly_manifest" =~ ^[0-9a-f]{64}$ ]]
     regular_file "$weekly_root/weekly_credential.py"
-    [[ "$(sha256sum "$weekly_root/weekly_credential.py" | cut -d' ' -f1)" = 922dce744d58c8e0a7784071942e0ff12513ecf6a0681cc40812ed58ca4f842d ]]
+    [[ "$(sha256sum "$weekly_root/weekly_credential.py" | cut -d' ' -f1)" = 391f40c61e813a9d8d17cf5e94992949fcecc27a46833a025fcb382fd182417d ]]
     if [[ "${CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST:-0}" = 1 ]]; then
         [[ "$weekly_root" = /tmp/caddy-serving-health-* && "$(realpath -e "$weekly_root")" = "$weekly_root" ]]
         weekly_parent=$weekly_root/isolated
@@ -7133,7 +7144,7 @@ weekly_transaction() {
 import os,runpy,sys
 module, parent, group, phase = sys.argv[1:]
 fd = os.open(parent, os.O_DIRECTORY | os.O_NOFOLLOW)
-runpy.run_path(module)["supervision_phase" if phase.startswith(("supervision-", "kuma-", "alerts-", "reposync-", "ntp51-", "ntp50-")) else "edge_phase"](fd, int(group), phase, sys.stdin.buffer)
+runpy.run_path(module)["supervision_phase" if phase.startswith(("supervision-", "kuma-", "alerts-", "reposync-", "ntp51-", "ntp50-", "recurring-")) else "edge_phase"](fd, int(group), phase, sys.stdin.buffer)
 ' "$weekly_root/weekly_credential.py" "$weekly_parent" "$weekly_group" "$weekly_phase"
     if [[ "$weekly_parent" = /etc/caddy && "$weekly_phase" != *-preflight ]]; then
         runuser -u caddy -- test -r /etc/caddy/private/apprise-weekly.users
@@ -7144,6 +7155,10 @@ runpy.run_path(module)["supervision_phase" if phase.startswith(("supervision-", 
             runuser -u caddy -- test -r /etc/caddy/private/kuma-weekly.users
         fi
         case "$weekly_phase" in
+            recurring-*)
+                runuser -u caddy -- test -r /etc/caddy/private/kuma-weekly.users
+                runuser -u caddy -- test -r /etc/caddy/private/nautobot-recurring.users
+                ;;
             ntp51-* | ntp50-*)
                 for weekly_required in kuma-weekly kuma-alerts windows-reposync ntp-release-51; do
                     runuser -u caddy -- test -r "/etc/caddy/private/$weekly_required.users"
@@ -7159,7 +7174,7 @@ runpy.run_path(module)["supervision_phase" if phase.startswith(("supervision-", 
     printf '%s %s %s\n' "$weekly_node" "$weekly_phase" "$weekly_identity"
 }
 
-if [[ "${1:-}" =~ ^(weekly|supervision|kuma|alerts|reposync|ntp51|ntp50)-(preflight|stage|verify)$ ]]; then
+if [[ "${1:-}" =~ ^(weekly|supervision|kuma|alerts|reposync|ntp51|ntp50|recurring)-(preflight|stage|verify)$ ]]; then
     [[ $# = 6 ]]
     weekly_transaction "$@"
     exit 0

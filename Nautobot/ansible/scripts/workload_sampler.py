@@ -79,6 +79,13 @@ class Reader:
         self.roles = tuple(roles)
         require(bool(self.roles) and set(self.roles) <= set(ROLES), 'service_coverage')
 
+    def container_pids(self):
+        # Format selection avoids reading Config.Env, labels or secrets.
+        raw = self.run(USER + ['/usr/bin/podman', 'inspect', '--format',
+                              '{{.Name}} {{.State.Pid}}', *['nautobot-' + r for r in self.roles]])
+        pids = dict(line.split() for line in raw.splitlines())
+        return pids
+
     def sample(self):
         start = time.monotonic()
         mem = pairs((self.proc / 'meminfo').read_text())
@@ -99,10 +106,7 @@ class Reader:
                        '--property=Id,ActiveState,SubState,Result,NRestarts,InvocationID'])
         units = {row['Id']: row for block in raw.strip().split('\n\n')
                  if (row := dict(line.split('=', 1) for line in block.splitlines()))}
-        # Format selection avoids reading Config.Env, labels or secrets.
-        raw = self.run(USER + ['/usr/bin/podman', 'inspect', '--format',
-                              '{{.Name}} {{.State.Pid}}', *['nautobot-' + r for r in self.roles]])
-        pids = dict(line.split() for line in raw.splitlines())
+        pids = self.container_pids()
         for role in self.roles:
             pid = int(pids['nautobot-' + role])
             require(pid > 1, 'container_pid')

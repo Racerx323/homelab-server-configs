@@ -4,7 +4,7 @@ import json
 import time
 
 
-def probe():
+def probe(username='admin'):
     from django.contrib.auth import get_user_model
     from nautobot.core.celery import app
     from nautobot.extras.models import Job, JobResult
@@ -13,7 +13,7 @@ def probe():
     if not stats or len(stats) != 1 or next(iter(stats.values()))['pool']['max-concurrency'] != 2:
         raise ValueError('worker_count_or_concurrency')
     job = Job.objects.get(module_name='startup_readiness', job_class_name='StartupReadiness', installed=True)
-    user = get_user_model().objects.get(username='admin', is_active=True, is_superuser=True)
+    user = get_user_model().objects.get(username=username, is_active=True, is_superuser=True)
     previous = job.enabled
     try:
         if not previous:
