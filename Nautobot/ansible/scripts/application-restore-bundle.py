@@ -104,14 +104,60 @@ def freeze(operation, destination, baseline, members, logical, source_evidence=N
     return approval
 
 
+def additional_receipts(evidence, source, op):
+    """Bind a later capture to its independently reviewed cycle readback."""
+    raw = evidence['postflight']
+    require(hashlib.sha256(raw.encode()).hexdigest() == source['postflight_sha256'],
+            'postflight_identity')
+    lines = [line for line in raw.splitlines() if line.startswith('{')]
+    require(len(lines) == 1, 'postflight_count')
+    report = json.loads(lines[0])
+    require(all(report[key] is True for key in ('logical_reference_verified',
+            'capture_resume_upload_order_verified', 'payload_disposal_verified')), 'postflight_checks')
+    require(report['snapshot_id'] == source['snapshot_id'] and
+            report['content_sha256'] == source['content_sha256'] and
+            report['receipt_sha256']['logical-reference.json'] == op['logical_sha256'],
+            'postflight_source')
+    sections = {'postgresql_custom_dump', 'configuration', 'media', 'image_dependency_manifest',
+                'quadlet_config_hashes', 'versions_migrations'}
+    require(set(source['content_sha256']) == sections, 'postflight_sections')
+    files = evidence['files']
+    expected = {'application-backup.json', 'application-capture-result.json',
+                'application-backup-result.json', 'capture-task-results.json',
+                'capture-resume-verification.json', 'payload-disposal.json',
+                'application-snapshots-before.json', 'application-snapshots-after.json',
+                'logical-reference.json', 'logical-before.json', 'logical-capture.json'}
+    require(set(files) == set(report['receipt_sha256']) == expected, 'postflight_files')
+    for name, text in files.items():
+        require(hashlib.sha256(text.encode()).hexdigest() == report['receipt_sha256'][name],
+                'postflight_receipt')
+    receipts = {name: json.loads(text) for name, text in files.items()}
+    spec = receipts['application-backup.json']
+    require(spec['operation_id'] == 'nautobot-recurring' and source['tags'] == [spec['operation_id']]
+            and all(spec[k] == source[k] for k in ('repository_id','repository_url','hostname')),
+            'postflight_repository')
+    require(set(spec['captures']) == sections, 'postflight_captures')
+    for item in spec['captures'].values():
+        argv = item['argv']
+        require(argv.count('--root') == 1 and '--logical-reference' in argv and
+                argv[argv.index('--root')+1]+'/payload' == source['payload_path'], 'postflight_payload')
+    require(receipts['logical-before.json']['identity'] == receipts['logical-reference.json']
+            and receipts['application-backup-result.json']['new_snapshot_ids'] == [source['snapshot_id']],
+            'postflight_reference')
+    return receipts
+
+
 def verify_source(bundle, prep, op, accepted):
-    """Select only an archived accepted source; recurring receipts bind the full chain."""
+    """Keep archived snapshots distinct from a reviewed additional capture."""
     source = prep['source']
     kind = source.get('kind', 'recovery_preservation')
-    require(kind in ('recovery_preservation', 'recurring_logical_promotion'), 'source_kind')
-    record = accepted[kind]
-    for field in ('snapshot_id', 'terminal_tag', 'archive_commit'):
+    require(kind in ('recovery_preservation', 'recurring_logical_promotion', 'additional_backup'), 'source_kind')
+    additional = kind == 'additional_backup'
+    record = accepted['recurring_logical_promotion' if additional else kind]
+    for field in ('terminal_tag', 'archive_commit'):
         require(record[field] == source[field], 'archive_source')
+    if not additional:
+        require(record['snapshot_id'] == source['snapshot_id'], 'archive_source')
     if kind == 'recovery_preservation':
         require(record['state'] == 'accepted', 'source_not_accepted')
         require(record['logical_before_sha256'] == op['logical_sha256'], 'accepted_logical_reference')
@@ -120,10 +166,15 @@ def verify_source(bundle, prep, op, accepted):
             and record['terminal_archival'] == 'published_verified'
             and record['independent_acceptance'] is True, 'source_not_accepted')
     require(record['repository_id'] == source['repository_id'], 'source_repository')
-    require(record['logical_reference_sha256'] == op['logical_sha256'], 'accepted_logical_reference')
-    require(sha(bundle/'source-evidence.json') == record['evidence_sha256']['independent-readback.json'],
-            'source_evidence_identity')
-    receipts = json.loads((bundle/'source-evidence.json').read_text())['receipts']
+    path = bundle/'source-evidence.json'
+    if additional:
+        require(record['full_integrity_each_upload'] is True and
+                record['logical_reference_capture_deployed'] is True, 'source_not_accepted')
+        receipts = additional_receipts(json.loads(path.read_text()), source, op)
+    else:
+        require(record['logical_reference_sha256'] == op['logical_sha256'], 'accepted_logical_reference')
+        require(sha(path) == record['evidence_sha256']['independent-readback.json'], 'source_evidence_identity')
+        receipts = json.loads(path.read_text())['receipts']
     spec = receipts['application-backup.json']
     capture, upload = (receipts[n] for n in ('application-capture-result.json', 'application-backup-result.json'))
     logical = receipts['logical-capture.json']

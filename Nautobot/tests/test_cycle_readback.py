@@ -111,6 +111,44 @@ class Readback(unittest.TestCase):
         self.assertTrue(result['logical_reference_verified'])
         self.assertIn('logical-reference.json',result['receipt_sha256'])
 
+    def test_additional_restore_requires_exact_independent_receipts(self):
+        import runpy
+        restore = runpy.run_path(str(SOURCE.with_name('application-restore-bundle.py')))
+        spec = self.receipts['application-backup.json']
+        spec.update(repository_id='repo', repository_url='url', hostname='host')
+        self.logical_receipts()
+        for item in spec['captures'].values():
+            item['argv'] = ['capture','--root','/run/cycle','--logical-reference']
+        digest = hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+        for name in ('application-capture-result.json','application-backup-result.json','logical-capture.json'):
+            self.receipts[name]['specification_sha256'] = digest
+        self.write()
+        report = self.inspect()
+        files = {name: (self.root/name).read_text() for name in report['receipt_sha256']}
+        post = 'complete\n'+json.dumps(report)+'\n'
+        evidence = self.root/'source-evidence.json'
+        evidence.write_text(json.dumps(dict(postflight=post,files=files)))
+        record = dict(terminal_tag='tag', archive_commit='revision', repository_id='repo',
+                      status='first_scheduled_cycle_accepted', terminal_archival='published_verified',
+                      full_integrity_each_upload=True, independent_acceptance=True,
+                      logical_reference_capture_deployed=True, snapshot_id='previous')
+        source = dict(kind='additional_backup', terminal_tag='tag', archive_commit='revision',
+                      repository_id='repo', repository_url='url', hostname='host', tags=['nautobot-recurring'],
+                      payload_path='/run/cycle/payload', snapshot_id=report['snapshot_id'],
+                      content_sha256=report['content_sha256'], postflight_sha256=hashlib.sha256(post.encode()).hexdigest())
+        def verify(**changes):
+            restore['verify_source'](self.root, {'source':dict(source, **changes)},
+                {'logical_sha256':report['receipt_sha256']['logical-reference.json']},
+                {'recurring_logical_promotion':record})
+        verify()
+        for key in ('snapshot_id','repository_url','archive_commit','payload_path','postflight_sha256'):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                verify(**{key:'changed'})
+        files['logical-capture.json'] += ' '
+        evidence.write_text(json.dumps(dict(postflight=post,files=files)))
+        with self.assertRaisesRegex(ValueError, 'postflight_receipt'):
+            verify()
+
     def test_required_logical_capture_cannot_silently_fall_back(self):
         with self.assertRaisesRegex(ValueError,'logical_capture_not_enabled'):
             reader.inspect_receipts(self.root,self.state,'2026-11-05',require_logical=True)

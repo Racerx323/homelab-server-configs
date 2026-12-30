@@ -549,6 +549,17 @@ accepted readback. The verifier checks its accepted hash, specification identity
 capture/upload section hashes, full-integrity result and reference/dump binding.
 Keep historical bundles unchanged.
 
+For an additional capture, use `source.kind` of `additional_backup`.
+Keep the accepted recurring deployment tag, commit and repository ID.
+Pin the exact later snapshot, six section hashes, payload path, logical
+reference and independently reviewed `postflight_sha256` in preparation.
+Pass a private JSON object to `--source-evidence`. Its `postflight` is the
+unaltered UTF-8 readback and `files` maps the eleven receipt names to
+their original UTF-8 contents. Preserve whitespace. Supply the same
+logical reference bytes to `--logical`. Refuse a mismatch or missing
+receipt. This path verifies restore inputs only. It cannot replace the
+fresh checkpoint required during a production upgrade.
+
 Bind `attended_window.start` and `attended_window.end` as timezone-aware timestamps.
 Admission requires at least 4,500 seconds remaining, idle primary/recovery services,
 an enabled backup timer and more than 4,500 seconds before its next trigger.
