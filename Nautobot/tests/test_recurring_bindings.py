@@ -190,6 +190,37 @@ assert '--plain' in sys.argv and 'get' in sys.argv
         with patch.object(node,'states',return_value=rows),patch.object(node,'bounded',return_value=b'0\n'):
             node.stopped()
 
+    def test_pipe_limits_leave_native_files_and_full_duplex_input_alone(self):
+        child = [sys.executable, '-c',
+                 "import sys; f=open(sys.argv[1],'wb'); f.seek(4194304); f.write(b'x'); f.close(); "
+                 "sys.stderr.buffer.write(b'e'*131072); sys.stdout.buffer.write(sys.stdin.buffer.read())",
+                 str(self.root/'store')]
+        data = b'input'*100000
+        self.assertEqual(node.bounded(child, data=data), data)
+        self.assertEqual((self.root/'store').stat().st_size, 4194305)
+        for stream in ('stdout', 'stderr'):
+            with self.assertRaises(node.NativeFailure) as fault:
+                node.bounded([sys.executable, '-c', f"import sys;sys.{stream}.buffer.write(b'x'*4194304)"])
+            self.assertTrue(fault.exception.detail['truncated'])
+        with self.assertRaises(node.NativeFailure) as fault:
+            node.bounded([sys.executable, '-c', 'import time;time.sleep(5)'], data=data, timeout=0.2)
+        self.assertEqual(fault.exception.detail['reason'], 'timeout')
+
+    def test_capture_retains_original_native_exit_and_cleanup_without_private_output(self):
+        def fail():
+            try:
+                node.bounded([sys.executable, '-c',
+                              "import sys; sys.stderr.write('private example: file too large');sys.exit(125)"])
+            finally:
+                node.bounded(['/usr/bin/false'])
+        with patch.object(node,'stopped',side_effect=fail), self.assertRaises(node.NativeFailure):
+            node.section(self.root, {}, 'postgresql_custom_dump')
+        receipt = (self.root/'capture-failure.json').read_text()
+        self.assertNotIn('private example', receipt)
+        first, last = json.loads(receipt)['native_first_to_last']
+        self.assertEqual((first['exit_status'],first['diagnostic']), (125, 'file too large'))
+        self.assertEqual(last['exit_status'], 1)
+
     def test_section_records_only_fixed_failure_codes(self):
         for message, reason in [('other_database_clients_present','other_database_clients_present'),
                                 ('sensitive detail','section_failed')]:

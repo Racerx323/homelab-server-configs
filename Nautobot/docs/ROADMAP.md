@@ -9,15 +9,15 @@ Use the [deployment plan](NAUTOBOT_DEPLOYMENT_PLAN.md) for a new host.
 
 The [deployment plan](NAUTOBOT_DEPLOYMENT_PLAN.md) owns acceptance.
 This roadmap is the work ledger. [History](../HISTORY.md) and the dated
-results below hold evidence. W-042 verified [isolated predecessor restoration](../HISTORY.md#december-29-isolated-restore). Production still serves that version.
+results below hold evidence. W-042 verified [isolated predecessor restoration](../HISTORY.md#december-29-isolated-restore). Production now serves [Nautobot 3.3.2 and DNS Models 3.1.0](#december-30-production-upgrade).
 
 ## Next action
 
-W-042. Keep the predecessor serving. Qualify the [local checkpoint and retention
-design](#checkpoint-and-retention-design) before qualifying another release.
-All three production attempts and both ARM64 trials are consumed.
+W-042. Review the [first scheduled backup after upgrade](#december-30-production-upgrade)
+on December 31, then verify isolated restoration. Complete the [image archive](OPERATIONS.md#release-records-and-replacement-hosts) before replacement deployment. All four production
+attempts and both ARM64 trials are consumed.
 W-006. Select the [first inventory consumer](#first-authority-transfer) independently.
-W-031. Qualify a dedicated recurring sender on both proxies.
+W-031. Preserve the [staged identity and paired route](../../changes/2026-12-19-caddy-notification-integration/RESULT.md#paired-activation). Qualify service binding, delivery, receipt and queue recovery before switching the recurring sender.
 
 ## Current next action
 
@@ -205,7 +205,7 @@ later accepted sections supersede them only within their stated scope.
 | Gate | Recorded position | Remaining work |
 | --- | --- | --- |
 | Host baseline and dual-stack identity | Accepted, with recorded storage and external-IPv6 evidence limitations. | Revalidate scoped readiness at the next authorized admission; old boot IDs are historical. |
-| Application runtime | Private application startup accepted September 23. Pinned Nautobot 3.2.3 / DNS Models 2.3.0 and service artifacts are recorded. | No version upgrade is implied. Public-route/browser acceptance belongs to Caddy onboarding. |
+| Application runtime | Nautobot 3.3.2 and DNS Models 3.1.0 are serving. | Verify the scheduled backup and restore against this release. Preserve the original startup evidence. |
 | Application release notifications | Weekly authenticated HTTPS enabled on j2-svpi4mf. [W-015 acceptance](#weekly-sender-readiness) preserved timer and history. | Aaron confirmed email, Discord and Pushover. The next natural check remains distinct from transport acceptance. Aaron selects and approves releases. |
 | Historical synthetic workload | September 25 default profile accepted with controller-evidence limitations. | Does not cover the agreed mixed DNS/IP profile or establish general host capacity. |
 | Logout and reboot persistence | Bounded September 25 stages accepted and archived. | Do not repeat them merely because another workload trial failed. Preserve recorded limitations. |
@@ -865,13 +865,170 @@ diagnostic through recovery and cleanup. The rehearsal uses a direct
 dump. The capture test substitutes the section commands. Verify the
 handoff with the real section commands before another production review.
 
+Qualification scope. Use the existing disposable seven-device rehearsal.
+Run the real section encoders and validator, verify the private capture,
+reject a changed file, then force a failure after candidate verification.
+Stop when the updater restores the exact local point, independently
+confirms predecessor data, preserves the failed database and completes
+cleanup, or when the first unresolved difference blocks that proof.
+Workstation checks cannot establish host capacity or live service control.
+
+December 30 local rehearsal. The first run stopped during the pre-dump
+logical check. The predecessor verified without migration. A networkless
+container reproduced Podman exit 125 on a database write and the next
+listing under the helper's inherited 4 MiB limit. Both commands passed
+without that limit. This reproduces a workstation failure mechanism.
+The original error text was unavailable. The earlier production Restic
+timeout is a separate incident.
+
+The maintained capture helper now limits each output pipe and records
+safe native diagnostics in failure order. A fresh schedule uses that
+source. At rehearsal the host still ran the earlier helper.
+Nautobot owns review of the adapter update and the exact installed
+runtime before any new upgrade. Preserve accepted hashes until verified
+installation. The failed-preflight replacement procedure requires its
+own qualifying incident. Never manufacture that state to install a fix.
+Nautobot retains private `nautobot-w042-capture.ZDwApTUq` for comparison
+through release review and separately authorized retirement.
+
+December 30 corrected workstation run. All six encoders, pre/post logical
+checks and dump validation passed in 16.8 seconds including local verification.
+Truncated media blocked restore. After rechecking the original point, migration,
+login, inventory, DNS, worker, Job and idle queue checks passed. Deliberate
+candidate rejection triggered the real conditional recovery branch. The local
+receipt IDs matched. PostgreSQL preserved the candidate with 498 migrations
+and restored 481 with the predecessor logical identity. Predecessor checks
+and disposable cleanup passed. No remote upload occurred.
+
+The adapter used synthetic data, a private network, local metadata, a sample
+network Quadlet and workstation Restic 0.16.4 for the version check. It
+replaced host identity, provider, service control, lease and reopening with
+local checks. The launcher now rejects a mismatched accepted helper.
+A separate audit found process limits on admission and monitor Podman
+queries. The maintained collectors bound their pipes instead. Their tests
+cover large child files, oversized streams and known error diagnostics.
+The rehearsal did not exercise host admission or monitored service transitions.
+Keep any production change separate from this workstation result.
+
+December 30 adapter maintenance. W-042 covers one attended atomic
+replacement of the backup helper on j2-svpi4mf. Check the full runtime,
+completed state, idle backup, service and timer identities under the
+three existing locks. Verify health before and after and independently
+read back the installed bytes. Restore the original only after this
+operation's own swap fails verification. Stop on drift. No service
+restart, timer change, backup, application update or replay. Retain
+the original identity and receipts privately through maintenance review.
+
+At 14:52 CST the first installation stopped before replacement. The
+notification service ran from 14:52:43 to 14:52:44 and exited successfully.
+All 32 original files matched and no temporary file remained. The
+one-use attempt is consumed. A fresh check between timer triggers found
+unchanged service identities, state and source. Keep the private
+`nautobot-w042-maintenance.MU3vjeKV` receipts and verified original under
+Nautobot ownership through the scheduled review and authorized retirement.
+
+At 14:55 CST Aaron's fresh approval covered one helper-only installation
+and conditional rollback. The reviewed adapter passed the ARM64 check
+in memory. The launcher held the existing locks, replaced only the helper
+and verified health. Independent readback confirmed the same boot, all
+32 runtime identities, completed backup state, unchanged five service and
+four timer invocations, zero restarts and no staging residue. No rollback,
+backup, upgrade, timer edit or service restart occurred. Installation is
+accepted. The live scheduled cycle and upgrade remain separate.
+
+On December 31 review the retained 03:20 CST capture and 04:05 freshness
+receipts during waking hours. Nautobot owns the check. Confirm six
+section identities, logical reference, writer recovery, upload, snapshot
+and full integrity. Investigate any observed failure under W-033.
+Do not repeat the capture to fill missing evidence.
+
 Retain prior uploaded snapshots and local payloads. Keep the new local
 checkpoint through verified recovery or acceptance. After success,
 verify a backup with candidate metadata and test isolated restore before
 considering retirement of the predecessor. Do not automatically delete
 on either outcome. Reconcile the December 31 03:20 CST scheduled capture
-and 04:05 freshness independently. No successor, cleanup or live change
-authorized. W-042 remains open.
+and 04:05 freshness independently. The overnight review is separate from
+release admission. W-042 remains open.
+
+#### December 30 afternoon release review
+
+At 15:04 CST the read-only baseline on j2-svpi4mf matched the installed
+adapter, all 32 runtime files, current discovery metadata and the reviewed
+ARM64 archive. The five services had zero restarts. Four timers were
+active. The revised admission collector and two-service monitor sample
+passed. Available memory was 5,865 MiB. The local payloads used 25.4 MiB
+with room for the configured checkpoint allowance. Seven devices, zero
+zones, 481 migrations, directory-only media and an empty broker matched
+the pilot. HTTPS and administrator credential access passed. The host
+credential check covered metadata only. Recheck the worker during drain.
+
+The 34-input release proposes Nautobot 3.3.2 and DNS Models 3.1.0.
+The eight application and backup file changes were derived in memory.
+The controller recognized the disposable local recovery receipts. Both
+playbook syntax checks and 93 focused tests passed. Preserve the private
+`nautobot-w042-review-jFppYsPw` review with Nautobot until release
+review and separately approved retirement. No decision or dispatch yet.
+
+One attended operation is proposed for December 30 from 15:00 through
+19:00 CST. Start staging by 16:15. Require at least 150 minutes left
+at dispatch. Reserve the last hour for recovery. Recheck host, current
+boot continuity, monitoring, timers, credentials and capacity. Stop on
+drift. Follow the [release procedure](OPERATIONS.md#application-upgrades)
+for writer isolation, local checkpoint, migration, acceptance and recovery.
+Only a live operation can establish activation, reopening, discovery refresh
+and externally verified availability together. No replay or automatic
+restore after reopening. No approval carries to another bundle.
+
+#### December 30 production upgrade
+
+Aaron approved the reviewed operation and conditional recovery. The
+15:12 CST launch on j2-svpi4mf succeeded. The scheduler, web and worker
+stopped. All six checkpoint sections passed locally without an upload.
+The candidate passed isolated verification and reopened without recovery.
+The controller exited successfully and refreshed both discovery files.
+
+Public HTTPS returned 503 during reopening, including after internal
+readiness. Health and login returned 200 through Caddy at 15:28 CST.
+A second trusted health request passed. Independent readback confirmed
+Nautobot 3.3.2, DNS Models 3.1.0, five running services with zero restarts,
+unchanged PostgreSQL and Redis invocations, seven devices, zero zones,
+498 migrations, matching media directories and an empty broker. The
+admitted boot and timers matched. No release helpers, masks or temporary
+credentials remained in the checked paths. Both discovery files and all
+32 runtime files matched the derived candidate. The first independent
+comparison had a quoting error and the second retained the old migration
+count. Corrected read-only checks passed without replay.
+
+Nautobot owns the private review above through release reconciliation.
+Use its `accepted3/cycle-expected.json` for the December 31 03:20 CST
+backup and 04:05 freshness [review](OPERATIONS.md#nightly-protection-and-incident-response).
+Check upload, snapshot identity, integrity, service recovery and cleanup.
+The desired state, schema, ARM64 build inputs, lockfile, runtime image,
+qualification result and serving record now reflect the deployed pair.
+Independent archive readback verified 378,742,784 bytes and the digest.
+The build record preserves the original native test identity separately
+from the updated local suite. The offline build selected the serving pair.
+The independent runtime map matched all 32 entries. The release validator
+matched the private image record and reproduced the deployed YAML.
+All 37 applicable hooks passed across runs. The reboot hook detected
+concurrent source edits and passed again on stable inputs. No new build,
+replacement installation or production upgrade ran during reconciliation.
+The deployment and scheduled protection records remain distinct.
+
+Nautobot owns the remaining W-042 work. Review the scheduled receipts
+and independently confirm the snapshot before preparing an isolated
+restore under separate authority. Keep the checkpoint until restore
+acceptance. For replacement deployment, archive the reviewed qualification
+result under an annotated tag and verify the [loader and renderer](OPERATIONS.md#release-records-and-replacement-hosts).
+The old tag certifies only the predecessor. Preserve both release inputs
+through archive verification. No publication or new live action is implied.
+Retain local staging for separate retirement approval.
+
+Aaron's one-time Apprise check-in for December 31 at 07:15 CST was
+verified under standing authority. The private review holds
+`checkin-receipt.json` through delivery review and retirement. If missed,
+resume Codex before the next nightly cycle replaces current state.
+No console or overnight attendance is required for this review.
 
 ### Upgrade readiness before inventory cutover
 
@@ -1067,12 +1224,23 @@ The service user initially received NXDOMAIN for apprise.local.theama.co. Both V
   "last_reconciled": "2026-12-30",
   "next_action": "W-042",
   "blocked_by": [
-    "W-042 needs end-to-end proof that the real capture commands produce a verified local checkpoint usable for recovery before another production review.",
-    "W-031 needs dedicated credentials and paired delivery before replacing the existing sender.",
+    "W-042 awaits the first scheduled backup, freshness review and isolated restore for Nautobot 3.3.2. Replacement deployment needs the matching annotated image archive.",
+    "W-031 needs service binding, controlled HTTPS delivery, receipt and queue recovery before sender replacement.",
     "W-006 keeps Git authoritative until Aaron approves membership cutover."
   ],
   "decisions": [],
   "reviews": [
+    {
+      "task": "W-042",
+      "due": "2026-12-31",
+      "kind": "review",
+      "resume": "2026-12-31T07:15-06:00",
+      "reminder": "verified",
+      "owner": "Aaron",
+      "step": "Resume Codex to verify backup and freshness and reconcile release records",
+      "deadline": "2027-01-01T03:20-06:00",
+      "evidence": "December 31 scheduled cycle, snapshot integrity and freshness receipts"
+    },
     {
       "task": "W-043",
       "due": "2027-01-06",

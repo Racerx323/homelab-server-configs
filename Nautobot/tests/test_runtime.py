@@ -23,9 +23,27 @@ class RuntimeTests(unittest.TestCase):
         self.desired=yaml.safe_load((ROOT/'Nautobot/manifests/desired-state.yaml').read_text())
         # Offline-only synthetic digest; never a deployable image.
         self.inputs={'custom_image':'localhost/offline-fixture@sha256:'+'a'*64,'recovery_host':'recovery.example.invalid'}
-    def test_real_runtime_inputs_require_archived_image_and_recovery_identity(self):
-        inputs=json.loads((ROOT/'Nautobot/manifests/runtime-inputs.json').read_text())
-        qualified=json.loads((ROOT/'Nautobot/manifests/qualified-image.json').read_text())
+    def test_serving_image_and_bootstrap_provenance_are_distinct(self):
+        manifests = ROOT/'Nautobot/manifests'
+        inputs = json.loads((manifests/'runtime-inputs.json').read_text())
+        qualified = json.loads((manifests/'qualified-image.json').read_text())
+        accepted = yaml.safe_load((manifests/'accepted-live-state.yaml').read_text())
+        files = renderer.render(self.desired, inputs)
+        for role in ('migration', 'web', 'worker', 'scheduler'):
+            self.assertIn('Image='+qualified['reference']+'\n', files['nautobot-'+role+'.container'])
+        if 'terminal_tag' in qualified:
+            renderer.verify_qualified_inputs(inputs, qualified, accepted)
+        else:
+            with self.assertRaisesRegex(ValueError, 'annotated_image_archive_required'):
+                renderer.verify_qualified_inputs(inputs, qualified, accepted)
+        for name in ('qualified-image.json', 'runtime-inputs.json'):
+            archived = subprocess.check_output(['git', '-C', str(ROOT), 'show',
+                'nautobot-administrator-bootstrap-v2-accepted:Nautobot/manifests/'+name])
+            self.assertEqual(archived, (ROOT/'Nautobot/tests/fixtures'/('bootstrap-'+name)).read_bytes())
+
+    def test_archived_runtime_inputs_require_image_and_recovery_identity(self):
+        inputs=json.loads((ROOT/'Nautobot/tests/fixtures/bootstrap-runtime-inputs.json').read_text())
+        qualified=json.loads((ROOT/'Nautobot/tests/fixtures/bootstrap-qualified-image.json').read_text())
         accepted=yaml.safe_load((ROOT/'Nautobot/manifests/accepted-live-state.yaml').read_text())
         renderer.verify_qualified_inputs(inputs,qualified,accepted)
         for key,value in [('custom_image','localhost/other@sha256:'+'a'*64),('recovery_host','wrong.invalid')]:

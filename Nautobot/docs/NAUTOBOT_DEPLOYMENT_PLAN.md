@@ -54,10 +54,15 @@ health from the live host rather than inferring them from product names.
 Manufacturer references: [PoE Texas GAT-PiHAT][gat-pihat] and [Geekworm X872
 V2.0][x872-v2].
 
-Pin these initial application versions:
+Use the [desired state](../manifests/desired-state.yaml) for the current
+ARM64 pins. Before provisioning a replacement, verify the matching
+[image archive](OPERATIONS.md#release-records-and-replacement-hosts).
+An older bootstrap tag covers only its original image.
 
-- Nautobot `3.2.3` using the upstream `3.2.3-py3.12` ARM64 image variant;
-- Nautobot DNS Models `2.3.0`;
+The deployment uses these versions:
+
+- Nautobot `3.3.2` using the upstream `3.3.2-py3.12` ARM64 image variant;
+- Nautobot DNS Models `3.1.0`;
 - PostgreSQL `17`;
 - Redis `7.4`; and
 - Semaphore UI `2.18.29` only after the Nautobot pilot and recovery checks.

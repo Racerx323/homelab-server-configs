@@ -5,6 +5,8 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import selectors
+import time
 import shutil
 import stat
 import subprocess
@@ -15,20 +17,42 @@ ROLES = ('postgresql', 'redis', 'migration', 'web', 'worker', 'scheduler')
 
 
 def command(argv):
-    # Temporary regular output files bound both retained output and producer size.
-    import resource
-    import tempfile
-    def limit():
-        resource.setrlimit(resource.RLIMIT_FSIZE, (1048576, 1048576))
-    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
-        result = subprocess.run(argv, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
-                                cwd='/', timeout=60, env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C.UTF-8'},
-                                preexec_fn=limit)
-        out.seek(0)
-        data = out.read(1048577)
-    if result.returncode or len(data) > 1048576:
-        raise ValueError('read_only_command_failed')
-    return data.decode()
+    # This collector also runs standalone. Bound both pipes, never the Podman store.
+    limit = 1048576
+    start = time.monotonic()
+    out, err = bytearray(), bytearray()
+    tool = next((Path(a).name for a in argv if a in ('/usr/bin/podman', '/usr/bin/systemctl',
+                '/usr/bin/journalctl', '/usr/bin/findmnt', '/usr/bin/loginctl')), 'other')
+    try:
+        with subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              cwd='/', env={'PATH':'/usr/bin:/bin', 'LC_ALL':'C.UTF-8'}) as child, selectors.DefaultSelector() as io:
+            try:
+                io.register(child.stdout, selectors.EVENT_READ, out)
+                io.register(child.stderr, selectors.EVENT_READ, err)
+                while io.get_map():
+                    remaining = start+60-time.monotonic()
+                    if remaining <= 0 or not (ready := io.select(remaining)):
+                        raise subprocess.TimeoutExpired(argv, 60)
+                    for key, _ in ready:
+                        chunk = os.read(key.fd, min(65536, limit+1-len(key.data)))
+                        if not chunk:
+                            io.unregister(key.fd)
+                        key.data.extend(chunk)
+                        if len(key.data) > limit:
+                            raise ValueError(f'preflight_{tool}_output_limit')
+                code = child.wait(timeout=max(0, start+60-time.monotonic()))
+            finally:
+                if child.poll() is None:
+                    child.kill()
+    except subprocess.TimeoutExpired:
+        raise ValueError(f'preflight_{tool}_timeout') from None
+    except OSError as error:
+        raise ValueError(f'preflight_{tool}_errno_{error.errno}') from None
+    if code:
+        reason = next((s for s in ('file too large', 'disk i/o error', 'permission denied',
+                       'no space left on device') if s.encode() in err.lower()), 'command failed')
+        raise ValueError(f'preflight_{tool}_exit_{code} {reason}')
+    return out.decode()
 
 
 def files(directory):

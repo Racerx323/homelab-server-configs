@@ -110,18 +110,21 @@ running containers on j2-svpi4mf before sending.
 
 ### Attended production release
 
-Keep the current release serving until [W-042](ROADMAP.md#w-042-recovery-sequence)
-records qualification and Aaron approves the exact bundle. Use the
+Keep the current release serving until the proposed update passes
+qualification and Aaron approves the exact bundle. Use the
 [workstation launcher](../ansible/scripts/run-release.py) from the server
 repository. The production path supports only this directory-only pilot.
 A new media object, a nonempty queue or an unexpected device requires review.
 
 1. Prepare a new bundle under a private absolute directory. Supply the
-   reviewed second trial directory with its independent recovery receipts
+   reviewed trial directory for this candidate with its independent recovery receipts
    and pin preview. Use timezone-aware start and end times three to four
    hours apart. Allow at least 150 minutes at dispatch and keep clear of
    backup, freshness and release discovery. Reserve the last hour for recovery.
-   Keep the manifest digest in private review storage.
+   Keep the manifest digest in private review storage. The accepted
+   capture helper must match the rehearsed source at build and verification.
+   On mismatch, review installation and recovery under backup maintenance.
+   Preserve accepted hashes until installation and readback pass.
 2. Review the target, plan, source, proposal, backup and discovery metadata,
    archive, timer boundaries and recovery branches together. Compare the
    bundle with the independently reviewed digest. Check the protected
@@ -172,7 +175,14 @@ Check the adjacent private attempt directory and the node's
 `protection/staging/nautobot-recurring.<token>` under the service home.
 For capture failures check `application-capture-result.json` and any
 `capture-failure.json` alongside controller output. Match the checkpoint
-and recovery receipts by `checkpoint_id`. For a failed application probe, inspect the private `probe_<mode>.json`
+and recovery receipts by `checkpoint_id`. In a section failure inspect
+`native_first_to_last` for the original command status and any later
+cleanup failures. Keep the output bound on the pipes. A process-wide
+file limit can prevent Podman from updating its own database. Compare
+the installed helper against the approved runtime before relying on
+this behavior. A checkout change alone leaves installed commands unchanged.
+
+For a failed application probe, inspect the private `probe_<mode>.json`
 on the node and the corresponding receipt in controller `stdout`.
 Check the last command marker, container status or timeout, elapsed
 seconds, truncation and redacted output tails. Treat them as sensitive.
@@ -191,10 +201,41 @@ Never remove masks on uncertain recovery. A failed migration preserves
 the failed database beside the restored one. Retain the originals and
 receipts through recovery review. After `opening`, reconcile new writes
 and correct serving or discovery failures without automatic restore.
-Check both discovery files against the backup metadata, verify the next
-scheduled capture and reconcile the desired state, schema, image record,
-build inputs and accepted state before declaring the release complete.
-Retire staging and failed databases only under separate authority.
+Verify public HTTPS health and login after internal readiness. Caddy
+requires two successful probes at 30-second intervals to return a failed
+upstream to service. Record any 503 and the time of the first confirmed
+200. If service remains unavailable, check both backend paths and Caddy
+before deciding on corrections. Keep new writes intact.
+
+### Release records and replacement hosts
+
+1. Match both installed discovery files to the backup metadata. Compare
+   the accepted runtime hashes with an independent readback. Keep the
+   deployed bytes in private evidence. The repository YAML uses different
+   indentation and the public image record omits the private trial digest.
+2. Reconcile the desired state and schema, Containerfile, wheel lock,
+   ARM64 build inputs, image qualification result and runtime reference.
+   Record the serving versions and migration count in
+   [accepted state](../manifests/accepted-live-state.yaml). Keep original
+   startup and restore records tied to their own releases. The static
+   qualification flags describe the build before activation.
+3. Run `python3 -B Nautobot/ansible/scripts/validate-contracts.py` from
+   the repository root. Include `--deployed-image` with the independently
+   verified private `qualified-image.json` to check its exact digest and
+   public fields. Compare the active image ID and archive digest and size
+   before relying on the retained OCI archive.
+4. Before loading or rendering on a replacement host, verify an annotated
+   tag containing the matching `manifests/image-qualification-result.json`.
+   Bind its tag, peeled commit and result digest in `qualified-image.json`
+   as `terminal_tag`, `terminal_commit` and `terminal_evidence_sha256`.
+   Recheck the image loader and runtime renderer against that archive.
+   Stop if the tag is missing or belongs to a different image. Preserve
+   the old bootstrap tag for historical verification only.
+5. Verify the first scheduled upload, logical reference, repository
+   integrity and freshness. Retain the local checkpoint until the
+   [isolated restore](#on-demand-isolated-restore) passes. Retire staging
+   and failed databases only under separate authority. A reminder starts
+   no operation and grants no authority.
 
 For an isolated migration diagnosis, check the file size limit inherited
 by the application. Keep output bounds on the capture pipes. An inherited
@@ -202,7 +243,22 @@ process limit also applies to Django's static files and Podman's database.
 
 Use the [local release check](../tests/qualify-workload-local.py) with
 `--release-check`, the reviewed inventory and immutable workstation images.
-The default uses synthetic data. Only with specific authorization for the
+For W-042 recovery qualification, include `--checkpoint-restic` with the
+absolute path to a reviewed local Restic binary. Use disposable data only.
+This path checks the binary version and runs the producer in capture-only
+mode. The [workstation adapter](../tests/release_capture_local.py) maps
+host paths, service state and credentials to private scratch and an
+internal Podman network. It exercises the section commands, dump validator
+and database restore. It cannot prove host admission or service reopening.
+
+Check that changed media blocks restore, the candidate passes its probes,
+and a deliberate rejection before reopening triggers recovery. Match
+the checkpoint ID in both receipts. Confirm the preserved candidate,
+predecessor data, empty queues and cleanup. Treat any other exception
+as a failed rehearsal. The default direct dump check does not cover
+this handoff.
+
+For a separate diagnosis, only with specific authorization for the
 transfer, supply `--checkpoint-sha256` from the retained checkpoint receipt
 and stream the corresponding custom dump on standard input. Keep the
 stream out of files and logs. The diagnostic compares the old file limit
@@ -539,6 +595,32 @@ After settlement verify the standing configuration, next timers, services,
 HTTP health, snapshot identity, logical reference and freshness. Retain the
 private receipt. A manual run cannot prove a scheduled trigger.
 
+### Capture helper maintenance
+
+Use the [maintenance launcher](../ansible/scripts/capture-maintenance.py)
+for a reviewed helper-only change. Run from the repository root with
+a new absolute private evidence directory. Check the notification timer's
+last and next triggers before choosing the window. Allow time for both
+verification and rollback. Avoid the backup and freshness windows. Leave
+timers enabled. A busy unit stops admission.
+
+1. Run `python3 -B Nautobot/ansible/scripts/capture-maintenance.py "$directory" check`.
+   Compare the baseline, old and new source, test results and host identity.
+   Save the verified original file privately. Test atomic replacement,
+   drift refusal and rollback with `Nautobot/tests/test_capture_maintenance.py`.
+2. Use the same command prefix and directory with `seal "$expiry_epoch"`.
+   Keep the resulting digest private. Compare the candidate and sources
+   against the reviewed check. Bind approval to that operation.
+3. Use `install "$reviewed_digest"` once, followed by
+   `readback "$reviewed_digest"` after success. Inspect the private
+   controller logs and JSON receipts. A failed check after replacement
+   restores the original only when the installed file still belongs to
+   this operation. On interruption, verify host bytes, boot, backup
+   state and services independently. Never replay a consumed operation.
+4. After independent verification update the current adapter entry in
+   the accepted runtime map. Preserve historical identities and check the
+   next normal capture, integrity and freshness separately.
+
 ### Attended replacement after writer recovery
 
 For a failed preflight caused by a known abandoned storage check,
@@ -854,6 +936,11 @@ direct temporary Nautobot storage and Prometheus files to the existing
 in-memory /tmp mount. Production paths and runtime settings stay unchanged.
 
 ## Application upgrade rehearsal
+
+Select a new proposal before rehearsing an upgrade. Compare the core
+version, ARM64 base digest, plugin version and wheel hash with the serving
+release. Release assembly rejects an unchanged proposal. Check the
+predecessor versions in the local and ARM64 probes at every release.
 
 From the server repository use a private scratch destination that does
 not exist. Supply the approved wheel and seven-server CSV. Use local

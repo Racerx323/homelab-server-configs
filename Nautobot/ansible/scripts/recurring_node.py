@@ -10,8 +10,8 @@ import shutil
 import socket
 import subprocess
 import sys
-import tempfile
-import resource
+import select
+import selectors
 import re
 import stat
 import time
@@ -28,16 +28,70 @@ capture=importlib.util.module_from_spec(capture_loader);capture_loader.loader.ex
 capture.USER=[]
 
 
+class NativeFailure(ValueError):
+    """Retain only safe native details, including a failure masked by cleanup."""
+    def __init__(self, detail):
+        super().__init__('native_command_failed')
+        self.detail = detail
+
+
 def bounded(argv, data=None, timeout=30):
-    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
-        def limit(): resource.setrlimit(resource.RLIMIT_FSIZE,(4*1024**2,4*1024**2))
-        try:
-            # Preflight commands must not consume a dump piped to the validator.
-            result=subprocess.run(argv,input=data,stdin=subprocess.DEVNULL if data is None else None,
-                                  stdout=out,stderr=err,timeout=timeout,cwd='/',preexec_fn=limit)
-        except (OSError,subprocess.TimeoutExpired): raise ValueError('native_command_failed') from None
-        require(result.returncode==0 and out.tell()<4*1024**2 and err.tell()<4*1024**2,'native_command_failed')
-        out.seek(0); return out.read()
+    # A process file limit also restricts Podman's storage and SQLite journal.
+    limit = 4*1024**2
+    start = time.monotonic()
+    output, errors = bytearray(), bytearray()
+    code = None
+    reason = 'exit'
+    try:
+        with subprocess.Popen(argv, cwd='/', stdin=subprocess.PIPE if data else subprocess.DEVNULL,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE) as child, selectors.DefaultSelector() as io:
+            try:
+                pending = memoryview(data or b'')
+                if pending:
+                    io.register(child.stdin, selectors.EVENT_WRITE)
+                io.register(child.stdout, selectors.EVENT_READ, output)
+                io.register(child.stderr, selectors.EVENT_READ, errors)
+                while io.get_map():
+                    remaining = start+timeout-time.monotonic()
+                    if remaining <= 0 or not (ready := io.select(remaining)):
+                        raise subprocess.TimeoutExpired(argv, timeout)
+                    for key, _ in ready:
+                        if key.fileobj is child.stdin:
+                            try:
+                                pending = pending[os.write(key.fd, pending[:select.PIPE_BUF]):]
+                            except BrokenPipeError:
+                                pending = pending[:0]
+                            if not pending:
+                                io.unregister(key.fd)
+                                child.stdin.close()
+                            continue
+                        chunk = os.read(key.fd, min(65536, limit-len(key.data)))
+                        if not chunk:
+                            io.unregister(key.fd)
+                        key.data.extend(chunk)
+                        if len(key.data) >= limit:
+                            raise OverflowError
+                code = child.wait(timeout=max(0, start+timeout-time.monotonic()))
+                if code == 0:
+                    return bytes(output)
+            finally:
+                if child.poll() is None:
+                    child.kill()
+    except subprocess.TimeoutExpired:
+        reason = 'timeout'
+    except OverflowError:
+        reason = 'output_limit'
+    except OSError as error:
+        reason = 'errno_'+str(error.errno)
+    # Never store command arguments, database rows or arbitrary provider text.
+    detail = next((msg for msg in ('file too large', 'no space left on device', 'permission denied',
+                  'disk i/o error', 'connection refused', 'logical_probe_failed')
+                   if msg.encode() in errors.lower()), None)
+    operation = argv[1] if argv[0] == '/usr/bin/podman' and len(argv)>1 else None
+    raise NativeFailure(dict(reason=reason, exit_status=code, expected_exit_status=0,
+                             operation=operation if operation in ('run','exec','ps','rm','unshare','inspect') else 'other',
+                             elapsed_seconds=time.monotonic()-start, diagnostic=detail,
+                             truncated=reason=='output_limit'))
 
 
 def pod(argv, **kwargs): return bounded(['/usr/bin/podman',*argv],**kwargs)
@@ -238,8 +292,17 @@ def section(root,cfg,name):
             reason = 'command_failed'
         elif isinstance(error, subprocess.TimeoutExpired):
             reason = 'command_timeout'
-        atomic(root/'capture-failure.json', {'section':name, 'reason':reason,
-               'logical_before_recorded':(root/'logical-before.json').is_file()})
+        failure = {'section':name, 'reason':reason,
+                   'logical_before_recorded':(root/'logical-before.json').is_file()}
+        native = []
+        cause = error
+        while cause is not None:
+            if isinstance(cause, NativeFailure):
+                native.append(cause.detail)
+            cause = cause.__context__
+        if native:
+            failure['native_first_to_last'] = native[::-1]
+        atomic(root/'capture-failure.json', failure)
         raise
 
 

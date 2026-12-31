@@ -1,15 +1,20 @@
 {
-  "schema_version": 1,
-  "observed_at": "2026-09-21T17:54:37.775321+00:00",
-  "source": "public anonymous registry metadata only; no layer pull",
-  "base_manifest_sha256": "5273234a7589f92084d159711feb48ac69da027de9854426857ae3afc88a5aa7",
-  "base_config_sha256": "8532e5d4fd343d2a95ca3d2a7044ea3f10badbf6a321cfad77ba48374fdee343",
-  "platform": {
-    "os": "linux",
-    "architecture": "arm64"
+  "base_manifest_sha256": "49f27a8640f14d96371a47fd6155c415c3acc01857b762424a3494f464fbc02e",
+  "candidate": {
+    "base": {
+      "amd64": "sha256:dd580838b9cc0be683e60c4fb224e9171482a05214bf873c450a8baaf58197f3",
+      "arm64": "sha256:49f27a8640f14d96371a47fd6155c415c3acc01857b762424a3494f464fbc02e"
+    },
+    "nautobot": "3.3.2",
+    "nautobot-dns-models": "3.1.0",
+    "python_tag": "3.12",
+    "wheel_sha256": "2107b2891f952fcff9def4948a0bec17fd4e69a7bba1b9028eca04cf6158499e"
   },
-  "compressed_layer_bytes": 335683561,
-  "preflight_review_sha256": "11e1753f8194f0ccced6880d692caede40e2e655ace14f2d1f6d4c6c702c3e07",
-  "validation_test_sha256": "e91ca89d4d266edeac90a99d5af80d872d2e4e0693028609025e1795bcea8d7e",
-  "live_build_performed": false
+  "platform": {
+    "architecture": "arm64",
+    "os": "linux"
+  },
+  "python": "3.12.16",
+  "validation_test_sha256": "d56f676a8df12622eac19f253f006028a2af0e7a6caa9cb36682a1e456c3ffc7",
+  "native_validation_test_sha256": "08256391636a452e525603f7edae148c01dcb860e6a8e8f05925919d8b55c545"
 }

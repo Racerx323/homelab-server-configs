@@ -96,6 +96,9 @@ def podman(root):
 def worker(root, spec):
     if os.getuid() != 999 or os.getgid() != 985 or os.uname().machine != 'aarch64':
         raise RuntimeError('worker_identity')
+    expected = spec.get('versions')
+    if not isinstance(expected, dict) or set(expected) != {'nautobot', 'nautobot-dns-models'}:
+        raise RuntimeError('package_versions_required')
     parent = cgroup()
     cg = Path('/sys/fs/cgroup'+parent)
     limits(cg)
@@ -150,7 +153,7 @@ def worker(root, spec):
             "v={p:m.version(p) for p in ['nautobot','nautobot-dns-models']}; "
             "print(json.dumps(v))")
     versions = json.loads(capture(run+['-c', code], 60))
-    if versions != spec.get('versions', {'nautobot':'3.2.3','nautobot-dns-models':'2.3.0'}):
+    if versions != expected:
         raise RuntimeError('package_version_mismatch')
     capture(run+['-m', 'pip', 'check'], 60)
     # Command discovery only: no migrations, servers, Jobs or database instances.

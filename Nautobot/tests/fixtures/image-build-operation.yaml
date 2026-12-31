@@ -11,10 +11,10 @@ authorization:
 build:
   id: fac478c529ba
   host: j2-svpi4mf
-  base_image: docker.io/networktocode/nautobot@sha256:5273234a7589f92084d159711feb48ac69da027de9854426857ae3afc88a5aa7
+  base_image: docker.io/networktocode/nautobot@sha256:49f27a8640f14d96371a47fd6155c415c3acc01857b762424a3494f464fbc02e
   input_sha256:
-    Containerfile: 21c023dfbaac1a8f7afc4227ddbf625d52edea29633a1eb39c06d1ffef9a76cf
-    requirements.lock: 08f2dbe30e55848085ddd70f11d77dadf66ecce33708b73c8cb721c5f2f61ae6
+    Containerfile: ac79d1653e8782db2237b86ac987b5e0cddb07ff8ca5589e31c92aabc1cb30d1
+    requirements.lock: 4aa11edf3661e05895ea859001463fd8f360d29ede02eb18ba1b083fee205cc3
   predecessor:
     operation_sha256: 262caadbc9e53e4db9217931f23276b71992b3e15d8fda5901daf7e3dfac4c1e
     bundle_sha256: 21c15632af42c3e7d1aeb689889a0538a58e58a6b00b2a2f5024ca243f7c06a4

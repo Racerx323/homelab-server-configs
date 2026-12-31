@@ -124,7 +124,7 @@ def main():
             config = run/'configuration.py'; config.write_text('# disposable\n'); config.chmod(0o600)
             files = {str(config): hashlib.sha256(config.read_bytes()).hexdigest()}
             for n in ('desired-state.yaml', 'requirements.lock', 'qualified-image.json'): atomic(run/n, {})
-            atomic(run/'recurring-before.json', {'media': [], 'images': {'web': args.app_image}, 'versions': {'nautobot': '3.2.3', 'nautobot-dns-models': '2.3.0'}})
+            atomic(run/'recurring-before.json', {'media': [], 'images': {'web': args.app_image}, 'versions': {'nautobot': '3.3.2', 'nautobot-dns-models': '3.1.0'}})
             atomic(run/'backup-sources.json', {'consistency': 'quiet_pilot_empty_media', 'quiet_window_confirmed': True, 'files': files})
             # Remap only local namespace, paths and absent systemd. No data-result fixtures.
             driver = run/'adapter.py'

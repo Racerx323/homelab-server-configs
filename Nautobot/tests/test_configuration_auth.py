@@ -24,7 +24,7 @@ class Probe(unittest.TestCase):
             SECURE_PROXY_SSL_HEADER=('HTTP_X_FORWARDED_PROTO','https'),SECRET_KEY=env['NAUTOBOT_SECRET_KEY'],PLUGINS=['nautobot_dns_models'],
             DATABASES={'default':{'ENGINE':'django.db.backends.postgresql','HOST':'postgresql','PORT':5432,'NAME':'nautobot','USER':'nautobot','PASSWORD':env['NAUTOBOT_DB_PASSWORD']}},
             CACHES={'default':{'LOCATION':'redis://:'+env['NAUTOBOT_REDIS_PASSWORD']+'@redis:6379/1'}},CELERY_BROKER_URL='redis://:'+env['NAUTOBOT_REDIS_PASSWORD']+'@redis:6379/0')
-        versions={'nautobot':'3.2.3','nautobot-dns-models':'2.3.0'}
+        versions={'nautobot':'3.3.2','nautobot-dns-models':'3.1.0'}
         return settings,env,versions
 
     def test_settings_and_sensitive_inputs_are_not_mutated(self):

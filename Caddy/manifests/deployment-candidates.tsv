@@ -1,3 +1,2 @@
 schema_version	action	owner	change	fragment	source_sha256	baseline_sha256
-1	69-ntp	changes/2026-12-19-caddy-notification-integration/WORK.md	replace	20-apprise.caddy	412bcb534a79864293501e6b04595a3d4902e0673e292f9948a3dc318cc68db3	757ee36b6d85d553a0aaf895b1c80b5ac190df75015f2d4b98b6f6672d6d4021
 1	70-mobile	changes/2026-12-19-caddy-notification-integration/WORK.md	add	21-apprise-mobile.caddy	6d3883e10052dc2dc0f08668c6670077414e97e50584d7d3305589407e065842	757ee36b6d85d553a0aaf895b1c80b5ac190df75015f2d4b98b6f6672d6d4021

@@ -57,6 +57,7 @@ def spec_from(root):
     result=json.loads((root/'credential-result.json').read_text())
     accepted=yaml.safe_load((root/'accepted.yaml').read_text())
     inputs=json.loads((root/'inputs.json').read_text())
+    require('terminal_tag' in qualified and 'archive_bytes' in qualified, 'annotated_image_archive_required')
     require(qualified['reference']=='localhost/nautobot-homelab@'+qualified['manifest_digest'], 'qualified_reference')
     require(inputs['custom_image']==qualified['reference'] and inputs['recovery_host']==accepted['dual_stack_identity']['fqdn'], 'runtime_inputs')
     require(credentials['terminal_result_sha256']==sha(root/'credential-result.json') and result['accepted'] and result['host_state']=='injection_verified' and result['controller_payload_cleanup_verified'], 'credential_result')

@@ -1,4 +1,4 @@
-"""Nautobot 3.2.3 fixture operations, invoked only by a reviewed workload stage.
+"""Nautobot 3.3.2 fixture operations, invoked only by a reviewed workload stage.
 
 No module-level Django setup, registration, deletion, or network operations.
 """
@@ -224,9 +224,9 @@ def retire(dataset, store, receipt, verify_inventory):
 class DjangoStore:
     def __init__(self):
         import nautobot
-        require(nautobot.__version__ == '3.2.3', 'nautobot_version')
+        require(nautobot.__version__ == '3.3.2', 'nautobot_version')
         from importlib.metadata import version
-        require(version('nautobot-dns-models') == '2.3.0', 'dns_models_version')
+        require(version('nautobot-dns-models') == '3.1.0', 'dns_models_version')
         from django.apps import apps
         self.model = apps.get_model
 

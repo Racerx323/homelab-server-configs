@@ -48,7 +48,7 @@ def settings_check(settings, environ, app_names, versions):
     require(settings.SECRET_KEY == environ['NAUTOBOT_SECRET_KEY'] and len(settings.SECRET_KEY) == 128, 'django_secret')
     require('NAUTOBOT_INITIAL_ADMIN_PASSWORD' not in environ, 'bootstrap_credential_present')
     require(list(settings.PLUGINS) == ['nautobot_dns_models'] and 'nautobot_dns_models' in app_names, 'plugin_registration')
-    require(versions == {'nautobot': '3.2.3', 'nautobot-dns-models': '2.3.0'}, 'package_versions')
+    require(versions == {'nautobot': '3.3.2', 'nautobot-dns-models': '3.1.0'}, 'package_versions')
     database = settings.DATABASES['default']
     require(database['ENGINE'] == 'django.db.backends.postgresql', 'database_engine')
     require(database['HOST'] == 'postgresql', 'database_host')

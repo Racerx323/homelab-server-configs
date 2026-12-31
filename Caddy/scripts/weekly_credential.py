@@ -315,12 +315,11 @@ def supervision_phase(parent, group, phase, stream):
             candidate = identity + ".users"
             if key == scope:
                 required = action == "verify"
-            elif key == "recurring" or (scope == "recurring" and key in ("ntp51", "ntp50")):
-                # Either stream may be staged first. Validate any existing peer.
-                required = candidate in entries
             elif scope in ("ntp51", "ntp50"):
-                # Stage .51 first. Both require the complete accepted fleet.
+                # Recurring is part of the serving release. Stage .51 before .50.
                 required = key != "ntp50"
+            elif key == "recurring" or (scope == "recurring" and key in ("ntp51", "ntp50")):
+                required = candidate in entries
             elif key in ("ntp51", "ntp50"):
                 required = False
             elif key in ("alerts", "reposync"):

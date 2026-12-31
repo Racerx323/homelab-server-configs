@@ -14,6 +14,29 @@ upgrade = runpy.run_path(str(ROOT/'ansible/scripts/prepare-upgrade.py'))
 
 
 class ApplicationUpgrade(unittest.TestCase):
+    def test_serving_metadata_and_successor(self):
+        import sys
+        scripts = ROOT/'ansible/scripts'
+        validate = runpy.run_path(str(scripts/'validate-contracts.py'))['validate_release']
+        desired = yaml.safe_load((ROOT/'manifests/desired-state.yaml').read_text())
+        accepted = yaml.safe_load((ROOT/'manifests/accepted-live-state.yaml').read_text())
+        validate(desired, accepted)
+        hashes = accepted['recurring_logical_promotion']['runtime_sha256']
+        with patch.dict(hashes, {'metadata/desired-state.yaml': '0'*64}):
+            with self.assertRaisesRegex(ValueError, 'metadata drift'):
+                validate(desired, accepted)
+        with self.assertRaisesRegex(ValueError, 'image metadata drift'):
+            validate(desired, accepted, b'{}')
+        with patch.object(sys, 'path', [str(scripts), *sys.path]):
+            check = runpy.run_path(str(scripts/'run-release.py'))['check_successor']
+        base = desired['images']['nautobot_base']
+        wheel, = desired['custom_image']['python_artifacts']
+        current = {'nautobot': base['accepted_version'], 'base': {'arm64': base['manifest_digest']},
+                   'nautobot-dns-models': wheel['version'], 'wheel_sha256': wheel['sha256']}
+        with self.assertRaisesRegex(ValueError, 'already installed'):
+            check(desired, current)
+        check(desired, dict(current, base={'arm64': 'sha256:'+'1'*64}))
+
     def test_checkpoint_input_matches_reviewed_custom_dump(self):
         import hashlib
         import io
@@ -236,6 +259,18 @@ class ApplicationUpgrade(unittest.TestCase):
             (root/'payload/media').write_bytes(b'drift')
             with self.assertRaisesRegex(producer.Blocked, 'payload_changed'):
                 verify(root, producer, logical)
+
+    def test_release_refuses_different_installed_capture_helper(self):
+        import hashlib
+        import sys
+        scripts = ROOT/'ansible/scripts'
+        with patch.object(sys, 'path', [str(scripts), *sys.path]):
+            check = runpy.run_path(str(scripts/'run-release.py'))['check_capture_helper']
+        key = 'scripts/recurring_node.py'
+        check({key: hashlib.sha256((scripts/'recurring_node.py').read_bytes()).hexdigest()})
+        for invalid in ({}, {key:'0'*64}):
+            with self.assertRaisesRegex(ValueError, 'capture helper'):
+                check(invalid)
 
     def test_capture_respects_recovery_reserve(self):
         import sys

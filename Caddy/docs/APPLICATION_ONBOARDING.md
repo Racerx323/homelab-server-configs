@@ -976,20 +976,22 @@ out of the publication.
 
 ### NTP checker replacement
 
-For the NTP proposal the parent is the five-user fleet release. Use
+Both NTP imports are part of the [installed route](INSTALLATION.md).
+Restore both protected files before validation. For initial custody on
+a six-user predecessor including Nautobot recurring, use
 ntp51-credential-only and then ntp50-credential-only on the pair.
 Each scope takes matching protected reference pipes. Verify .51 before
 .50. Never derive the account from the length of the line. Require
 ntp-release-51.users and ntp-release-50.users respectively with the same
 private ownership and permissions as the other users. Each sender gets
-only its own password. Keep the five existing users throughout. Stop on
+only its own password. Keep the six existing users throughout. Stop on
 missing, duplicate or unexpected files or an uncertain write. Reconcile
 both nodes before resuming. Keep inactive files protected on a partial
 stage. Do not replay or remove them automatically.
 
 Use the application replacement path with the staged publisher described
 in [implementation boundary](#implementation-boundary). Require the
-seven users for the candidate and the original five on recovery. Check
+eight users for the candidate and the original six on recovery. Check
 both nodes and the VIP before switching either client. On a new system
 provision all accounts for the selected release before validation.
 Return per-sender delivery to [NTP W-018](https://github.com/Racerx323/homelab-ntp/blob/main/changes/2026-12-09-source-upgrades/WORK.md).
@@ -1004,7 +1006,7 @@ root:caddy ownership, mode 0640 and a verified peer match. The restricted
 sync process must remain unable to read it. The additional import belongs
 only in the Pi 4 matcher alongside weekly authentication. Verify both
 accounts separately and reject missing, swapped and invalid credentials.
-Keep the NTP candidate independent.
+Preserve both NTP imports independently of Nautobot.
 The account is nautobot-recurring and its file is nautobot-recurring.users.
 Keep it outside the weekly wildcard. Preserve every installed peer, including
 either NTP account. Both nodes must admit the operation before handoff.

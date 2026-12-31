@@ -268,7 +268,7 @@ class ImageBuildTests(unittest.TestCase):
                     self.assertEqual((cg/'cgroup.procs').read_text(),'')
                     self.assertEqual(set((cg/'cgroup.subtree_control').read_text().split()),{'cpu','memory','pids'})
                     (root/'work/image.id').write_text('sha256:'+'a'*64)
-                if '-c' in argv:return '{"nautobot":"3.2.3","nautobot-dns-models":"2.3.0"}'
+                if '-c' in argv:return json.dumps(versions)
                 if 'save' in argv:
                     with tarfile.open(root/'work/image.oci.tar','w') as t:
                         for name,data in [('index.json',index),('blobs/sha256/'+manifesthash,manifest),('blobs/sha256/'+confighash,config)]:
@@ -287,7 +287,12 @@ class ImageBuildTests(unittest.TestCase):
                  patch.object(node.os,'getuid',return_value=999),patch.object(node.os,'getgid',return_value=985), \
                  patch.object(node.os,'uname') as uname, patch.dict(node.os.environ),patch.object(Path,'write_text',write):
                 uname.return_value.machine='aarch64'
-                node.worker(root,{'input_sha256':inputs,'base_image':'fixture@sha256:'+'b'*64,'id':'fixture'})
+                with self.assertRaisesRegex(RuntimeError, 'package_versions_required'):
+                    node.worker(root, {})
+                self.assertEqual(calls, [])
+                versions = json.loads((ROOT/'Nautobot/manifests/image-qualification-result.json').read_text())['versions']
+                node.worker(root,{'input_sha256':inputs,'base_image':'fixture@sha256:'+'b'*64,
+                                  'id':'fixture','versions':versions})
             result=json.loads((root/'work/worker-result.json').read_text())
             self.assertEqual(result['oci_manifest_digest'],'sha256:'+manifesthash)
             self.assertFalse(result['runtime_accepted'])

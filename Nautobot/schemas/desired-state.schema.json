@@ -222,8 +222,8 @@
               "required": ["python_release"],
               "properties": {
                 "purpose": { "const": "build_base" },
-                "accepted_version": { "const": "3.2.3" },
-                "source_tag": { "const": "3.2.3-py3.12" },
+                "accepted_version": { "const": "3.3.2" },
+                "source_tag": { "const": "3.3.2-py3.12" },
                 "platform": { "const": "linux/arm64" }
               }
             }
@@ -762,8 +762,8 @@
       ],
       "properties": {
         "package": { "const": "nautobot-dns-models" },
-        "version": { "const": "2.3.0" },
-        "filename": { "const": "nautobot_dns_models-2.3.0-py3-none-any.whl" },
+        "version": { "const": "3.1.0" },
+        "filename": { "const": "nautobot_dns_models-3.1.0-py3-none-any.whl" },
         "index": {
           "const": "https://pypi.org/simple/nautobot-dns-models/"
         },

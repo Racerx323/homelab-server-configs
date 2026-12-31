@@ -19,15 +19,15 @@ runtime:
 images:
   nautobot_base:
     purpose: build_base
-    accepted_version: 3.2.3
-    resolved_release: v3.2.3
-    source_tag: 3.2.3-py3.12
-    python_release: 3.12.14
+    accepted_version: 3.3.2
+    resolved_release: v3.3.2
+    source_tag: 3.3.2-py3.12
+    python_release: 3.12.16
     platform: linux/arm64
     manifest_digest: >-
-      sha256:5273234a7589f92084d159711feb48ac69da027de9854426857ae3afc88a5aa7
+      sha256:49f27a8640f14d96371a47fd6155c415c3acc01857b762424a3494f464fbc02e
     reference: >-
-      docker.io/networktocode/nautobot@sha256:5273234a7589f92084d159711feb48ac69da027de9854426857ae3afc88a5aa7
+      docker.io/networktocode/nautobot@sha256:49f27a8640f14d96371a47fd6155c415c3acc01857b762424a3494f464fbc02e
   postgresql:
     purpose: runtime
     accepted_version: "17"
@@ -55,10 +55,10 @@ custom_image:
   base_image: nautobot_base
   python_artifacts:
     - package: nautobot-dns-models
-      version: 2.3.0
-      filename: nautobot_dns_models-2.3.0-py3-none-any.whl
+      version: 3.1.0
+      filename: nautobot_dns_models-3.1.0-py3-none-any.whl
       index: https://pypi.org/simple/nautobot-dns-models/
-      sha256: 0f518fddd89c4636065bca082d4f10beba981f06e8229d4b0c20490d88c625c3
+      sha256: 2107b2891f952fcff9def4948a0bec17fd4e69a7bba1b9028eca04cf6158499e
       install_without_dependencies: true
   deployment_identity:
     algorithm: sha256

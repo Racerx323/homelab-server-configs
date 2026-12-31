@@ -68,17 +68,17 @@ class ReleaseCheck(unittest.TestCase):
             self.assertEqual(state.read_text(), '{"sent":1}')
             send.assert_not_called()
 
-    def candidates(self, deps="Requires-Dist: nautobot>=3.3", python=">=3.12"):
+    def candidates(self, deps="Requires-Dist: nautobot>=3.4", python=">=3.12"):
         core = "https://api.github.com/repos/nautobot/nautobot/releases/latest"
-        self.releases[core] = dict(tag_name="v3.3.0", draft=False, prerelease=False)
-        self.releases["https://hub.docker.com/v2/repositories/networktocode/nautobot/tags/3.3.0-py3.12"] = {
+        self.releases[core] = dict(tag_name="v3.4.0", draft=False, prerelease=False)
+        self.releases["https://hub.docker.com/v2/repositories/networktocode/nautobot/tags/3.4.0-py3.12"] = {
             "images": [dict(os="linux", architecture="arm64", digest="sha256:" + "c"*64)]}
-        for version in ("3.3.0", self.images["nautobot_base"]["accepted_version"]):
+        for version in ("3.4.0", self.images["nautobot_base"]["accepted_version"]):
             self.releases[f"https://pypi.org/pypi/nautobot/{version}/json"] = {
                 "info": dict(name="nautobot", version=version, requires_python=">=3.11")}
         index = "https://pypi.org/pypi/nautobot-dns-models"
         self.blobs = {}
-        for version, requirements in ((self.plugin["version"], "Requires-Dist: nautobot<3.3"), ("2.4.0", deps)):
+        for version, requirements in ((self.plugin["version"], "Requires-Dist: nautobot<3.4"), ("3.2.0", deps)):
             name = "nautobot_dns_models-" + version
             buf = BytesIO()
             with ZipFile(buf, "w") as archive:
@@ -137,7 +137,7 @@ class ReleaseCheck(unittest.TestCase):
         self.blobs.clear()
         broken = self.discover()
         self.assertTrue(any(r.get("incomplete") for r in broken))
-        self.assertIn("2.4.0", checker.message(broken)["body"])
+        self.assertIn("3.2.0", checker.message(broken)["body"])
         self.assertEqual(broken[-1]["status"], "Manual review needed")
         with tempfile.TemporaryDirectory() as root:
             send = Mock()
@@ -152,7 +152,7 @@ class ReleaseCheck(unittest.TestCase):
         rows = self.discover()
         self.assertEqual(rows[-1]["status"], "Manual review needed")
         self.candidates("Requires-Dist: nautobot>=3")
-        del self.releases["https://pypi.org/pypi/nautobot/3.3.0/json"]
+        del self.releases["https://pypi.org/pypi/nautobot/3.4.0/json"]
         rows = self.discover()
         self.assertEqual(next(r for r in rows if r["component"] == "DNS Models")["status"], "Declared compatible")
         self.assertEqual(rows[-1]["status"], "Manual review needed")
@@ -177,12 +177,12 @@ class ReleaseCheck(unittest.TestCase):
 
     def test_missing_platform_and_version_keep_known_updates(self):
         self.candidates()
-        del self.releases["https://hub.docker.com/v2/repositories/networktocode/nautobot/tags/3.3.0-py3.12"]
+        del self.releases["https://hub.docker.com/v2/repositories/networktocode/nautobot/tags/3.4.0-py3.12"]
         self.releases["https://hub.docker.com/v2/repositories/library/redis/tags/7.4"]["images"][0]["digest"] = "sha256:" + "a"*64
         with patch.object(checker, "urlopen", side_effect=lambda url, timeout: BytesIO(self.blobs[url])):
             rows = checker.changes(self.config, self.releases.__getitem__, Mock(side_effect=TimeoutError))
         body = checker.message(rows)["body"]
-        self.assertIn("3.3.0 (unknown)", body)
+        self.assertIn("3.4.0 (unknown)", body)
         self.assertIn("verify ARM64 digest", body)
         self.assertIn("verify release line 7.4", body)
         self.assertIn("Redis image version", body)

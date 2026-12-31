@@ -89,7 +89,11 @@ def assemble(destination, work):
     spec = operation['build']
     files = FILES.copy()
     desired = yaml.safe_load((ROOT/FILES['desired.yaml']).read_text())
-    if spec['base_image'] != desired['images']['nautobot_base']['reference']:
+    if spec['base_image'] == desired['images']['nautobot_base']['reference']:
+        wheel, = desired['custom_image']['python_artifacts']
+        spec['versions'] = {'nautobot': desired['images']['nautobot_base']['accepted_version'],
+                            wheel['package']: wheel['version']}
+    else:
         candidate = json.loads((ROOT/'Nautobot/proposals/application-upgrade.json').read_text())
         repo = 'networktocode/nautobot'
         arm = candidate['base']['arm64']

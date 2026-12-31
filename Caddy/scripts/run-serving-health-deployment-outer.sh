@@ -12,8 +12,8 @@ readonly prefix=serving_health_deployment_outer
 credential_scope() {
     [[ ${1:-} = *-credential-only ]] && credential_account "${1%-credential-only}" >/dev/null
 }
-readonly transaction_sha256=7d58f3e735c97fc920ae19a1af2d637d7e7dc85de661ba726b2491f9fa4dcc96
-readonly operation_sha256=11e2b6f25211307313c855b9ddcf9b7872811d1c04a28152a8befa1c933cd7af
+readonly transaction_sha256=387cf1261b9f91e77ab6da54302c98cb13fb297fa60fee25e6ae675b87f34a9a
+readonly operation_sha256=d7bc7eaad8178ccfb33753b34c1175f26c10abca8e08049f36ee5d93c9a504ba
 node_a_host=pi@10.1.0.53
 node_b_host=pi@10.1.0.54
 apprise_host=pi@10.1.3.83
@@ -1912,7 +1912,7 @@ EOF
     local wk_prior wk_index=0
     local wk_stage
     wk_phase=${operation_scope%-credential-only}
-    for wk_stage in weekly supervision kuma alerts reposync ntp51 ntp50 recurring; do
+    for wk_stage in weekly supervision kuma alerts reposync recurring ntp51 ntp50; do
         wk_prior=$(credential_account "$wk_stage") || return 1
         wk_filename=$wk_prior.users
         if [[ "$wk_prior" = nautobot-weekly ]]; then wk_filename=apprise-weekly.users; fi
@@ -1930,6 +1930,13 @@ EOF
     done
     [[ "$wk_stage" = "$wk_phase" ]] || return 1
     if [[ "$wk_phase" = ntp51 || "$wk_phase" = ntp50 ]]; then
+        # A missing serving verifier must stop both stages before any write.
+        local wk_recurring=$node_b_payload/isolated/private/nautobot-recurring.users
+        mv "$wk_recurring" "$wk_dir/recurring.saved"
+        if weekly_pair 3<<<"$wk_test_line" 4<<<"$wk_test_line" >/dev/null 2>"$wk_dir/missing-recurring"; then return 1; fi
+        grep -Fxq 'PermissionError: weekly credential staging conflict' "$wk_dir/missing-recurring" || return 1
+        [[ ! -e "$node_a_payload/isolated/private/$wk_filename" && ! -e "$node_b_payload/isolated/private/$wk_filename" ]]
+        mv "$wk_dir/recurring.saved" "$wk_recurring"
         local wk_cross=ntp-release-50
         if [[ "$wk_phase" = ntp50 ]]; then wk_cross=ntp-release-51; fi
         local wk_wrong="$wk_cross ${wk_test_line#* }"

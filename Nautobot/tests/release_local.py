@@ -98,7 +98,7 @@ def exercise(args, pg, network, work, env, prefix, payload=None):
     service.node = type('Local', (), dict(pod=staticmethod(pod), stopped=staticmethod(stopped)))()
     service.assert_fenced = stopped
     service.cfg = {'image_ids': {'redis': args.redis_image, 'web': args.app_image},
-                   'versions': {'nautobot':'3.2.3', 'nautobot-dns-models':'2.3.0'}}
+                   'versions': {'nautobot':'3.3.2', 'nautobot-dns-models':'3.1.0'}}
     proposal = json.loads((work/'candidate.json').read_text())
     service.op = {'token':prefix+'-probe', 'candidate':{'image_id':args.upgrade_image,
                   'versions':{key:proposal[key] for key in service.cfg['versions']}}}
@@ -107,6 +107,10 @@ def exercise(args, pg, network, work, env, prefix, payload=None):
     try:
         baseline = service.probe('baseline')
         print('baseline passed', flush=True)
+        if args.checkpoint_restic:
+            from release_capture_local import exercise_capture
+            exercise_capture(args, service, runtime, prefix, baseline)
+            return
         data = database(['pg_dump', '-U', 'nautobot', '-Fc', 'nautobot'])
         digest = hashlib.sha256(data).hexdigest()
         point = Checkpoint(digest, 'local', baseline, (('postgresql_custom_dump',digest),), ())

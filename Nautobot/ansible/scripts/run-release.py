@@ -26,13 +26,27 @@ SOURCES.update({p.name: p for p in [ROOT/'ansible/playbooks/stage-release.yaml',
     ROOT.parent/'tests/repository/run-with-ansible-local-temp.sh', ROOT/'docs/NAUTOBOT_DEPLOYMENT_PLAN.md',
     ROOT/'manifests/accepted-live-state.yaml', ROOT/'manifests/desired-state.yaml',
     ROOT/'proposals/application-upgrade.json', ROOT/'tests/test_application_upgrade.py',
-    ROOT/'tests/release_local.py', ROOT/'tests/qualify-workload-local.py']})
+    ROOT/'tests/release_local.py', ROOT/'tests/release_capture_local.py', ROOT/'tests/qualify-workload-local.py']})
 INVENTORY = b'[restore_target]\nj2-svpi4mf ansible_host=10.1.2.170 ansible_user=ama\n'
 
 
 def validate_slot():
     require(yaml.safe_load(read(ROOT/'manifests/operation.yaml')) == {
         'schema_version': 1, 'operation': {'state': 'clean', 'authorization_ready': False}}, 'pending operation')
+
+
+def check_capture_helper(runtime):
+    require(runtime.get('scripts/recurring_node.py') == digest(read(SCRIPTS/'recurring_node.py')),
+            'accepted capture helper differs from the rehearsed source')
+
+
+def check_successor(current, proposal):
+    base = current['images']['nautobot_base']
+    wheel, = current['custom_image']['python_artifacts']
+    require((base['accepted_version'], base['manifest_digest'], wheel['version'], wheel['sha256'])
+            != (proposal['nautobot'], proposal['base']['arm64'],
+                proposal['nautobot-dns-models'], proposal['wheel_sha256']),
+            'proposal already installed')
 
 
 def build(bundle, previous, start, end):
@@ -62,9 +76,11 @@ def build(bundle, previous, start, end):
     op.update(token='nautobot-release-'+secrets.token_hex(12), candidate=worker, trial=reviewed,
               attended_window=dict(start=start, end=end), cutoff=finish.timestamp()-3600,
               runtime=yaml.safe_load(read(SOURCES['accepted-live-state.yaml']))['recurring_logical_promotion']['runtime_sha256'])
+    check_capture_helper(op['runtime'])
     pins = previous/'pins'
     desired = yaml.safe_load(read(pins/'desired-state.yaml'))
     old = yaml.safe_load(read(SOURCES['desired-state.yaml']))
+    check_successor(old, proposal)
     base = old['images']['nautobot_base']
     core = proposal['nautobot']
     base.update(accepted_version=core, resolved_release='v'+core, source_tag=core+'-py'+proposal['python_tag'],
@@ -105,6 +121,7 @@ def verify(bundle, reviewed):
         require(files['previous-desired.yaml' if name == 'desired-state.yaml' else name] == digest(read(source)), 'source drift')
     require(read(bundle/'inventory.ini') == INVENTORY, 'target')
     op = json.loads(read(bundle/'operation.json'))
+    check_capture_helper(op['runtime'])
     require(re.fullmatch('nautobot-release-[a-f0-9]{24}', op['token']), 'token')
     return op, files
 

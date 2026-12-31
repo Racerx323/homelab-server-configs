@@ -93,6 +93,8 @@ def verify_qualified_inputs(inputs, qualified, accepted):
     if qualified['runtime_accepted'] or qualified['runtime_store_loaded']:
         raise ValueError('unexpected_runtime_acceptance')
     git=lambda *args: subprocess.check_output(['git','-C',str(ROOT),*args],timeout=15)
+    if not qualified.get('terminal_tag'):
+        raise ValueError('annotated_image_archive_required')
     tag=qualified['terminal_tag']
     if git('cat-file','-t',tag).strip()!=b'tag' or git('rev-parse',tag+'^{}').decode().strip()!=qualified['terminal_commit']:
         raise ValueError('image_archive_identity')

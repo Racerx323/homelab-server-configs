@@ -306,8 +306,25 @@ class SamplingTests(unittest.TestCase):
         bad = copy.deepcopy(phases); bad[1]['start'] += 1
         with self.assertRaises(ValueError): sampler.review_samples(samples, bad, CONTRACT)
 
+    def test_pipe_budget_does_not_limit_command_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'native'
+            child = [sys.executable, '-c',
+                     "import sys;f=open(sys.argv[1],'wb');f.seek(4194304);f.write(b'x');f.close();print('ok')",
+                     str(path)]
+            self.assertEqual(sampler.run(child), 'ok\n')
+            self.assertEqual(path.stat().st_size, 4194305)
+        for stream in ('stdout','stderr'):
+            with self.assertRaises(sampler.CollectionFailure):
+                sampler.run([sys.executable, '-c', f"import sys;sys.{stream}.buffer.write(b'x'*4194305)"])
+        with self.assertRaises(sampler.CollectionFailure) as fault:
+            sampler.run([sys.executable, '-c', "import sys;sys.stderr.write('private: file too large');sys.exit(125)"])
+        detail = str(getattr(fault.exception, 'diagnostic', fault.exception))
+        self.assertIn('file too large', detail)
+        self.assertNotIn('private', detail)
+
     def test_command_timeout_identifies_branch_without_exception_output(self):
-        with patch.object(sampler.subprocess, 'run', side_effect=sampler.subprocess.TimeoutExpired('sensitive-command', 3, output=b'secret')):
+        with patch.object(sampler.subprocess, 'Popen', side_effect=sampler.subprocess.TimeoutExpired('sensitive-command', 3, output=b'secret')):
             with self.assertRaises(sampler.CollectionFailure) as error:
                 sampler.run(['/usr/bin/journalctl', '--after-cursor', 'private-cursor'])
         receipt = sampler.failure_receipt(error.exception)

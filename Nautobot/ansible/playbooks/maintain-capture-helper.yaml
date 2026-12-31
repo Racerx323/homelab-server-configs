@@ -1,0 +1,44 @@
+---
+- name: Maintain only the Nautobot capture helper through a private controller bundle
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Verify the reviewed controller input and the fixed host
+      ansible.builtin.assert:
+        that:
+          - inventory_hostname == 'localhost'
+          - helper_mode in ['check', 'install', 'readback']
+          - not ansible_check_mode
+          - lookup('file', playbook_dir + '/payload', rstrip=false) | hash('sha256') == payload_digest
+    - name: Use one pinned SSH session and the existing rootless account
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/ssh
+          - -T
+          - -oBatchMode=yes
+          - -oStrictHostKeyChecking=yes
+          - -oControlMaster=no
+          - -oControlPath=none
+          - -oConnectTimeout=10
+          - ama@10.1.2.170
+          - >-
+            cd / && test "$(hostname)" = j2-svpi4mf &&
+            sudo -n runuser -u nautobot -- env XDG_RUNTIME_DIR=/run/user/999
+            /usr/bin/python3 -IB - {{ helper_mode }}
+        stdin: "{{ lookup('file', playbook_dir + '/payload', rstrip=false) }}"
+        stdin_add_newline: false
+      register: receipt
+      changed_when: helper_mode == 'install' and receipt.rc == 0
+      failed_when: false
+    - name: Preserve bounded host diagnostics before checking status
+      ansible.builtin.copy:
+        content: "{{ {'rc': receipt.rc, 'stdout': receipt.stdout, 'stderr': receipt.stderr[-8192:]} | to_json }}"
+        dest: "{{ playbook_dir }}/{{ helper_mode }}.json"
+        mode: '0600'
+        force: false
+    - name: Require verified completion
+      ansible.builtin.assert:
+        that:
+          - receipt.rc == 0
+          - (receipt.stdout_lines[-1] | from_json).stage == helper_mode + '_passed'

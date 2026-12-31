@@ -3,6 +3,27 @@
 Each entry records a terminal outcome. Follow the listed tag for published
 archives. Reconciled failures may retain their executed inputs privately.
 
+## December 30 NTP route
+
+Action: `69-ntp`
+
+Accepted on both proxies and the shared VIP. [Paired results](../changes/2026-12-19-caddy-notification-integration/RESULT.md#december-30-ntp-route-accepted)
+include monitor, release and denial checks. Sender migration remains separate.
+
+## December 30 second NTP verifier
+
+Action: `20261230-ntp50-pair`
+
+Accepted on A and B. [The .50 verifier](../changes/2026-12-19-caddy-notification-integration/RESULT.md#december-30-second-pair-accepted)
+is staged alongside .51. The recurring release remains active.
+
+## December 30 inactive NTP pairing
+
+Action: `20261230-ntp51-pair`
+
+Accepted on A and B. [The .51 verifier](../changes/2026-12-19-caddy-notification-integration/RESULT.md#december-30-inactive-pairing)
+is staged. Both retained the recurring release. No route activation.
+
 ## December 29 recurring route
 
 Action: `20261229-recurring-route`

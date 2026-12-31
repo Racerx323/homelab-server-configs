@@ -178,6 +178,18 @@ external_inputs:
     path: /etc/caddy/private/nautobot-recurring.users
     nodes: [node-a, node-b]
     repository_policy: external only, excluded from release replication
+  apprise_ntp_release_51_verifier:
+    source: dedicated ntp-release-51 sender custody
+    contract: Caddy/docs/APPLICATION_ONBOARDING.md#ntp-checker-replacement
+    path: /etc/caddy/private/ntp-release-51.users
+    nodes: [node-a, node-b]
+    repository_policy: external only, excluded from release replication
+  apprise_ntp_release_50_verifier:
+    source: dedicated ntp-release-50 sender custody
+    contract: Caddy/docs/APPLICATION_ONBOARDING.md#ntp-checker-replacement
+    path: /etc/caddy/private/ntp-release-50.users
+    nodes: [node-a, node-b]
+    repository_policy: external only, excluded from release replication
   apprise_windows_reposync_verifier:
     source: dedicated windows-reposync sender custody
     contract: Caddy/docs/APPLICATION_ONBOARDING.md#dashboard-and-repository-sync-credentials

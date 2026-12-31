@@ -5,6 +5,27 @@
   "additionalProperties": false,
   "required": ["schema_version", "host_baseline", "provenance", "boundaries"],
   "properties": {
+    "application_release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "verified_on", "versions", "image", "migrations", "scheduled_backup"],
+      "properties": {
+        "state": {"const": "serving"},
+        "verified_on": {"type": "string", "format": "date"},
+        "versions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["nautobot", "nautobot-dns-models"],
+          "properties": {
+            "nautobot": {"type": "string", "pattern": "^[0-9]+[.][0-9]+[.][0-9]+$"},
+            "nautobot-dns-models": {"type": "string", "pattern": "^[0-9]+[.][0-9]+[.][0-9]+$"}
+          }
+        },
+        "image": {"const": "qualified-image.json"},
+        "migrations": {"type": "integer", "minimum": 1},
+        "scheduled_backup": {"const": "pending"}
+      }
+    },
     "server_inventory_import": {
       "type": "object",
       "additionalProperties": false,

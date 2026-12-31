@@ -2,6 +2,14 @@
 
 ## Current position
 
+December 30, 17:24 CST. [W-069 accepted](RESULT.md#december-30-ntp-route-accepted). The NTP routes are live. The operation is consumed. The [W-018 .51 cutover](../../../homelab-ntp/changes/2026-12-09-source-upgrades/RESULT.md#december-30-https-cutover) passed its attended test. Keep .50 held.
+
+### Prior checks
+
+December 30, 17:12 CST. [W-069 inactive pairing complete](RESULT.md#december-30-second-pair-accepted). Both proxies have both NTP verifiers. Neither route nor sender is active for NTP.
+
+### Earlier position
+
 [Recurring activation](RESULT.md#paired-activation) passed. W-070 has both
 machine identities staged. Qualify the sidecar and the mobile site before
 publication. Nautobot owns its separate sender switch.
@@ -49,9 +57,7 @@ Both nodes and the VIP passed. The attempt is consumed. [Terminal archive verifi
 
 ## Next action
 
-W-069. Follow [candidate separation](RESULT.md#december-29-candidate-separation). Prepare the .51 selection for separate review when the edge window opens. Rebind the transaction, selected specification and runner before staging. [Parent and route verified](RESULT.md#december-28-follow-up).
-Recheck both nodes at admission. Verify .51 on both before .50.
-Keep [W-070 browser and Android](RESULT.md#december-29-browser-candidate) separate. Neither candidate is selected. Preserve the active recurring import in each change.
+W-070. Revalidate the [mobile candidate](RESULT.md#december-29-browser-candidate) against the new eight-account parent before selection. Qualify the sidecar, both role credentials and dual-stack isolation before DNS. No live authority carries forward.
 
 [W-065 closed](RESULT.md#w-065-stream-retirement). Notification W-022 returned delivery proof. Monitoring W-021 retains production qualification.
 
@@ -83,7 +89,7 @@ Link proof back to each requesting owner for independent acceptance.
 | W-073 | AC-008 | Resolved | Caddy P1. [Paired activation](RESULT.md#paired-activation) passed. Nautobot owns live delivery and recovery. |
 | W-072 | AC-002 | Resolved | [Switch outage and four successful tests](RESULT.md#w-072-switch-maintenance-and-recovery). Aaron directed disposal without replay. |
 | W-070 | AC-008 | In progress | Caddy P1. [Mobile route](RESULT.md#w-070-mobile-registration) for Notification W-045. Require both role credentials, routed denial, existing route continuity and peer checks before DNS. |
-| W-069 | AC-008 | In progress | Caddy P1. Return both node and VIP route evidence to NTP W-018 before sender cutover. Qualify rejected requests and preserve existing callers. |
+| W-069 | AC-008 | Resolved | [Both proxies and VIP passed](RESULT.md#december-30-ntp-route-accepted). NTP W-018 owns delivery. |
 | W-067 | AC-003 | Resolved | [Fleet edge accepted](RESULT.md#w-067-fleet-activation). [Notification W-036 and W-037](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md) own client verification. |
 | W-066 | AC-003 | Resolved | High. [Kuma verifier](RESULT.md#w-066-kuma-verifier) for [Notification W-035](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md#w-035-sender-separation). Both proxies accepted the release. W-035 confirmed authenticated delivery and resumed the timer. |
 | W-065 | AC-003 | Resolved | High. [Separate supervision verifier](RESULT.md#w-065-supervision-verifier). Caddy owns protected staging and release for Monitoring W-021. Paired readback passed. Archive verified. [Edge accepted](RESULT.md#w-065-live-edge). [Archive verified](RESULT.md#w-065-edge-archive-verification). [Inventory reconciled and stream retired](RESULT.md#w-065-stream-retirement). |
@@ -237,8 +243,8 @@ in isolation. Native delivery remains a separate W-035 check.
   "project": "caddy-notification-integration",
   "owner": "homelab-server-configs",
   "status": "in-progress",
-  "last_reconciled": "2026-12-29",
-  "next_action": "W-069",
+  "last_reconciled": "2026-12-30",
+  "next_action": "W-070",
   "blocked_by": [],
   "decisions": [],
   "reviews": []

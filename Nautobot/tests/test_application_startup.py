@@ -20,6 +20,8 @@ original_read = Path.read_text
 def fixture_read(path, *args, **kwargs):
     if path == ROOT/'Nautobot/manifests/operation.yaml':
         return 'schema_version: 1\noperation: {state: clean, authorization_ready: false}\n'
+    if path.parent == ROOT/'Nautobot/manifests' and path.name in ('qualified-image.json','runtime-inputs.json'):
+        path = ROOT/'Nautobot/tests/fixtures'/('bootstrap-'+path.name)
     return original_read(path, *args, **kwargs)
 
 
@@ -60,6 +62,23 @@ network = load('startup_network', 'startup-network-probe.py')
 
 
 class Startup(unittest.TestCase):
+    def test_pipe_budget_does_not_limit_command_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'native'
+            child = [sys.executable, '-c',
+                     "import sys;f=open(sys.argv[1],'wb');f.seek(4194304);f.write(b'x');f.close();print('ok')",
+                     str(path)]
+            self.assertEqual(preflight.command(child), 'ok\n')
+            self.assertEqual(path.stat().st_size, 4194305)
+        for stream in ('stdout','stderr'):
+            with self.assertRaises(ValueError):
+                preflight.command([sys.executable, '-c', f"import sys;sys.{stream}.buffer.write(b'x'*1048577)"])
+        with self.assertRaises(ValueError) as fault:
+            preflight.command([sys.executable, '-c', "import sys;sys.stderr.write('private: file too large');sys.exit(125)"])
+        detail = str(getattr(fault.exception, 'diagnostic', fault.exception))
+        self.assertIn('file too large', detail)
+        self.assertNotIn('private', detail)
+
     def contract(self):
         return {'schema_version': 1, 'checks': [
             {'id': 'check_' + str(index), 'group': group,

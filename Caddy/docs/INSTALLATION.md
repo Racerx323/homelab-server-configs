@@ -30,26 +30,26 @@ The input inventories are [dependencies.yaml](../manifests/dependencies.yaml) an
 ## Weekly edge prerequisite
 
 The [release inventory](../manifests/caddy-release-source.tsv) includes
-weekly, recurring, supervision, dashboard and repository sync routes in `20-apprise.caddy`. Bootstrap copies
+NTP release, weekly, recurring, supervision, dashboard and repository sync routes in `20-apprise.caddy`. Bootstrap copies
 the fragment. It cannot supply the [external inputs](../manifests/dependencies.yaml).
 
 Before validation or activation restore [`nautobot-recurring.users`](APPLICATION_ONBOARDING.md#nautobot-recurring-protection), `apprise-weekly.users`,
 `monitoring-supervision.users`, [`kuma-weekly.users`](APPLICATION_ONBOARDING.md#kuma-credential-stage),
-`kuma-alerts.users`, `windows-reposync.users` and the node-specific `apprise-edge.header`
+`kuma-alerts.users`, `windows-reposync.users`, [`ntp-release-51.users` and `ntp-release-50.users`](APPLICATION_ONBOARDING.md#ntp-checker-replacement) and the node-specific `apprise-edge.header`
 under `/etc/caddy/private` (root:caddy, directory 0750, files 0640).
 Check each verifier against its peer and its approved custody record.
 Never copy the other proxy's header or generate a replacement password
 for an existing pair. If custody is unavailable, stop for coordinated
-recovery. Keep all seven inputs outside release replication and backups
+recovery. Keep all nine inputs outside release replication and backups
 outside the import patterns.
 
 Follow the [supervision checks](APPLICATION_ONBOARDING.md#supervision-route-replacement)
 and [backend checks](APPLICATION_ONBOARDING.md#qualify-the-weekly-route).
-Confirm private administration before loading secrets. Require all six
+Confirm private administration before loading secrets. Require all eight
 verifiers on both proxies. Check that each import matches exactly its
 intended file and that caddy can read it while caddy-sync cannot. Stop
 before activation if a file is missing, duplicated or unreadable. A successful parse or a 403 alone
-cannot establish authentication. Preserve all seven inputs during recovery.
+cannot establish authentication. Preserve all nine inputs during recovery.
 
 ## HA alert restoration
 

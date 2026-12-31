@@ -43,7 +43,13 @@ def main():
     parser.add_argument('--upgrade-image', help='Disposable candidate ID for inventory rehearsal')
     parser.add_argument('--release-check', action='store_true', help='Exercise portless production probes and exact dump recovery')
     parser.add_argument('--checkpoint-sha256', help='Verify an authorized custom dump streamed on stdin')
+    parser.add_argument('--checkpoint-restic', type=Path,
+                        help='Run the capture-only recovery test with this local Restic executable')
     args = parser.parse_args()
+    if args.checkpoint_restic:
+        if not args.release_check or args.checkpoint_sha256:
+            parser.error('local capture requires --release-check and disposable data only')
+        args.checkpoint_restic = args.checkpoint_restic.resolve(strict=True)
     if args.checkpoint_sha256 is not None and (not args.release_check or
             not __import__('re').fullmatch('[a-f0-9]{64}', args.checkpoint_sha256)):
         parser.error('checkpoint input requires --release-check and a reviewed digest')

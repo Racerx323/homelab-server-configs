@@ -4,6 +4,25 @@ This file is the concise terminal-operation index for the Nautobot deployment.
 Raw evidence stays private. Keep annotated tags for releases and
 consumers that require them.
 
+## December 30 production upgrade
+
+j2-svpi4mf now serves Nautobot 3.3.2 and DNS Models 3.1.0. The local
+checkpoint, migration, reopening and independent readback passed.
+[W-042](docs/ROADMAP.md#december-30-production-upgrade) tracks the
+scheduled backup, isolated restore and replacement-host archive.
+The [serving record](manifests/accepted-live-state.yaml) identifies the
+running release. The [qualification result](manifests/image-qualification-result.json)
+describes the earlier static ARM64 checks. The September image remains
+in its original annotated archive.
+
+## December 30 capture helper maintenance
+
+The first admission stopped during a scheduled notification. The fresh
+approved installation on j2-svpi4mf passed independent readback without
+changing services or timers. The [accepted runtime](manifests/accepted-live-state.yaml)
+records the installed adapter. [W-042](docs/ROADMAP.md#checkpoint-and-retention-design)
+retains the scheduled-cycle check.
+
 ## December 29 isolated restore
 
 Aaron confirmed attendance and approved one `nautobot-application-restore-v4` stage

@@ -1,4 +1,4 @@
-FROM docker.io/networktocode/nautobot@sha256:5273234a7589f92084d159711feb48ac69da027de9854426857ae3afc88a5aa7
+FROM docker.io/networktocode/nautobot@sha256:49f27a8640f14d96371a47fd6155c415c3acc01857b762424a3494f464fbc02e
 
 USER nautobot
 WORKDIR /opt/nautobot

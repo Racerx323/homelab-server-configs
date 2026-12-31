@@ -729,3 +729,164 @@ owns delivery. NTP and mobile proposals now use the new parent.
 [Mobile custody](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#mobile-machine-credentials)
 passed separately. Require exactly one protected header per role before
 serving. No client or DNS acceptance yet.
+
+## December 30 NTP selection
+
+W-069 P1. Both live proxies matched the accepted recurring release and
+manifest. Six existing verifier files per node had root:caddy mode 0640
+and one link. Both mobile headers were present. Caddy and Keepalived
+were active. [NTP W-018](../../../homelab-ntp/changes/2026-12-09-source-upgrades/RESULT.md#december-30-pair-checks)
+confirmed both sender deposits before selection.
+
+The old guide counted five users and the staging helper accepted a
+missing recurring verifier. Require all six on .51 and seven on .50.
+The outer test now removes the recurring file on B and requires the
+specific refusal before either peer is written. Rebound helper, transaction,
+selected specification and runner to the recurring parent. The first
+local edit stopped on YAML indentation. Checked the partial diff and
+completed the selection. Deployment window, authorization readiness,
+five offline pairing tests, shell collision and formatting checks passed.
+
+The [route matrix](../../../homelab-notification/apprise-api/tests/qualify_ntp_edge.py)
+recognizes the weekly wildcard missed by the first probe. All eight
+disposable identities passed on both address families, including crossed
+account refusal, absent credentials and wrong method and URI. The
+disconnected HTTP response stub excludes TLS, forwarding and delivery.
+
+Only 20261230-ntp51-pair is defined. Recheck the protected .51 match and
+both admissions before staging A then B. Stop on drift or uncertain
+write. Preserve partial files and reconcile both peers without replay.
+Require both readbacks and unchanged serving state before .50 selection.
+Keep [W-070](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#december-30-browser-origin)
+and both route activations separate.
+
+Caddy retains private ntp51-reviewed.iKbhvoHR through selection closeout
+for the reviewed runner, coordinator and input identities. The selected
+read-only .51 check matched the protected deposit again. Verify the
+record before use and repeat both peer admissions. This is not approval.
+
+## December 30 inactive pairing
+
+W-069. Aaron approved 20261230-ntp51-pair once. The reviewed inputs
+and protected .51 deposit matched. Both peers passed admission. Staging
+and readback passed on A then B. All nine transfer, pair and disposition
+statuses were zero. No stderr. Independent pinned SSH comparisons found
+one new ntp-release-51.users per node, matching across peers, root:caddy
+0640, single link. Boot IDs, service invocations, VIPs, serving manifests,
+six prior verifier files and both headers were unchanged on each peer.
+
+Caddy retains ntp51-stage.DvM0BXfX and ntp51-reviewed.iKbhvoHR privately
+through W-069 and W-018 acceptance. The executed inputs matched the
+review and copied receipts matched the runner. A closeout checksum
+call from the component directory could not resolve workspace paths.
+The workspace check passed before resetting the selection. No replay.
+The inactive registry and deployment window passed. No separate archive
+tag is required for this routine pairing. Preserve .51 during rebuild
+and before .50. [NTP W-018](../../../homelab-ntp/changes/2026-12-09-source-upgrades/RESULT.md#december-30-inactive-pairing)
+retains client and delivery acceptance.
+
+## December 30 second pair review
+
+W-069. Both peers matched the independent .51 readbacks, including
+the serving release, VIPs, service invocations, seven verifiers and
+both backend headers. The .50 verifier was absent. Selected
+`20261230-ntp50-pair` for inactive staging only. The deployment window,
+authorization readiness, shell formatting and collision checks passed.
+The protected .50 sender matched with the selected coordinator.
+
+Caddy retains private ntp50-reviewed.PIn5qENA for reviewed identities,
+peer observations and qualification through W-069 and W-018 acceptance.
+Require separate approval, fresh admissions and verification on A then B.
+Stop on drift or uncertain writes. Preserve partial files and reconcile.
+No activation or delivery. [NTP W-018](../../../homelab-ntp/changes/2026-12-09-source-upgrades/WORK.md#next-action)
+retains sender acceptance.
+
+## December 30 second pair accepted
+
+Aaron approved one run of `20261230-ntp50-pair`. The protected sender
+matched and both proxies passed admission. Staging and verification
+each passed on .53 then .54. All nine transfer, pair and cleanup statuses
+were zero. Independent SSH readback confirmed matching ntp-release-50.users
+files, distinct from .51, root:caddy 0640 with one link. Boot IDs,
+service invocations, VIPs, release manifests, seven prior verifiers and
+two headers per peer were unchanged. Both approvals are consumed.
+
+Caddy retains private ntp50-reviewed.PIn5qENA and ntp50-stage.bvI1uT9Z
+through W-069 and W-018 acceptance. The copied inputs and receipts
+matched the reviewed sources and runner output. The stream returned
+to inactive. Preserve both NTP verifiers on replacement. Return route
+and denial checks to [NTP W-018](../../../homelab-ntp/changes/2026-12-09-source-upgrades/WORK.md#next-action)
+before sender cutover.
+
+## December 30 NTP route review
+
+W-069 is ready for Aaron’s decision. Only `69-ntp` is selected for review.
+The [replacement](../../Caddy/proposals/20-apprise.caddy) adds separate
+source and account checks for .51 and .50. The six existing callers,
+upstream header, TLS material and backend stay in place. W-070 remains
+registered separately. The current release still serves the original six.
+
+Both proxies matched the .50 readbacks for service invocations, VIPs,
+release, eight verifiers and two headers. The installed helpers, units,
+manifest and old fragment matched the recipe. Trusted GET requests to
+`/notify/apprise` returned 403 on each proxy and on the VIP from each peer
+over both IP families. These observations cover the parent only.
+
+The host profile and isolated paired replacement passed. The staged
+publisher prepared A before exposure. The secondary failure case restored
+the parent. Reuse the eight-account synthetic checks from the
+[December 30 route matrix](#december-30-ntp-selection). That test used a disconnected HTTP stub and excludes live forwarding and delivery. The first
+negative evidence test could not copy mapped Podman files. Running it
+under the same ownership mapping rejected all eleven alterations.
+The authorization policy passed independently.
+
+Caddy retains private ntp-route.hOwkHbe2 through W-069 recovery review
+and [W-018 acceptance](../../../homelab-ntp/changes/2026-12-09-source-upgrades/WORK.md#next-action).
+Compare the source graph and archived inputs before use. Restore the
+verified fixture archive to private scratch if needed. Never substitute
+a new graph or replay either credential stage.
+
+### Proposed attended activation
+
+One run after approval, with Aaron available throughout. Allow 30 minutes
+for forward work and reserve another 15 for recovery.
+
+1. Recheck both host identities, fresh boot continuity from admission,
+   current release, protected imports, services, sync, VIPs and backend.
+   Stop before change on drift, failed checks or possible early replication.
+2. Stage the reviewed payload. Prepare and reconcile on .53, verify local
+   dual-stack denial and confirm .54 readiness. Expose once, reconcile
+   .54 and compare releases. Verify both nodes, both VIP families,
+   protected imports, unchanged callers, backend and sync health.
+3. Stop on failure or uncertainty. Restore a failed primary locally before
+   exposure. For paired failure, contain replication, quiesce reconciliation,
+   restore the parent, resume sync and verify both peers, VIPs and monitors.
+   Limit cleanup to the runner’s own staging. Preserve receipts and any
+   ambiguous state for reconciliation. No retry or unrelated repair.
+
+Exclude credential changes, checker cutover, notification delivery,
+DNS, certificate replacement, mobile changes, failover, HTTP retirement
+and external publication. Require separate sender approval after acceptance.
+
+## December 30 NTP route accepted
+
+Aaron approved one W-069 activation with recovery. Both admissions matched
+the reviewed release, eight verifiers, headers and installed tools. The
+reviewed files matched by content and mode despite changed timestamps.
+From 17:23 to 17:24 CST all 20 phases passed. The primary prepared and
+verified the release before exposure. The secondary selected the same
+manifest. Both sync monitors, VIP checks, readbacks and staging disposal
+passed. No recovery ran. The authorization is consumed.
+
+Independent readback matched the approved fragment and parent on both
+nodes. All eight HTTPS GETs to the nodes and VIP over IPv4 and IPv6
+returned 403. Both backend status requests returned 200. Boot and service
+identities, VIP ownership and protected files remained unchanged. The
+primary retains three outbound revisions. Preserve the parent for recovery.
+The installation inventory now requires both NTP verifiers alongside the
+six existing ones. Revalidate the stale W-070 baseline before selection.
+
+Caddy retains private w069-live.pB1uEgrn and ntp-route.hOwkHbe2 through
+recovery review and [W-018 acceptance](../../../homelab-ntp/changes/2026-12-09-source-upgrades/WORK.md#next-action).
+The release and denial checks establish edge acceptance only. No POST,
+delivery, sender switch, listener retirement or publication was performed.

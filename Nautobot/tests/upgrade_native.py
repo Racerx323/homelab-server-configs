@@ -20,7 +20,7 @@ phase, = sys.argv[1:]
 if phase not in ('baseline', 'upgrade', 'recovery'):
     raise ValueError('phase')
 expected = json.loads(Path('/work/candidate.json').read_text()) if phase == 'upgrade' else {
-    'nautobot': '3.2.3', 'nautobot-dns-models': '2.3.0'}
+    'nautobot': '3.3.2', 'nautobot-dns-models': '3.1.0'}
 for package in ('nautobot', 'nautobot-dns-models'):
     if version(package) != expected[package]:
         raise ValueError('version mismatch')

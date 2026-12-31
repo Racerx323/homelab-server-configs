@@ -7105,7 +7105,7 @@ weekly_transaction() {
     [[ "$weekly_node" = node-a || "$weekly_node" = node-b ]]
     [[ "$weekly_revision" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9-]{36}$ && "$weekly_manifest" =~ ^[0-9a-f]{64}$ ]]
     regular_file "$weekly_root/weekly_credential.py"
-    [[ "$(sha256sum "$weekly_root/weekly_credential.py" | cut -d' ' -f1)" = 391f40c61e813a9d8d17cf5e94992949fcecc27a46833a025fcb382fd182417d ]]
+    [[ "$(sha256sum "$weekly_root/weekly_credential.py" | cut -d' ' -f1)" = 5632ceea5c6519a10ac4e6e35bcc1e4a2c89e1f30f0c2068f10bc16e2357cd70 ]]
     if [[ "${CADDY_SERVING_HEALTH_PRODUCTION_PATH_TEST:-0}" = 1 ]]; then
         [[ "$weekly_root" = /tmp/caddy-serving-health-* && "$(realpath -e "$weekly_root")" = "$weekly_root" ]]
         weekly_parent=$weekly_root/isolated
@@ -7160,7 +7160,7 @@ runpy.run_path(module)["supervision_phase" if phase.startswith(("supervision-", 
                 runuser -u caddy -- test -r /etc/caddy/private/nautobot-recurring.users
                 ;;
             ntp51-* | ntp50-*)
-                for weekly_required in kuma-weekly kuma-alerts windows-reposync ntp-release-51; do
+                for weekly_required in kuma-weekly kuma-alerts windows-reposync nautobot-recurring ntp-release-51; do
                     runuser -u caddy -- test -r "/etc/caddy/private/$weekly_required.users"
                 done
                 if [[ "$weekly_phase" = ntp50-* ]]; then runuser -u caddy -- test -r /etc/caddy/private/ntp-release-50.users; fi

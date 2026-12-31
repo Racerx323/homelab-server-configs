@@ -556,6 +556,12 @@ repos:
         pass_filenames: false
         exclude: *nautobot_focused
         files: ^(?:Nautobot/(?:ansible/|scripts/|schemas/|container/|tests/(?!test_[^/]+\.py$)|manifests/(?!.*(?:-review\.json$)))|Nautobot/tests/test_recurring_payload\.py$|tests/repository/run-with-ansible-local-temp\.sh$|\.pre-commit-config\.yaml$)
+      - id: nautobot-capture-maintenance
+        name: Verify capture helper installation and conditional rollback
+        entry: python3 -B Nautobot/tests/test_capture_maintenance.py
+        language: system
+        pass_filenames: false
+        files: ^Nautobot/(?:ansible/scripts/(?:capture-maintenance|maintain_capture_helper|recurring_node)\.py|ansible/playbooks/maintain-capture-helper\.yaml|tests/test_capture_maintenance\.py)$
       - id: nautobot-recurring-bindings
         name: Validate recurring rootless commands credentials and notifications
         entry: python3 Nautobot/tests/test_recurring_bindings.py

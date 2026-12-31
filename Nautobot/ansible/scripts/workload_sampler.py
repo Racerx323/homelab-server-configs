@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import statistics
 import subprocess
-import tempfile
+import selectors
 import time
 
 ERROR_CODES = frozenset(('collection_command_failed', 'collection_output_limit', 'throttling_unavailable',
@@ -53,16 +53,36 @@ def run(argv):
                'kernel_window' if '--after-cursor' in argv else
                'journal_cursor' if '--cursor' in argv else 'unknown')
 
+    # This sampler can be streamed by itself. Restrict observations, not child files.
+    out, err = bytearray(), bytearray()
+    start = time.monotonic()
     try:
-        with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
-            result = subprocess.run(['/usr/bin/prlimit', '--fsize=4194304:4194304', '--', *argv],
-                                    stdin=subprocess.DEVNULL, stdout=out, stderr=err, cwd='/', timeout=3)
-            if out.tell() >= 4194304 or err.tell() >= 4194304:
-                raise CollectionFailure(command, 'output_limit', result.returncode)
-            if result.returncode != 0:
-                raise CollectionFailure(command, 'exit_status', result.returncode)
-            out.seek(0)
-            return out.read().decode()
+        with subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              cwd='/') as child, selectors.DefaultSelector() as io:
+            try:
+                io.register(child.stdout, selectors.EVENT_READ, out)
+                io.register(child.stderr, selectors.EVENT_READ, err)
+                while io.get_map():
+                    remaining = start+3-time.monotonic()
+                    if remaining <= 0 or not (ready := io.select(remaining)):
+                        raise subprocess.TimeoutExpired(argv, 3)
+                    for key, _ in ready:
+                        chunk = os.read(key.fd, min(65536, 4194304-len(key.data)))
+                        if not chunk:
+                            io.unregister(key.fd)
+                        key.data.extend(chunk)
+                        if len(key.data) >= 4194304:
+                            raise CollectionFailure(command, 'output_limit', child.poll())
+                code = child.wait(timeout=max(0, start+3-time.monotonic()))
+            finally:
+                if child.poll() is None:
+                    child.kill()
+        if code:
+            failure = CollectionFailure(command, 'exit_status', code)
+            failure.diagnostic['detail'] = next((s for s in ('file too large', 'disk i/o error',
+                'permission denied', 'no space left on device') if s.encode() in err.lower()), None)
+            raise failure
+        return out.decode()
     except subprocess.TimeoutExpired:
         raise CollectionFailure(command, 'timeout') from None
     except OSError:

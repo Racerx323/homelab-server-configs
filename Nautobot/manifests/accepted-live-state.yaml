@@ -709,10 +709,10 @@ recurring_logical_promotion:
   runtime_sha256:
     ansible-temp.sh: 457bd8965c67263a6fe43298dca830094320a94066dfe8af0a4fe1c242b65a9e
     ansible.cfg: 5b71e97fc028566c1ed11b5c47c1be938971c04de7bf32206e7d9b17ed22672b
-    binding.json: 6bfd92f7da689e805ef078c8ed320b4d433bf91eab76ee5602253dd9cc2c4c19
-    metadata/desired-state.yaml: c742f58ae62670727c8a5cb3437a2d9e2256da9e307c25fb07732c91d1d1d961
-    metadata/qualified-image.json: 5c3115e8c5ee20387f90c634eca210116ab8982fa7c26cbad339c16178550a54
-    metadata/requirements.lock: 08f2dbe30e55848085ddd70f11d77dadf66ecce33708b73c8cb721c5f2f61ae6
+    binding.json: 9a26a862012e95e093a813374f2271bcd49486b00f49700f985b8159fdd28740
+    metadata/desired-state.yaml: 4392f8aecaa9cf234c4c7e501e8b2b9768ad71c370156e79bd8d03b3cadb9149
+    metadata/qualified-image.json: 3b306fbf2f62a31d74d0941d6d5142714725ee3dde41bdeb57e8cd2eace559d8
+    metadata/requirements.lock: 4aa11edf3661e05895ea859001463fd8f360d29ede02eb18ba1b083fee205cc3
     operation.json: 144163d63bf388e9178583a1e5403035af53bc547dffe588d1836b5852ced11f
     playbooks/recurring-capture.yaml: 31e02cebc7c269b37e174b0d400d6798ec8aadb64935778d3540e0139339176f
     scripts/application-backup.py: 6ab745a471dbc2b129f5251d674dd2c196a1f28ae273dd2bf1011894f351f8bf
@@ -723,8 +723,8 @@ recurring_logical_promotion:
     scripts/recurring_delivery.py: ec9bb6752c1f53c984e3f6ccc40db3fb17f60e9e4ea72c7ffa417e738183c585
     scripts/recurring_disposal.py: 5dbd7b22f2cb7cb436cbc13abd202cd41362368d649c2c29137c8a38cdc32c5b
     scripts/recurring_logical.py: 8725046c8407a1969d9e750d3708f4eb1e2f8933ce582b8e8b0e66f61237da58
-    # W-033 December 24 current adapter. Original promotion identity stays in its archived tag.
-    scripts/recurring_node.py: 8bf09e48fea1c39bbbab81448d581c35196680bdf38592cb0ea685eff9c54ca3
+    # W-042 December 30 current adapter. Original promotion identity stays in its archived tag.
+    scripts/recurring_node.py: 6a2427393fc5e5a55afa198c04a721388b0b7d978ec78c4a4840b263d8744784
     scripts/recurring_protection.py: c57bd68e958e2f3e9d8fd105c43413a9165a8e98cb0aa5ed03cc9bd92b5e31b9
     scripts/render-recurring-protection.py: d1b49cbe1562d6fb268e2f4240d9eaaa4a86efef4818dec07318d8dfe1419932
     scripts/schedule_install.py: d0972d2408ab1b5c9d19b395c61c519342a16699bcc2c7fd8139266602c39aa6
@@ -801,3 +801,12 @@ server_inventory_import:
   receipt_sha256: 861c0dbaeb8e2ba8678c8e7250da74639502b869f081634e5f0c8ff33c69c141
   devices: 7
   reference_objects: 8
+application_release:
+  state: serving
+  verified_on: '2026-12-30'
+  versions:
+    nautobot: 3.3.2
+    nautobot-dns-models: 3.1.0
+  image: qualified-image.json
+  migrations: 498
+  scheduled_backup: pending
